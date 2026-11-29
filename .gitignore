@@ -183,6 +183,7 @@ CRUSH.md
 .clinerules
 
 AGENTS.md
+!src/stackops/scripts/python/second-brain/AGENTS.md
 node_modules
 CLAUDE.local.md
 .dmux/

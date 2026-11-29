@@ -1,0 +1,4 @@
+# Computer
+Use the `agent-desktop` CLI to see and operate desktop apps on my computer.
+* Run `agent-desktop skills get desktop` before your first command, then `agent-desktop skills get platform` for what differs on this operating system. Those guides ship with the CLI, so they always match the installed version; follow them rather than guessing commands.
+* If `agent-desktop` is not installed, get it with `devops software install agent-desktop`.

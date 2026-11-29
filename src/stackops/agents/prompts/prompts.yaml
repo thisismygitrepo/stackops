@@ -103,6 +103,56 @@ agentStatus:
     - Include the snapshot's observation time and coverage summary: sessions/windows inspected, agents found, status counts, exclusions, and any inaccessible or ambiguous candidates.
     - Preserve reported windows that disappeared as exited or unavailable. If no agents are found, distinguish a successful empty inventory from failed inspection.
 
+updateSecondBrain:
+  group: agents
+  description: Update the Second Brain instruction files to the bundled versions, moving the user's own additions into separate files so nothing is lost.
+  prompt: |
+    Task:
+    -----
+    Bring the instruction files of the user's Second Brain up to date with the ones bundled in StackOps, without losing anything the user added to them.
+
+    - The Second Brain is the directory `~/code/agents/second-brain`; StackOps always uses that location. Work from there.
+    - `agents second-brain init --overwrite` replaces `AGENTS.md` and the guideline files it points to with the bundled versions, discarding local edits. The user may have added content of their own to those files: standing rules, permissions, notes about their projects and machines. Move that content into files the command never writes, so that this update and every later one loses nothing.
+    - If the directory does not exist, there is nothing to preserve: run `agents second-brain init`, report that, and stop.
+
+    Before overwriting:
+    -------------------
+    - Run `agents second-brain init` without `--overwrite`. It installs only the missing files and lists every bundled file; those marked `kept as it was` are the ones `--overwrite` will replace.
+    - Copy those files, keeping their relative paths, to a temporary directory outside the Second Brain. Do this even in a Git repository: Git cannot give back edits that were never committed.
+    - Then run `agents second-brain init --overwrite`.
+
+    Finding the user's content:
+    ---------------------------
+    Compare each saved copy with the installed file, with `git diff --no-index` or any other diff tool. A file with no differences needs nothing. Sort every difference into one of these:
+
+    - User content: text the user, or an agent on their behalf, wrote. It typically names their own projects, work items, machines, tools, or people, grants a standing permission, states a preference, or carries a date or session ID. Preserve it.
+    - Old bundled text: wording from an earlier StackOps version that the new bundle rewrote, moved, or removed. The new bundle replaces it; do not preserve it.
+    - A bundled line the user edited: preserve what the user added or changed, with enough of the sentence around it to stand on its own.
+
+    In a Git repository, `git log -p --follow -- <file>` shows when each line arrived, which helps tell the user's text from old bundled text. If you still cannot tell, treat the text as the user's: keeping a stale line costs little, while a lost rule goes unnoticed until it matters.
+
+    Giving the content a new home:
+    ------------------------------
+    - Read the installed `AGENTS.md` and look at how the Second Brain is organized, then follow that layout instead of inventing a new one.
+    - Content about one work item goes into that work item's directory. Broader content goes into a Markdown file named after its subject, where the Second Brain keeps knowledge of that kind. If a file on that subject already exists, add to it rather than create a second one.
+    - This is content the user wrote or agreed to, so it belongs among their own Markdown files, not in an `.agents` directory.
+    - Never use a path the command writes: the next update would overwrite it.
+    - Move the text as written, with its dates, session IDs, and links. Do not summarize or reword it. Correct relative links so they still resolve from the new location.
+
+    Keeping it reachable:
+    ---------------------
+    - Every agent starts from `AGENTS.md`, and the bundled one does not mention the new files. A rule that used to sit there would silently stop applying.
+    - At the end of the installed `AGENTS.md`, add one section named `# My own instructions` with one line per file: its path and when an agent must read it. Pointers only; the content stays in the files.
+    - A section with that name in a saved copy comes from an earlier update. Put it back and add lines for the new files; its existing lines need no new home.
+    - Make no other change to the files the command wrote.
+
+    Checking and reporting:
+    -----------------------
+    - Verify that every piece of user content in the saved copies now exists in the Second Brain and is reachable from the pointer section.
+    - Do not commit or push. Leave the changes for the user to review.
+    - Report every file the command created or replaced. For each replaced file, say what user content you found and where it went, and what you dropped as old bundled text. Give the path of the saved copies.
+    - List separately any user content that contradicts a new bundled instruction on the same subject, and any text you could not classify. Preserve both and let the user decide.
+
 findBugsOrImprovementRoom:
   group: dev
   description: a generic prompt to improve a repo.

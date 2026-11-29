@@ -1,43 +1,49 @@
 from datetime import date
-from importlib.resources import files
+from importlib.resources import as_file, files
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated
 
 import typer
 from stackops.scripts.python.helpers.helpers_agents.agents_json import emit_agent_json
+from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_constants import INSTRUCTIONS_ACTION
 
 
 def configure_second_brain(
-    *, home: Path, instructions_text: str, overwrite: bool
-) -> tuple[Path, Literal["created", "kept", "overwritten"]]:
+    *, home: Path, bundled_files: dict[Path, str], overwrite: bool
+) -> tuple[Path, dict[Path, INSTRUCTIONS_ACTION]]:
     second_brain_path = home.joinpath("code", "agents", "second-brain")
-    instructions_path = second_brain_path.joinpath("AGENTS.md")
-
     second_brain_path.mkdir(parents=True, exist_ok=True)
-    if instructions_path.is_dir():
-        raise IsADirectoryError(f"""Refusing to replace Second Brain instructions directory: {instructions_path}""")
-    instructions_exist = instructions_path.exists()
-    if instructions_exist and not overwrite:
-        return instructions_path, "kept"
-    instructions_path.write_text(instructions_text, encoding="utf-8")
-    return instructions_path, "overwritten" if instructions_exist else "created"
+    actions: dict[Path, INSTRUCTIONS_ACTION] = {}
+    for relative_path, bundled_text in bundled_files.items():
+        target_path = second_brain_path.joinpath(relative_path)
+        if target_path.is_dir():
+            raise IsADirectoryError(f"""Refusing to replace Second Brain instructions directory: {target_path}""")
+        target_exists = target_path.exists()
+        if target_exists and not overwrite:
+            actions[relative_path] = "kept"
+            continue
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        target_path.write_text(bundled_text, encoding="utf-8")
+        actions[relative_path] = "overwritten" if target_exists else "created"
+    return second_brain_path, actions
 
 
 def config(
     overwrite: Annotated[
-        bool, typer.Option("--overwrite", "-o", help="Replace existing AGENTS.md with the bundled instructions, discarding local edits.")
+        bool, typer.Option("--overwrite", "-o", help="Replace existing AGENTS.md and guideline files with the bundled ones, discarding local edits.")
     ] = False,
 ) -> None:
     from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_report import show_second_brain_config_result
 
     try:
-        instructions_text = files("stackops.scripts.python").joinpath("agents_second_brain.instructions.md").read_text(encoding="utf-8")
-        instructions_path, action = configure_second_brain(home=Path.home(), instructions_text=instructions_text, overwrite=overwrite)
+        with as_file(files("stackops.scripts.python").joinpath("second-brain")) as bundle_path:
+            bundled_files = {path.relative_to(bundle_path): path.read_text(encoding="utf-8") for path in sorted(bundle_path.rglob("*.md"))}
+        second_brain_path, actions = configure_second_brain(home=Path.home(), bundled_files=bundled_files, overwrite=overwrite)
     except OSError as error:
         typer.echo(f"""Could not configure Second Brain instructions: {error}""", err=True)
         raise typer.Exit(code=1) from error
 
-    show_second_brain_config_result(instructions_path=instructions_path, action=action)
+    show_second_brain_config_result(second_brain_path=second_brain_path, actions=actions)
 
 
 def status(
@@ -128,7 +134,7 @@ def get_app() -> typer.Typer:
         name="init",
         no_args_is_help=False,
         short_help="📝 <i> Install instructions; --overwrite replaces existing",
-        help="Install bundled instructions at ~/code/agents/second-brain/AGENTS.md. Existing instructions are kept unless --overwrite is set.",
+        help="Install the bundled AGENTS.md and the guideline files it points to under ~/code/agents/second-brain. Existing files are kept unless --overwrite is set.",
     )(config)
     second_brain_app.command(name="i", no_args_is_help=False, hidden=True)(config)
     second_brain_app.command(

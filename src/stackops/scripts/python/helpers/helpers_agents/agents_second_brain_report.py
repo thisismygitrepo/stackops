@@ -1,8 +1,6 @@
 from collections import Counter
 from datetime import date
 from pathlib import Path
-from typing import Literal
-
 from rich import box
 from rich.columns import Columns
 from rich.console import Console, Group
@@ -13,27 +11,36 @@ from rich.text import Text
 from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_activity import SecondBrainGitActivity
 from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_constants import (
     AGENT_DISPLAY_NAME,
+    INSTRUCTIONS_ACTION,
     NON_RESUMABLE_SESSION_IDS,
 )
 from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_progress import show_second_brain_progress
 from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_records import UpdateFile
 
 
-def show_second_brain_config_result(*, instructions_path: Path, action: Literal["created", "kept", "overwritten"]) -> None:
+def show_second_brain_config_result(*, second_brain_path: Path, actions: dict[Path, INSTRUCTIONS_ACTION]) -> None:
     console = Console()
-    match action:
-        case "created":
-            message = "Created AGENTS.md from the bundled instructions."
-        case "kept":
-            message = "Kept existing AGENTS.md. No changes made."
-        case "overwritten":
-            message = "Replaced AGENTS.md with the bundled instructions."
-    result_style = "yellow" if action == "kept" else "green"
+    kept_count = sum(action == "kept" for action in actions.values())
+    if kept_count == len(actions):
+        message = "Kept the existing instruction files. No changes made."
+    elif kept_count:
+        message = "Installed the missing instruction files and kept the existing ones."
+    else:
+        message = "Installed the bundled instruction files."
+    result_style = "yellow" if kept_count == len(actions) else "green"
     details = Table.grid(padding=(0, 2))
     details.add_column(style="bold", no_wrap=True)
     details.add_column(overflow="fold")
-    details.add_row("Directory", Text(str(instructions_path.parent)))
-    details.add_row("Instructions", Text(str(instructions_path)))
+    details.add_row("Directory", Text(str(second_brain_path)))
+    for relative_path, action in actions.items():
+        match action:
+            case "created":
+                action_text = Text("created", style="green")
+            case "kept":
+                action_text = Text("kept as it was", style="yellow")
+            case "overwritten":
+                action_text = Text("replaced with the bundled file", style="green")
+        details.add_row(Text(relative_path.as_posix()), action_text)
     console.print(
         Panel(
             Group(Text(message, style=f"""bold {result_style}"""), Text(), details),
@@ -43,8 +50,8 @@ def show_second_brain_config_result(*, instructions_path: Path, action: Literal[
             padding=(0, 1),
         )
     )
-    if action == "kept":
-        console.print(Text.assemble("To replace these instructions: ", ("agents second-brain init --overwrite", "bold cyan")))
+    if kept_count:
+        console.print(Text.assemble("To replace the kept files with the bundled ones: ", ("agents second-brain init --overwrite", "bold cyan")))
 
 
 def show_second_brain_status(

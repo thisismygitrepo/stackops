@@ -2,6 +2,7 @@ from typing import Final, Literal
 
 
 type FOLLOWUP_AGENT = Literal["codex", "claude", "copilot", "pi", "opencode", "omp"]
+type INSTRUCTIONS_ACTION = Literal["created", "kept", "overwritten"]
 UPDATE_COLUMNS: Final[tuple[str, ...]] = ("agent", "session-id", "topic", "actionsTaken", "date")
 AGENT_BY_LABEL: Final[dict[str, FOLLOWUP_AGENT]] = {
     "codex": "codex",
