@@ -109,7 +109,7 @@ devops software install https://example.com/tool-v1.0-linux-amd64.tar.gz
 
 | Group | Description | Contents |
 |-------|-------------|----------|
-| `sysabc` | System essentials | The single `sysabc` installer: base system packages through the existing package manager on Linux, Homebrew on macOS, winget plus PowerShell, Windows Terminal and Git on Windows; bun on all three |
+| `sysabc` | System essentials | The single `sysabc` installer: base system packages through the existing package manager on Linux, Homebrew on macOS, winget plus PowerShell, Windows Terminal and Git on Windows; GnuPG and bun on all three |
 | `termabc` | Terminal power tools | 48 tools: `search` + `shell` + `code-analysis` + `sys-monitor` |
 | `search` | Search & file tools | 21 tools: yazi, fd, fzf, tv, rg, bat, zoxide, dust, ... |
 | `shell` | Shell enhancements | nerdfont, tuios, mcfly, starship |

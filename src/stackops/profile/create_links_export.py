@@ -26,7 +26,7 @@ def main_from_parser(
     method: Annotated[METHOD_LOOSE, typer.Option(..., "--method", "-m", help="Method to use for linking files")] = "symlink",
     source: Annotated[CONFIG_SOURCE_LOOSE, typer.Option(..., "--source", "-s", help="Mapper source: library for packaged settings, user for your mappings, or all for both. A user entry replaces the library entry with the same group and name.")] = "all",
     on_conflict: Annotated[ON_CONFLICT_LOOSE, typer.Option(..., "--on-conflict", "-c", help="Action to take on conflict")] = "throw-error",
-    which: Annotated[str | None, typer.Option(..., "--which", "-w", help="Specific items to process ('all' for all items) (default is None, selection is interactive)")] = None,
+    which: Annotated[str | None, typer.Option(..., "--which", "-w", help="Items to process, comma-separated, or 'all' for every item found on this machine (an entry with no file on either side is skipped). Omit to select interactively.")] = None,
 ) -> None:
     """Terminology:
     UP = Config-File-Default-Path -> Self-Managed-Config-File-Path
@@ -71,4 +71,5 @@ def main_from_parser(
         on_conflict=ON_CONFLICT_MAPPER[on_conflict],
         method=method_key,
         direction=DIRECTION_MAP[direction],
+        absent_entries="skip" if which is not None and which.strip() == "all" else "report",
     )

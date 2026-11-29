@@ -124,6 +124,8 @@ Key arguments and options from current help:
 
 If `--which` is omitted, the command falls back to interactive selection.
 
+With `--which all`, an entry that has no file on this machine, neither at its original path nor at its managed path, is skipped without a message, and a group whose entries were all skipped shows `nothing to sync`. An entry is still reported as failed when you name its group in `--which` or pick it interactively, or when only the side the sync does not read from exists (for `down`, an original with no managed copy).
+
 For library-backed public configs, copy packaged settings first when needed:
 
 ```bash

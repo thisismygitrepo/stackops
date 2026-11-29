@@ -29,6 +29,8 @@ METHOD_MAP: dict[METHOD_LOOSE, METHOD_STRICT] = {
     "c": "copy",
 }
 
+ABSENT_ENTRIES_STRICT: TypeAlias = Literal["report", "skip"]
+
 DIRECTION_LOOSE: TypeAlias = Literal["up", "u", "down", "d"]
 DIRECTION_STRICT: TypeAlias = Literal["up", "down"]
 DIRECTION_MAP: dict[DIRECTION_LOOSE, DIRECTION_STRICT] = {

@@ -4706,7 +4706,7 @@
                         "    method: Annotated[METHOD_LOOSE, typer.Option(..., \"--method\", \"-m\", help=\"Method to use for linking files\")] = \"symlink\",",
                         "    source: Annotated[CONFIG_SOURCE_LOOSE, typer.Option(..., \"--source\", \"-s\", help=\"Mapper source: library for packaged settings, user for your mappings, or all for both. A user entry replaces the library entry with the same group and name.\")] = \"all\",",
                         "    on_conflict: Annotated[ON_CONFLICT_LOOSE, typer.Option(..., \"--on-conflict\", \"-c\", help=\"Action to take on conflict\")] = \"throw-error\",",
-                        "    which: Annotated[str | None, typer.Option(..., \"--which\", \"-w\", help=\"Specific items to process ('all' for all items) (default is None, selection is interactive)\")] = None,",
+                        "    which: Annotated[str | None, typer.Option(..., \"--which\", \"-w\", help=\"Items to process, comma-separated, or 'all' for every item found on this machine (an entry with no file on either side is skipped). Omit to select interactively.\")] = None,",
                         ") -> None:"
                       ],
                       "name": "main_from_parser",
@@ -4802,7 +4802,7 @@
                           "type": "str | None",
                           "default": null,
                           "required": false,
-                          "annotation_raw": "Annotated[str | None, typer.Option(..., '--which', '-w', help=\"Specific items to process ('all' for all items) (default is None, selection is interactive)\")]",
+                          "annotation_raw": "Annotated[str | None, typer.Option(..., '--which', '-w', help=\"Items to process, comma-separated, or 'all' for every item found on this machine (an entry with no file on either side is skipped). Omit to select interactively.\")]",
                           "typer": {
                             "kind": "option",
                             "param_decls": [
@@ -4815,7 +4815,7 @@
                             "short_flags": [
                               "-w"
                             ],
-                            "help": "Specific items to process ('all' for all items) (default is None, selection is interactive)",
+                            "help": "Items to process, comma-separated, or 'all' for every item found on this machine (an entry with no file on either side is skipped). Omit to select interactively.",
                             "default": "..."
                           }
                         }

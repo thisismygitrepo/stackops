@@ -28,7 +28,7 @@ from stackops.profile.dotfiles_mapper import (
 from stackops.profile.linking.conflict import ON_CONFLICT_STRICT
 from stackops.profile.linking.display import classify_action, print_program_line, render_sync_summary
 from stackops.profile.linking.operations import ActionType, OperationRecord, OperationResult, copy_map, symlink_map
-from stackops.profile.linking.options import CONFIG_FILE_SOURCE_STRICT, CONFIG_SOURCE_LOOSE, CONFIG_SOURCE_MAP, DIRECTION_STRICT
+from stackops.profile.linking.options import ABSENT_ENTRIES_STRICT, CONFIG_FILE_SOURCE_STRICT, CONFIG_SOURCE_LOOSE, CONFIG_SOURCE_MAP, DIRECTION_STRICT
 from stackops.utils.source_of_truth import CONFIG_ROOT, DOTFILES_SSH_CREDS_ROOT, resolve_source_of_truth_path
 
 system = platform.system()  # Linux or Windows
@@ -238,6 +238,7 @@ def apply_mapper(
     on_conflict: ON_CONFLICT_STRICT,
     method: Literal["symlink", "copy"],
     direction: DIRECTION_STRICT,
+    absent_entries: ABSENT_ENTRIES_STRICT,
 ) -> list[OperationRecord]:
     operation_records: list[OperationRecord] = []
     import os
@@ -270,6 +271,8 @@ def apply_mapper(
         program_start = len(operation_records)
         for a_mapper in program_files:
             config_file_default_path, config_file_self_managed_path = _resolve_mapper_paths(a_mapper)
+            if absent_entries == "skip" and not any(path.exists() or path.is_symlink() for path in (config_file_default_path, config_file_self_managed_path)):
+                continue
             use_copy = method == "copy" or a_mapper.get("copy") is True
             resolved_method: Literal["symlink", "copy"] = "copy" if use_copy else "symlink"
             operation_type = f"{direction}_{resolved_method}"

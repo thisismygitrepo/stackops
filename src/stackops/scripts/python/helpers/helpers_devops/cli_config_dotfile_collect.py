@@ -144,7 +144,7 @@ def collect_dotfiles(
     for plan in chosen_plans:
         if plan.verdict == "collect":
             collect_mapper.setdefault(plan.group, []).append(to_config_mapper(file_name=plan.name, entry=plan.entry))
-    operation_records = apply_mapper(mapper_data=collect_mapper, on_conflict="throw-error", method="symlink", direction="up") if len(collect_mapper) > 0 else []
+    operation_records = apply_mapper(mapper_data=collect_mapper, on_conflict="throw-error", method="symlink", direction="up", absent_entries="report") if len(collect_mapper) > 0 else []
     failed_entries = {(record["program"], record["file_key"]) for record in operation_records if classify_action(action=record["action"]) == "failed"}
     succeeded_entries = {
         (plan.group, plan.name)
