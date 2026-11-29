@@ -24,6 +24,7 @@ Secrets (passwords, API keys, tokens) live in the StackOps vault. Use them throu
 * **Avoid options that print values:** `search --json` (it prints whole login entries, every secret in them) and `--preview-secrets`/`-P`. When a tool needs a secrets file, `devops vault subset <out.json> -n <login>` writes a smaller one; keep it outside the repo, mode 600, and delete it after.
 * To check a value, compare it and print only true or false. Before asking the user for a password (e.g. for sudo), look for it in the vault. Add, rotate, or delete vault entries only when asked.
 * If any secret/passwrod etc leaked/exposed by accident or deliberately, you stop immediately and notify the user so they rotate or take some remedy actions. Additionally, to avoid having this important piece of info being buried under mountains of text and slip user attention who might not come back to read output from you, you create/append to a file called ALERTS.md at repo root and decribe what happened.
+* Similarly, when doing work, e.g. building services, or signing up to a website etc, where some secrets are generated, please store them in the vaule using the add entry command, always add an extra tag "second-brain-generated" to the entry.
 
 
 # Caveat
