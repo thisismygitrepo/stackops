@@ -4304,13 +4304,13 @@ installers:
       - ai-agents-assistants
     fileNamePattern:
       amd64:
-        linux: bun install -g @openai/codex
-        darwin: bun install -g @openai/codex
-        windows: bun install -g @openai/codex
+        linux: curl -fsSL https://chatgpt.com/codex/install.sh | sh
+        darwin: curl -fsSL https://chatgpt.com/codex/install.sh | sh
+        windows: powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"
       arm64:
-        linux: bun install -g @openai/codex
-        darwin: bun install -g @openai/codex
-        windows: bun install -g @openai/codex
+        linux: curl -fsSL https://chatgpt.com/codex/install.sh | sh
+        darwin: curl -fsSL https://chatgpt.com/codex/install.sh | sh
+        windows: powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"
   - appName: forge
     license: Apache-2.0
     repoURL: https://github.com/antinomyhq/forgecode
