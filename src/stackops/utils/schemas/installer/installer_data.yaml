@@ -6069,6 +6069,60 @@ installers:
         linux: bun install -g @tobilu/qmd
         darwin: bun install -g @tobilu/qmd
         windows: bun install -g @tobilu/qmd
+  - appName: graphify
+    license: Apache License 2.0
+    repoURL: https://github.com/Graphify-Labs/graphify
+    lastCommitDate: '2026-11-28T20:24:58Z'
+    lastCommitDateCheckDate: '2026-11-28T21:10:00Z'
+    doc: 🕸️ Turns a codebase with its docs, schemas and configs into a queryable knowledge graph via local AST parsing; CLI, MCP server and agent skill
+    categoryLabels:
+      - search-navigation
+      - ai-agents-assistants
+    fileNamePattern:
+      amd64:
+        linux: uv tool install --force --python 3.14 graphifyy
+        darwin: uv tool install --force --python 3.14 graphifyy
+        windows: uv tool install --force --python 3.14 graphifyy
+      arm64:
+        linux: uv tool install --force --python 3.14 graphifyy
+        darwin: uv tool install --force --python 3.14 graphifyy
+        windows: uv tool install --force --python 3.14 graphifyy
+  - appName: gortex
+    license: Apache License 2.0
+    repoURL: https://github.com/zzet/gortex
+    lastCommitDate: '2026-11-28T21:02:16Z'
+    lastCommitDateCheckDate: '2026-11-28T21:10:00Z'
+    doc: 🕸️ Local code-intelligence graph engine for AI agents across many repos; single binary with daemon, CLI, MCP server and web UI
+    categoryLabels:
+      - search-navigation
+      - ai-agents-assistants
+    fileNamePattern:
+      amd64:
+        linux: gortex_linux_amd64.tar.gz
+        darwin: gortex_darwin_amd64.tar.gz
+        windows: gortex_windows_amd64.zip
+      arm64:
+        linux: gortex_linux_arm64.tar.gz
+        darwin: gortex_darwin_arm64.tar.gz
+        windows: null
+  - appName: gitnexus
+    license: PolyForm Noncommercial License 1.0.0
+    repoURL: https://github.com/abhigyanpatwari/GitNexus
+    lastCommitDate: '2026-11-28T14:26:34Z'
+    lastCommitDateCheckDate: '2026-11-28T21:10:00Z'
+    doc: 🕸️ Zero-server code-intelligence graph of a repository's symbols and execution flows; CLI, MCP server, agent skills and web UI (needs Node 22.18+)
+    categoryLabels:
+      - search-navigation
+      - ai-agents-assistants
+    fileNamePattern:
+      amd64:
+        linux: npm install -g gitnexus@latest
+        darwin: npm install -g gitnexus@latest
+        windows: npm install -g gitnexus@latest
+      arm64:
+        linux: npm install -g gitnexus@latest
+        darwin: npm install -g gitnexus@latest
+        windows: npm install -g gitnexus@latest
   - appName: dagu
     license: GNU General Public License v3.0
     repoURL: https://github.com/dagu-org/dagu
