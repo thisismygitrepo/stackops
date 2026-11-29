@@ -8,15 +8,19 @@ from stackops.scripts.python import agents
 from stackops.scripts.python.agents_second_brain import configure_second_brain
 
 
-INSTRUCTIONS_TEXT = files("stackops.scripts.python").joinpath("agents_second_brain.instructions.md").read_text(encoding="utf-8")
+BUNDLE = files("stackops.scripts.python").joinpath("second-brain")
+INSTRUCTIONS_TEXT = BUNDLE.joinpath("AGENTS.md").read_text(encoding="utf-8")
+SECRETS_TEXT = BUNDLE.joinpath("guidelines", "secrets.md").read_text(encoding="utf-8")
+BUNDLED_FILES = {Path("AGENTS.md"): INSTRUCTIONS_TEXT, Path("guidelines", "secrets.md"): SECRETS_TEXT}
 
 
 def test_init_installs_bundled_instructions(tmp_path: Path) -> None:
-    instructions_path, action = configure_second_brain(home=tmp_path, instructions_text=INSTRUCTIONS_TEXT, overwrite=False)
+    second_brain_path, actions = configure_second_brain(home=tmp_path, bundled_files=BUNDLED_FILES, overwrite=False)
 
-    assert instructions_path == tmp_path.joinpath("code", "agents", "second-brain", "AGENTS.md")
-    assert action == "created"
-    assert instructions_path.read_text(encoding="utf-8") == INSTRUCTIONS_TEXT
+    assert second_brain_path == tmp_path.joinpath("code", "agents", "second-brain")
+    assert actions == {Path("AGENTS.md"): "created", Path("guidelines", "secrets.md"): "created"}
+    assert second_brain_path.joinpath("AGENTS.md").read_text(encoding="utf-8") == INSTRUCTIONS_TEXT
+    assert second_brain_path.joinpath("guidelines", "secrets.md").read_text(encoding="utf-8") == SECRETS_TEXT
 
 
 def test_init_preserves_existing_instructions_without_overwrite(tmp_path: Path) -> None:
@@ -24,10 +28,9 @@ def test_init_preserves_existing_instructions_without_overwrite(tmp_path: Path) 
     instructions_path.parent.mkdir(parents=True)
     instructions_path.write_text("keep this", encoding="utf-8")
 
-    configured_instructions_path, action = configure_second_brain(home=tmp_path, instructions_text=INSTRUCTIONS_TEXT, overwrite=False)
+    _second_brain_path, actions = configure_second_brain(home=tmp_path, bundled_files=BUNDLED_FILES, overwrite=False)
 
-    assert configured_instructions_path == instructions_path
-    assert action == "kept"
+    assert actions == {Path("AGENTS.md"): "kept", Path("guidelines", "secrets.md"): "created"}
     assert instructions_path.read_text(encoding="utf-8") == "keep this"
 
 
@@ -36,10 +39,9 @@ def test_init_replaces_existing_instructions_with_overwrite(tmp_path: Path) -> N
     instructions_path.parent.mkdir(parents=True)
     instructions_path.write_text("discard this", encoding="utf-8")
 
-    configured_instructions_path, action = configure_second_brain(home=tmp_path, instructions_text=INSTRUCTIONS_TEXT, overwrite=True)
+    _second_brain_path, actions = configure_second_brain(home=tmp_path, bundled_files=BUNDLED_FILES, overwrite=True)
 
-    assert configured_instructions_path == instructions_path
-    assert action == "overwritten"
+    assert actions == {Path("AGENTS.md"): "overwritten", Path("guidelines", "secrets.md"): "created"}
     assert instructions_path.read_text(encoding="utf-8") == INSTRUCTIONS_TEXT
 
 
@@ -49,11 +51,11 @@ def test_init_adds_instructions_to_existing_second_brain(tmp_path: Path) -> None
     existing_file.parent.mkdir(parents=True)
     existing_file.write_text("keep this", encoding="utf-8")
 
-    instructions_path, action = configure_second_brain(home=tmp_path, instructions_text=INSTRUCTIONS_TEXT, overwrite=False)
+    second_brain_path, actions = configure_second_brain(home=tmp_path, bundled_files=BUNDLED_FILES, overwrite=False)
 
-    assert action == "created"
+    assert set(actions.values()) == {"created"}
     assert existing_file.read_text(encoding="utf-8") == "keep this"
-    assert instructions_path.read_text(encoding="utf-8") == INSTRUCTIONS_TEXT
+    assert second_brain_path.joinpath("AGENTS.md").read_text(encoding="utf-8") == INSTRUCTIONS_TEXT
 
 
 def test_init_refuses_to_replace_existing_configuration_file(tmp_path: Path) -> None:
@@ -62,7 +64,7 @@ def test_init_refuses_to_replace_existing_configuration_file(tmp_path: Path) -> 
     second_brain_path.write_text("keep this", encoding="utf-8")
 
     with pytest.raises(FileExistsError):
-        configure_second_brain(home=tmp_path, instructions_text=INSTRUCTIONS_TEXT, overwrite=False)
+        configure_second_brain(home=tmp_path, bundled_files=BUNDLED_FILES, overwrite=False)
 
     assert second_brain_path.read_text(encoding="utf-8") == "keep this"
 

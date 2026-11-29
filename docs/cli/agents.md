@@ -107,7 +107,7 @@ agents doctor --json
 
 ## `second-brain`
 
-`second-brain init` creates `~/code/agents/second-brain` and installs its starter `AGENTS.md` when that file does not already exist. Use `--overwrite` to replace existing instructions. `append DIRECTORY AGENT SESSION_ID TOPIC ACTIONS_TAKEN UPDATED_ON` appends one update to `update.csv` in the work-item directory, creating the file with its header if needed. `status` reports activity and invalid updates. `prune` previews invalid CSV rows; `--apply` removes them. `status` and `prune` accept `--json`/`-j`.
+`second-brain init` creates `~/code/agents/second-brain` and installs its starter `AGENTS.md` together with the guideline files it points to (`guidelines/secrets.md`, `guidelines/browser.md`, `guidelines/computer.md`), each one only when it does not already exist. Use `--overwrite` to replace existing files with the bundled ones. `append DIRECTORY AGENT SESSION_ID TOPIC ACTIONS_TAKEN UPDATED_ON` appends one update to `update.csv` in the work-item directory, creating the file with its header if needed. `status` reports activity and invalid updates. `prune` previews invalid CSV rows; `--apply` removes them. `status` and `prune` accept `--json`/`-j`.
 
 ```bash
 agents second-brain init

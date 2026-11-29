@@ -4,7 +4,7 @@
 * This is my `second-brain` repo and should be your first source of relevant personal context. Being a repo, no data please, only text or light weight, text-like data. Data should either be kept somewhere else, or under .ai folders that are exlcuded in gitignore (please put we-named sub-dirs to isolate things) or in onedrive dir.
 
 * Check `./work-items` first, then quickly search Markdown filenames and contents across the repo using request keywords and obvious synonyms. Read only relevant matches before continuing with the normal workflow.
-Second step is to check for specialized agents under `~/code/agents`, e.g. for browser, go with this one `~/code/agents/browser/agent-browser`
+Second step is to check for specialized agents under `~/code/agents`.
 Always opt for skills there, rather than controlling my computer, whenever possible.
 
 * Once you finish working on a work-item, record one row with `agents second-brain append "./work-items/<item>/<sub-item>" "<agent>" "<session-id>" "<topic>" "<actions taken>" "<ISO date>"`. Use the item's directory, or `./work-items/msc` for a random question. Use this command for every append so it shares the lock with prune. It creates `update.csv` with its header when needed.
@@ -17,14 +17,11 @@ The session ID is the agent's current session ID so the user can follow up on th
 # Specialized agents, skills, connectors, and other resources:
 They live under `~/code/agents`. For a matching task, use the relevant project and read its local `AGENTS.md`, `SKILL.md`, or `README.md` before starting. When it comes to outlook, confluence or slack, please never every use standard browser/chrome skills, always make sure to use the specialized connections instead of using generic browser-use or computer-use capability if that's under your disposal.
 
-# Secrets policy
-Secrets (passwords, API keys, tokens) live in the StackOps vault. Use them through `devops vault` without ever exposing their values: not in chat, command output, logs, files, or command-line arguments (those show in `ps`).
-* **Find (names only):** `devops vault search <terms> -s user` lists login and secret names and env var key names, never values. Narrow it with the exact selectors `-n <login>`, `-N <secret>`, `-t <tag>`, `-k <KEY>`.
-* **Use:** `devops vault load <terms> -s user -c 'PROGRAM ARGS'` runs the program with the secret's keys set as env vars. The `-c` string is parsed without a shell, so wrap it in `bash -c '...'` to reference `"$KEY"`, and pass the value on stdin or through the env. For example, sudo: `devops vault load <terms> -s user -c "bash -c 'printf \"%s\n\" \"\$KEY\" | sudo -S -p \"\" <cmd>'"`. Plain `load` without `-c` needs the StackOps shell wrapper in the user's terminal and fails in agent shells.
-* **Avoid options that print values:** `search --json` (it prints whole login entries, every secret in them) and `--preview-secrets`/`-P`. When a tool needs a secrets file, `devops vault subset <out.json> -n <login>` writes a smaller one; keep it outside the repo, mode 600, and delete it after.
-* To check a value, compare it and print only true or false. Before asking the user for a password (e.g. for sudo), look for it in the vault. Add, rotate, or delete vault entries only when asked.
-* If any secret/passwrod etc leaked/exposed by accident or deliberately, you stop immediately and notify the user so they rotate or take some remedy actions. Additionally, to avoid having this important piece of info being buried under mountains of text and slip user attention who might not come back to read output from you, you create/append to a file called ALERTS.md at repo root and decribe what happened.
-
+# Guidelines
+Before working in one of these areas, read its file and follow it:
+* `./guidelines/secrets.md`: passwords, API keys, tokens and any other credentials, whether a task needs one or involves managing them (adding, rotating, deleting). It explains how to find and use them through the StackOps vault without exposing their values, and what to do if one leaks.
+* `./guidelines/browser.md`: anything that has to be done in a web browser. It uses the `agent-browser` CLI.
+* `./guidelines/computer.md`: seeing and operating desktop apps on my computer. It uses the `agent-desktop` CLI.
 
 # Caveat
 * Do not directly open, read, search, list, or modify anything under `~/dotfiles`, including through symlinks or helper scripts used to inspect its contents.

@@ -26706,7 +26706,7 @@
                 "name": "init",
                 "fullPath": "agents second-brain init",
                 "shortPath": "a B i",
-                "help": "Install bundled instructions at ~/code/agents/second-brain/AGENTS.md. Existing instructions are kept unless --overwrite is set.",
+                "help": "Install the bundled AGENTS.md and the guideline files it points to under ~/code/agents/second-brain. Existing files are kept unless --overwrite is set.",
                 "source": {
                   "file": "src/stackops/scripts/python/agents_second_brain.py",
                   "module": "stackops.scripts.python.agents_second_brain",
@@ -26716,7 +26716,7 @@
                   "raw_lines": [
                     "def config(",
                     "    overwrite: Annotated[",
-                    "        bool, typer.Option(\"--overwrite\", \"-o\", help=\"Replace existing AGENTS.md with the bundled instructions, discarding local edits.\")",
+                    "        bool, typer.Option(\"--overwrite\", \"-o\", help=\"Replace existing AGENTS.md and guideline files with the bundled ones, discarding local edits.\")",
                     "    ] = False,",
                     ") -> None:"
                   ],
@@ -26728,7 +26728,7 @@
                       "type": "bool",
                       "default": false,
                       "required": false,
-                      "annotation_raw": "Annotated[bool, typer.Option('--overwrite', '-o', help='Replace existing AGENTS.md with the bundled instructions, discarding local edits.')]",
+                      "annotation_raw": "Annotated[bool, typer.Option('--overwrite', '-o', help='Replace existing AGENTS.md and guideline files with the bundled ones, discarding local edits.')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -26741,7 +26741,7 @@
                         "short_flags": [
                           "-o"
                         ],
-                        "help": "Replace existing AGENTS.md with the bundled instructions, discarding local edits."
+                        "help": "Replace existing AGENTS.md and guideline files with the bundled ones, discarding local edits."
                       }
                     }
                   ],
