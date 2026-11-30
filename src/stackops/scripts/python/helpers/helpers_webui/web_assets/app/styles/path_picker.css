@@ -1,0 +1,84 @@
+/* The path picker (app/scripts/path_picker/): a box with completion, the places and recent picks under it, a place to drop onto, and what was picked. */
+.pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+.pick-line { display: flex; gap: 8px; min-width: 0; }
+.pick-line .combo { flex: 1; min-width: 0; }
+.pick-line .btn { flex: none; height: 40px; }
+.pick-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.pick-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 220px; height: 26px; padding: 0 10px; font-size: 12px; font-weight: 600; color: var(--ink-soft); background: var(--well); border: 1px solid transparent; border-radius: 999px; transition: color 0.2s, border-color 0.2s, background 0.2s; }
+.pick-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-chip svg { color: var(--ink-faint); }
+.pick-chip:hover { color: var(--ink); background: var(--panel-solid); border-color: var(--violet); }
+.pick-drop { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 8px 14px; font-size: 12.5px; color: var(--ink-faint); text-align: center; border: 1.5px dashed var(--line-strong); border-radius: 14px; transition: color 0.2s, border-color 0.2s, background 0.2s, min-height 0.3s var(--smooth); }
+.pick.over .pick-drop { min-height: 74px; font-weight: 650; color: var(--violet); background: var(--brand-wash); border-color: var(--violet); }
+.pick.over .pick-drop svg { animation: float 1.2s ease-in-out infinite; }
+.pick.busy .pick-drop { opacity: 0.5; }
+.pick-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 12.5px; color: var(--ink-soft); }
+.pick-status > svg, .pick-status > .ring { flex: none; }
+.pick-status > .ring { width: 13px; height: 13px; color: var(--violet); }
+.pick-status > span { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.pick-status.bad { color: var(--bad); }
+.pick-found { display: flex; align-items: center; gap: 13px; padding: 12px 14px; background: var(--well); border-radius: 16px; animation: pop-in 0.3s var(--smooth); }
+.pick-found-glyph { display: grid; flex: none; place-items: center; width: 40px; height: 40px; color: var(--violet); background: var(--violet-wash); border-radius: 12px; }
+.pick-found-text { display: grid; flex: 1; gap: 1px; min-width: 0; font-size: 12.5px; color: var(--ink-soft); }
+.pick-found-text strong { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14.5px; font-weight: 650; color: var(--ink); }
+.pick-found-text strong > span { min-width: 0; overflow-wrap: anywhere; }
+.pick-found-text strong em, .pick-row em { padding: 0 7px; font-size: 10.5px; font-style: normal; font-weight: 650; line-height: 17px; color: var(--violet); background: var(--violet-wash); border-radius: 999px; }
+.pick-found-text > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-found .btn { flex: none; }
+
+/* The explorer: a dialog with the places on the left and the open folder on the right. */
+.dialog.explorer { display: flex; flex-direction: column; width: min(980px, 100%); height: min(700px, 100%); margin-top: -5vh; }
+.dialog.explorer .dialog-body { display: flex; flex: 1; flex-direction: column; gap: 14px; min-height: 0; padding: 22px 22px 18px; }
+.pick-head h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+.pick-head p { font-size: 13px; color: var(--ink-soft); }
+.pick-bar { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pick-bar .btn { flex: none; width: 34px; padding: 0; }
+.pick-bar .search-input { flex: none; width: 200px; height: 34px; }
+.pick-bar .mini-toggle { flex: none; }
+.pick-crumbs { display: flex; flex: 1; align-items: center; gap: 2px; min-width: 0; height: 34px; padding: 0 8px; overflow-x: auto; white-space: nowrap; color: var(--ink-faint); background: var(--well); border-radius: 11px; scrollbar-width: none; }
+.pick-crumbs button { display: inline-flex; flex: none; align-items: center; padding: 3px 7px; font-size: 13px; font-weight: 600; color: var(--ink-soft); border-radius: 8px; transition: color 0.2s, background 0.2s; }
+.pick-crumbs button:hover { color: var(--ink); background: var(--panel-solid); }
+.pick-crumbs button:last-child { color: var(--ink); }
+.pick-crumbs > svg { flex: none; }
+.pick-main { display: grid; flex: 1; grid-template-columns: 190px minmax(0, 1fr); gap: 14px; min-height: 0; }
+.pick-places { display: grid; align-content: start; gap: 2px; min-height: 0; padding-right: 4px; overflow-y: auto; }
+.pick-places h3 { padding: 10px 8px 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+.pick-places h3:first-child { padding-top: 0; }
+.pick-places button { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 7px 9px; font-size: 13px; font-weight: 600; color: var(--ink-soft); border-radius: 10px; transition: color 0.2s, background 0.2s; }
+.pick-places button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-places button svg { color: var(--ink-faint); }
+.pick-places button:hover { color: var(--ink); background: var(--well); }
+.pick-places button[aria-current="true"] { color: var(--ink); background: var(--brand-wash); }
+.pick-places button[aria-current="true"] svg { color: var(--violet); }
+.pick-list { display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; transition: opacity 0.2s; }
+.dialog.explorer.loading .pick-list { opacity: 0.55; }
+.pick-columns, .pick-row { display: grid; grid-template-columns: 17px minmax(0, 1fr) 90px 130px; align-items: center; gap: 11px; padding: 0 14px; }
+.pick-columns { flex: none; height: 34px; padding-left: 42px; grid-template-columns: minmax(0, 1fr) 90px 130px; background: var(--well); }
+.pick-columns button { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-faint); }
+.pick-columns button:hover { color: var(--ink); }
+.pick-columns button svg { opacity: 0; transition: transform 0.35s var(--spring); }
+.pick-columns button[aria-sort="ascending"], .pick-columns button[aria-sort="descending"] { color: var(--violet); }
+.pick-columns button[aria-sort="ascending"] svg { opacity: 1; transform: rotate(180deg); }
+.pick-columns button[aria-sort="descending"] svg { opacity: 1; }
+.pick-rows { flex: 1; min-height: 0; padding: 4px 0; overflow-y: auto; outline: none; }
+.pick-rows .notice { margin: 14px; border: 0; }
+.pick-rows .skeleton { margin: 8px 14px; height: 30px; }
+.pick-row { height: 36px; font-size: 13px; color: var(--ink-soft); cursor: default; user-select: none; }
+.pick-row > svg { color: var(--ink-faint); }
+.pick-row:has(svg) strong { display: flex; align-items: center; gap: 7px; min-width: 0; font-weight: 600; color: var(--ink); }
+.pick-row strong > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-row > span { overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.pick-row:hover { background: var(--well); }
+.pick-row[aria-selected="true"] { background: var(--brand-wash); }
+.pick-row[aria-selected="true"] > svg { color: var(--violet); }
+.pick-row.faint strong, .pick-row.blocked strong { color: var(--ink-faint); }
+.pick-row.blocked { opacity: 0.6; }
+.pick-more { padding: 10px 14px; font-size: 12.5px; color: var(--ink-faint); }
+.pick-foot { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--ink-faint); }
+.pick-target { flex: 1; min-width: 0; overflow: hidden; font: 12.5px var(--mono); color: var(--ink-soft); text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
+@media (max-width: 720px) {
+  .pick-main { grid-template-columns: minmax(0, 1fr); }
+  .pick-places { display: flex; flex-wrap: wrap; gap: 4px; max-height: 76px; }
+  .pick-places h3 { display: none; }
+  .pick-bar .search-input { width: 130px; }
+}

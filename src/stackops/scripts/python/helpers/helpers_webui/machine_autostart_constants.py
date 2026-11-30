@@ -52,8 +52,9 @@ MAKERS_BY_PROGRAM_START: dict[str, str] = {
     "/nix/": "Nix",
 }
 
-# How the label starts, in small letters, for a launch agent of software that guards or manages the computer: endpoint protection, network
-# security clients and device management. Their agents keep their padlock even where the account could switch them off.
+# How the label starts, in small letters, for a launch agent or daemon of software that guards or manages the computer: endpoint protection,
+# activity monitoring, network security clients and device management. They keep their padlock even where the account, or an administrator's
+# password, could switch them off.
 MANAGED_LABEL_STARTS: tuple[str, ...] = (
     "com.jamf.", "com.jamfsoftware.", "com.github.macadmins.", "com.kandji.", "io.kandji.", "com.mosyle.", "com.addigy.", "com.fleetdm.",
     "com.osquery.", "com.googlecode.munki.", "com.microsoft.intune", "com.microsoft.companyportal", "com.airwatch.", "com.vmware.hub",
@@ -63,7 +64,14 @@ MANAGED_LABEL_STARTS: tuple[str, ...] = (
     "com.eset.", "com.kaspersky.", "com.bitdefender.", "com.carbonblack.", "com.vmware.carbonblack", "com.cylance.", "com.zscaler.",
     "com.netskope.", "com.forcepoint.", "com.fortinet.", "com.checkpoint.", "com.f5.", "net.pulsesecure.", "com.okta.", "com.duosecurity.",
     "com.beyondtrust.", "com.cyberark.", "com.qualys.", "com.rapid7.", "com.tenable.", "com.malwarebytes.", "com.citrix.devicetrust.",
-    "com.elastic.endpoint", "com.huntress.", "com.absolute.",
+    "com.elastic.endpoint", "com.huntress.", "com.absolute.", "com.it.", "com.observeit.", "com.oracle.empagent", "com.oracle.mydesktop",
+)
+# The same for the services of a Linux computer, by how the unit's name starts.
+MANAGED_UNIT_STARTS: tuple[str, ...] = (
+    "falcon-sensor", "falcond", "sentinelone", "sentinelagent", "mdatp", "osqueryd", "orbit", "qualys-cloud-agent", "taniumclient", "besclient",
+    "nessusagent", "cbagentd", "cbdaemon", "cbsensor", "ds_agent", "ds-agent", "sophos", "sav-protect", "esets", "eraagent", "kesl", "klnagent",
+    "bdsec", "cylancesvc", "zscaler", "zsaservice", "globalprotect", "pangps", "gpd.", "vpnagentd", "wazuh-agent", "ossec", "elastic-endpoint",
+    "elastic-agent", "huntress", "jcagent", "jumpcloud", "intune", "auditd", "oracle-cloud-agent", "observeit", "oitagent",
 )
 
 # The command's own names for where it found an entry. The ones the page reads again by itself, so it can switch them: on Linux the units of
@@ -83,6 +91,11 @@ EVERY_ACCOUNT_UNITS_FOLDER = Path("/etc/systemd/user")
 # systemd keeps no record of a unit that was turned off: it looks like one that was never on. The units turned off from the page are named
 # here, so the page can go on showing them and turn them back on.
 TURNED_OFF_UNITS_FILE = Path.home() / ".local" / "state" / "stackops" / "startup_units_turned_off.json"
+# The same for the services of the computer itself, which an administrator's password turns off.
+TURNED_OFF_SYSTEM_UNITS_FILE = Path.home() / ".local" / "state" / "stackops" / "startup_system_units_turned_off.json"
+SYSTEMCTL_SYSTEM: tuple[str, ...] = ("systemctl",)
+# How the page names a service of the computer itself, apart from one of the person's own service manager with the same name.
+SYSTEM_UNIT_ID_START = "system-unit:"
 DESKTOP_FILES_FOLDER = Path.home() / ".config" / "autostart"
 DESKTOP_GROUP = b"[Desktop Entry]"
 
@@ -95,4 +108,10 @@ STARTUP_APPROVED_OFF_MARKS: frozenset[int] = frozenset({3, 7})
 WINDOWS_CLOCK_OFFSET_SECONDS = 11644473600
 
 LOCKED_MESSAGE = "It cannot be changed from here."
+
+# How long sudo gets to answer, and the longest password it is handed.
+SUDO_SECONDS = 30
+PASSWORD_LIMIT = 1024
+# The addresses a request comes from when the page is open on this computer, or reaches it through the machine switcher's SSH connection.
+OWN_COMPUTER_ADDRESSES: frozenset[str] = frozenset({"127.0.0.1", "::1", "::ffff:127.0.0.1"})
 GONE_MESSAGE = "It is no longer in the list. It may have been removed already."

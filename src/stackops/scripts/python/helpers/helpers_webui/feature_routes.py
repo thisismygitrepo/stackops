@@ -9,6 +9,8 @@ from stackops.scripts.python.helpers.helpers_webui.machine_processes_routes impo
 from stackops.scripts.python.helpers.helpers_webui.machine_update_routes import machine_update_routes
 from stackops.scripts.python.helpers.helpers_webui.machine_windows_routes import machine_windows_routes
 from stackops.scripts.python.helpers.helpers_webui.network_routes import network_routes
+from stackops.scripts.python.helpers.helpers_webui.network_share_routes import network_share_routes
+from stackops.scripts.python.helpers.helpers_webui.path_picker_routes import path_picker_routes
 from stackops.scripts.python.helpers.helpers_webui.security_routes import security_routes
 from stackops.scripts.python.helpers.helpers_webui.settings_routes import settings_routes
 from stackops.scripts.python.helpers.helpers_webui.terminal_ghostty_routes import terminal_ghostty_routes
@@ -39,5 +41,7 @@ def feature_routes() -> list[Route]:
         *settings_routes(),
         *dotfiles_routes(),
         *network_routes(),
+        *network_share_routes(),
         *security_routes(),
+        *path_picker_routes(),
     ]

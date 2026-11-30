@@ -122,17 +122,35 @@ export function lastEndText(entry) {
 // Why an entry has no switch, by the reason the server gives, with the way forward where there is one.
 const LOCKS = {
   system: (_entry, platform) => `It is part of ${systemName(platform)}, so StackOps leaves it alone.`,
+  // A server that gives a switch to what starts with the computer never calls such an entry the administrator's. One that still does
+  // was started before it learned to, which is said, since a restart is all it takes.
   administrator: (entry, platform) =>
-    platform === "macOS"
-      ? "It starts with this Mac, for every account. Turning it off or removing it takes an administrator password, which StackOps does not ask for. The app it belongs to may have a setting for it, and System Settings lists it under General, Login Items & Extensions."
-      : `It starts for every account on this computer${entry.scope === "boot" ? ", when the computer starts" : ""}. Changing that takes administrator rights, which StackOps does not ask for.`,
-  managed: () => "It belongs to the software that guards or manages this Mac, so StackOps leaves it alone.",
-  unlocated: () => "macOS does not say where this item is, so it cannot be taken off the list from here. System Settings lists it under General, Login Items & Extensions.",
+    platform === "macOS" || (platform === "Linux" && entry.scope === "boot" && entry.source === "systemd")
+      ? `It starts with this ${platform === "macOS" ? "Mac" : "computer"}, for every account, so turning it off takes an administrator password. The StackOps server that is running is older than this page. Restart it to see whether this entry gets a switch.`
+      : `It starts for every account on this computer${entry.scope === "boot" ? ", when the computer starts" : ""}. Changing that takes administrator rights, and StackOps has no switch for this kind of entry.`,
+  managed: (_entry, platform) => `It belongs to the software that guards or manages this ${platform === "macOS" ? "Mac" : "computer"}, so StackOps leaves it alone.`,
+  unlocated: () => "macOS does not say where this item is, which usually means the app was removed or moved. StackOps needs the location to take an item off the list, so it cannot do that here. System Settings lists it under General, Login Items & Extensions.",
   no_switch: (entry) => `StackOps has no switch for this kind of entry (${entry.source}). Use the system's own tools for it.`,
+};
+
+// The same reasons in a few words, for the head of the card that opens over a padlock.
+const LOCK_TITLES = {
+  system: (platform) => `Part of ${systemName(platform)}`,
+  administrator: () => "Needs an administrator",
+  managed: (platform) => `Guards or manages this ${platform === "macOS" ? "Mac" : "computer"}`,
+  unlocated: () => "macOS cannot find it",
+  no_switch: () => "No switch for it here",
 };
 
 // A server older than this page gives no reason: then the entry is only said to have no switch.
 export const lockText = (entry, platform) => (LOCKS[entry.lock] ?? LOCKS.no_switch)(entry, platform);
+export const lockTitle = (entry, platform) => (LOCK_TITLES[entry.lock] ?? LOCK_TITLES.no_switch)(platform);
+
+// What the card over a switch says when the switch is the administrator's.
+export const ADMIN_SWITCH = {
+  title: "Asks for an administrator password",
+  text: "It starts with the computer, for every account, so turning it off or on is an administrator's change. StackOps hands your password to sudo for that one change and does not keep it.",
+};
 
 // What turning an entry off, and back on, does, for the question asked before it is done. A launch agent or a unit is stopped and started
 // by the system then and there. A program that is only opened at sign-in is left as it is until the next one.
@@ -146,12 +164,15 @@ export function switchWords(entry, platform) {
     };
   }
   const now = entry.live === "running" ? `${system} stops it now and` : entry.live === "waiting" && entry.kind === "launchd" ? `${system} unloads it now and` : system;
-  const yoursOnly = entry.whose === "apps" ? " That holds for your account only, and the app it belongs to may turn it back on." : "";
+  const reach = entry.admin ? " That holds for every account on this computer, and the app it belongs to may turn it back on." : entry.whose === "apps" ? " That holds for your account only, and the app it belongs to may turn it back on." : "";
+  // What starts with the computer is switched as the administrator. sudo may want no password, so the question only says it may be asked.
+  const asks = entry.admin ? " This takes administrator rights, so StackOps may ask for your password next." : "";
+  const atBoot = entry.scope === "boot";
   return {
-    off: `${now} no longer starts it ${SCOPES[entry.scope].moment}.${yoursOnly} Its file stays where it is, so you can turn it back on from this page.`,
+    off: `${now} no longer starts it ${SCOPES[entry.scope].moment}.${reach} Its file stays where it is, so you can turn it back on from this page.${asks}`,
     on:
-      entry.kind === "launchd"
-        ? `macOS loads it again now, the way it does when you sign in${entry.manner === "always" ? ", so it starts right away" : ""}. From then on it starts on its own at every sign-in.`
-        : `${system} starts it now, and from then on ${entry.scope === "boot" ? "every time the computer starts" : "at every sign-in"}.`,
+      (entry.kind === "launchd"
+        ? `macOS loads it again now, the way it does when ${atBoot ? "the computer starts" : "you sign in"}${entry.manner === "always" ? ", so it starts right away" : ""}. From then on it starts on its own ${atBoot ? "every time the computer starts" : "at every sign-in"}.`
+        : `${system} starts it now, and from then on ${atBoot ? "every time the computer starts" : "at every sign-in"}.`) + asks,
   };
 }

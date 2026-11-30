@@ -9,20 +9,23 @@ from stackops.scripts.python.helpers.helpers_webui.machine_autostart_constants i
     STARTUP_FOLDER_SOURCE,
     SYSTEMD_SOURCE,
 )
-from stackops.scripts.python.helpers.helpers_webui.machine_autostart_linux import read_linux_own_entries
+from stackops.scripts.python.helpers.helpers_webui.machine_autostart_linux import read_linux_own_entries, read_linux_system_units
 from stackops.scripts.python.helpers.helpers_webui.machine_autostart_macos import read_macos
 from stackops.scripts.python.helpers.helpers_webui.machine_autostart_model import StartupEntry, StartupPicture, StartupProblem
 from stackops.scripts.python.helpers.helpers_webui.machine_autostart_windows import read_windows_own_entries
 
 
-# Linux and Windows: the command's own list, with the entries that start for the person alone read again by the page itself, since those
-# are the ones it can switch and the command says too little about them. They are told apart by the name the command lists them under.
+# Linux and Windows: the command's own list, with the entries the page can switch read again by the page itself, since the command says
+# too little about them: what starts for the person alone, named by `own_sources`, and on Linux the services of the computer itself,
+# named by `switched_boot_sources`, which the administrator switches. They are told apart by the name the command lists them under.
 # The rest stays as the command gives it: what it does not say about an entry (its file, whether it runs now) is left empty, and it has no
-# switch. Of those, what starts at sign-in is taken to be the person's own unless its name says it is there for every account.
-def _listed_picture(system: str, own_entries: list[StartupEntry], own_sources: tuple[str, ...]) -> StartupPicture:
+# switch. Of those, what starts at sign-in is taken to be the person's own unless its name says it is there for every account. On Windows
+# what is there for every account takes an administrator, whom the page has no way to ask there; on Linux what is left is a line of a boot
+# table or the old boot script, which has no switch at all.
+def _listed_picture(system: str, own_entries: list[StartupEntry], own_sources: tuple[str, ...], switched_boot_sources: tuple[str, ...]) -> StartupPicture:
     entries: list[StartupEntry] = []
     for entry in collect_autostart_entries():
-        if entry.scope == "login" and entry.source in own_sources:
+        if (entry.scope == "login" and entry.source in own_sources) or (entry.scope == "boot" and entry.source in switched_boot_sources):
             continue
         every_account = entry.scope == "boot" or entry.source.startswith(EVERY_ACCOUNT_SOURCE_STARTS)
         entries.append(
@@ -47,7 +50,8 @@ def _listed_picture(system: str, own_entries: list[StartupEntry], own_sources: t
                 pid=None,
                 last_exit=None,
                 actions=[],
-                lock="system" if entry.stock else "administrator" if every_account else "no_switch",
+                lock="system" if entry.stock else "administrator" if every_account and system == "Windows" else "no_switch",
+                admin=False,
             )
         )
     return StartupPicture(platform=system, entries=[*entries, *own_entries], notes=[])
@@ -64,9 +68,12 @@ def read_startup() -> StartupPicture | StartupProblem:
             case "Linux" if shutil.which("systemctl") is None:
                 return StartupProblem(reason="unsupported", message="This system does not use systemd, which is where StackOps looks for what starts on its own.")
             case "Linux":
-                return _listed_picture(system=system, own_entries=read_linux_own_entries(), own_sources=(SYSTEMD_SOURCE, DESKTOP_FILE_SOURCE))
+                return _listed_picture(
+                    system=system, own_entries=[*read_linux_system_units(), *read_linux_own_entries()],
+                    own_sources=(SYSTEMD_SOURCE, DESKTOP_FILE_SOURCE), switched_boot_sources=(SYSTEMD_SOURCE,),
+                )
             case "Windows":
-                return _listed_picture(system=system, own_entries=read_windows_own_entries(), own_sources=(RUN_KEY_SOURCE, STARTUP_FOLDER_SOURCE))
+                return _listed_picture(system=system, own_entries=read_windows_own_entries(), own_sources=(RUN_KEY_SOURCE, STARTUP_FOLDER_SOURCE), switched_boot_sources=())
             case _:
                 return StartupProblem(reason="unsupported", message=f"""StackOps does not know where {system or "this system"} keeps what starts on its own.""")
     except RuntimeError as error:

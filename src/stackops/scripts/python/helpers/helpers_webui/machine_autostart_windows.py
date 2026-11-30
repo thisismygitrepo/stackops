@@ -65,6 +65,7 @@ def _entry(identifier: str, name: str, description: str, source: str, program: s
         last_exit=None,
         actions=["turn_off"] if enabled else ["turn_on"],
         lock="",
+        admin=False,
     )
 
 

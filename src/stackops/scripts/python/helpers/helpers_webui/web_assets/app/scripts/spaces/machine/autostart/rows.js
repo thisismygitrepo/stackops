@@ -1,18 +1,76 @@
 import { h, icon } from "/assets/scripts/dom.js";
 import { glyphTile, highlight } from "../../../widgets.js";
-import { KINDS, lockText, stateWords, whenText } from "./words.js";
+import { ADMIN_SWITCH, KINDS, lockText, lockTitle, stateWords, whenText } from "./words.js";
 
 const ROW_STEP = 40;
+const TIP_GAP = 8;
 
-// What can be done to an entry straight from its row: a switch for what starts for the person's own account, a way off the list for a
-// login item, and for everything else a padlock that says why not.
+// One card for every control in the list that has something to say, shown over the one the pointer or the keyboard is on. Over a padlock
+// it says why that entry cannot be changed from here, over a switch that is the administrator's that a password is asked for, each in a
+// few words and then in full. The browser's own tooltip said the same after a wait of a second or more, which read as nothing.
+const tip = h("div", { class: "autostart-tip", role: "tooltip", id: "autostart-tip", hidden: true });
+let tipAnchor = null;
+
+const pressedElsewhere = (event) => {
+  if (tipAnchor !== null && !(event.target instanceof Node && tipAnchor.contains(event.target))) hideTip();
+};
+
+// Also called when the list is drawn again, since the control the card stood over is gone then.
+function hideTip() {
+  if (tipAnchor === null) return;
+  tipAnchor.removeAttribute("aria-describedby");
+  tipAnchor = null;
+  tip.hidden = true;
+  window.removeEventListener("scroll", hideTip, true);
+  document.removeEventListener("pointerdown", pressedElsewhere, true);
+}
+
+// Over the control with their right edges in line, or under it when there is no room above, and always inside the window. It goes when
+// the page scrolls or something else is pressed, so it never stays behind over the wrong row.
+function showTip(anchor, { glyph, title, text }) {
+  if (tipAnchor === anchor) return;
+  hideTip();
+  if (!tip.isConnected) document.body.append(tip);
+  tip.replaceChildren(h("strong", {}, icon(glyph, 13), h("span", { text: title })), h("span", { text }));
+  tip.hidden = false;
+  tipAnchor = anchor;
+  anchor.setAttribute("aria-describedby", tip.id);
+  const box = anchor.getBoundingClientRect();
+  const width = tip.offsetWidth;
+  const height = tip.offsetHeight;
+  const above = box.top >= height + TIP_GAP + 12;
+  tip.style.left = `${Math.max(12, Math.min(box.right - width, window.innerWidth - width - 12))}px`;
+  tip.style.top = `${above ? box.top - height - TIP_GAP : Math.max(12, Math.min(box.bottom + TIP_GAP, window.innerHeight - height - 12))}px`;
+  window.addEventListener("scroll", hideTip, { capture: true, passive: true });
+  document.addEventListener("pointerdown", pressedElsewhere, true);
+}
+
+// What can be done to an entry straight from its row: a switch for what starts for the person's own account or, with a key beside it,
+// for what an administrator's password switches, a way off the list for a login item, and for everything else a padlock that says why
+// not when it is pointed at, reached with the keyboard or pressed.
 function control(entry, { platform, busy, handlers }) {
   if (busy) return h("span", { class: "autostart-busy" }, h("i", { class: "ring" }));
   if (entry.actions.includes("turn_off") || entry.actions.includes("turn_on")) {
-    return h("button", { class: "autostart-switch", type: "button", role: "switch", "aria-checked": String(entry.enabled), "aria-label": `${entry.title} starts on its own`, title: entry.enabled ? "Turn it off" : "Turn it back on", onclick: () => handlers.toggle(entry, platform) }, h("i", { class: "switch" }));
+    const flip = () => {
+      hideTip();
+      handlers.toggle(entry, platform);
+    };
+    if (!entry.admin) return h("button", { class: "autostart-switch", type: "button", role: "switch", "aria-checked": String(entry.enabled), "aria-label": `${entry.title} starts on its own`, title: entry.enabled ? "Turn it off" : "Turn it back on", onclick: flip }, h("i", { class: "switch" }));
+    const say = (event) => showTip(event.currentTarget, { glyph: "key", ...ADMIN_SWITCH });
+    return h(
+      "button",
+      { class: "autostart-switch admin", type: "button", role: "switch", "aria-checked": String(entry.enabled), "aria-label": `${entry.title} starts on its own. Changing it asks for an administrator password`, onpointerenter: say, onpointerleave: hideTip, onfocus: say, onblur: hideTip, onclick: flip },
+      icon("key", 12),
+      h("i", { class: "switch" }),
+    );
   }
   if (entry.actions.includes("remove")) return h("button", { class: "icon-btn danger", type: "button", title: "Stop opening it when you sign in", "aria-label": `Stop opening ${entry.title} when you sign in`, onclick: () => handlers.remove(entry) }, icon("close", 15));
-  return h("span", { class: "autostart-lock", title: lockText(entry, platform) }, icon("lock", 14));
+  const show = (event) => showTip(event.currentTarget, { glyph: "lock", title: lockTitle(entry, platform), text: lockText(entry, platform) });
+  return h(
+    "button",
+    { class: "autostart-lock", type: "button", "aria-label": `Why ${entry.title} cannot be changed from here`, onpointerenter: show, onpointerleave: hideTip, onfocus: show, onblur: hideTip, onclick: show, onkeydown: (event) => event.key === "Escape" && hideTip() },
+    icon("lock", 14),
+  );
 }
 
 function entryRow(entry, context) {
@@ -43,6 +101,7 @@ export function createList({ view, handlers }) {
   const element = h("div", { class: "autostart-list" });
 
   function render(groups, { platform, entering }) {
+    hideTip();
     const term = view.term.trim();
     element.replaceChildren(
       ...groups.map((group, index) => {

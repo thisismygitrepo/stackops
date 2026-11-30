@@ -7,6 +7,7 @@ APP_STYLESHEETS: Final[tuple[str, ...]] = (
     "/assets/app/styles/widgets.css",
     "/assets/app/styles/overlays.css",
     "/assets/app/styles/spaces.css",
+    "/assets/app/styles/path_picker.css",
     "/assets/app/styles/app_updates.css",
     "/assets/app/styles/agents_running.css",
     "/assets/app/styles/agents_prompts.css",
@@ -30,6 +31,7 @@ APP_STYLESHEETS: Final[tuple[str, ...]] = (
     "/assets/app/styles/settings.css",
     "/assets/app/styles/dotfiles.css",
     "/assets/app/styles/network.css",
+    "/assets/app/styles/network_share.css",
     "/assets/app/styles/security_tools.css",
     "/assets/app/styles/vault_tools.css",
 )

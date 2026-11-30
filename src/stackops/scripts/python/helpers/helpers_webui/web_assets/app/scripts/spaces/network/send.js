@@ -1,0 +1,168 @@
+import { h, shellQuote } from "/assets/scripts/dom.js";
+import { createPathPicker } from "../../path_picker/box.js";
+import { button, copyChip, field, segmented, textBox } from "../../widgets.js";
+import { typeWhenAsked } from "../dotfiles/kit.js";
+import { outcomeCard, runCard } from "../security/tools_run.js";
+import { card, cardHead, fill } from "./kit.js";
+import { createSwitch, pickOne } from "./share/access.js";
+import { SHARES, qrButton, reasonIn, receiptOf, startWatched } from "./share/kit.js";
+import { sharePart } from "./share/page.js";
+
+const SHARE = SHARES.send;
+const CODE_LENGTH_FLOOR = 6;
+// What the command asks when it encrypts with a password, as the console shows it.
+const PASSWORD_PROMPT = "Enter symmetric GPG encryption password:";
+const ENDINGS = ["completed", "failed", "timed_out"];
+const PROGRAMS = [["croc", "croc", "Fast, picks up again after a break, and can zip a folder. The other side needs croc or StackOps."], ["wormhole", "Magic Wormhole", "Runs through uv, with nothing to install here. The other side needs Magic Wormhole."]];
+
+// What the other machine runs to take it, most convenient first.
+function receiveCommands({ backend, code, relay }) {
+  if (backend === "wormhole") return [["With Magic Wormhole", `uvx --from magic-wormhole wormhole receive ${shellQuote(code)}`]];
+  return [
+    ["With StackOps", relay ? `devops network receive -- --relay ${relay} ${shellQuote(code)}` : `devops network receive ${shellQuote(code)}`],
+    ["With croc on Linux or macOS", `CROC_SECRET=${shellQuote(code)} croc${relay ? ` --relay ${relay}` : ""} --yes`],
+    ["With croc on Windows", `croc${relay ? ` --relay ${relay}` : ""} --yes ${code}`],
+  ];
+}
+
+function build({ overview, context, reload }) {
+  let tools = overview.tools;
+  let what = "path";
+  let program = "croc";
+  let busy = false;
+  const problem = h("span", { class: "share-problem" });
+  const go = button({ label: "Send", glyph: "up", tone: "primary", onclick: () => start() });
+  const outcome = h("div", { class: "share-outcome" });
+  const picker = createPathPicker({ label: "What to send", kind: "any", purpose: "send", onChange: () => paint() });
+  const text = h("textarea", { class: "text-input share-text", placeholder: "Type or paste the text to send", "aria-label": "Text to send", spellcheck: "false", oninput: () => paint() });
+  const textNote = h("p", { class: "field-hint", text: "The text is part of the task's command, so it shows in this app's Activity panel until that task is cleared." });
+  const whatPick = segmented([["path", "A file or a folder"], ["text", "Some text"]], (picked) => ((what = picked), paint()));
+  const programPick = pickOne(PROGRAMS, { value: program, blocked: overview.tools.uvx ? {} : { wormhole: "Magic Wormhole runs through uv, which was not found." }, onPick: (picked) => ((program = picked), paint()) });
+  const code = textBox("", { placeholder: "Made up for you", "aria-label": "Code", oninput: () => paint() });
+  const zip = createSwitch({ label: "Zip the folder first", hint: "It travels as one file and is unpacked by whoever receives it.", onChange: () => paint() });
+  const lock = createSwitch({ label: "Encrypt it with a password", hint: "It stays encrypted after it arrives, until the receiver opens it with the same password.", onChange: () => paint() });
+  const password = textBox("", { type: "password", placeholder: "The password to encrypt with", "aria-label": "Encryption password", autocomplete: "new-password", oninput: () => paint() });
+  const pathPane = h("div", { class: "network-stack" }, picker.element);
+  const textPane = h("div", { class: "network-stack" }, text, textNote);
+
+  function problems() {
+    const typed = code.value.trim();
+    return [
+      what === "path" && picker.read() === null && "Choose what to send.",
+      what === "text" && text.value === "" && "Type the text to send.",
+      typed !== "" && program === "croc" && typed.length < CODE_LENGTH_FLOOR && `A code for croc has at least ${CODE_LENGTH_FLOOR} characters.`,
+      lock.value() && what === "path" && password.value === "" && "Type the password to encrypt with.",
+    ].filter(Boolean);
+  }
+
+  function paint() {
+    const open = problems();
+    const found = picker.read();
+    whatPick.set(what);
+    pathPane.hidden = what !== "path";
+    textPane.hidden = what !== "text";
+    zip.element.hidden = !(what === "path" && program === "croc" && found?.kind === "folder");
+    lock.element.hidden = what !== "path";
+    password.hidden = lock.element.hidden || !lock.value();
+    problem.textContent = busy ? "" : (open[0] ?? "");
+    go.disabled = busy || open.length > 0;
+    go.lastElementChild.textContent = program === "croc" && !tools.croc ? "Install croc and send" : "Send";
+  }
+
+  function waitingCard(receipt, run, name, decrypt) {
+    const commands = receiveCommands(receipt);
+    const progress = runCard({ title: `Waiting for the other machine to take ${name}`, onShow: () => run.show(), onStop: () => run.stop() });
+    progress.say("It starts as soon as the code is used there. The console shows how far it is.");
+    return {
+      end: progress.end,
+      element: h(
+        "div",
+        { class: "network-stack" },
+        progress.element,
+        card(
+          {},
+          cardHead("On the other machine"),
+          h("div", { class: "share-code" }, h("span", { text: "The code" }), copyChip(receipt.code)),
+          commands.map(([label, command]) => h("div", { class: "share-code" }, h("span", { text: label }), copyChip(command), qrButton(command, "Show this command as a QR code"))),
+          decrypt && h("div", { class: "share-code" }, h("span", { text: "Then, to open it with the password" }), copyChip(decrypt)),
+        ),
+      ),
+    };
+  }
+
+  async function start() {
+    if (busy || problems().length > 0) return;
+    const found = what === "path" ? picker.read() : null;
+    const name = found ? found.name : "the text";
+    const locked = found !== null && lock.value();
+    const typed = code.value.trim();
+    busy = true;
+    paint();
+    let run = null;
+    const starting = runCard({ title: `Getting ${name} ready to send`, onShow: () => run?.show(), onStop: () => run?.stop() });
+    starting.say(program === "croc" && !tools.croc ? "Installing croc first" : locked ? "Encrypting it" : "Reaching the relay");
+    fill(outcome, starting.element);
+    run = await startWatched(context.activity, {
+      title: `Send ${name}`, emoji: SHARE.emoji, interactive: locked,
+      arguments: [...SHARE.path.split(" "), ...(found ? [found.path] : ["--text", text.value]), ...(!zip.element.hidden && zip.value() ? ["--zip"] : []), ...(typed ? ["--code", typed] : []), ...(program === "wormhole" ? ["--backend", "wormhole"] : []), ...(locked ? ["--encryption", "symmetric"] : []), "--json", ...(program === "croc" && !tools.croc ? ["--install-dep"] : [])],
+    });
+    // The password is typed into the command's own prompt, which reads with the echo off, so it is in no task's arguments.
+    const handed = locked ? await typeWhenAsked(run.task, PASSWORD_PROMPT, password.value) : "typed";
+    if (handed !== "typed" && handed !== "ended") run.stop();
+    const waiting = await receiptOf(run, (answer) => answer.status === "waiting" || ENDINGS.includes(answer.status));
+    starting.end();
+    let shown = null;
+    if (waiting?.status === "waiting") {
+      picker.remember();
+      shown = waitingCard(waiting, run, name, locked ? (/Receiver decrypts with: (.+)$/m.exec(run.text())?.[1] ?? "").trim() : "");
+      fill(outcome, shown.element);
+      outcome.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+    const [end, last] = await Promise.all([run.ended, receiptOf(run, (answer) => ENDINGS.includes(answer.status))]);
+    shown?.end();
+    busy = false;
+    const consoleButton = button({ label: "Show the console", glyph: "terminal", small: true, tone: "ghost", onclick: () => run.show() });
+    const dismiss = button({ label: "Dismiss", small: true, onclick: () => fill(outcome) });
+    if (end.ok && last?.status === "completed") fill(outcome, outcomeCard({ tone: "good", title: `${found ? found.name : "The text"} was sent`, body: "The other machine has it.", actions: [consoleButton, dismiss] }));
+    else {
+      const why = handed === "unsafe" ? "The password prompt could not hide what is typed, so the password was not handed over." : handed === "unseen" ? "The command never asked for the password." : end.stopped ? "" : last?.status === "timed_out" ? "Nobody took it in time." : reasonIn(end.text) || "The command gave no reason.";
+      fill(outcome, outcomeCard({ tone: "bad", title: end.stopped ? "Sending was stopped" : "It was not sent", body: why, actions: [consoleButton, dismiss] }));
+    }
+    paint();
+    reload();
+  }
+
+  const element = h(
+    "div",
+    { class: "network-stack" },
+    outcome,
+    h(
+      "div",
+      { class: "network-grid" },
+      card({}, cardHead("What to send"), whatPick.element, pathPane, textPane),
+      h("div", { class: "network-stack" }, card({}, cardHead("How it travels"), programPick.element, field("Code", code, "Both sides use the same code. Leave it empty to have one made up."), zip.element, lock.element, password), h("div", { class: "share-go" }, problem, go)),
+    ),
+  );
+  picker.acceptDropsOn(element);
+  paint();
+  return {
+    element,
+    update(next) {
+      tools = next.tools;
+      paint();
+    },
+    adopt(preset) {
+      if (typeof preset.path === "string" && preset.path !== "") picker.set(preset.path);
+      if (typeof preset.text === "string" && preset.text !== "") {
+        what = "text";
+        text.value = preset.text;
+      }
+      paint();
+    },
+  };
+}
+
+export const { open, createPart } = sharePart({
+  share: SHARE, lede: "Hand a file, a folder or some text straight to another machine. This page shows a code; the other machine uses it, and the transfer is encrypted between the two.",
+  kinds: ["send"], runningTitle: "Transfers waiting or under way", runningEmpty: "Nothing is being sent from this machine right now.", build,
+});

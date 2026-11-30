@@ -12,13 +12,14 @@ type StartManner = Literal["always", "timer", "demand"]
 type LiveState = Literal["running", "waiting", "idle", "unknown"]
 type EntryAction = Literal["turn_off", "turn_on", "remove"]
 type ProblemReason = Literal["unsupported", "failed", "unknown_entry", "refused"]
-# Why an entry has no switch: it is part of the system, it starts for every account so changing it takes an administrator, it belongs to the
-# computer's security or device management, the system does not say where it is, or it is of a kind with no off switch to use.
+# Why an entry has no switch: it is part of the system, it starts for every account in a way the page has no administrator's switch for, it
+# belongs to the computer's security or device management, the system does not say where it is, or it is of a kind with no off switch to use.
 type LockReason = Literal["", "system", "administrator", "managed", "unlocated", "no_switch"]
 
 
 # One thing that starts on its own. `name`, `description`, `category`, `scope`, `source` and `stock` are what `utils machine autostart` prints.
 # The rest is what the page adds: a readable `title`, whose it is, how it starts, what it runs, the file that defines it, and what it is doing now.
+# `admin` says its switch is the administrator's: it starts with the computer for every account, so the change is made through sudo.
 class StartupEntry(TypedDict):
     id: str
     kind: EntryKind
@@ -41,6 +42,7 @@ class StartupEntry(TypedDict):
     last_exit: int | None
     actions: list[EntryAction]
     lock: LockReason
+    admin: bool
 
 
 class StartupPicture(TypedDict):
@@ -77,3 +79,16 @@ class RemovedLoginItem(TypedDict):
 class StartupProblem:
     reason: ProblemReason
     message: str
+
+
+# A change that takes an administrator was not made for want of a password: sudo asks for one and none was sent, or the one that was sent
+# was `refused`.
+@dataclass(frozen=True)
+class PasswordWanted:
+    refused: bool
+
+
+# A change that was made, with something the person should know about what it did not cover.
+@dataclass(frozen=True)
+class StartupDone:
+    note: str

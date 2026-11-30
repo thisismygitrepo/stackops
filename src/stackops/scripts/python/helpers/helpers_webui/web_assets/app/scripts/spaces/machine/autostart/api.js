@@ -3,7 +3,9 @@ import { request } from "/assets/scripts/state.js";
 export const readStartup = () => request("GET", "/api/machine/autostart");
 export const readDetail = (id) => request("GET", `/api/machine/autostart/detail?${new URLSearchParams({ id })}`);
 // `action` is one of turn-off, turn-on, remove and put-back. The server checks it against a fresh read before it does anything.
-export const change = (action, id) => request("POST", `/api/machine/autostart/${action}`, { id });
+// `password` is sent only for an administrator's change, after the server said it wants one: the request then fails with a `password`
+// of "wanted" or "refused" in what it carries. A change that left something to say answers with a `note`.
+export const change = (action, id, password) => request("POST", `/api/machine/autostart/${action}`, password === undefined ? { id } : { id, password });
 // One of the scripts the Scripts page lists from the folder `base`, named by its file. The server looks it up afresh before it adds it.
 // `when` is "login" or "boot", and `systems` are the other systems the startup list is to name it for.
 export const addScript = (base, path, when, systems) => request("POST", "/api/machine/autostart/scripts", { base, path, when, systems });

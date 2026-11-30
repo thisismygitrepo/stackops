@@ -16,9 +16,13 @@ from stackops.scripts.python.helpers.helpers_webui.machine_autostart_constants i
     DESKTOP_FILES_FOLDER,
     DESKTOP_GROUP,
     EVERY_ACCOUNT_UNITS_FOLDER,
+    MANAGED_UNIT_STARTS,
     OWN_UNITS_FOLDER,
+    SYSTEM_UNIT_ID_START,
+    SYSTEMCTL_SYSTEM,
     SYSTEMCTL_USER,
     SYSTEMD_SOURCE,
+    TURNED_OFF_SYSTEM_UNITS_FILE,
     TURNED_OFF_UNITS_FILE,
     UNIT_FACTS,
 )
@@ -31,13 +35,20 @@ def read_turned_off_units() -> list[str]:
     return cast(list[str], json.loads(TURNED_OFF_UNITS_FILE.read_text(encoding="utf-8"))) if TURNED_OFF_UNITS_FILE.is_file() else []
 
 
-# What systemd says about each unit, by the unit's name. One run for all of them.
-def _unit_facts(units: list[str]) -> dict[str, dict[str, str]]:
+def read_turned_off_system_units() -> list[str]:
+    return cast(list[str], json.loads(TURNED_OFF_SYSTEM_UNITS_FILE.read_text(encoding="utf-8"))) if TURNED_OFF_SYSTEM_UNITS_FILE.is_file() else []
+
+
+# What systemd says about each unit, by the unit's name. One run for all of them. `own` asks the person's service manager, otherwise the
+# computer's.
+def _unit_facts(units: list[str], own: bool) -> dict[str, dict[str, str]]:
     if not units:
         return {}
-    process = subprocess.run([*SYSTEMCTL_USER, "show", *units, f"""--property={UNIT_FACTS}""", "--no-pager"], capture_output=True, text=True, check=False)
+    process = subprocess.run(
+        [*(SYSTEMCTL_USER if own else SYSTEMCTL_SYSTEM), "show", *units, f"""--property={UNIT_FACTS}""", "--no-pager"], capture_output=True, text=True, check=False,
+    )
     if process.returncode != 0:
-        raise RuntimeError(f"""Cannot read the services of your account: {process.stderr.strip()}""")
+        raise RuntimeError(f"""Cannot read the services of {"your account" if own else "this computer"}: {process.stderr.strip()}""")
     facts: dict[str, dict[str, str]] = {}
     for block in process.stdout.split("\n\n"):
         found: dict[str, str] = {}
@@ -61,7 +72,7 @@ def _unit_entries() -> list[StartupEntry]:
     scope: AutostartScope = "boot" if LINGERING_ACCOUNTS_FOLDER.joinpath(getpass.getuser()).exists() else "login"
     turned_on = _list_enabled_services(user=True)
     remembered = [unit for unit in read_turned_off_units() if unit not in turned_on]
-    facts = _unit_facts([unit for unit in [*turned_on, *remembered] if "@." not in unit])
+    facts = _unit_facts([unit for unit in [*turned_on, *remembered] if "@." not in unit], own=True)
     entries: list[StartupEntry] = []
     for unit in [*turned_on, *[unit for unit in remembered if facts.get(unit, {}).get("UnitFileState") == "disabled"]]:
         said = facts.get(unit, {})
@@ -101,6 +112,51 @@ def _unit_entries() -> list[StartupEntry]:
                 last_exit=int(said.get("ExecMainStatus", "0")) if said.get("ActiveState") == "failed" else None,
                 actions=[] if lock != "" else ["turn_off"] if enabled else ["turn_on"],
                 lock=lock,
+                admin=False,
+            )
+        )
+    return entries
+
+
+# The services of the computer itself, which start with it for every account: the ones that are turned on, as the command lists them, and
+# the ones the page turned off. Their switch is the administrator's, used through sudo. What is part of the system, what guards or manages
+# the computer and a template, which names no unit to switch, have none.
+def read_linux_system_units() -> list[StartupEntry]:
+    turned_on = _list_enabled_services(user=False)
+    remembered = [unit for unit in read_turned_off_system_units() if unit not in turned_on]
+    facts = _unit_facts([unit for unit in [*turned_on, *remembered] if "@." not in unit], own=False)
+    entries: list[StartupEntry] = []
+    for unit in [*turned_on, *[unit for unit in remembered if facts.get(unit, {}).get("UnitFileState") == "disabled"]]:
+        said = facts.get(unit, {})
+        enabled = unit in turned_on
+        stock = is_stock(unit)
+        lock: LockReason = "system" if stock else "managed" if unit.lower().startswith(MANAGED_UNIT_STARTS) else "no_switch" if "@." in unit else ""
+        pid = int(said.get("MainPID", "0"))
+        program = PROGRAM_OF_UNIT.search(said.get("ExecStart", ""))
+        entries.append(
+            StartupEntry(
+                id=f"""{SYSTEM_UNIT_ID_START}{unit}""",
+                kind="systemd",
+                name=unit,
+                title=unit.removesuffix(".service"),
+                description=said.get("Description", ""),
+                category=categorize(unit, fallback="system-os"),
+                scope="boot",
+                source=SYSTEMD_SOURCE,
+                stock=stock,
+                whose="system" if stock else "apps",
+                owner="",
+                enabled=enabled,
+                manner="always",
+                triggers=[],
+                program=program[1] if program is not None else "",
+                file=said.get("FragmentPath", ""),
+                live="unknown" if not said else "running" if said.get("ActiveState") == "active" and pid > 0 else "waiting" if enabled else "idle",
+                pid=pid or None,
+                last_exit=int(said.get("ExecMainStatus", "0")) if said.get("ActiveState") == "failed" else None,
+                actions=[] if lock != "" else ["turn_off"] if enabled else ["turn_on"],
+                lock=lock,
+                admin=lock == "",
             )
         )
     return entries
@@ -159,6 +215,7 @@ def _desktop_file_entries() -> list[StartupEntry]:
                 last_exit=None,
                 actions=[] if stock else ["turn_off"] if enabled else ["turn_on"],
                 lock="system" if stock else "",
+                admin=False,
             )
         )
     return entries

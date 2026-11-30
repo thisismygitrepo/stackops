@@ -4,6 +4,7 @@ import { replay } from "../../../motion.js";
 import { confirmAction } from "../../../overlays.js";
 import { iconButton } from "../../../widgets.js";
 import { change } from "./api.js";
+import { askPassword } from "./password.js";
 import { switchWords } from "./words.js";
 
 // What the last change did, in a line above the list, with a way to take it back where there is one.
@@ -26,17 +27,35 @@ export function createOutcome() {
 }
 
 // Turning an entry off or back on, and removing it. Each asks first and says what the system will do; the server then checks the entry
-// against a fresh read before it touches anything. Taking back what was just done needs no second question.
+// against a fresh read before it touches anything. Taking back what was just done needs no second question. A change that is the
+// administrator's is first tried without a password, which is enough where sudo wants none. Where it wants one the server says so, the
+// password is asked for and the change is sent again with it, and again for as long as the password is not accepted and the person goes on.
 export function createActions({ view, repaint, reload, outcome }) {
   async function carry(entry, action, done) {
     if (view.busy.has(entry.id)) return;
     view.busy.add(entry.id);
     repaint();
-    try {
-      await change(action, entry.id);
-      outcome.show(done);
-    } catch (error) {
-      toast(error.message);
+    let password;
+    for (;;) {
+      try {
+        const answer = await change(action, entry.id, password);
+        outcome.show(answer?.note ? { ...done, said: `${done.said} ${answer.note}` } : done);
+        break;
+      } catch (error) {
+        const wanted = error.payload?.password;
+        if (!wanted) {
+          toast(error.message);
+          break;
+        }
+        // A page opened from another device over plain HTTP would send the password in the clear, so it is not asked for there. The
+        // server refuses one from such a page as well.
+        if (!window.isSecureContext) {
+          toast("This change takes an administrator password, and this connection is not encrypted. Open StackOps on the computer itself, or reach it through the machine switcher.");
+          break;
+        }
+        password = await askPassword({ title: action === "turn-on" ? `Turning ${entry.title} back on` : `Turning ${entry.title} off`, refused: wanted === "refused" });
+        if (password === null) break;
+      }
     }
     view.busy.delete(entry.id);
     await reload();

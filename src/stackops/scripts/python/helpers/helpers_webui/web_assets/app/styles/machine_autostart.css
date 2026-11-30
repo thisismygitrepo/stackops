@@ -100,11 +100,20 @@
 .autostart-state[data-tone="good"] i { background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 20%, transparent); }
 .autostart-state[data-tone="warn"] { color: var(--warn); }
 .autostart-state[data-tone="warn"] i { background: var(--warn); }
-.autostart-switch { display: grid; flex: none; place-items: center; width: 46px; height: 32px; border-radius: 10px; }
-.autostart-lock, .autostart-busy { display: grid; flex: none; place-items: center; width: 46px; height: 32px; color: var(--ink-faint); }
-.autostart-lock { cursor: help; opacity: 0.6; }
+/* Every control leaves room on its left for the key of a switch that is the administrator's, so what a row is doing lines up down the list. */
+.autostart-switch { display: grid; flex: none; place-items: center; width: 46px; height: 32px; margin-left: 20px; border-radius: 10px; }
+.autostart-lock, .autostart-busy { display: grid; flex: none; place-items: center; width: 46px; height: 32px; margin-left: 20px; color: var(--ink-faint); }
+.autostart-lock { cursor: help; border-radius: 10px; opacity: 0.6; transition: opacity 0.2s, color 0.2s, background 0.2s; }
+.autostart-lock:hover, .autostart-lock:focus-visible, .autostart-lock[aria-describedby] { color: var(--ink); background: var(--well); opacity: 1; }
+.autostart-tip { position: fixed; z-index: 60; display: grid; gap: 5px; width: max-content; max-width: min(340px, calc(100vw - 24px)); padding: 11px 14px; font-size: 13px; line-height: 1.45; color: var(--ink-soft); pointer-events: none; background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: var(--shadow-pop); animation: fade-in 0.14s; }
+.autostart-tip strong { display: flex; gap: 7px; align-items: center; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.autostart-tip strong svg { flex: none; color: var(--ink-faint); }
+.autostart-switch.admin { width: 66px; margin-left: 0; grid-template-columns: 20px 46px; }
+.autostart-switch.admin > svg { color: var(--ink-faint); opacity: 0.75; transition: color 0.2s, opacity 0.2s; }
+.autostart-switch.admin:hover > svg, .autostart-switch.admin[aria-describedby] > svg { color: var(--violet); opacity: 1; }
+.autostart-password-refused { font-weight: 600; color: var(--warn) !important; }
 .autostart-busy { color: var(--violet); }
-.autostart-row > .icon-btn { margin: 0 7px; }
+.autostart-row > .icon-btn { margin: 0 7px 0 27px; }
 .autostart-more { justify-self: center; padding: 7px 14px; font-size: 13px; font-weight: 600; color: var(--violet); border-radius: 999px; transition: background 0.2s; }
 .autostart-more:hover { background: var(--violet-wash); }
 
@@ -136,6 +145,8 @@
   .autostart-card { flex: 0 0 84%; scroll-snap-align: start; }
   .autostart-state span, .autostart-row-title em, .autostart-row-line code { display: none; }
   .autostart-row { gap: 6px; padding-right: 4px; }
+  .autostart-switch:not(.admin), .autostart-lock, .autostart-busy { margin-left: 0; }
+  .autostart-row > .icon-btn { margin-left: 7px; }
   .autostart-tools .search-input { max-width: none; }
   .autostart-pick > span { display: none; }
 }

@@ -6,13 +6,22 @@ import { staleKeeper } from "../data.js";
 import { partLoaders } from "../features.js";
 import { createLivePanel } from "../live_panel.js";
 import { rise } from "../motion.js";
-import { createParts, linkCard, toolButton, toolGrid, viewHead } from "../space_kit.js";
+import { createParts, linkCard, toolButton, viewHead } from "../space_kit.js";
 import { copyChip, glyphTile, notice, pill, sectionHead } from "../widgets.js";
 import { plural } from "../words.js";
 import { openChecks, passedPills, summaryText } from "./network/ssh/checks.js";
+import { SHARES, hashOf, readShares } from "./network/share/kit.js";
 import { ACCESS_CARDS, API, GLANCE_WORDS, HASHES } from "./network/words.js";
 
-const SHARE_TOOLS = ["devops network share-server", "devops network share-terminal", "devops network send", "devops network receive", "devops network share-temp-file", "devops network vscode-share"];
+// How each Share card stands, in a few words: what is running, or the program it still needs. `tool` is that program, `kinds` what counts as running.
+const SHARE_STANDS = {
+  folder: { kinds: ["folder"], noun: "shared right now" },
+  terminal: { kinds: ["terminal"], tool: "ttyd", noun: "shared right now" },
+  send: { kinds: ["send"], tool: "croc", noun: "under way" },
+  receive: { kinds: ["receive"], tool: "croc", noun: "under way" },
+  link: { kinds: [] },
+  workspace: { kinds: ["workspace", "tunnel"], tool: "code", noun: "shared right now" },
+};
 
 // Views that swap in place: the overview at #/network, and the ones features.js lists for this page (SSH access, port forwards, Wi-Fi,
 // WARP and Cloudflare tunnels), each at an address of its own under it.
@@ -83,6 +92,28 @@ export function createNetworkSpace(context) {
     }
   });
 
+  // The Share cards read what is being shared once per visit, as the cards under them read how their subject stands.
+  const shareStands = new Map();
+  const shareCards = h(
+    "div",
+    { class: "tool-grid" },
+    Object.entries(SHARES).map(([id, share]) => {
+      const element = linkCard({ href: hashOf(share), emoji: share.emoji, name: share.path, title: share.title, blurb: share.blurb });
+      shareStands.set(id, element.querySelector(".tool-card-text").appendChild(h("em", { class: "network-glance" })));
+      return element;
+    }),
+  );
+  const shares = staleKeeper(shareCards, async () => {
+    const answer = await readShares().catch(() => null);
+    if (answer === null) return shares.spoil();
+    for (const [id, stand] of shareStands) {
+      const { kinds, tool, noun } = SHARE_STANDS[id];
+      const count = answer.running.filter((share) => kinds.includes(share.kind)).length;
+      stand.textContent = count > 0 ? `${count} ${noun}` : tool && !answer.tools[tool] ? `${tool} is not installed` : "";
+      stand.className = `network-glance ${count > 0 ? "accent" : ""}`;
+    }
+  });
+
   const overview = h(
     "div",
     {},
@@ -91,7 +122,7 @@ export function createNetworkSpace(context) {
       actions: [agentButton(activity, PLACES.network), toolButton(tools, "devops network share-server", { label: "Share a folder", glyph: "share", tone: "primary" })],
     }),
     panel.element,
-    h("section", { class: "block" }, sectionHead("Share"), toolGrid(tools, SHARE_TOOLS)),
+    h("section", { class: "block" }, sectionHead("Share"), shareCards),
     access.element,
     h("section", { class: "block" }, sectionHead("Set up and connect"), cards),
   );
@@ -99,6 +130,7 @@ export function createNetworkSpace(context) {
     panel.ensure();
     access.ensure();
     glance.ensure();
+    shares.ensure();
   };
   const element = h("section", { class: "view", hidden: true }, overview);
   return { element, show: createParts({ element, built: { "": { element: overview, show } }, loaders: partLoaders("network"), context }) };
