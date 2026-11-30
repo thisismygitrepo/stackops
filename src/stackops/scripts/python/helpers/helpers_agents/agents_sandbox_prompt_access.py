@@ -137,6 +137,11 @@ def resolve_prompt_sandbox_access(
                 "PRIME_AGENT_CODING_AGENT_DIR", "PRIME_AGENT_SESSION_DIR", "PRIME_AGENT_KERNEL_VENV", "PRIME_AGENT_KERNEL_PYTHON",
                 "PRIME_API_KEY", *provider_environment,
             )
+        case "jcode":
+            directories = (_configured_directory(name="JCODE_HOME", directory=home / ".jcode"),)
+            # A private runtime directory keeps a sandboxed jcode from attaching to the background server running outside the sandbox.
+            environment_overrides = {"JCODE_RUNTIME_DIR": str(directories[0] / "sandbox-runtime"), "JCODE_NO_TELEMETRY": "1"}
+            environment = ("JCODE_HOME", "JCODE_RUNTIME_DIR", "JCODE_NO_TELEMETRY", *provider_environment)
         case _:
             raise ValueError(f"""Sandboxing is not supported for agent: {agent}.""")
     return SandboxAccess(

@@ -112,7 +112,7 @@ Here are the available groups as currently defined by the installer:
     </tr>
     <tr>
       <td><code>agents</code></td>
-      <td>aider | agent-git | aoe | aichat | copilot | cortex | antigravity | minimax-code | deepseek-harness | crush | opencode | deer-flow | forge | headroom | hermes | mods | oz | q | qodercli | qwen-code | cursor-cli | droid | maki | muse | prime-agent | dmux | pi | omp | orca | kilocode | cline | auggie | agent-deck | beads | beads_viewer | gastown</td>
+      <td>aider | agent-git | aoe | aichat | copilot | cortex | antigravity | minimax-code | deepseek-harness | crush | opencode | deer-flow | forge | headroom | hermes | mods | oz | q | qodercli | qwen-code | cursor-cli | droid | maki | muse | prime-agent | jcode | dmux | pi | omp | orca | kilocode | cline | auggie | agent-deck | beads | beads_viewer | gastown</td>
     </tr>
     <tr>
       <td><code>terminal</code></td>

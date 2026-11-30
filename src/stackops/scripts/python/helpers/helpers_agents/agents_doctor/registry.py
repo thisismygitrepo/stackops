@@ -13,6 +13,7 @@ from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.cursor_
 from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.deepseek import DEFINITION as DEEPSEEK
 from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.droid import DEFINITION as DROID
 from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.forge import DEFINITION as FORGE
+from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.jcode import DEFINITION as JCODE
 from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.kilocode import DEFINITION as KILOCODE
 from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.maki import DEFINITION as MAKI
 from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.muse import DEFINITION as MUSE
@@ -49,6 +50,7 @@ DOCTOR_AGENT_DEFINITIONS: Final[tuple[DoctorAgentDefinition, ...]] = (
     MUSE,
     MAKI,
     PRIME_AGENT,
+    JCODE,
 )
 DOCTOR_DEFINITION_BY_AGENT: Final[dict[DoctorAgent, DoctorAgentDefinition]] = {
     definition.agent: definition for definition in DOCTOR_AGENT_DEFINITIONS

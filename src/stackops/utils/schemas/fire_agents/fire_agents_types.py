@@ -23,6 +23,7 @@ AGENTS: TypeAlias = Literal[
     "muse",
     "maki",
     "prime-agent",
+    "jcode",
 ]
 CONFIG_AGENTS: TypeAlias = AGENTS | Literal["omp"]
 CONFIG_AGENT_VALUES: Final[tuple[CONFIG_AGENTS, ...]] = (

@@ -11,6 +11,8 @@ import tomlkit
 from stackops.utils.schemas.fire_agents.fire_agents_types import AGENTS
 from stackops.scripts.python.helpers.helpers_agents.cortex_paths import resolve_cortex_home
 from stackops.scripts.python.helpers.helpers_agents.deepseek_mcp import write_deepseek_mcp_config
+from stackops.scripts.python.helpers.helpers_agents.jcode_mcp import write_jcode_mcp_config
+from stackops.scripts.python.helpers.helpers_agents.jcode_paths import resolve_jcode_home
 from stackops.scripts.python.helpers.helpers_agents.maki_mcp import write_maki_mcp_config
 from stackops.scripts.python.helpers.helpers_agents.maki_paths import resolve_maki_config_directory
 from stackops.scripts.python.helpers.helpers_agents.prime_agent_mcp import write_prime_agent_mcp_config
@@ -152,6 +154,8 @@ def install_resolved_mcp_servers(
             write_maki_mcp_config(path=path, resolved_servers=resolved_servers)
         case "prime-agent":
             write_prime_agent_mcp_config(path=path, resolved_servers=resolved_servers)
+        case "jcode":
+            write_jcode_mcp_config(path=path, resolved_servers=resolved_servers)
     return path
 
 
@@ -208,6 +212,8 @@ def resolve_install_path(
                 return repo_root / ".maki" / "mcp.toml"
             case "prime-agent":
                 raise ValueError("prime-agent ignores mcpServers in project settings; install with --scope user")
+            case "jcode":
+                return repo_root / ".jcode" / "mcp.json"
 
     match agent:
         case "agy":
@@ -258,6 +264,8 @@ def resolve_install_path(
             return resolve_maki_config_directory(home_dir=home_dir) / "mcp.toml"
         case "prime-agent":
             return resolve_prime_agent_directory(home_dir=home_dir) / "settings.json"
+        case "jcode":
+            return resolve_jcode_home(home_dir=home_dir) / "mcp.json"
 
 
 def _resolve_copilot_cli_user_config_path(*, home_dir: Path) -> Path:

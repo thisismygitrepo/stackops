@@ -198,6 +198,11 @@ def build_agent_command(
 
             command = build_prime_agent_command(model=model, provider=provider, reasoning_effort=normalized_reasoning_effort)
             return render_prime_agent_prompt_command(command=command, prompt_file=prompt_file, is_windows=resolved_is_windows)
+        case "jcode":
+            from stackops.scripts.python.helpers.helpers_agents.jcode_launch import build_jcode_command, render_jcode_prompt_command
+
+            command = build_jcode_command(model=model, provider=provider, headless=True)
+            return render_jcode_prompt_command(command=command, prompt_file=prompt_file, is_windows=resolved_is_windows)
         case "pi":
             provider_arg = ""
             if provider is not None:

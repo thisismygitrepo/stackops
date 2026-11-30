@@ -56,6 +56,7 @@ _AGENT_REASONING_SUPPORT: Final[dict[AGENTS, AgentReasoningSupport]] = {
         efforts=("none", "low", "medium", "high", "xhigh"),
         note="StackOps none maps to prime-agent --thinking off; the model clamps unsupported levels",
     ),
+    "jcode": AgentReasoningSupport(efforts=(), note="jcode has no CLI reasoning flag; set reasoning effort in its config.toml"),
 }
 
 

@@ -129,6 +129,10 @@ def build_sandboxed_prompt_script(
             from stackops.scripts.python.helpers.helpers_agents.prime_agent_launch import build_prime_agent_command
 
             command = [*build_prime_agent_command(model=None, provider=None, reasoning_effort=reasoning), "--print", "--", prompt_text]
+        case "jcode":
+            from stackops.scripts.python.helpers.helpers_agents.jcode_launch import build_jcode_command
+
+            command = [*build_jcode_command(model=None, provider=None, headless=True), prompt_text]
         case "cursor-agent":
             command = [agent, "-p", prompt_text, "--output-format", "text"]
 

@@ -113,6 +113,10 @@ def build_followup_command(*, session: FollowupSession, action: FOLLOWUP_ACTION,
                 command.append("--fork")
         case "omp":
             command = ["omp", "--fork" if action == "fork" else "--resume", session.session_id]
+        case "jcode":
+            if initial_prompt is not None:
+                raise ValueError("jcode's terminal interface does not accept an initial CLI prompt; enter it in the resumed session.")
+            command = ["jcode", "--resume", session.session_id]
 
     if initial_prompt is not None:
         if session.agent == "copilot":

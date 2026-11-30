@@ -120,7 +120,7 @@ def get_api_keys(provider: PROVIDER, *, silent_if_missing: bool = False) -> list
 
 
 def validate_agent_host(*, agent: AGENTS, host: HOST) -> None:
-    if host == "docker" and agent not in ("codex", "copilot", "cortex", "crush", "deepseek", "maki", "pi", "prime-agent"):
+    if host == "docker" and agent not in ("codex", "copilot", "cortex", "crush", "deepseek", "jcode", "maki", "pi", "prime-agent"):
         raise ValueError(f"""Launches for '{agent}' do not support the docker host. Use the local host.""")
 
 
@@ -279,6 +279,12 @@ def prep_agent_launch(
                 api_spec = API_SPEC(api_key=None, api_name="", api_label="", api_account="")
                 ai_spec = AI_SPEC(provider=provider, model=model, agent=agent, machine=machine, api_spec=api_spec, reasoning_effort=reasoning_effort)
                 cmd = fire_prime_agent(ai_spec=ai_spec, prompt_path=prompt_path, repo_root=repo_root)
+            case "jcode":
+                from stackops.scripts.python.helpers.helpers_agents.agentic_frameworks.fire_jcode import fire_jcode
+
+                api_spec = API_SPEC(api_key=None, api_name="", api_label="", api_account="")
+                ai_spec = AI_SPEC(provider=provider, model=model, agent=agent, machine=machine, api_spec=api_spec, reasoning_effort=reasoning_effort)
+                cmd = fire_jcode(ai_spec=ai_spec, prompt_path=prompt_path, repo_root=repo_root)
             case _:
                 api_spec = API_SPEC(api_key=None, api_name="", api_label="", api_account="")
                 ai_spec = AI_SPEC(provider=provider, model=model, agent=agent, machine=machine, api_spec=api_spec, reasoning_effort=reasoning_effort)

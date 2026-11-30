@@ -143,4 +143,5 @@ BROWSER_SKILLS_CLI_AGENT_BY_STACKOPS_AGENT: Final[dict[AGENTS, str]] = {
     "muse": "universal",
     "maki": "codex",
     "prime-agent": "codex",
+    "jcode": "codex",
 }

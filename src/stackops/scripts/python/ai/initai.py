@@ -15,7 +15,11 @@ from stackops.utils.accessories import get_repo_root
 from stackops.utils.schemas.fire_agents.fire_agents_types import CONFIG_AGENT_VALUES, CONFIG_AGENTS
 
 def _collect_gitignore_entries(*, changes: tuple[ArtifactChange, ...]) -> tuple[str, ...]:
-    return tuple(change.path.as_posix() for change in changes if change.action != "removed" and change.path != Path(".gitignore"))
+    return tuple(
+        change.path.as_posix()
+        for change in changes
+        if change.action != "removed" and change.path != Path(".gitignore") and not change.path.is_absolute()
+    )
 
 
 def add_ai_configs(

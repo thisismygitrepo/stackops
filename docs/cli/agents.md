@@ -141,7 +141,7 @@ agents second-brain prune --apply
 For `run-prompt`, omitting `--agent` uses `default_agent` from the StackOps config, else `codex`. `--source workspace` selects `<workspace-root>/.stackops/agents/prompts.yaml`. The workspace root is the enclosing Git repository root, or the current directory when it contains at least two immediate child Git repositories. It also reads `.stackops/agents/prompts.yaml` from each immediate child directory of the root that has one, labelled `workspace:<child>`; templates are only created at the root. Selecting `workspace` requires one of these roots, while `all` includes the workspace file when a root is available, followed by user and library files. Use `--custom-path` to select an explicit file in any directory.
 Shell metacharacters such as `|`, `>`, `$`, and `*` are still interpreted by your shell before StackOps receives the prompt.
 
-Interactive mode sends the same prompt, context, and skill reference as the first message, then leaves the agent's chat open. It supports `agy`, `cursor-agent`, `claude`, `qwen`, `copilot`, `codex`, `cortex`, `opencode`, `auggie`, `droid`, `pi`, `muse`, `maki`, and `prime-agent`. Other agents report an error before preparing context. Reasoning, Second Brain, and sandbox options still apply; `docker`, `podman`, and `openshell` sandboxes allocate a terminal. Without `--interactive`, the existing prompt-running behavior is unchanged.
+Interactive mode sends the same prompt, context, and skill reference as the first message, then leaves the agent's chat open. It supports `agy`, `cursor-agent`, `claude`, `qwen`, `copilot`, `codex`, `cortex`, `opencode`, `auggie`, `droid`, `pi`, `muse`, `maki`, and `prime-agent`. Other agents, including `jcode`, report an error before preparing context. Reasoning, Second Brain, and sandbox options still apply; `docker`, `podman`, and `openshell` sandboxes allocate a terminal. Without `--interactive`, the existing prompt-running behavior is unchanged.
 
 Context selection works the same in either mode. Pass `--context ""` to run without context or a YAML picker. Use `agents i` to open an empty chat without preparing a prompt.
 
@@ -163,7 +163,7 @@ agents run-prompt --show-format
 
 `run-interactive` launches an agent directly with sensible defaults. Optional positional text is passed to the agent as its initial prompt; use `--` before text that looks like an option. Current options:
 
-- `--agent`/`-a` accepts `codex`/`x`, `copilot`/`c`, `cortex`, `pi`/`p`, `opencode`/`oc`, `omp`/`o`, `maki`, `prime-agent`/`pa`, or `deepseek`/`dsh`; omitted, it uses `default_agent` from the StackOps config, else `codex`, and fails when that default is not one of these
+- `--agent`/`-a` accepts `codex`/`x`, `copilot`/`c`, `cortex`, `pi`/`p`, `opencode`/`oc`, `omp`/`o`, `maki`, `prime-agent`/`pa`, `jcode`/`j`, or `deepseek`/`dsh`; omitted, it uses `default_agent` from the StackOps config, else `codex`, and fails when that default is not one of these
 - `--caveman`/`-c` starts the session with megacave Wenyan compression, ahead of any prompt text
 - `--headroom`/`-H` launches `codex` or `copilot` through headroom
 - `--followup`/`-f` chooses a session recorded in Second Brain `update.csv` files and resumes it; add `--fork`/`-F` to fork it into a new session instead
@@ -180,7 +180,9 @@ agents run-interactive --agent codex "review the failing tests"
 agents run-interactive --agent copilot --caveman -- "--help output is wrong"
 ```
 
-`deepseek` opens a web interface and cannot take an initial prompt, so passing prompt text or `--caveman` with it is rejected.
+`deepseek` opens a web interface and `jcode` has no option for a first message, so passing prompt text or `--caveman` with either is rejected.
+
+Every `jcode` launch from StackOps, in any command, sets `JCODE_NO_TELEMETRY=1`, which turns off its usage telemetry for that run.
 
 `ask` is the lighter-weight direct path. Current behavior to keep in mind:
 
@@ -207,7 +209,7 @@ agents ask --quiet "summarize the current directory"
 
 ## Repository and MCP helpers
 
-`init` requires an agent argument and copies the latest Agent-Ops skill bundled with StackOps into `.agents/skills/agent-ops` by default. Pass `--no-agent-ops-skill`/`-a` to skip that copy. It also adds private config files and instructions unless `--no-add-config`/`-c` or `--no-add-instructions`/`-i` is passed; `--include-scripts`/`-s`, `--add-vscode-tasks`/`-l`, and `--add-gitignore`/`-g` add the shared `.ai` scaffold, the VS Code lint/type-check task, and `.gitignore` entries. `--root`/`-R` selects the repository and defaults to the current directory. Pass `all` to configure every supported agent, or pass a comma-separated list. A newly created `.pi/settings.json` or `.omp/config.yml` enables the agent's native retry for transient API failures with `maxRetries: 10` and a base delay of 2 s (Pi) or 0.5 s (OMP); an existing file keeps its own retry settings.
+`init` requires an agent argument and copies the latest Agent-Ops skill bundled with StackOps into `.agents/skills/agent-ops` by default. Pass `--no-agent-ops-skill`/`-a` to skip that copy. It also adds private config files and instructions unless `--no-add-config`/`-c` or `--no-add-instructions`/`-i` is passed; `--include-scripts`/`-s`, `--add-vscode-tasks`/`-l`, and `--add-gitignore`/`-g` add the shared `.ai` scaffold, the VS Code lint/type-check task, and `.gitignore` entries. `--root`/`-R` selects the repository and defaults to the current directory. Pass `all` to configure every supported agent, or pass a comma-separated list. A newly created `.pi/settings.json` or `.omp/config.yml` enables the agent's native retry for transient API failures with `maxRetries: 10` and a base delay of 2 s (Pi) or 0.5 s (OMP); an existing file keeps its own retry settings. For `jcode` the private config is `~/.jcode/no_telemetry` (inside `JCODE_HOME` when that is set), its permanent telemetry opt-out. It is the one file `init` writes outside the repository, because jcode has no repository setting for telemetry.
 
 ```bash
 agents init all --root .

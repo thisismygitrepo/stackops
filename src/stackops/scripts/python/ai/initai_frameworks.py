@@ -12,6 +12,7 @@ from stackops.scripts.python.ai.solutions.cursor import cursors
 from stackops.scripts.python.ai.solutions.deepseek import deepseek
 from stackops.scripts.python.ai.solutions.droid import droid
 from stackops.scripts.python.ai.solutions.forge import forge
+from stackops.scripts.python.ai.solutions.jcode import jcode
 from stackops.scripts.python.ai.solutions.kilocode import kilocode
 from stackops.scripts.python.ai.solutions.maki import maki
 from stackops.scripts.python.ai.solutions.muse import muse
@@ -112,6 +113,10 @@ def build_framework_config(
             )
         case "prime-agent":
             return prime_agent.build_configuration(
+                repo_root=repo_root, add_private_config=add_private_config, add_instructions=add_instructions
+            )
+        case "jcode":
+            return jcode.build_configuration(
                 repo_root=repo_root, add_private_config=add_private_config, add_instructions=add_instructions
             )
         case "omp":

@@ -25,5 +25,6 @@ OPENROUTER_ZDR_CONFIGURATION: Final[dict[CONFIG_AGENTS, str | None]] = {
     "muse": None,
     "maki": "Requires OpenRouter account/API-key enforcement",
     "prime-agent": "Requires OpenRouter account/API-key enforcement",
+    "jcode": "Requires OpenRouter account/API-key enforcement",
     "omp": "OpenRouter session request policy extension",
 }

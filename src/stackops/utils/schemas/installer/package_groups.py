@@ -35,6 +35,7 @@ AGENTS = [
     "maki",
     "muse",
     "prime-agent",
+    "jcode",
     "dmux",
     "pi",
     "omp",

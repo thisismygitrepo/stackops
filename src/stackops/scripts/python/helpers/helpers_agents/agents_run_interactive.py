@@ -65,6 +65,11 @@ def build_interactive_prompt_command(
                 "DeepSeek's web interface does not accept an initial CLI prompt. "
                 "Use agents i -a deepseek and enter the prompt in the web session, or omit --interactive."
             )
+        case "jcode":
+            raise ValueError(
+                "jcode's terminal interface does not accept an initial CLI prompt. "
+                "Use agents i -a jcode and enter the prompt in the session, or omit --interactive."
+            )
         case "forge" | "crush" | "q" | "kilocode" | "cline" | "oz":
             raise ValueError(
                 f"""--interactive is not supported for agent '{agent}'. """

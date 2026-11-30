@@ -27,7 +27,7 @@ def _enabled_label(*, enabled: bool, enabled_text: str) -> Text:
 
 
 def _display_path(*, path: Path) -> Text:
-    return Text(f"./{path.as_posix()}", style="bright_white")
+    return Text(path.as_posix() if path.is_absolute() else f"./{path.as_posix()}", style="bright_white")
 
 
 def _artifact_purpose(*, path: Path) -> str:
