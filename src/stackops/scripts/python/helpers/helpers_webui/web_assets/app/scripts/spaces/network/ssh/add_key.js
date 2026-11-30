@@ -2,6 +2,7 @@ import { debounce, h, tildify, toast } from "/assets/scripts/dom.js";
 import { request, state } from "/assets/scripts/state.js";
 import { capture } from "../../../data.js";
 import { confirmAction } from "../../../overlays.js";
+import { createPathField } from "../../../path_picker/field.js";
 import { button, field, notice, pill, segmented, textBox } from "../../../widgets.js";
 import { plural } from "../../../words.js";
 import { card, cardHead } from "../kit.js";
@@ -30,14 +31,15 @@ export function createAddKey({ onAdded }) {
     paintWay();
   });
   const pasteBox = h("textarea", { class: "text-input network-key-box", rows: "4", spellcheck: "false", autocomplete: "off", placeholder: "ssh-ed25519 AAAA… name", "aria-label": "Public key", oninput: () => checkSoon() });
-  const pathBox = textBox("", { placeholder: "~/Downloads/laptop.pub", "aria-label": "Path of a public key file", oninput: () => checkSoon() });
+  const pathField = createPathField({ label: "Path of a public key file", kind: "file", purpose: "ssh-public-key", placeholder: "~/Downloads/laptop.pub", start: "~/.ssh", onInput: () => checkSoon(), onPick: () => checkSoon() });
+  const pathBox = pathField.input;
   const githubBox = textBox("", { placeholder: "A GitHub user name", "aria-label": "GitHub user name", oninput: () => paintAction() });
   const picks = h("div", { class: "network-key-picks" });
   const verdict = h("div", { class: "network-key-check" });
   const add = button({ label: "Allow this key", glyph: "plus", tone: "primary", onclick: submit });
   const panes = {
     pasted: h("div", { class: "network-add-pane" }, field("The public key", pasteBox, "One line that starts with ssh-ed25519 or ssh-rsa, as it stands in a file ending in .pub. Several lines add several keys.")),
-    file: h("div", { class: "network-add-pane" }, picks, field("Another file", pathBox, "A public key file anywhere on this machine.")),
+    file: h("div", { class: "network-add-pane" }, picks, field("Another file", pathField.element, "A public key file anywhere on this machine.")),
     github: h("div", { class: "network-add-pane" }, field("GitHub user", githubBox, "Every public key on that account is allowed at once. This asks github.com, so it needs the network.")),
   };
 

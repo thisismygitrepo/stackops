@@ -10,8 +10,12 @@ const TYPE_AHEAD_MILLISECONDS = 800;
 const PLACE_GLYPHS = { working: "terminal", home: "home", desktop: "monitor", documents: "report", downloads: "download", dropped: "layers", root: "server" };
 const TITLES = { any: "Choose a file or a folder", file: "Choose a file", folder: "Choose a folder" };
 const COLUMNS = [["name", "Name"], ["size", "Size"], ["modified", "Changed"]];
+const SCORE_TITLE = "How often and how lately this folder was visited, as zoxide keeps count";
 const shown = (path) => tildify(path, state.boot.home);
 const join = (folder, name) => `${folder}${/[\\/]$/.test(folder) ? "" : folder.includes("\\") ? "\\" : "/"}${name}`;
+
+// The number zoxide keeps for a folder visited often: every visit adds to it, and it fades as the visits get old.
+export const scoreMark = (score) => h("span", { class: "pick-score", title: SCORE_TITLE }, icon("bolt", 11), h("span", { text: Math.round(score).toLocaleString() }));
 
 // The folders of the machine the page shows, to walk through and pick from. `kind` is what may be picked, `start` is where it opens (a file
 // opens the folder it is in, with the file marked) and `purpose` names whose recent picks are offered. Resolves to the picked path, or null.
@@ -137,13 +141,15 @@ export function openExplorer({ kind, start, purpose }) {
     event.preventDefault();
   });
 
-  const placeButton = (path, label, glyph) => h("button", { type: "button", "data-path": path, title: path, onclick: () => open(path) }, icon(glyph, 15), h("span", { text: label }));
-  readPlaces().then(({ places: found }) => {
+  const placeButton = (path, label, glyph, mark) => h("button", { type: "button", "data-path": path, title: path, onclick: () => open(path) }, icon(glyph, 15), h("span", { text: label }), mark);
+  // `frequent` are the folders visited most, on a machine that has zoxide. A server started before they were added answers without them.
+  readPlaces().then(({ places: found, frequent = [] }) => {
     const recent = recentPaths(purpose);
     places.replaceChildren(
       h("h3", { text: "Places" }), ...found.filter((place) => !place.id.startsWith("volume:") && place.id !== "root").map((place) => placeButton(place.path, place.label, PLACE_GLYPHS[place.id])),
       h("h3", { text: "Disks" }), ...found.filter((place) => place.id.startsWith("volume:") || place.id === "root").map((place) => placeButton(place.path, place.label, "server")),
       ...(recent.length > 0 ? [h("h3", { text: "Recent" }), ...recent.map((path) => placeButton(path, path.split(/[\\/]/).filter(Boolean).at(-1) ?? path, "clock"))] : []),
+      ...(frequent.length > 0 ? [h("h3", { text: "Often visited" }), ...frequent.map((folder) => placeButton(folder.path, folder.label, "bolt", scoreMark(folder.score)))] : []),
     );
     if (listing) paintCrumbs();
   }, (error) => toast(error.message));

@@ -1,8 +1,8 @@
 import { h, icon, tildify } from "/assets/scripts/dom.js";
-import { api, state } from "/assets/scripts/state.js";
-import { createCombo } from "./combo.js";
+import { state } from "/assets/scripts/state.js";
 import { CATEGORY_ORDER, categoryOf } from "./disk_cleanup_words.js";
 import { openPopover } from "./overlays.js";
+import { createPathField } from "./path_picker/field.js";
 import { button, segmented } from "./widgets.js";
 
 const LEVELS = [["safe", "Safe only"], ["caution", "Also “check first”"], ["danger", "Everything"]];
@@ -67,11 +67,12 @@ export function openCleanupOptions(anchor, { options, onChange }) {
     paint();
     onChange("roots");
   };
-  const combo = createCombo({
-    label: "Add a folder", glyph: "folder", placeholder: "Add a folder, such as ~/code", emptyText: "No such folder",
-    suggest: async (text) => (await api.paths(text || "~/", state.boot.home)).entries.filter((entry) => entry.endsWith("/")).map((entry) => ({ value: entry, label: entry, keepOpen: true })),
+  // Relative text is read from the home folder here, as `absolute` reads it. A folder picked whole, from the explorer or a drop, is added at
+  // once: the explorer closes this popover as it opens, and the folder is on the list when it is opened again.
+  const combo = createPathField({
+    label: "Add a folder", kind: "folder", purpose: "cleanup-folder", placeholder: "Add a folder, such as ~/code", emptyText: "No such folder", base: state.boot.home, start: "~/",
     onInput: (text) => (typed = text),
-    onPick: (option) => (typed = option.value),
+    onPick: (path, how) => ((typed = path), how.by === "list" ? undefined : add()),
   });
   combo.input.addEventListener("keydown", (event) => event.key === "Enter" && !event.defaultPrevented && add());
 

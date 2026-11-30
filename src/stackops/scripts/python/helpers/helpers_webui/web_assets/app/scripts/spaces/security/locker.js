@@ -56,8 +56,8 @@ export async function openLocker(context, startMode, { preset = {} }) {
   const passwordPane = h("div", { class: "sec-secret" }, pass.element, eyeFor([pass, again]), again.element);
   const modeSwitch = segmented(MODES, (mode) => setMode(mode));
   const methodSwitch = segmented(METHODS, (method) => ((view.method = method), changed()));
-  const box = pathBox({ label: "File or folder", placeholder: "Type a path, or pick from the list", value: view.typed, onChange: (text) => ((view.typed = text), refresh()) });
-  const outBox = pathBox({ label: "Save the result as", placeholder: "", value: view.output, onChange: (text) => ((view.output = text), refresh()) });
+  const box = pathBox({ label: "File or folder", placeholder: "Type a path, or pick from the list", value: view.typed, purpose: "locker", roomy: true, onChange: (text) => ((view.typed = text), refresh()) });
+  const outBox = pathBox({ label: "Save the result as", placeholder: "", value: view.output, fresh: true, purpose: "locker-result", onChange: (text) => ((view.output = text), refresh()) });
   // The boxes that are typed in are made once and stay on the page: one that is put back in by every repaint loses the keyboard mid-word.
   const outField = h("label", { class: "field" }, h("span", { class: "field-label" }, h("span", { text: "Save the result somewhere else" })), outBox.element, h("span", { class: "field-hint", text: "Leave this empty for the place named above." }));
   let keys = null;

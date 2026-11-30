@@ -2,9 +2,9 @@ import { h, toast } from "/assets/scripts/dom.js";
 import { api, state } from "/assets/scripts/state.js";
 import { agentButton } from "../../agent_ask.js";
 import { LOGIN_PLACE } from "../../agent_places.js";
-import { createCombo } from "../../combo.js";
 import { query } from "../../data.js";
 import { confirmAction, openDialog } from "../../overlays.js";
+import { createPathField } from "../../path_picker/field.js";
 import { button } from "../../widgets.js";
 import { plural } from "../../words.js";
 import { addLogin } from "../vault/login_editor.js";
@@ -45,14 +45,13 @@ export function createScanStarter({ activity }) {
       dialog.close();
       path(typed);
     };
-    const combo = createCombo({
-      label: "File to scan", glyph: "folder", placeholder: "Type a file's path", emptyText: "No such file",
-      suggest: async (text) => (await api.paths(text, state.settings.workingDirectory)).entries.map((entry) => ({ value: entry, label: entry, keepOpen: entry.endsWith("/") })),
+    const combo = createPathField({
+      label: "File to scan", kind: "file", purpose: "scan-file", placeholder: "Type a file's path", emptyText: "No such file", places: true, dropZone: true,
       onInput: (text) => (chosen = text),
-      // Picking a folder keeps the list open on what is inside it; picking a file is the choice made.
-      onPick: (option) => {
-        chosen = option.value;
-        if (!option.keepOpen) go();
+      // Picking a folder from the list keeps it open on what is inside it; a file, picked in whichever way, is the choice made.
+      onPick: (path) => {
+        chosen = path;
+        if (!/[\\/]$/.test(path)) go();
       },
     });
     combo.input.addEventListener("keydown", (event) => event.key === "Enter" && !event.defaultPrevented && go());

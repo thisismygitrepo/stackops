@@ -88,7 +88,7 @@ export async function open(context, { preset = {} }) {
   }
 
   const box = pathBox({
-    label: "Folder for the export", placeholder: "A folder that is not there yet", value: typed, foldersOnly: true,
+    label: "Folder for the export", placeholder: "A folder that is not there yet", value: typed, kind: "folder", fresh: true, purpose: "security-export",
     onChange(text) {
       typed = text;
       touched = text.trim() !== "";

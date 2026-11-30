@@ -4,6 +4,7 @@ import { agentButton } from "../../agent_ask.js";
 import { createCombo } from "../../combo.js";
 import { markStale } from "../../data.js";
 import { openSheet } from "../../overlays.js";
+import { createPathField } from "../../path_picker/field.js";
 import { button, emojiTile, field, segmented, textBox } from "../../widgets.js";
 import { checkRegister } from "./api.js";
 import { reasonOf, runBanner } from "./kit.js";
@@ -34,8 +35,7 @@ export async function open({ activity, tools }, { preset }) {
     choice[key] = value;
     ask(wait);
   };
-  const paths = (onlyFolders) => async (typed) => (await api.paths(typed || "~/", state.settings.workingDirectory)).entries.filter((entry) => !onlyFolders || entry.endsWith("/")).map((entry) => ({ value: entry, label: entry, keepOpen: entry.endsWith("/") }));
-  const file = createCombo({ value: choice.file, label: "The file or folder", placeholder: "Type a path, or pick one", glyph: "folder", emptyText: "Nothing to suggest", suggest: paths(false), onInput: (typed) => set("file", typed, true), onPick: (option) => set("file", option.value) });
+  const file = createPathField({ value: choice.file, label: "The file or folder", purpose: "dotfiles-file", placeholder: "Type a path, or pick one", emptyText: "Nothing to suggest", start: "~/", places: true, dropZone: true, onInput: (typed) => set("file", typed, true), onPick: (path) => set("file", path) });
   const fileStatus = h("span", { class: "dotfiles-status" });
   const method = segmented(METHODS, (value) => set("method", value));
   const methodHint = h("span", { class: "field-hint" });
@@ -52,7 +52,7 @@ export async function open({ activity, tools }, { preset }) {
     onPick: (option) => set("group", option.value),
   });
   const name = textBox(choice.name, { "aria-label": "Name on the list", oninput: () => set("name", name.value, true) });
-  const destination = createCombo({ value: choice.destination, label: "Keep it somewhere else", placeholder: "Default: inside your dotfiles folder", glyph: "folder", emptyText: "Nothing to suggest", suggest: paths(true), onInput: (typed) => set("destination", typed, true), onPick: (option) => set("destination", option.value) });
+  const destination = createPathField({ value: choice.destination, label: "Keep it somewhere else", kind: "folder", purpose: "dotfiles-destination", placeholder: "Default: inside your dotfiles folder", emptyText: "Nothing to suggest", start: "~/", onInput: (typed) => set("destination", typed, true), onPick: (path) => set("destination", path) });
   const shared = h("button", { class: "field toggle-row", type: "button", role: "switch", onclick: () => set("shared", !choice.shared) }, h("div", {}, h("span", { class: "field-label" }, h("span", { text: "In a folder named shared" })), h("span", { class: "field-hint", text: "Inside the place above, for a copy several setups use." })), h("i", { class: "switch" }));
   const note = textBox(choice.note ?? "", { "aria-label": "Note", oninput: () => set("note", note.value, true) });
   const conflict = createCombo({

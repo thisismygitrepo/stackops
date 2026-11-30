@@ -1,6 +1,6 @@
 import { debounce, h, icon, tildify } from "/assets/scripts/dom.js";
-import { api, state } from "/assets/scripts/state.js";
-import { createCombo } from "../../combo.js";
+import { state } from "/assets/scripts/state.js";
+import { createPathField } from "../../path_picker/field.js";
 import { button, emojiTile } from "../../widgets.js";
 import { formatBytes, plural, relativeTime, titleOf } from "../../words.js";
 
@@ -32,18 +32,15 @@ export function everyOption({ tools, sheet, path, preset }) {
   });
 }
 
-// A box for a file or a folder on this machine, with the path suggestions every form has. An empty box lists the home folder.
-// `onChange(text)` hears the box settle: after a pause in typing, and at once for a pick from the list. It always gets what the box holds
-// at that moment, so a pause that ends after a pick does not bring back the text from before it.
-export function pathBox({ label, placeholder, value = "", foldersOnly = false, glyph = "folder", onChange }) {
-  const read = () => onChange(combo.input.value);
-  const combo = createCombo({
-    value, label, placeholder, glyph, emptyText: "Nothing here by that name",
-    suggest: async (typed) => (await api.paths(typed || "~/", state.settings.workingDirectory)).entries.filter((entry) => !foldersOnly || entry.endsWith("/")).map((entry) => ({ value: entry, label: entry, keepOpen: entry.endsWith("/") })),
-    onInput: debounce(read, TYPING_PAUSE_MILLISECONDS),
-    onPick: read,
-  });
-  return combo;
+// A box for a file or a folder on this machine: the app's path box, with its suggestions, its explorer and a place to drop onto. `kind` is
+// what it takes ("any", "file" or "folder"), `fresh` says the path may not be there yet, and `roomy` adds the shortcuts and the strip to drop
+// onto, for the one box a view is about. `purpose` names the recent picks it offers.
+// `onChange(text)` hears the box settle: after a pause in typing, and at once for a pick. It always gets what the box holds at that moment,
+// so a pause that ends after a pick does not bring back the text from before it.
+export function pathBox({ label, placeholder, value = "", kind = "any", glyph, purpose, fresh = false, roomy = false, onChange }) {
+  const read = () => onChange(box.input.value);
+  const box = createPathField({ value, label, placeholder, kind, glyph, purpose, fresh, places: roomy, dropZone: roomy, start: "~/", onInput: debounce(read, TYPING_PAUSE_MILLISECONDS), onPick: read });
+  return box;
 }
 
 // One line under a box that says what was found there, in a tone. "busy" shows the turning ring.

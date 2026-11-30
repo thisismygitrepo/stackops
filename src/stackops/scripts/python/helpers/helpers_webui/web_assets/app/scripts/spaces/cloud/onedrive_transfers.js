@@ -69,7 +69,7 @@ export function openUpload({ account, folder, names, preset = "", transfers, ask
   name.addEventListener("input", () => ((named = name.value !== ""), check()));
   const toggle = h("button", { class: "mini-toggle", type: "button", role: "switch", "aria-checked": "false", onclick: () => ((replace = !replace), toggle.setAttribute("aria-checked", String(replace)), check()) }, h("i", { class: "switch" }), h("span", { text: "Replace a file of the same name" }));
   const go = button({ label: "Upload", glyph: "up", tone: "primary", onclick: () => submit() });
-  const box = pathBox({ label: "File on this computer", placeholder: "Type a file's path, or pick one from the list", value: preset, glyph: "report", onChange: () => (named || (name.value = lastPart(box.input.value)), check()) });
+  const box = pathBox({ label: "File on this computer", placeholder: "Type a file's path, or pick one from the list", value: preset, kind: "file", purpose: "onedrive-upload", roomy: true, onChange: () => (named || (name.value = lastPart(box.input.value)), check()) });
 
   function reason() {
     const typed = box.input.value.trim();
@@ -144,7 +144,7 @@ export function openDownload({ account, path, item, transfers, ask }) {
   }
   const checkSoon = debounce(check, CHECK_PAUSE_MILLISECONDS);
   name.addEventListener("input", checkSoon);
-  const box = pathBox({ label: "Folder on this computer", placeholder: "Type a folder", value: lastSaveFolder ?? state.settings.workingDirectory, foldersOnly: true, onChange: check });
+  const box = pathBox({ label: "Folder on this computer", placeholder: "Type a folder", value: lastSaveFolder ?? state.settings.workingDirectory, kind: "folder", purpose: "onedrive-save", onChange: check });
 
   function submit() {
     if (go.disabled || folderPath === null) return;

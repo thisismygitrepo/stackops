@@ -1,6 +1,7 @@
 import { h, icon, tildify, toast } from "/assets/scripts/dom.js";
-import { api, state } from "/assets/scripts/state.js";
+import { state } from "/assets/scripts/state.js";
 import { createCombo } from "../../combo.js";
+import { createPathField } from "../../path_picker/field.js";
 import { button, segmented, textBox } from "../../widgets.js";
 import { formatBytes, relativeTime } from "../../words.js";
 import { receiveArchive } from "./api.js";
@@ -20,11 +21,10 @@ export function createSourceCard({ choice, tools, onChange, onLook, onCopy, onRe
   };
   const picker = segmented(FROM, (value) => set("from", value));
   const found = h("div", { class: "dotfiles-archives", role: "radiogroup", "aria-label": "Archives in the home folder" });
-  const typed = createCombo({
-    value: choice.source, label: "Where the archive is", placeholder: "Or type where the archive is", glyph: "folder", emptyText: "Nothing to suggest",
-    suggest: async (text) => (await api.paths(text || "~/", state.settings.workingDirectory)).entries.map((entry) => ({ value: entry, label: entry, keepOpen: entry.endsWith("/") })),
+  const typed = createPathField({
+    value: choice.source, label: "Where the archive is", purpose: "dotfiles-archive", placeholder: "Or type where the archive is", emptyText: "Nothing to suggest", start: "~/",
     onInput: (text) => set("source", text),
-    onPick: (option) => set("source", option.value),
+    onPick: (path) => set("source", path),
   });
   const chooser = h("input", { type: "file", hidden: true, onchange: () => chooser.files[0] && receive(chooser.files[0]) });
   const drop = h("button", { class: "dotfiles-drop", type: "button", onclick: () => chooser.click() }, icon("download", 18), h("span", {}, h("strong", { text: "Drop the archive here, or choose it" }), h("span", { text: "It is saved in the home folder of the machine this page shows." })));

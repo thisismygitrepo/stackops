@@ -1,6 +1,6 @@
 import { debounce, h, icon } from "/assets/scripts/dom.js";
-import { api, state } from "/assets/scripts/state.js";
 import { createCombo } from "../../combo.js";
+import { createPathField } from "../../path_picker/field.js";
 import { button, pathChip } from "../../widgets.js";
 import { formatBytes, relativeTime } from "../../words.js";
 import { checkExportPlace } from "./api.js";
@@ -44,11 +44,11 @@ export function createPlanCard({ choice, tools, onChange, onGo }) {
   const placeNote = h("p", { class: "field-hint" });
   const placeLine = h("div", { class: "dotfiles-place" });
   const elsewhere = h("button", { class: "mini-toggle", type: "button", role: "switch", onclick: () => set("elsewhere", !choice.elsewhere) }, h("i", { class: "switch" }), h("span", { text: "Save it somewhere else" }));
-  const output = createCombo({
-    value: choice.output, label: "Where to save the archive", placeholder: "A file name that is not taken yet", glyph: "folder", emptyText: "Nothing to suggest",
-    suggest: async (typed) => (await api.paths(typed || "~/", state.settings.workingDirectory)).entries.filter((entry) => entry.endsWith("/")).map((entry) => ({ value: entry, label: entry, keepOpen: true })),
+  // The archive is a file that is not there yet, so a folder is picked for it and its name is typed after the folder.
+  const output = createPathField({
+    value: choice.output, label: "Where to save the archive", kind: "folder", fresh: true, purpose: "dotfiles-archive-folder", placeholder: "A file name that is not taken yet", emptyText: "Nothing to suggest", start: "~/",
     onInput: (typed) => place(typed),
-    onPick: (option) => place(option.value),
+    onPick: (path) => place(path),
   });
   const problem = h("p", { class: "dotfiles-problem" });
   const go = button({ label: WAYS[0].go, glyph: "lock", tone: "primary", onclick: () => onGo() });

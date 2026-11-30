@@ -78,7 +78,7 @@ export async function open(context, { preset = {} }) {
   }
 
   const box = pathBox({
-    label: "File to upload", placeholder: "Type a file's path, or pick one from the list", value: typed, glyph: "report",
+    label: "File to upload", placeholder: "Type a file's path, or pick one from the list", value: typed, kind: "file", purpose: "security-upload", roomy: true,
     onChange(text) {
       typed = text;
       look();

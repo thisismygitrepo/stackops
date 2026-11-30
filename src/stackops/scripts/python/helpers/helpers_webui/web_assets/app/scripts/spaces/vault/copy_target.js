@@ -1,6 +1,6 @@
 import { debounce, h, tildify } from "/assets/scripts/dom.js";
-import { api, state } from "/assets/scripts/state.js";
-import { createCombo } from "../../combo.js";
+import { state } from "/assets/scripts/state.js";
+import { createPathField } from "../../path_picker/field.js";
 import { segmented } from "../../widgets.js";
 import { plural } from "../../words.js";
 import { readTarget } from "./file_api.js";
@@ -18,9 +18,9 @@ export function createTargetField({ path, conflict, onChange }) {
   let trouble = "";
   let choice = conflict;
   let asked = null;
-  const combo = createCombo({
-    value: path, placeholder: "A file name, such as ~/vault-copy.json", glyph: "folder", label: "Where the copy goes",
-    suggest: async (text) => (await api.paths(text || "~/", state.settings.workingDirectory)).entries.map((entry) => ({ value: entry, label: entry, keepOpen: entry.endsWith("/") })),
+  // The copy is a file that may not be there yet: a folder picked is where it goes, and its name is typed after the folder.
+  const combo = createPathField({
+    value: path, placeholder: "A file name, such as ~/vault-copy.json", label: "Where the copy goes", fresh: true, purpose: "vault-copy", start: "~/",
     onInput: () => look(),
     onPick: () => look(),
   });

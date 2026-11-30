@@ -136,12 +136,12 @@
 .dialog.cleanup-confirm .dialog-actions { margin-top: 0; }
 
 .tune-panel.cleanup-options { width: 400px; }
-.cleanup-roots { display: grid; gap: 6px; }
+.cleanup-roots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .cleanup-root { display: flex; align-items: center; gap: 9px; min-height: 36px; padding: 2px 4px 2px 12px; font: 12.5px var(--mono); color: var(--ink-soft); background: var(--well); border-radius: 11px; }
-.cleanup-root span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cleanup-root span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cleanup-root.everywhere { font-family: var(--sans); font-size: 13px; }
 .cleanup-add { display: flex; align-items: center; gap: 8px; }
-.cleanup-add .combo { flex: 1; min-width: 0; }
+.cleanup-add .pick { flex: 1; min-width: 0; }
 .cleanup-add .btn { height: 40px; }
 
 @media (max-width: 1040px) {

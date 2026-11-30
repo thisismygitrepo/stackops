@@ -1,8 +1,8 @@
 import { collectTokens, LONG_TEXT_NAMES, longOf } from "/assets/scripts/command_tokens.js";
-import { h, icon } from "/assets/scripts/dom.js";
-import { api, state } from "/assets/scripts/state.js";
+import { h, icon, shellQuote } from "/assets/scripts/dom.js";
 import { HIDDEN_FLAGS } from "./catalog.js";
 import { createCombo } from "./combo.js";
+import { createPathField } from "./path_picker/field.js";
 import { pill, segmented } from "./widgets.js";
 import { friendlyText, humanize } from "./words.js";
 
@@ -102,15 +102,15 @@ function createField(spec, values, changed, fromHome, followed) {
     field = h("div", { class: "field" }, caption, combo.element, note);
     paint = () => combo.setValue(read() ? wordOf(read()) : "");
   } else if (spec.control === "path") {
-    const combo = createCombo({
-      label, placeholder: placeholder || "Type a path", glyph: "folder", emptyText: "Nothing to suggest",
-      // An empty box lists the working folder, or the home folder for a field that starts there. Typed text is read the same way in both.
-      suggest: async (text) => (await api.paths(text || (fromHome ? "~/" : ""), state.settings.workingDirectory)).entries.map((entry) => ({ value: entry, label: entry, keepOpen: entry.endsWith("/") })),
+    // The explorer opens in the working folder, or in the home folder for a field that starts there. A field that takes several paths reads
+    // them as a command line does, so one that is browsed to or dropped is added to those already there, in quotes where it needs them.
+    const box = createPathField({
+      label, placeholder: placeholder || "Type a path", emptyText: "Nothing to suggest", purpose: `form:${spec.name}`, start: fromHome ? "~/" : "",
       onInput: (text) => write(text.trim() ? text : ""),
-      onPick: (option) => write(option.value),
+      onPick: (path, how) => write(!spec.multiple || how.by === "list" ? path : [read(), shellQuote(path)].filter(Boolean).join(" ")),
     });
-    field = h("div", { class: "field" }, caption, combo.element, note);
-    paint = () => combo.input.value !== read() && combo.setValue(read());
+    field = h("div", { class: "field" }, caption, box.element, note);
+    paint = () => box.input.value !== read() && box.setValue(read());
   } else {
     const long = spec.control === "text" && LONG_TEXT_NAMES.has(spec.name);
     const control = h(long ? "textarea" : "input", {

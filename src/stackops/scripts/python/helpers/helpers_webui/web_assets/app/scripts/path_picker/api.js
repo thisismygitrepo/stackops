@@ -4,10 +4,11 @@ const API = "/api/path-picker";
 const RECENT_KEY = "stackops-webui-recent-paths";
 const RECENT_LIMIT = 6;
 const base = () => state.settings.workingDirectory;
-const ask = (route, values) => request("GET", `${API}/${route}?${new URLSearchParams({ ...values, base: base() })}`);
+const ask = (route, values) => request("GET", `${API}/${route}?${new URLSearchParams({ base: base(), ...values })}`);
 
 // What the picker asks the server (`path_picker_routes.py`). Relative paths are read from the working folder, as everywhere in the app.
-export const suggestPaths = (text, kind) => ask("suggest", { text, kind });
+// `from` is the folder relative text is read from, for a box that does not read it from the working folder.
+export const suggestPaths = (text, kind, from) => ask("suggest", from ? { text, kind, base: from } : { text, kind });
 export const listFolder = (path) => ask("list", { path });
 export const readPlaces = () => ask("places", {});
 export const lookAt = (path) => ask("look", { path });
