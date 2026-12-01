@@ -15,7 +15,7 @@ export function progressIn(text) {
   const last = [...text.matchAll(PROGRESS)].at(-1);
   return {
     copied: (text.match(/: Copied \(/g) ?? []).length, deleted: (text.match(/: Deleted\s*$/gm) ?? []).length, whole: text.split("\n").length < COUNTABLE_LINES,
-    share: last ? Number(last[3]) / 100 : null, bytes: last ? `${last[1]} of ${last[2]}` : "", left: last && last[4] !== "-" ? `about ${last[4]} left` : "",
+    share: last ? Number(last[3]) / 100 : null, bytes: last ? `${last[1]} of ${last[2]}`.replace(/([KMGTP])iB/g, "$1B") : "", left: last && last[4] !== "-" ? `about ${last[4]} left` : "",
   };
 }
 

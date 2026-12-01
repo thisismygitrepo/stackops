@@ -5,7 +5,7 @@ import { countsText, fileWords, holdsText, linesOf, named, thingsOf } from "./de
 const GLYPHS = { login: "key", secret: "lock", value: "code" };
 
 // What goes from one file, by name, and what that leaves in it. The plan and the account of what was removed are both drawn with this.
-export function fileAccount(file, { done }) {
+export function fileAccount(file, { done, carried }) {
   const { place, title } = fileWords(file.source);
   const after = file.file_removed
     ? h(
@@ -22,10 +22,10 @@ export function fileAccount(file, { done }) {
     h(
       "ul",
       { class: "vault-delete-going" },
-      linesOf(file).map((line) =>
+      linesOf(file, carried).map((line) =>
         h(
           "li",
-          { class: line.kind },
+          { class: `${line.kind}${line.look ? " look" : ""}` },
           icon(GLYPHS[line.kind], 15),
           h("div", {}, h("strong", { text: line.name }), h("span", { text: line.note }), line.keys.length > 0 && h("span", { class: "vault-delete-keys" }, line.keys.map((key) => h("code", { text: key })))),
         ),
@@ -82,18 +82,19 @@ export function createSummary({ onCopy, onClear }) {
 
   return {
     element, showNothing,
-    showPlan(plan) {
+    // `carried` names the logins that go because their last secret does (delete_words.js).
+    showPlan(plan, carried) {
       element.dataset.state = "plan";
       clear.hidden = false;
       total.textContent = countsText(thingsOf(plan));
-      const looks = plan.cut_off.length + plan.files.filter((file) => file.file_removed).length;
+      body.replaceChildren(...plan.files.map((file) => fileAccount(file, { done: false, carried })), ...effectNotes(plan, { done: false }).filter(Boolean));
+      const looks = plan.cut_off.length + plan.files.filter((file) => file.file_removed).length + body.querySelectorAll("li.look").length;
       flag.hidden = looks === 0;
       flag.textContent = `${looks} to look at`;
-      body.replaceChildren(...plan.files.map((file) => fileAccount(file, { done: false })), ...effectNotes(plan, { done: false }).filter(Boolean));
       keep.hidden = false;
       keep.replaceChildren(
-        h("p", {}, h("b", { text: "No copy is kept. " }), "What is removed cannot be brought back. To keep it, copy the logins it is in to another file first."),
-        h("div", {}, plan.files.map((file) => button({ label: plan.files.length > 1 ? `Copy from ${fileWords(file.source).place}` : "Keep a copy first", glyph: "copy", small: true, onclick: () => onCopy(file) }))),
+        h("p", {}, h("b", { text: "No copy is kept. " }), `What is removed cannot be brought back. To keep it, copy the logins it is in to another file first${plan.files.length > 1 ? ", from each place:" : "."}`),
+        h("div", {}, plan.files.map((file) => button({ label: plan.files.length > 1 ? fileWords(file.source).place : "Keep a copy first", glyph: "copy", small: true, title: "Opens Copy part of the vault with these logins ticked", onclick: () => onCopy(file) }))),
       );
     },
     showProblem(text) {

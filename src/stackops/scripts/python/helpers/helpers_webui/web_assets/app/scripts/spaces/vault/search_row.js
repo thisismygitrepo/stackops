@@ -1,7 +1,7 @@
 import { h, icon, toast } from "/assets/scripts/dom.js";
 import { avatar, button, copyChip, iconButton, pathChip, pill } from "../../widgets.js";
 import { rotationWords } from "./file_words.js";
-import { hiddenReasons, marked } from "./search_words.js";
+import { excerpt, hiddenReasons, marked } from "./search_words.js";
 import { meter } from "./tools_kit.js";
 import { MASK, copyPending, placeLabel } from "./words.js";
 
@@ -141,7 +141,7 @@ export function bundleRow(bundle, { terms, query, file, open, current, read, act
         h("strong", {}, marked(bundle.name, terms)),
       ),
       h("span", { class: "vault-search-names" }, bundle.keys.length > 0 ? bundle.keys.map((key) => h("code", { class: query.keys.includes(key.name) ? "vault-search-asked" : "" }, marked(key.name, terms))) : h("em", { text: "No values yet" })),
-      reasons.map((note) => h("span", { class: "vault-search-reason" }, h("b", {}, note.own ? marked(note.label, terms) : note.label), h("span", {}, marked(note.text, terms)))),
+      reasons.map((note) => h("span", { class: "vault-search-reason" }, h("b", {}, note.own ? marked(note.label, terms) : note.label), h("span", {}, marked(excerpt(note.text, terms), terms)))),
     ),
     h("span", { class: "vault-search-labels" }, labelPills(bundle, { terms, query }, LABELS_ON_A_LINE).map(([, marks]) => marks)),
     pressing && pill(rotationWords(bundle.rotation).text, pressing),

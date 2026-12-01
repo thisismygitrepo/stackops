@@ -83,7 +83,8 @@ export function createList({ onPick }) {
   // Up and down move through the rows from the search box, and Enter there takes the only row left.
   element.addEventListener("keydown", (event) => {
     const rows = [...groups.querySelectorAll(".vault-rotate-row")];
-    if (event.key === "Enter" && event.target === search.input && rows.length === 1) return rows[0].click();
+    // The key press ends here: carried on, it would type a line break into the box the next step puts the cursor in.
+    if (event.key === "Enter" && event.target === search.input && rows.length === 1) return (event.preventDefault(), rows[0].click());
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     const at = rows.indexOf(document.activeElement);
     const next = event.key === "ArrowDown" ? rows[at + 1] : at <= 0 ? search.input : rows[at - 1];

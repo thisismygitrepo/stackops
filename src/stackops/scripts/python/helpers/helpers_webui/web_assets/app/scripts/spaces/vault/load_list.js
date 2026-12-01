@@ -18,7 +18,7 @@ export function createPickList({ chosen, onChange, onFix }) {
   // The secrets a caller's selection picked out, when it did not settle on one: only these are listed until the person asks for the rest.
   let handed = null;
   const search = searchInput({
-    placeholder: "Search by name, tag or variable",
+    placeholder: "Search name, tag or variable",
     oninput: (value) => {
       terms = termsOf(value);
       paint();
@@ -132,8 +132,9 @@ export function createPickList({ chosen, onChange, onFix }) {
       placePicker?.set(place);
       paint();
     },
-    // What a caller asked for: a place to look in, words in the search box, and the secrets its selection picked when they are not ticked.
-    aim({ source, text, keys, words }) {
+    // What a caller asked for: a place to look in, words in the search box, the secrets its selection picked when they are not ticked, and
+    // the one to bring into view.
+    aim({ source, text, keys, words, look }) {
       if (source && secrets.some((secret) => secret.source === source)) place = source;
       placePicker?.set(place);
       search.input.value = text;
@@ -141,7 +142,7 @@ export function createPickList({ chosen, onChange, onFix }) {
       handed = keys ? new Set(keys) : null;
       note.replaceChildren(h("span", { text: words ?? "" }), button({ label: "Show every secret", small: true, tone: "ghost", onclick: showAll }));
       paint();
-      rows.querySelector(":checked")?.closest(".vault-load-row")?.scrollIntoView({ block: "center" });
+      if (look) [...rows.querySelectorAll("input")].find((box) => box.dataset.key === look)?.closest(".vault-load-row").scrollIntoView({ block: "center" });
     },
   };
 }

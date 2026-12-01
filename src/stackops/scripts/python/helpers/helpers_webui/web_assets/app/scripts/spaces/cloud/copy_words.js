@@ -117,10 +117,12 @@ export function failureWords(text) {
 // The link the command printed after an upload, or nothing.
 export const linkIn = (text) => text.match(/Share URL:\s*(https?:\/\/\S+)/)?.[1] ?? "";
 
-// How far rclone says the copy is: the newest of the one-line reports it draws ("1.2 GiB / 5 GiB, 25%, 10 MiB/s, ETA 5m58s").
+// How far rclone says the copy is: the newest of the one-line reports it draws ("1.2 GiB / 5 GiB, 25%, 10.5 MiB/s, ETA 5m58s"), with the
+// speed in the units the rest of the app counts in.
 export function progressIn(text) {
-  const report = [...text.matchAll(/, (\d{1,3})%, ([\d.]+ ?\w*B\/s), ETA (\S+)/g)].at(-1);
+  const report = [...text.matchAll(/, (\d{1,3})%, ([\d.]+) ?(\w?)i?B\/s, ETA (\S+)/g)].at(-1);
   if (!report) return null;
-  const left = report[3] === "-" ? "" : ` · ${report[3]} left`;
-  return { share: Number(report[1]) / 100, words: `${report[1]}% · ${report[2]}${left}` };
+  const [, share, amount, unit, left] = report;
+  const speed = `${Number(amount) >= 10 || unit === "" ? Math.round(Number(amount)) : Number(amount).toFixed(1)} ${unit}B/s`;
+  return { share: Number(share) / 100, words: `${share}% · ${speed}${left === "-" ? "" : ` · ${left} left`}` };
 }

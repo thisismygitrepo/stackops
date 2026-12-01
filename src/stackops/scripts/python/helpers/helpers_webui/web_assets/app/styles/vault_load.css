@@ -67,16 +67,24 @@
 .vault-load-clash-keep { display: flex; flex-wrap: wrap; gap: 7px; }
 .vault-load-clash-keep .btn { max-width: 100%; }
 .vault-load-clash-keep .btn span { overflow: hidden; text-overflow: ellipsis; }
-.vault-load-vars { display: grid; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 16px; }
-.vault-load-var { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: start; gap: 10px; padding: 8px 6px 8px 12px; }
+.vault-load-giver { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--panel-solid); border: 1px solid var(--line); border-radius: 16px; }
+.vault-load-giver > header { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 8px 12px; font-size: 13px; border-bottom: 1px solid var(--line); }
+.vault-load-giver > header strong { flex: 0 1 auto; min-width: 0; overflow: hidden; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.vault-load-giver > header span:not(.avatar, .spacer) { flex: 0 2 auto; min-width: 0; overflow: hidden; font-size: 12px; color: var(--ink-faint); text-overflow: ellipsis; white-space: nowrap; }
+.vault-load-giver > header .dim { flex: none; }
+.vault-load-giver .avatar { border-radius: 8px; box-shadow: none; }
+.vault-load-vars { display: grid; }
+.vault-load-var { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 9px; min-height: 40px; padding: 4px 6px 4px 12px; }
 .vault-load-var + .vault-load-var { border-top: 1px solid var(--line); }
+.vault-load-var:has(.vault-load-var-note, .vault-load-value:not([hidden])) { align-items: start; padding-top: 8px; padding-bottom: 8px; }
+.vault-load-var:last-child { border-radius: 0 0 15px 15px; }
 .vault-load-var.bad { background: color-mix(in srgb, var(--bad) 5%, transparent); }
-.vault-load-dot { width: 7px; height: 7px; margin: 8.5px; background: var(--line-strong); border-radius: 50%; }
+.vault-load-dot { justify-self: center; width: 6px; height: 6px; background: var(--line-strong); border-radius: 50%; }
+.vault-load-var:has(.vault-load-var-note, .vault-load-value:not([hidden])) .vault-load-dot { margin-top: 8px; }
 .vault-load-var-text { display: grid; gap: 1px; min-width: 0; }
 .vault-load-var-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
 .vault-load-var-name code { font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
 .vault-load-var-name .pill { height: 18px; padding: 0 7px; font-size: 10.5px; }
-.vault-load-var-from { font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
 .vault-load-var-note { font-size: 12.5px; color: var(--ink-soft); }
 .vault-load-var.warn .vault-load-var-note { color: var(--warn); }
 .vault-load-var.bad .vault-load-var-note { color: var(--bad); }

@@ -31,6 +31,15 @@ export function createPickList({ chosen, onChange }) {
   const all = h("input", { class: "vault-copy-check", type: "checkbox", "aria-label": "Tick every login shown", title: "Tick every login shown" });
   const element = h("div", { class: "vault-copy-list" }, h("div", { class: "vault-copy-tools" }, search.element, h("label", { class: "vault-copy-all" }, all, tally)), tags, rows);
 
+  // The arrow keys go from the search down the tick boxes and back, past the tags, so a login is found and ticked without the mouse.
+  search.input.addEventListener("keydown", (event) => event.key === "ArrowDown" && (event.preventDefault(), rows.querySelector(".vault-copy-check")?.focus()));
+  rows.addEventListener("keydown", (event) => {
+    if (!event.target.matches(".vault-copy-row .vault-copy-check") || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) return;
+    event.preventDefault();
+    const boxes = [...rows.querySelectorAll(".vault-copy-row .vault-copy-check")];
+    (boxes[boxes.indexOf(event.target) + (event.key === "ArrowDown" ? 1 : -1)] ?? (event.key === "ArrowUp" ? search.input : event.target)).focus();
+  });
+
   const shown = () => logins.filter((login) => (!term || login.haystack.includes(term)) && (!tag || (login.tags ?? []).includes(tag)));
 
   function paintTally() {

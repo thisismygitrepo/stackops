@@ -158,13 +158,14 @@ def read_vault_report(base_directory: str, source: str, text: str, full: VaultFu
         if rule not in found and rule not in listed:
             lines.append(check_line(rule=rule, state="good", detail=details.get(rule, "")) if rule in ran else check_line(rule=rule, state="skipped", detail="It waits until the file reads."))
     levels = {finding["level"] for finding in findings}
+    states = {line["state"] for line in lines}
     return {
         **report,
         "state": "file",
         "version": "" if opened.content is None else hashlib.sha256(opened.content).hexdigest(),
         "bytes": status.st_size,
         "modified": status.st_mtime,
-        "verdict": "broken" if "bad" in levels else "checking" if any(line["state"] == "pending" for line in lines) else "attention" if "warn" in levels else "passes",
+        "verdict": "broken" if "bad" in levels else "checking" if "pending" in states else "attention" if "warn" in levels else "unchecked" if "failed" in states else "passes",
         "findings": sorted(findings, key=lambda finding: (_LEVELS.index(finding["level"]), VAULT_CHECK_ORDER.index(finding["check"]) if finding["check"] else len(VAULT_CHECK_ORDER))),
         "lines": sorted(lines, key=lambda line: VAULT_CHECK_ORDER.index(line["rule"])),
         "holds": held,

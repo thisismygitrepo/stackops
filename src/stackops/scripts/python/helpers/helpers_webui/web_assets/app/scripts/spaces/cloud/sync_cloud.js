@@ -51,7 +51,7 @@ export function createCloudSide({ clouds: given, activity, value, root, localPat
     const opener = h("button", { class: "cloud-sync-switch", type: "button", title: "Choose another cloud", onclick: () => {
       const popover = openPopover(opener, h("div", { class: "cloud-sync-clouds" }, h("h3", { text: "Your clouds" }), clouds.clouds.map((other) => cloudRow(other, (picked) => (popover.close(), picked !== cloud && pick(picked, null))))), { align: "start" });
     } }, h("strong", { text: account.name }), icon("down", 13));
-    name.replaceChildren(opener, h("span", { class: "dim", text: kindWord(account.kind) }));
+    name.replaceChildren(opener, h("span", { class: "dim", title: kindWord(account.kind), text: kindWord(account.kind) }));
   }
 
   function problemNotice() {
@@ -87,8 +87,8 @@ export function createCloudSide({ clouds: given, activity, value, root, localPat
         const folders = listing.entries.filter((entry) => entry.folder);
         chips.replaceChildren(
           ...folders.slice(0, TOP_SHOWN).map((entry) => h("button", { class: "cloud-sync-chip", type: "button", title: `${account.name}:${entry.name}`, onclick: () => pick(account.name, entry.name) }, icon("folder", 13), h("span", { text: entry.name }))),
-          folders.length > TOP_SHOWN && h("span", { class: "cloud-sync-hint", text: `and ${folders.length - TOP_SHOWN} more` }),
-          folders.length === 0 && h("span", { class: "cloud-sync-hint", text: "It has no folders yet. Browse to name a new one." }),
+          ...(folders.length > TOP_SHOWN ? [h("span", { class: "cloud-sync-hint", text: `and ${folders.length - TOP_SHOWN} more` })] : []),
+          ...(folders.length === 0 ? [h("span", { class: "cloud-sync-hint", text: "It has no folders yet. Browse to name a new one." })] : []),
         );
       },
       (error) => mine === ticket && chips.replaceChildren(status("bad", `${account.name} did not answer. ${error.message}`, button({ label: "Try again", glyph: "refresh", small: true, onclick: paint }))),
@@ -106,7 +106,7 @@ export function createCloudSide({ clouds: given, activity, value, root, localPat
         "div",
         { class: "cloud-sync-found" },
         glyph,
-        h("div", { class: "cloud-sync-found-text" }, h("strong", { text: folder === "" ? `The whole of ${account.name}` : folder.split("/").at(-1) }), facts, h("span", { class: "dim", title: place, text: `‎${place}` })),
+        h("div", { class: "cloud-sync-found-text" }, h("strong", { text: folder === "" ? `The whole of ${account.name}` : folder.split("/").at(-1) }), facts, h("span", { class: "dim", title: place, text: `\u200e${place}` })),
       ),
       h("div", { class: "cloud-sync-side-actions" }, button({ label: "Change folder", glyph: "search", small: true, onclick: () => browse(account, folder) }), button({ label: "Clear", small: true, tone: "ghost", onclick: () => pick(account.name, null) })),
     );
@@ -127,7 +127,7 @@ export function createCloudSide({ clouds: given, activity, value, root, localPat
     paintName(account);
     element.classList.toggle("set", Boolean(account) && folder !== null);
     if (clouds.problem) return body.replaceChildren(problemNotice());
-    if (!account) return body.replaceChildren(note && status("bad", note), h("p", { class: "cloud-sync-hint", text: "Which cloud is the folder kept in?" }), h("div", { class: "cloud-sync-cloud-rows" }, clouds.clouds.map((other) => cloudRow(other, (picked) => pick(picked, null)))));
+    if (!account) return body.replaceChildren(...(note ? [status("bad", note)] : []), h("p", { class: "cloud-sync-hint", text: "Which cloud is the folder kept in?" }), h("div", { class: "cloud-sync-cloud-rows" }, clouds.clouds.map((other) => cloudRow(other, (picked) => pick(picked, null)))));
     if (folder === null) return paintUnchosen(account);
     paintChosen(account);
   }
@@ -140,7 +140,7 @@ export function createCloudSide({ clouds: given, activity, value, root, localPat
   folder = known(value.cloud) ? value.folder : null;
   paint();
   return {
-    element, set: pick, suggest: paintSame,
+    element, set: pick, suggest: paintSame, refresh: paint,
     read: () => ({ cloud, folder }),
     setClouds(next) {
       clouds = next;

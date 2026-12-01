@@ -89,7 +89,7 @@ export function createRemoteBrowser({ way, remotes, start, onChange }) {
   function paintAccounts() {
     const text = (item) => h("span", { class: "cloud-copy-account-text" }, h("strong", {}, h("span", { text: item.name }), item.name === start.chosen && remotes.length > 1 && h("em", { text: "Default" })), h("span", { text: kindWords(item.kind) }));
     if (remotes.length === 1) return accounts.replaceChildren(h("div", { class: "cloud-copy-account only" }, glyphTile("globe", 200, 34), text(remotes[0])));
-    accounts.replaceChildren(...remotes.map((item) => h("button", { class: "cloud-copy-account", type: "button", "aria-pressed": String(item.name === remote), onclick: () => item.name !== remote && open(item.name, "") }, h("i", { class: "cloud-copy-dot" }), text(item))));
+    accounts.replaceChildren(...remotes.map((item) => h("button", { class: "cloud-copy-account", type: "button", title: item.name, "aria-pressed": String(item.name === remote), onclick: () => item.name !== remote && open(item.name, "") }, h("i", { class: "cloud-copy-dot" }), text(item))));
   }
 
   function paintPath() {

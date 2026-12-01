@@ -8,14 +8,14 @@ const LINES_SHOWN = 8;
 
 // The last stop before anything is removed: every ticked thing by name, the file it goes from, what goes with it and what that leaves the
 // rest of StackOps without. It resolves to true only on an explicit yes; the dialog opens with no button in focus, so Enter alone says nothing.
-// `ask` is the view's "Ask an agent" button for this question.
-export function confirmRemoval({ plan, ask }) {
+// `carried` names the logins that go because their last secret does, and `ask` is the view's "Ask an agent" button for this question.
+export function confirmRemoval({ plan, carried, ask }) {
   const dialog = openDialog({ label: "Confirm the removal", size: "vault-delete-confirm" });
   const things = thingsOf(plan);
   const what = countsText(things);
   const one = things.logins + things.secrets + things.values === 1;
   const files = plan.files.map((file) => {
-    const lines = linesOf(file);
+    const lines = linesOf(file, carried);
     const { title } = fileWords(file.source);
     return h(
       "section",
@@ -24,7 +24,7 @@ export function confirmRemoval({ plan, ask }) {
       h(
         "ul",
         {},
-        lines.slice(0, LINES_SHOWN).map((line) => h("li", {}, h("strong", { text: line.name }), h("span", { text: line.keys.length > 0 ? line.keys.join(", ") : line.note }))),
+        lines.slice(0, LINES_SHOWN).map((line) => h("li", { class: line.look ? "look" : "" }, h("strong", { text: line.name }), h("span", { text: line.keys.length > 0 ? line.keys.join(", ") : line.note }))),
         lines.length > LINES_SHOWN && h("li", { class: "dim", text: `and ${lines.length - LINES_SHOWN} more, listed beside the tree` }),
       ),
       file.file_removed && h("p", { class: "warn" }, icon("alert", 15), h("span", { text: "This is everything in the file, so the file itself is removed too." })),

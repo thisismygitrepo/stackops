@@ -12,6 +12,9 @@ READ_ONLY_FLAG: Final[str] = "--read-only"
 # The settings file the command reads the cloud accounts from, under the home folder.
 CONFIG_FILE_WINDOWS: Final[str] = "AppData/Roaming/rclone/rclone.conf"
 CONFIG_FILE_UNIX: Final[str] = ".config/rclone/rclone.conf"
+# How a settings file that rclone keeps locked with a password begins.
+ENCRYPTED_MARK: Final[str] = "RCLONE_ENCRYPT_V"
+ENCRYPTED_MARK_WITHIN: Final[int] = 400
 # A cloud account that is a view onto another one, or onto a folder: its `remote` line says which, and holds no secret.
 WRAPPER_KINDS: Final[frozenset[str]] = frozenset({"alias", "crypt", "chunker", "hasher", "compress"})
 

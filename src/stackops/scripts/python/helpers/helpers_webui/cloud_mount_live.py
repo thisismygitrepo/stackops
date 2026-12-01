@@ -83,7 +83,8 @@ def read_mount_processes(table: list[TableMount]) -> list[MountProcess]:
             words = process.cmdline()[1:]
             since = process.create_time()
             working_folder = process.cwd()
-        except psutil.Error:
+        # A process whose working folder is gone makes psutil raise the system's own error on macOS.
+        except (psutil.Error, OSError):
             continue
         start = next((index for index, word in enumerate(words) if word in MOUNT_COMMANDS), None)
         if start is None:
@@ -137,7 +138,7 @@ def read_holders(place: str, mount_pid: int | None) -> list[Holder]:
         try:
             paths = [process.cwd(), *([] if psutil.WINDOWS else [opened.path for opened in process.open_files()])]
             name = process.name()
-        except psutil.Error:
+        except (psutil.Error, OSError):
             continue
         if any(path == place or path.startswith(inside) for path in paths):
             holders.append({"pid": process.pid, "name": name})

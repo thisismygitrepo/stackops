@@ -3,7 +3,6 @@ import { bucketsFor, standingOf } from "./stats_words.js";
 import { EVERYWHERE } from "./words.js";
 
 const RANKS = { due: 0, soon: 1, fine: 2, partial: 3, none: 4 };
-const count = (items, test) => items.filter(test).length;
 
 // What the server counted (vault_stats_routes.py), for the folder the page works in.
 export const readHolds = () => request("GET", `/api/vault/stats/holds?${new URLSearchParams({ base: state.settings.workingDirectory })}`);
@@ -19,7 +18,7 @@ export function shape(answer) {
       logins.push({ ...place, tags: login.tags, notes: login.notes, secrets: login.secrets.length, values: login.secrets.reduce((total, secret) => total + secret.values.length, 0) });
       for (const secret of login.secrets) {
         const standing = standingOf(secret.rotation);
-        secrets.push({ ...place, secret: secret.name, loginTags: login.tags, tags: secret.tags, scopes: secret.scopes, described: secret.described, values: secret.values, rotation: secret.rotation, standing, left: RANKS[standing] < 3 ? secret.rotation.every - secret.rotation.age : 0 });
+        secrets.push({ ...place, secret: secret.name, tags: secret.tags, scopes: secret.scopes, described: secret.described, values: secret.values, rotation: secret.rotation, standing, left: RANKS[standing] < 3 ? secret.rotation.every - secret.rotation.age : 0 });
       }
     }
   }
@@ -27,7 +26,7 @@ export function shape(answer) {
 }
 
 // Most pressing first: overdue by how long, then by how soon the next one is due, then the ones that keep no schedule.
-export const byUrgency = (left, right) => RANKS[left.standing] - RANKS[right.standing] || left.left - right.left || left.login.localeCompare(right.login) || left.secret.localeCompare(right.secret);
+const byUrgency = (left, right) => RANKS[left.standing] - RANKS[right.standing] || left.left - right.left || left.login.localeCompare(right.login) || left.secret.localeCompare(right.secret);
 
 // The part of the vault a choice of file leaves, with every figure the page shows about it.
 export function within(model, scope) {
@@ -42,7 +41,7 @@ export function within(model, scope) {
   return {
     logins, secrets, buckets,
     totals: { logins: logins.length, secrets: secrets.length, values: values.length, names: names.size },
-    standings: Object.fromEntries(Object.keys(RANKS).map((id) => [id, count(secrets, (row) => row.standing === id)])),
+    standings: Object.fromEntries(Object.keys(RANKS).map((id) => [id, secrets.filter((row) => row.standing === id).length])),
     labels: { loginTags: labelCounts(logins, (row) => row.tags), secretTags: labelCounts(secrets, (row) => row.tags), scopes: labelCounts(secrets, (row) => row.scopes) },
     // A name more than one secret gives a value to. It only stops a load when the values differ, which `variants` counts.
     repeated: [...names].filter(([, given]) => given.length > 1).map(([name, given]) => ({ name, given, variants: new Set(given.map((value) => value.variant)).size }))

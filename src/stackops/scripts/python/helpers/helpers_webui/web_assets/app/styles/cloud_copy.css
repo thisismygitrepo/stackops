@@ -182,4 +182,8 @@ button.cloud-copy-row-main:hover { background: var(--well); }
   .cloud-copy-stop::before { left: 12px; }
   .cloud-copy-stop-mark { width: 26px; height: 26px; }
   .cloud-copy-missing { flex-basis: 100%; text-align: left; white-space: normal; }
+  .cloud-copy-missing:empty { display: none; }
+  .cloud-copy-box-head { flex-wrap: wrap; }
+  .cloud-copy-crumbs { flex-basis: 100%; }
+  .cloud-copy-box-actions { margin-left: auto; }
 }

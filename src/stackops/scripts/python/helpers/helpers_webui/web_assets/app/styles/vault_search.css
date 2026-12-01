@@ -63,7 +63,7 @@
 .vault-search-marks .pill, .vault-search-marks .fact { flex: 0 1 auto; display: block; min-width: 0; overflow: hidden; line-height: 22px; text-overflow: ellipsis; }
 .vault-search-marks .dim { flex: none; font-size: 11.5px; }
 /* An open secret lists its values, tags and scopes in full beneath, so its line lets go of them, and its names are written out whole. */
-.vault-search-item.open :is(.vault-search-labels, .vault-search-names) { display: none; }
+.vault-search-item.open :is(.vault-search-labels, .vault-search-names, .vault-search-reason) { display: none; }
 .vault-search-item.open .vault-search-title { flex-wrap: wrap; font-size: 15px; }
 .vault-search-item.open .vault-search-title :is(strong, .dim) { white-space: normal; overflow-wrap: anywhere; }
 .vault-search .vault-search-asked { color: var(--violet); }
@@ -76,11 +76,15 @@
 
 /* A secret opened in place, in line with its name. */
 .vault-search-detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 4px 20px 18px 66px; animation: swap-in 0.28s var(--smooth); }
-.vault-search-values { display: grid; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 14px; }
-.vault-search-value-row { display: grid; grid-template-columns: minmax(190px, 0.8fr) minmax(0, 1.2fr) auto; align-items: center; gap: 12px; min-height: 44px; padding: 5px 6px 5px 14px; }
+/* One set of columns for every value of a secret: the names get the room their longest needs, so they can be told apart, and the values line up. */
+.vault-search-values { display: grid; grid-template-columns: fit-content(64%) minmax(96px, 1fr) auto; column-gap: 16px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 14px; }
+.vault-search-value-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-height: 44px; padding: 5px 6px 5px 14px; }
 .vault-search-value-row + .vault-search-value-row { border-top: 1px solid var(--line); }
 .vault-search-key { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.vault-search-key .copy-chip { margin-left: -8px; font-weight: 600; color: var(--ink); }
+/* The name starts at the column's edge and its hover shape hangs out to the left, so it may be that much wider than its cell. */
+.vault-search-key .copy-chip { max-width: calc(100% + 8px); margin-left: -8px; font-weight: 600; text-align: left; color: var(--ink); }
+.vault-search-key .copy-chip span { white-space: normal; overflow-wrap: anywhere; }
+.vault-search-key .copy-chip svg { flex: none; }
 .vault-search-key .pill { height: 18px; padding: 0 7px; font-size: 10.5px; }
 .vault-search-value { max-height: 132px; overflow-y: auto; font-size: 12.5px; line-height: 1.5; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; }
 .vault-search-value.covered { letter-spacing: 0.12em; color: var(--ink-faint); user-select: none; }
@@ -112,7 +116,7 @@
   .vault-search-head { grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding-left: 12px; }
   .vault-search-head > .pill { grid-column: 2; justify-self: start; }
   .vault-search-detail { padding: 4px 14px 16px; }
-  .vault-search-value-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .vault-search-values { grid-template-columns: minmax(0, 1fr) auto; }
   .vault-search-value-row .vault-search-key { grid-column: 1 / -1; }
   .vault-search-rotation { grid-template-columns: minmax(0, 1fr) auto; }
   .vault-search-rotation > .dim { grid-column: 1 / -1; }

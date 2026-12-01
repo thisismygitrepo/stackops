@@ -19,7 +19,7 @@ function verdictOf({ standings, secrets }, soonDays) {
   if (standings.fine > 0) return { tone: "good", title: "Nothing is due for replacement", body: `The next one comes due in ${plural(first.left, "day")}: ${secretWords(first)}.` };
   return {
     tone: "note", title: "No secret is on a replacement schedule",
-    body: "A secret that records the day it was last replaced and how often that should happen shows here when it is due. Replacing one records the day. The interval is set in the login's form, under Rotation and other details.",
+    body: "A secret that records the day it was last replaced and how often that should happen shows here when it is due. Replace one to start its record.",
   };
 }
 
@@ -80,7 +80,11 @@ export function createAgeing({ onShow, onReplace }) {
       ...present.map((standing) =>
         h(
           "button",
-          { class: "vault-stats-key", type: "button", "data-pick": `standing:${standing.id}`, "aria-pressed": String(chosen?.kind === "standing" && chosen.id === standing.id), title: `${standing.blurb || `Due in ${model.soonDays} days or fewer`}. Press to list ${standings[standing.id] === 1 ? "it" : "them"}.`, onclick: () => choose({ kind: "standing", id: standing.id }) },
+          {
+            class: "vault-stats-key", type: "button", "data-pick": `standing:${standing.id}`, "aria-pressed": String(chosen?.kind === "standing" && chosen.id === standing.id),
+            title: `${standing.blurb || `Due in ${model.soonDays} days or fewer`}. Press to list ${standings[standing.id] === 1 ? "it" : "them"}.`,
+            onclick: () => choose({ kind: "standing", id: standing.id }),
+          },
           h("i", { class: standing.tone }),
           h("span", { text: legendLabel(standing) }),
           h("b", { text: String(standings[standing.id]) }),

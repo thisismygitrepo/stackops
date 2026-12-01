@@ -16,6 +16,7 @@ from stackops.scripts.python.helpers.helpers_webui.cloud_mount_constants import 
     LOG_TAIL_LINES,
     MOUNT_FLAGS,
     MOUNT_TIMEOUT_SECONDS,
+    PROGRAM_ANSWER_SECONDS,
     READ_ONLY_FLAG,
     UNMOUNT_POLL_SECONDS,
     UNMOUNT_WAIT_SECONDS,
@@ -166,10 +167,11 @@ def open_mount(body: object) -> OpenedMount | MountProblem:
         return _problem(status=409, message="It is not mounted yet.")
     system_name = platform.system()
     try:
-        if system_name == "Windows":
-            subprocess.Popen(["explorer", place])  # pylint: disable=consider-using-with  # Explorer is left open and reports failure even when it opens
+        if system_name == "Darwin":
+            subprocess.run(["open", place], capture_output=True, text=True, check=True, timeout=PROGRAM_ANSWER_SECONDS)
         else:
-            subprocess.run(["open" if system_name == "Darwin" else "xdg-open", place], capture_output=True, text=True, check=True, timeout=UNMOUNT_WAIT_SECONDS)
+            # Not waited for: Explorer reports failure even when it opens, and xdg-open can stay until the file manager is closed.
+            subprocess.Popen(["explorer" if system_name == "Windows" else "xdg-open", place], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)  # pylint: disable=consider-using-with
     except subprocess.CalledProcessError as error:
         return _problem(status=409, message=f"""The file manager did not open it: {" ".join((error.stderr or "").split()) or f"exit code {error.returncode}"}""")
     except (OSError, subprocess.TimeoutExpired) as error:

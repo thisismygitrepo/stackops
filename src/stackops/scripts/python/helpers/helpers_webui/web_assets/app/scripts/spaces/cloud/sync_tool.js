@@ -1,11 +1,11 @@
-import { h, tildify, toast } from "/assets/scripts/dom.js";
+import { h, toast } from "/assets/scripts/dom.js";
 import { state } from "/assets/scripts/state.js";
 import { agentButton } from "../../agent_ask.js";
 import { confirmAction, openSheet } from "../../overlays.js";
 import { button, emojiTile, notice, skeleton } from "../../widgets.js";
 import { titleOf } from "../../words.js";
 import { bringIntoView, showRunWhenClosed, startWatched } from "../security/tools_run.js";
-import { PATH, cloudPlace, isComplete, planRequest, presetOf, readClouds, readPlan, readSides, runArguments, turnedPlan } from "./sync_api.js";
+import { PATH, cloudPlace, planRequest, presetOf, readClouds, readPlan, readSides, runArguments, turnedPlan } from "./sync_api.js";
 import { createCloudSide } from "./sync_cloud.js";
 import { createLocalSide } from "./sync_local.js";
 import { createPairs, notePair } from "./sync_pairs.js";
@@ -13,7 +13,7 @@ import { createPlan } from "./sync_plan.js";
 import { outcomeCard, runCard } from "./sync_run.js";
 import { startingModel } from "./sync_start.js";
 import { createWay } from "./sync_way.js";
-import { ABOUT, LEDE, WAY_NOTES, confirmWords, countsOf, roleOf } from "./sync_words.js";
+import { LEDE, agentPlace, confirmWords, countsOf, gapOf, roleOf } from "./sync_words.js";
 
 // This view's stylesheet comes with it, on its first use, and the view waits for it so it is never drawn bare.
 const STYLES = "/assets/app/styles/cloud_sync.css";
@@ -53,28 +53,16 @@ export async function open({ activity, tools }, { preset = {} } = {}) {
   let waiting = null;
   let running = null;
   const isOpen = showRunWhenClosed(sheet, () => running);
-  const place = () => ({
-    title: titleOf(node), commands: [PATH], about: ABOUT, ideas: ["What is the difference between the three directions?"],
-    notes: isComplete(model) ? [`Set up in the view now: ${model.local} on this machine and ${cloudPlace(model)}, ${WAY_NOTES[model.way]}${model.way !== "both" && model.exact ? ", deleting what is only on the receiving side" : ""}.`] : [],
-  });
   const everyOption = button({ label: "All options", glyph: "sliders", tone: "ghost", title: "The command's own form, with every option it has", onclick: () => (sheet.close(), tools.open(PATH, { preset: presetOf(model, Boolean(plan?.first) || model.anew), plain: true })) });
 
   const pairs = createPairs({ onPick: usePair });
   const way = createWay({ onWay: (next) => chosen({ way: next, anew: false }), onExact: (exact) => chosen({ exact }) });
   const planView = createPlan({
-    onAgain: () => changed(), onStop: () => (halt(), planView.idle("The comparison was stopped.", true)),
+    onAgain: () => chosen({}), onStop: () => (halt(), planView.idle("The comparison was stopped.", true)),
     onWay: (next) => chosen({ way: next }), onKeeps: (kept) => chosen({ cloudFirst: kept === "cloud" }), onRecord: (anew) => chosen({ anew }),
   });
   let local = null;
   let cloud = null;
-
-  const gapOf = () =>
-    clouds.problem ? "Once a cloud is connected, this shows what a sync would change."
-    : !model.local ? "Choose the folder on this computer to see what a sync would change."
-    : !model.cloud ? "Choose a cloud to see what a sync would change."
-    : model.folder === null ? `Choose the folder in ${model.cloud} to see what a sync would change.`
-    : found?.kind === "missing" && model.way === "up" ? `There is no folder at ${tildify(model.local, state.boot.home)} to send. Choose one that is there, or bring the cloud folder here.`
-    : "";
 
   function halt() {
     ticket += 1;
@@ -100,7 +88,7 @@ export async function open({ activity, tools }, { preset = {} } = {}) {
     problem.textContent = "";
     paintFoot();
     if (running) return;
-    const gap = gapOf();
+    const gap = gapOf(model, clouds, found);
     if (gap) return planView.idle(gap);
     planView.busy();
     const mine = ticket;
@@ -140,6 +128,7 @@ export async function open({ activity, tools }, { preset = {} } = {}) {
 
   function lock(on) {
     for (const part of [pairs.element, local.element, cloud.element, way.element]) part.inert = on;
+    planView.lock(on);
     body.classList.toggle("running", on);
   }
 
@@ -173,8 +162,10 @@ export async function open({ activity, tools }, { preset = {} } = {}) {
         actions: [button({ label: "Show the console", glyph: "terminal", small: true, tone: "ghost", onclick: () => (sheet.close(), watched.show()) }), end.ok && button({ label: "Done", small: true, tone: "primary", onclick: () => sheet.close() })],
       }),
     );
-    // Compared again: after a sync that ran through this shows that the folders match, after one that did not, where things stand.
-    changed();
+    // Both sides are read again, and compared: after a sync that ran through this shows that the folders match, after one that did not,
+    // where things stand. Reading the folder on this computer leads to the comparison by itself.
+    cloud.refresh();
+    local.look();
     bringIntoView(runHolder);
   }
 
@@ -210,7 +201,7 @@ export async function open({ activity, tools }, { preset = {} } = {}) {
 
   sheet.body.append(h("header", { class: "tool-head" }, emojiTile(node.icon || "🔄", node.path, 56), h("div", {}, h("span", { class: "overline", text: "Cloud storage" }), h("h1", { text: titleOf(node) }), h("p", { text: LEDE }))), body);
   sheet.foot.hidden = false;
-  sheet.foot.append(agentButton(activity, place), everyOption, problem, go);
+  sheet.foot.append(agentButton(activity, () => agentPlace(titleOf(node), model)), everyOption, problem, go);
   sheet.panel.addEventListener("keydown", (event) => event.key === "Enter" && (event.metaKey || event.ctrlKey) && go.click());
   sheet.closed.then(() => halt());
   go.disabled = true;

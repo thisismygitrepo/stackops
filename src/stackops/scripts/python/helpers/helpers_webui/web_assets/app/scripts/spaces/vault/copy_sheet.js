@@ -117,7 +117,7 @@ export function open({ activity, tools }, { preset = {} }) {
     const where = target.read();
     count.textContent = usable() ? `${logins.length} of ${source.logins.length} chosen` : "";
     plan.paint({ logins, where, ...marks });
-    const why = !usable() ? "Choose the vault file to copy from." : logins.length === 0 ? "Tick the logins to copy." : where.why;
+    const why = !usable() ? (source?.problem ? "Nothing can be copied from this file." : "Choose the vault file to copy from.") : logins.length === 0 ? "Tick the logins to copy." : where.why;
     go.querySelector("span").textContent = logins.length === 0 ? "Copy" : `${where.replaces ? "Replace with" : where.conflict === "append" ? "Add" : "Copy"} ${plural(logins.length, "login")}`;
     // A copy that takes something away says so on the button too.
     go.classList.toggle("danger", where.replaces);
@@ -127,7 +127,7 @@ export function open({ activity, tools }, { preset = {} }) {
     // Beside the button, the whole of what pressing it does, in a line.
     const file = where.found?.listed ? fileWords(where.found.listed) : where.shown.split(/[\\/]/).at(-1);
     const size = `${plural(logins.length, "login")} with ${plural(logins.reduce((total, login) => total + valueCount(login), 0), "value")}`;
-    note.textContent = why || (where.replaces ? `${size} ${logins.length === 1 ? "replaces" : "replace"} what is in ${file}` : where.conflict === "append" ? `${size} ${logins.length === 1 ? "is" : "are"} added to ${file}` : `${size} ${logins.length === 1 ? "goes" : "go"} to a new file, ${file}`);
+    note.textContent = why || (where.replaces ? `${size} ${logins.length === 1 ? "replaces" : "replace"} what is in ${file}` : where.conflict === "append" ? `${size} ${logins.length === 1 ? "is" : "are"} added to ${file}` : where.found?.listed ? `${size} ${logins.length === 1 ? "starts" : "start"} ${file}` : `${size} ${logins.length === 1 ? "goes" : "go"} to a new file, ${file}`);
     note.classList.toggle("waiting", why !== "");
   }
 

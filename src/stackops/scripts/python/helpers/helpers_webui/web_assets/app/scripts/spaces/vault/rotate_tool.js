@@ -4,13 +4,14 @@ import { agentButton } from "../../agent_ask.js";
 import { PLACES } from "../../agent_places.js";
 import { markStale } from "../../data.js";
 import { confirmAction, openDialog } from "../../overlays.js";
-import { button, emojiTile, iconButton, notice, skeleton } from "../../widgets.js";
+import { button, emojiTile, iconButton, skeleton } from "../../widgets.js";
 import { plural, titleOf } from "../../words.js";
 import { readSecrets, readValue, saveRotation } from "./rotate_api.js";
 import { createForm } from "./rotate_form.js";
+import { listRemarks, nothingNotice, stepItems } from "./rotate_frame.js";
 import { createList } from "./rotate_list.js";
 import { doneView, reviewView } from "./rotate_review.js";
-import { INIT_PATH, LOAD_PATH, PATH, VALIDATE_PATH, idOf, nameOf, wantedFrom, wantedWords } from "./rotate_words.js";
+import { INIT_PATH, LOAD_PATH, PATH, VALIDATE_PATH, idOf, nameOf, wantedFrom } from "./rotate_words.js";
 import { busyButton, loadProblem, showInList } from "./tools_kit.js";
 import { kindOf } from "./words.js";
 
@@ -18,7 +19,6 @@ import { kindOf } from "./words.js";
 const STYLES = "/assets/app/styles/vault_rotate.css";
 if (!document.querySelector(`link[href="${STYLES}"]`)) await new Promise((resolve) => document.head.append(h("link", { rel: "stylesheet", href: STYLES, onload: resolve, onerror: resolve })));
 
-const STEPS = [["choose", "Choose"], ["values", "New values"], ["check", "Check"], ["done", "Done"]];
 const on = (value) => value === true || value === "on";
 const sameSecret = (left, right) => left.source === right.source && left.login === right.login && left.account === right.account && left.secret === right.secret && left.values.map((row) => row.key).join("\n") === right.values.map((row) => row.key).join("\n");
 
@@ -40,8 +40,13 @@ export function open({ activity, tools }, { preset = {} }) {
   const copied = new Set();
 
   const dirty = () => Boolean(form?.dirty());
-  const leave = () => confirmAction({ title: "Leave without saving?", body: "The new values you entered are not saved, and closing empties them. If the provider shows a new key only once, keep it somewhere first.", confirm: "Discard them", tone: "danger" }).then((yes) => yes && dialog.close());
-  const dialog = openDialog({ label: title, size: "vault-rotate", holdsWork: dirty, canDismiss: () => (dirty() ? (leave(), false) : true) });
+  // Every way out of the view goes through this: with something typed it asks first, and `go` is where the person was headed.
+  async function leave(go) {
+    if (dirty() && !(await confirmAction({ title: "Leave without saving?", body: "The new values you entered are not saved, and closing empties them. If the provider shows a new key only once, keep it somewhere first.", confirm: "Discard them", tone: "danger" }))) return;
+    dialog.close();
+    go();
+  }
+  const dialog = openDialog({ label: title, size: "vault-rotate", holdsWork: dirty, canDismiss: () => (dirty() ? (leave(() => {}), false) : true) });
   const warnUnsaved = (event) => dirty() && event.preventDefault();
   window.addEventListener("beforeunload", warnUnsaved);
   dialog.closed.then(() => window.removeEventListener("beforeunload", warnUnsaved));
@@ -65,11 +70,12 @@ export function open({ activity, tools }, { preset = {} }) {
   dialog.body.append(closer, body, trouble, foot);
 
   const ask = agentButton(activity, { ...PLACES.vault, title, commands: [PATH], about: "Replaces values of one secret in a vault file with new ones the person enters, and records the day it was replaced and how often it should be.", ideas: ["Which of my secrets should I replace first, and why?"] });
-  const options = button({ label: "All options", glyph: "sliders", tone: "ghost", title: "The command's own form, with every option it has", onclick: () => tools.open(PATH, { plain: true }) });
+  // The command's own form starts from the secret that is chosen here, by its names. Nothing typed here goes along.
+  const options = button({ label: "All options", glyph: "sliders", tone: "ghost", title: "The command's own form, with every option it has", onclick: () => tools.open(PATH, { plain: true, preset: form ? { ...preset, login_name: form.secret.login, secret_name: form.secret.secret, secrets_source: kindOf(form.secret.source) } : preset }) });
   const check = button({ label: "Check the change", glyph: "arrow", tone: "primary", title: "Shows what saving does before anything is written", onclick: showCheck });
   const list = createList({ onPick: pick });
   const fileOf = (secret) => view.files.find((file) => file.source === secret.source);
-  const leaveFor = (path, given = {}) => (dialog.close(), tools.open(path, { preset: given }));
+  const leaveFor = (path, given = {}) => leave(() => tools.open(path, { preset: given }));
 
   // A value as it is now, for the row that was asked to show or copy it. A file that changed since it was read is read again first.
   async function readPresent(key) {
@@ -96,12 +102,7 @@ export function open({ activity, tools }, { preset = {} }) {
   }
 
   function paint() {
-    const at = STEPS.findIndex(([name]) => name === step);
-    steps.replaceChildren(...STEPS.map(([name, label], position) => {
-      const back = position < at && step !== "done" && view !== null;
-      const visit = name === "choose" ? () => showChoose([]) : showValues;
-      return h("li", {}, h(back ? "button" : "span", { class: `vault-rotate-step ${position < at ? "past" : position === at ? "now" : "next"}`, type: back && "button", "aria-current": position === at && "step", title: back && `Back to ${label.toLowerCase()}`, onclick: back && visit }, h("b", {}, position < at ? icon("check", 12) : String(position + 1)), h("span", { text: label })));
-    }));
+    steps.replaceChildren(...stepItems(step, { choose: () => showChoose([]), values: showValues }));
     say("");
     const close = (label) => button({ label, onclick: () => dialog.dismiss() });
     if (step === "choose") foot.replaceChildren(ask, h("span", { class: "spacer" }), options, close("Close"));
@@ -123,23 +124,13 @@ export function open({ activity, tools }, { preset = {} }) {
 
   function showChoose(remarks) {
     step = "choose";
+    const onCheck = () => leaveFor(VALIDATE_PATH);
     if (view.secrets.length === 0) {
-      const none = view.files.every((file) => !file.exists);
-      content.replaceChildren(
-        none
-          ? notice({ glyph: "lock", title: "There is no vault file yet", body: "Secrets are kept in a vault file, yours or this project's. Once one holds a login, its secrets can be replaced here.", action: h("div", { class: "dialog-actions" }, button({ label: "Create a vault file", small: true, onclick: () => leaveFor(INIT_PATH) }), button({ label: "Go to the Vault page", small: true, onclick: () => (dialog.close(), showInList({})) })) })
-          : notice({ glyph: "alert", tone: "bad", title: "The vault file cannot be read", body: "Nothing in a file that does not read can be replaced. The vault file page says what is wrong with it, and where.", action: button({ label: "See what is wrong", small: true, onclick: () => leaveFor(VALIDATE_PATH) }) }),
-      );
+      content.replaceChildren(nothingNotice(view.files, { onCreate: () => leaveFor(INIT_PATH), onVault: () => leave(() => showInList({})), onCheck }));
       return paint();
     }
     const fitting = narrowed && view.matched ? view.matched.map((position) => view.secrets[position]) : null;
-    const every = button({ label: "Show every secret", small: true, onclick: () => ((narrowed = false), showChoose([])) });
-    const said = [
-      ...remarks,
-      fitting?.length === 0 && { tone: "", title: "Nothing fits what you came with", text: `${wantedWords(wanted, 0)}, so every secret is listed.` },
-      fitting?.length > 0 && { tone: "", title: wantedWords(wanted, fitting.length), text: fitting.length > 1 ? "Choose the one to replace." : "", extra: every },
-      ...view.files.filter((file) => file.problem).map((file) => ({ tone: "warn", title: `${kindOf(file.source) === "user" ? "Your vault file" : "This project's vault file"} cannot be read`, text: "Its secrets are not listed here.", extra: button({ label: "See what is wrong", small: true, onclick: () => leaveFor(VALIDATE_PATH) }) })),
-    ].filter(Boolean);
+    const said = [...remarks, ...listRemarks({ files: view.files, fitting, wanted, onEvery: () => ((narrowed = false), showChoose([])), onCheck })];
     list.show({ secrets: fitting?.length > 0 ? fitting : view.secrets, several: new Set(view.secrets.map((secret) => secret.source)).size > 1, soonDays: view.soon_days, remarks: said });
     content.replaceChildren(list.element);
     paint();
@@ -151,7 +142,7 @@ export function open({ activity, tools }, { preset = {} }) {
     if (other && form.dirty() && !(await confirmAction({ title: `Drop what you entered for ${nameOf(form.secret)}?`, body: "Its new values are not saved, and choosing another secret empties them.", confirm: "Drop them", tone: "danger" }))) return;
     if (!form || other) {
       copied.clear();
-      form = createForm({ secret, today: view.today, marked: wanted.key, readPresent, onCopied: (key) => copied.add(key), onChange: heard, onShowLogin: () => (dialog.close(), showInList({ key: `${secret.source}\n${secret.index}` })) });
+      form = createForm({ secret, today: view.today, marked: wanted.key, readPresent, onCopied: (key) => copied.add(key), onChange: heard, onShowLogin: () => leave(() => showInList({ key: `${secret.source}\n${secret.index}` })) });
     }
     showValues();
   }
@@ -212,7 +203,7 @@ export function open({ activity, tools }, { preset = {} }) {
 
   dialog.panel.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey)) return;
-    if (step === "values") showCheck();
+    if (step === "values" && form.rows.length > 0) showCheck();
     else if (step === "check") foot.querySelector(".btn.primary")?.click();
   });
   load();

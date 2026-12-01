@@ -32,7 +32,7 @@ export function openCloudBrowser({ cloud, kind, start }) {
   function paintFoot() {
     const named = cleanName(fresh.value) !== "";
     // The mark in front keeps a path that is cut on the left reading left to right.
-    target.textContent = choice() === "" ? `The whole of ${cloud}` : `‎${cloud}:${choice()}`;
+    target.textContent = choice() === "" ? `The whole of ${cloud}` : `\u200e${cloud}:${choice()}`;
     target.title = `${cloud}:${choice()}`;
     choose.lastElementChild.textContent = named ? "Choose the new folder" : "Choose this folder";
     choose.disabled = listing === null && !named;

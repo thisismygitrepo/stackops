@@ -51,14 +51,20 @@ function liveBlock({ remote, mount, found, on }) {
     "div",
     { class: "cloud-mount-live" },
     h("div", { class: "cloud-mount-place" }, icon("folder", 17), h("span", { class: "cloud-mount-path", title: mount.place, text: shown(mount.place) })),
-    h("p", { text: [keptWords(mount), mount.since && `mounted ${relativeTime(mount.since)}`].filter(Boolean).join(" · ") }),
+    h(
+      "p",
+      {},
+      [keptWords(mount), mount.since && `mounted ${relativeTime(mount.since)}`].filter(Boolean).join(" · "),
+      // The command finds the session it made and opens it in the Activity panel; with the folder mounted it starts nothing new.
+      inSession && " · ",
+      inSession && h("button", { class: "link", type: "button", text: "Show the session", title: `Opens the ${mount.by} session ${SESSION_NAME} in the Activity panel`, onclick: () => on.session(remote, mount) }),
+    ),
     (mount.read_only || mount.inside) && h("div", { class: "cloud-mount-tags" }, mount.read_only && pill("Read-only", "accent"), mount.inside && pill(`Only its folder ${mount.inside}`)),
     h(
       "div",
       { class: "cloud-mount-actions" },
       found.needs.can_open && on.local && busyButton({ label: openWords(found.system), glyph: "external", small: true, title: `Shows the folder on ${on.host}` }, () => on.open(mount)),
       copyButton(mount.place),
-      inSession && button({ label: "Show its session", glyph: "terminal", small: true, tone: "ghost", title: `Opens the ${mount.by} session ${SESSION_NAME} in the Activity panel`, onclick: () => on.session(remote, mount) }),
       h("span", { class: "spacer" }),
       busyButton({ label: "Unmount", glyph: "eject", small: true, title: "Takes the folder away. Nothing in the cloud is deleted." }, () => on.unmount(remote, mount)),
     ),
@@ -103,17 +109,18 @@ export function remoteCard({ remote, found, pending, failure, block, on }) {
   const tone = up.length > 0 ? "mounted" : pending || remote.mounts.length > 0 ? "working" : failure ? "failed" : "idle";
   const badge = { mounted: pill("Mounted", "good"), working: pill("Starting", "accent"), failed: pill("Did not mount", "bad"), idle: pill("Not mounted") }[tone];
   const idle = remote.mounts.length === 0 && !pending;
-  const start = idle && !failure && busyButton({ label: "Mount", glyph: "plug", title: `Mounts it at ${shown(remote.usual_place)}, in the background` }, () => on.mount(remote));
+  // What is missing on this machine is said once, above the cards. Here it only keeps the button from being pressed, and says why on hover.
+  const start = idle && !failure && busyButton({ label: "Mount", glyph: "plug", title: block ? `${block}. The top of the page shows how to get it.` : `Mounts it at ${shown(remote.usual_place)}, in the background` }, () => on.mount(remote));
   if (start) start.disabled = Boolean(block);
   return h(
     "article",
     { class: `cloud-mount-card ${tone}`, "data-name": remote.name },
     h("header", {}, kindTile(remote, 46), h("div", { class: "cloud-mount-card-title" }, h("h3", { title: remote.name, text: remote.name }), h("span", { title: remote.over || undefined, text: kindOf(remote).label })), badge),
-    remote.mounts.map((mount) => liveBlock({ remote, mount, found, on })),
+    // A mount this page is waiting for shows as one thing: its own rclone, seen by a reading in between, is not listed beside the wait.
+    remote.mounts.filter((mount) => mount.mounted || !pending).map((mount) => liveBlock({ remote, mount, found, on })),
     pending && waitingBlock(pending, on),
     failure && !pending && failureBlock(remote, failure, on),
     start && h("div", { class: "cloud-mount-place idle" }, h("span", { text: "Appears at" }), pathChip(remote.usual_place)),
-    start && block && h("p", { class: "cloud-mount-blocked", text: `${block}. See what is missing above.` }),
     start && h("div", { class: "cloud-mount-actions" }, start, button({ label: "Choose where and how", glyph: "sliders", tone: "ghost", onclick: () => on.setup(remote, null) })),
   );
 }

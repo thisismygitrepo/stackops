@@ -4,7 +4,7 @@ import { plural } from "../../words.js";
 import { loginRow } from "./delete_rows.js";
 import { fileWords } from "./delete_words.js";
 
-const TAGS_SHOWN = 6;
+const TAGS_SHOWN = 5;
 
 // The vault as a tree to tick: per vault file its logins, and in each login its secrets with the names of their values. A search and a row
 // of hints narrow it to what is likely stale. Only names are here. `ticks` holds what is ticked and `onChange` hears of every tick;
@@ -41,10 +41,10 @@ export function createTree({ ticks, onChange, onCheck }) {
     for (const login of logins()) for (const tag of new Set([...login.tags, ...login.secrets.flatMap((secret) => secret.tags)])) tags.set(tag, (tags.get(tag) ?? 0) + 1);
     const top = [...tags].sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0])).slice(0, TAGS_SHOWN);
     return [
-      { id: "asked", label: "What was asked for", tone: "", test: (login) => login.secrets.some((secret) => asked.has(secret.id)), inside: () => true },
-      { id: "due", label: "Replacement overdue", tone: "bad", test: (login) => login.secrets.some((secret) => secret.rotation?.state === "due"), inside: () => true },
-      { id: "empty", label: "Holding no value", tone: "", test: (login) => login.secrets.some((secret) => secret.values.length === 0), inside: () => true },
-      ...top.map(([tag]) => ({ id: `tag ${tag}`, label: tag, tone: "", test: (login) => login.tags.includes(tag) || login.secrets.some((secret) => secret.tags.includes(tag)), inside: (login) => !login.tags.includes(tag) })),
+      { id: "asked", label: "What was asked for", what: "that fit what was asked for", tone: "", test: (login) => login.secrets.some((secret) => asked.has(secret.id)), inside: () => true },
+      { id: "due", label: "Overdue", what: "with a secret overdue for replacement", tone: "bad", test: (login) => login.secrets.some((secret) => secret.rotation?.state === "due"), inside: () => true },
+      { id: "empty", label: "No values", what: "with a secret that holds no value", tone: "", test: (login) => login.secrets.some((secret) => secret.values.length === 0), inside: () => true },
+      ...top.map(([tag]) => ({ id: `tag ${tag}`, label: tag, what: `tagged ${tag}`, tone: "", test: (login) => login.tags.includes(tag) || login.secrets.some((secret) => secret.tags.includes(tag)), inside: (login) => !login.tags.includes(tag) })),
     ].map((hint) => ({ ...hint, count: count(hint.test) })).filter((hint) => hint.count > 0);
   }
 
@@ -78,11 +78,13 @@ export function createTree({ ticks, onChange, onCheck }) {
       for (const login of shown) ticks.setLogin(login, all.checked);
       changed();
     });
+    const emptied = h("span", { class: "pill warn", hidden: true, title: "Every login in this file is ticked. A vault file cannot be empty, so the file itself is removed" }, icon("alert", 12), h("span", { text: "The file goes too" }));
     syncs.push(() => {
       const state = ticks.stateOfLogins(shown);
       all.checked = state === "all";
       all.indeterminate = state === "some";
       all.disabled = shown.length === 0;
+      emptied.hidden = ticks.stateOfLogins(file.logins) !== "all";
     });
     const rows = shown.map((login) => {
       const forced = words.some((word) => login.inner.includes(word)) || Boolean(hint?.inside(login));
@@ -91,7 +93,7 @@ export function createTree({ ticks, onChange, onCheck }) {
     return h(
       "section",
       { class: "vault-delete-file" },
-      h("header", { class: "vault-delete-file-head" }, all, h("h2", { text: place }), pathChip(file.path), h("span", { class: "spacer" }), h("span", { class: "dim", text: shown.length === file.logins.length ? plural(shown.length, "login") : `${shown.length} of ${plural(file.logins.length, "login")} shown` })),
+      h("header", { class: "vault-delete-file-head" }, all, h("h2", { text: place }), pathChip(file.path), h("span", { class: "spacer" }), emptied, h("span", { class: "dim", text: shown.length === file.logins.length ? plural(shown.length, "login") : `${shown.length} of ${plural(file.logins.length, "login")} shown` })),
       shown.length > 0 ? h("div", { class: "vault-delete-rows", role: "group", "aria-label": `Logins in ${place}` }, rows) : h("p", { class: "vault-delete-none dim", text: "Nothing here fits." }),
     );
   }
@@ -106,7 +108,7 @@ export function createTree({ ticks, onChange, onCheck }) {
         h(
           "button",
           {
-            class: `chip-button ${candidate.tone}`, type: "button", "aria-pressed": String(filter === candidate.id), title: `Show only the logins this fits: ${candidate.label.toLowerCase()}`,
+            class: `chip-button ${candidate.tone}`, type: "button", "aria-pressed": String(filter === candidate.id), title: `Show only the logins ${candidate.what}`,
             onclick: () => {
               filter = filter === candidate.id ? "" : candidate.id;
               paint();
@@ -157,5 +159,7 @@ export function createTree({ ticks, onChange, onCheck }) {
       paint();
     },
     sync: () => syncs.forEach((sync) => sync()),
+    // Brings the first ticked login into view, for a view that arrives with things ticked.
+    reveal: () => lists.querySelector('.vault-delete-login:not([data-ticked="none"])')?.scrollIntoView({ block: "nearest" }),
   };
 }

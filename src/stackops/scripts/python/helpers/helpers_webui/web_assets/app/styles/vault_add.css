@@ -67,7 +67,7 @@
 
 /* Where it is kept: a card for each vault file. */
 .vault-add-places { display: grid; gap: 8px; }
-.vault-add-place { display: grid; gap: 4px; width: 100%; padding: 12px 13px; text-align: left; background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 15px; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; }
+.vault-add-place { display: grid; align-content: start; gap: 4px; width: 100%; padding: 12px 13px; text-align: left; background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 15px; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; }
 button.vault-add-place:hover:not(:disabled) { border-color: var(--violet); }
 .vault-add-place[aria-checked="true"], .vault-add-place.chosen { background: var(--brand-wash), var(--panel-solid); border-color: var(--violet); box-shadow: inset 0 0 0 1px var(--violet); }
 .vault-add-place-head { display: flex; align-items: center; gap: 8px; }
@@ -115,6 +115,11 @@ button.vault-add-place:hover:not(:disabled) { border-color: var(--violet); }
   .vault-add-form, .vault-add-rail { overflow: visible; }
   .vault-add-rail { border-top: 1px solid var(--line); border-left: 0; }
   .vault-add-places { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+}
+/* The Vault editor puts a value's name on a line of its own below 860px. This window is wider than that editor at the same width, so its rows stay side by side until 640px. */
+@media (min-width: 641px) and (max-width: 860px) {
+  .vault-add-values .vault-pair.secret { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) auto auto auto; }
+  .vault-add-values .vault-pair > .vault-key-input { grid-column: auto; }
 }
 @media (max-width: 640px) {
   .vault-add-kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); }

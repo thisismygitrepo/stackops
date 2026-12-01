@@ -73,7 +73,7 @@
 /* One mark a secret, stacked up to six high from the line they stand on and then on to the next column, so a taller pile is more secrets. */
 .vault-stats-dots { --dot: 12px; --gap: 3px; display: flex; flex-flow: column-reverse wrap; align-content: center; gap: var(--gap); width: 100%; height: calc((var(--dot) + var(--gap)) * var(--rows) - var(--gap) + 8px); padding-bottom: 7px; border-bottom: 1px solid var(--line-strong); }
 .vault-stats-dots i { width: var(--dot); height: var(--dot); background: var(--tone); border-radius: 4px; }
-.vault-stats-dots em { width: var(--dot); height: var(--dot); font-size: 9.5px; font-style: normal; font-weight: 700; line-height: var(--dot); text-align: center; white-space: nowrap; color: var(--ink-soft); }
+.vault-stats-dots em { height: var(--dot); font-size: 9.5px; font-style: normal; font-weight: 700; line-height: var(--dot); white-space: nowrap; color: var(--ink-soft); }
 .vault-stats-bucket b { min-height: 22px; padding-top: 3px; font-size: 14px; font-weight: 700; }
 .vault-stats-bucket > span:last-child { padding: 0 2px; font-size: 11.5px; line-height: 1.25; text-align: center; color: var(--ink-soft); }
 .vault-stats-bucket:disabled > span:last-child { color: var(--ink-faint); }
@@ -102,9 +102,9 @@
 .vault-stats-kind h4 b { padding: 0 7px; font-size: 11px; letter-spacing: 0; line-height: 18px; color: var(--ink-soft); background: var(--well); border-radius: 999px; }
 .vault-stats-kind > p { font-size: 13px; }
 .vault-stats-bar, .vault-stats-name { display: grid; align-items: center; gap: 12px; width: calc(100% + 16px); margin: 0 -8px; padding: 6px 8px; font-size: 13px; border-radius: 10px; transition: background 0.2s; }
-.vault-stats-bar { grid-template-columns: minmax(70px, 0.8fr) minmax(0, 1fr) 24px; }
+.vault-stats-bar { grid-template-columns: minmax(70px, 0.8fr) minmax(0, 1fr) 30px; }
 .vault-stats-largest .vault-stats-bar { grid-template-columns: minmax(0, 1.2fr) minmax(40px, 1fr) 138px; }
-.vault-stats-notes .vault-stats-bar { grid-template-columns: minmax(0, 1.7fr) minmax(40px, 1fr) 62px; }
+.vault-stats-notes .vault-stats-bar { grid-template-columns: minmax(0, 1.7fr) minmax(40px, 1fr) 92px; }
 .vault-stats-bar:hover:not(:disabled), .vault-stats-bar.open, .vault-stats-name:hover, .vault-stats-name.open { background: var(--well); }
 .vault-stats-bar:disabled { cursor: default; opacity: 1; }
 .vault-stats-bar > span:first-child { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }

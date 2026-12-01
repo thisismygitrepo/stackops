@@ -41,17 +41,18 @@ export function sizeWords(item) {
 }
 
 // How a look at another machine went, as three steps (it answers, it lets this machine in, it has what the transfer runs there) with a tone
-// each, one sentence, and the ways out by name. `can` says the transfer may still be started: it runs in a terminal and can ask what this page cannot.
+// each, one sentence, and the ways out by name. `can` says the transfer may be started all the same. It may after most failures: the transfer
+// runs in a terminal and can ask what this page cannot, and it signs in with its own SSH code, so the look and the transfer can differ.
 export function verdictOf(check, machine, connectSeconds) {
   const took = formatDuration(check.seconds);
   const where = check.settings.address || machine;
   if (!check.reached) {
     const by = {
       no_ssh: { steps: ["bad", "idle", "idle"], can: false, fixes: [], text: `This machine has no ssh program, and the transfer signs in to ${machine} with it.` },
-      timeout: { steps: ["bad", "idle", "idle"], can: false, fixes: ["again", "reverse"], text: `${machine} did not answer within ${connectSeconds} seconds. It may be off, asleep, or on a network this machine cannot see.` },
-      refused: { steps: ["bad", "idle", "idle"], can: false, fixes: ["again", "reverse"], text: `${machine} is there, but nothing on it accepts SSH connections. On ${machine} itself, StackOps has “Set up SSH access” to switch that on.` },
-      unknown_name: { steps: ["bad", "idle", "idle"], can: false, fixes: ["again", "settings"], text: `No machine was found at ${where}. Check the address your SSH settings give for ${machine}.` },
-      no_route: { steps: ["bad", "idle", "idle"], can: false, fixes: ["again", "reverse"], text: `This network has no way to ${where}. A VPN that is switched off is the usual reason.` },
+      timeout: { steps: ["bad", "idle", "idle"], can: true, fixes: ["again", "reverse"], text: `${machine} did not answer within ${connectSeconds} seconds. It may be off, asleep, or on a network this machine cannot see.` },
+      refused: { steps: ["bad", "idle", "idle"], can: true, fixes: ["again", "reverse"], text: `${machine} is there, but nothing on it accepts SSH connections. On ${machine} itself, StackOps has “Set up SSH access” to switch that on.` },
+      unknown_name: { steps: ["bad", "idle", "idle"], can: true, fixes: ["again", "settings"], text: `No machine was found at ${where}. Check the address your SSH settings give for ${machine}.` },
+      no_route: { steps: ["bad", "idle", "idle"], can: true, fixes: ["again", "reverse"], text: `This network has no way to ${where}. A VPN that is switched off is the usual reason.` },
       sign_in: { steps: ["good", "warn", "idle"], can: true, fixes: ["again", "key"], text: `${machine} answered, but does not let this machine in without a password. The transfer can still run: it asks for the password in the Activity panel.` },
       new_machine: { steps: ["good", "warn", "idle"], can: true, fixes: ["again"], text: `This machine has not connected to ${machine} before. The transfer can still run: it shows the fingerprint of ${machine} and asks whether to trust it.` },
       changed_machine: { steps: ["good", "bad", "idle"], can: false, fixes: ["again", "agent"], text: `${machine} is not the machine this one remembers at ${where}: its fingerprint changed. That happens after a reinstall, and it is also what an impostor looks like. The transfer refuses it too.` },
@@ -68,13 +69,16 @@ export function verdictOf(check, machine, connectSeconds) {
   return { tone: "good", steps: ["good", "good", "good"], can: true, fixes: [], text: "", brief: `Answered in ${took} · signed in as ${check.user || check.settings.user}` };
 }
 
-// The sentence that says exactly what goes from where to where, as parts: plain text, or `{ strong }` for what stands out.
-export function summaryParts({ from, to, item, name, folder }) {
+// The sentence that says exactly what goes from where to where, as parts: plain text, or `{ strong }` for what stands out. `replaced` is
+// what the copy takes the place of ("file", "folder" or nothing), `way` how a folder travels, and `cloud` the cloud it is sent through.
+export function summaryParts({ from, to, item, name, folder, replaced, way, cloud }) {
   const strong = (text) => ({ strong: text });
   const size = sizeWords(item);
+  const travel = cloud ? ` It goes through ${cloud}, and a copy stays there.` : way === "packed" ? " It travels as one archive." : way === "loose" ? " Its files are sent one by one." : "";
   return [
     "A copy of ", strong(lastName(item.path)), size ? ` (${size})` : "", " goes from ", strong(nameOfMachine(from)), " to ", strong(nameOfMachine(to)), ". It lands in ",
-    strong(to === HERE ? fromHome(folder, state.boot.home) : folder), ...(name === lastName(item.path) ? [" under the same name"] : [" as ", strong(name)]), ". The original stays where it is.",
+    strong(to === HERE ? fromHome(folder, state.boot.home) : folder), ...(name === lastName(item.path) ? [" under the same name"] : [" as ", strong(name)]),
+    replaced ? `, in place of the ${replaced} that is there now.` : ".", travel, " The original stays where it is.",
   ];
 }
 

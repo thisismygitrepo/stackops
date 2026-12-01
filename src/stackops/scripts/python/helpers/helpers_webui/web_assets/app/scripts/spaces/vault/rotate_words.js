@@ -75,7 +75,7 @@ export const groupsOf = (soonDays) => [
 
 // How much was typed, without showing it.
 export function sizeWords(text) {
-  const lines = text.split("\n").length;
+  const lines = text.replace(/\n$/, "").split("\n").length;
   return lines > 1 ? `${plural(lines, "line")} · ${plural(text.length, "character")}` : plural(text.length, "character");
 }
 // "A", "A and B", "A, B and C".

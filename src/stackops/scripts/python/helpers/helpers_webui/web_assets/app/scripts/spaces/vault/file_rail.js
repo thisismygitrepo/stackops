@@ -61,7 +61,7 @@ export function createRail({ onPick, onAdd, onRemove }) {
         "button",
         { type: "button", role: "tab", "aria-selected": String(chosen), tabindex: chosen ? "0" : "-1", title: file.path, onclick: () => onPick(file) },
         mark(words.tone),
-        h("span", { class: "vault-file-tab-text" }, h("strong", { text: custom ? fileName(file) : placeLabel(file.name) }), h("span", { text: words.short }), custom && h("em", { text: tildify(file.path, state.boot.home) })),
+        h("span", { class: "vault-file-tab-text" }, h("strong", { text: custom ? fileName(file) : placeLabel(file.name) }), h("span", { text: words.short }), custom && h("em", { text: `\u200e${tildify(file.path, state.boot.home)}` })),
         !custom && icon(kindOf(file.name) === "user" ? "key" : "folder", 15),
       ),
       custom && iconButton("close", `Take ${fileName(file)} off this list. The file itself is left alone.`, () => onRemove(file)),

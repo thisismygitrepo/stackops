@@ -5,7 +5,7 @@ import { button } from "../../widgets.js";
 import { checkMachine, forgetLooks, installThere } from "./transfer_api.js";
 import { TOOLS, verdictOf } from "./transfer_words.js";
 
-const STEPS = ["Answers", "Lets this machine in", "Has StackOps"];
+const STEPS = ["Reachable", "Sign-in", "StackOps"];
 const STEP_GLYPHS = { good: "check", warn: "alert", bad: "close" };
 
 // The look at the other machine before anything is sent, under that machine's name: three steps with a mark each, one sentence that says how

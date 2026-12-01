@@ -10,7 +10,7 @@ import { createAt, readPlaces } from "./init_api.js";
 import { showDone } from "./init_done.js";
 import { createPlaceList } from "./init_places.js";
 import { createPreview } from "./init_preview.js";
-import { ADD_PATH, CHECK_PATH, CUSTOM, PATH, canCreate, createLabel, handOver, kindOf, standingWords, wantedPlace } from "./init_words.js";
+import { ADD_PATH, CHECK_PATH, CUSTOM, PATH, addLabel, canCreate, createLabel, handOver, kindOf, standingWords, wantedPlace } from "./init_words.js";
 import { busyButton, loadProblem, showInList } from "./tools_kit.js";
 
 // The sheet's stylesheet comes with the sheet, the first time it is opened, and the sheet waits for it so it is never drawn bare.
@@ -46,14 +46,16 @@ export function open({ activity, tools }, { preset = {} }) {
   const go = busyButton({ label: "Create", glyph: "plus", tone: "primary" }, () => create().finally(() => setTimeout(paintFoot)));
   sheet.body.append(h("header", { class: "tool-head" }, emojiTile(node.icon || "🆕", node.path, 56), h("div", {}, h("span", { class: "overline", text: "Vault" }), h("h1", { text: titleOf(node) }), h("p", { text: LEDE }))), body);
   sheet.foot.append(
-    agentButton(activity, { ...PLACES.vault, title: titleOf(node), commands: [PATH], about: ABOUT, ideas: ["Where should I keep the secrets of this project?"] }),
+    // The sheet lies over whatever page it was opened from, so it says itself which page it belongs to.
+    agentButton(activity, { ...PLACES.vault, page: PLACES.vault.title, title: titleOf(node), commands: [PATH], about: ABOUT, ideas: ["Where should I keep the secrets of this project?"] }),
     problem,
     h("span", { class: "spacer" }),
     button({ label: "All options", glyph: "sliders", tone: "ghost", title: "The command's own form, with every option it has", onclick: () => tools.open(PATH, { plain: true }) }),
     button({ label: "Cancel", onclick: () => sheet.close() }),
     go,
   );
-  sheet.panel.addEventListener("keydown", (event) => event.key === "Enter" && (event.metaKey || event.ctrlKey) && go.click());
+  // Ctrl or Cmd with Enter presses the button from anywhere in the sheet, while the button is still part of it.
+  sheet.panel.addEventListener("keydown", (event) => event.key === "Enter" && (event.metaKey || event.ctrlKey) && go.isConnected && go.click());
   // What went wrong with the last try stays until the person does something about it.
   for (const kind of ["input", "click"]) body.addEventListener(kind, () => (problem.textContent = ""));
 
@@ -86,8 +88,9 @@ export function open({ activity, tools }, { preset = {} }) {
             extra: h(
               "div",
               { class: "view-actions" },
-              holding && button({ label: "Add a login", glyph: "plus", small: true, tone: "primary", onclick: () => (words.place ? addTo(words.place) : leave(() => tools.open(ADD_PATH))) }),
-              holding && button({ label: "Open the Vault", glyph: "key", small: true, onclick: () => leave(() => showInList({})) }),
+              // Where every place is taken each row carries its own way to add to it, so here the way on is to what the vault holds.
+              words.place && button({ label: addLabel(), glyph: "plus", small: true, tone: "primary", onclick: () => addTo(words.place) }),
+              holding && button({ label: "Open the Vault", glyph: "key", small: true, tone: words.place ? "plain" : "primary", onclick: () => leave(() => showInList({})) }),
               button({ label: "Check the files", glyph: "check", small: true, onclick: () => leave(() => tools.open(CHECK_PATH)) }),
             ),
           })]

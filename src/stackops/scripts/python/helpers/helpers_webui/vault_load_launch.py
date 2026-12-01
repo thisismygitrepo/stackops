@@ -6,6 +6,7 @@ from stackops.scripts.python.helpers.helpers_webui.vault_load_constants import (
     BANNER_FORMAT,
     BANNER_NAMES_SHOWN,
     LOAD_COMMAND,
+    SCRIPT_SEPARATOR,
     STACKOPS_ENTRY,
     TAKE_FUNCTION,
     WINDOWS_LINK_LIMIT,
@@ -18,7 +19,7 @@ def _banner(names: list[str]) -> list[str]:
     shown = ", ".join(names[:BANNER_NAMES_SHOWN])
     more = f""" and {len(names) - BANNER_NAMES_SHOWN} more""" if len(names) > BANNER_NAMES_SHOWN else ""
     count = "1 variable from your vault is" if len(names) == 1 else f"""{len(names)} variables from your vault are"""
-    return [f"""🔐 {count} set in this terminal: {shown}{more}""", "   Programs you start here can read them. They are gone when this terminal closes."]
+    return [f"""{count} set in this terminal: {shown}{more}""", "Programs you start here can read them. They are gone when this terminal closes."]
 
 
 # The arguments of the run that ends in `tail`, a shell or a program, with every link's secrets defined for it. `links` are the arguments of
@@ -46,4 +47,4 @@ def launch_arguments(system_name: str, links: list[list[str]], start: LoadStart,
         *([f"""printf '{BANNER_FORMAT}' {shlex.join(_banner(names))}"""] if start == "shell" else []),
         f"""exec {shlex.join(tail)}""",
     ]
-    return [*first, "--command", shlex.join(["bash", "-c", "\n".join(script)])]
+    return [*first, "--command", shlex.join(["bash", "-c", SCRIPT_SEPARATOR.join(script)])]

@@ -32,8 +32,9 @@
 .vault-copy-row-text strong .dim { font-weight: 500; }
 .vault-copy-row-text > span { overflow: hidden; font-size: 12.5px; color: var(--ink-soft); text-overflow: ellipsis; white-space: nowrap; }
 .vault-copy-why code { font-size: 12px; color: var(--ink); }
-/* A tag that does not fit beside the name goes to a second line, which is not shown: the size of the login always is. */
-.vault-copy-row-meta { display: flex; flex: 0 4 auto; flex-flow: row-reverse wrap; align-items: center; gap: 0 7px; min-width: 10.5em; height: 22px; overflow: hidden; font-size: 12px; white-space: nowrap; }
+/* A tag that does not fit beside the name goes to a second line, which is not shown: the size of the login always is. The name gives up
+   room only once every tag has gone, which is what the lopsided shrink says. */
+.vault-copy-row-meta { display: flex; flex: 0 1000 auto; flex-flow: row-reverse wrap; align-items: center; gap: 22px 7px; min-width: 10.5em; height: 22px; overflow: hidden; font-size: 12px; white-space: nowrap; }
 .vault-copy-row-meta > * { flex: none; }
 .vault-copy-there { display: contents; }
 .vault-copy-peek-toggle svg { transition: transform 0.3s var(--smooth); }
@@ -123,12 +124,12 @@
 .vault-copy-done > p { max-width: 60ch; color: var(--ink-soft); }
 .vault-copy-done .copy-chip { margin: 4px 0; background: var(--well); }
 .vault-copy-check-back { display: flex; align-items: flex-start; gap: 11px; width: min(640px, 100%); margin-top: 8px; padding: 12px 14px; font-size: 13.5px; text-align: left; background: var(--well); border-radius: 14px; }
-.vault-copy-check-back > div { display: grid; flex: 1; gap: 9px; min-width: 0; }
+.vault-copy-check-back > div { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); gap: 9px; min-width: 0; }
 .vault-copy-check-back p { padding-top: 2px; overflow-wrap: anywhere; }
 .vault-copy-held { display: flex; flex-wrap: wrap; gap: 6px; }
 .vault-copy-held li { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 2px 4px 2px 10px; font-size: 12.5px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 99px; }
 .vault-copy-held li:not(.new), .vault-copy-held li.dim { padding-right: 10px; }
-.vault-copy-held li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vault-copy-held li span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vault-copy-held .pill { height: 18px; padding: 0 7px; font-size: 10.5px; }
 .vault-copy-next { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
 .vault-copy-next:empty { display: none; }
@@ -154,6 +155,7 @@
   .vault-copy-parcel { min-height: 0; overflow-y: auto; }
 }
 @media (max-width: 720px) {
+  .vault-copy-sheet .sheet-foot :is(.btn.primary, .btn.danger) { flex: 1 1 100%; }
   .vault-copy-tools { flex-wrap: wrap; }
   .vault-copy-peek { padding-left: 16px; }
   .vault-copy-ways { grid-template-columns: minmax(0, 1fr); }

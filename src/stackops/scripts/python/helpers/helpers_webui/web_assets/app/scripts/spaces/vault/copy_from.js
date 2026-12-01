@@ -81,7 +81,6 @@ export function createFromPicker({ preset, onPick }) {
 
   return {
     element, file, load,
-    current: () => current,
     // Whether a file of the person's own is the only one there is to copy from.
     lone: () => named.every((candidate) => !candidate.exists),
     // The Vault page's other files, each a place a copy can go to. One that is not there yet can be started with a copy.

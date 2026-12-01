@@ -1,6 +1,5 @@
 import { h, icon } from "/assets/scripts/dom.js";
 import { avatar, button, copyChip, notice, pill } from "../../widgets.js";
-import { plural } from "../../words.js";
 import { addDays, daysBetween, inDays, niceDate, placeOf, standingOf } from "./rotate_words.js";
 import { valueRow } from "./rotate_values.js";
 import { meter } from "./tools_kit.js";
@@ -102,6 +101,7 @@ export function createForm({ secret, today, marked, readPresent, onCopied, onCha
         h("div", { class: "field" }, h("span", { class: "field-label" }, h("span", { text: "Replace it every" })), h("div", { class: "vault-rotate-every" }, every, h("span", { class: "dim", text: "days" }), chips)),
       ),
       due,
+      h("p", { class: "dim" }, h("span", { text: "Only the record to put right, with no new value? That is done in the login itself. " }), h("button", { class: "link", type: "button", text: "Show it on the Vault page", onclick: onShowLogin })),
     ),
   );
 

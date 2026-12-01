@@ -24,7 +24,8 @@ class VaultSubsetHeld(TypedDict):
 # The place a copy is to be written to, as it stands now. `block` says why nothing can be written there and `blocker` what stands in the way.
 # `makes` is the folder that is made along with the file, when it is not there yet. `listed` is the name the Vault page gives the file when it
 # is one of its own, `free_name` a name beside a file that is already there which nothing has yet, and `inside` the file a folder would get.
-# `version` is the hash of the file being copied from as it was read for `twins`, and empty when that file could not be read.
+# `version` is the hash of the file being copied from as it was read for `twins`: empty where there are none to tell, or that file could
+# not be read.
 class VaultSubsetTarget(TypedDict):
     path: str
     state: VaultSubsetTargetState

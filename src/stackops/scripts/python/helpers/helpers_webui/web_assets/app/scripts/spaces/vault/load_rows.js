@@ -1,7 +1,7 @@
 import { h } from "/assets/scripts/dom.js";
 import { avatar, button, highlight, pill } from "../../widgets.js";
 import { plural } from "../../words.js";
-import { CUSTOM, placeOf } from "./load_words.js";
+import { CUSTOM, placeOf, secretLabel } from "./load_words.js";
 import { rotationNote } from "./words.js";
 
 const NAMES_SHOWN = 4;
@@ -18,7 +18,7 @@ function namesOf(secret) {
 function refusal(secret, onFix) {
   const why = secret.values.length === 0
     ? "Holds no values, so there is nothing to load."
-    : `Can't be loaded: ${secret.unfit.join(", ")} ${secret.unfit.length === 1 ? "is not a name" : "are not names"} a terminal takes.`;
+    : `Can't be loaded: ${new Intl.ListFormat("en", { type: "conjunction" }).format(secret.unfit)} ${secret.unfit.length === 1 ? "is not a name" : "are not names"} a terminal takes.`;
   return h("span", { class: "vault-load-refusal" }, h("span", { text: why }), secret.source !== CUSTOM && button({ label: "Fix in the Vault", small: true, tone: "ghost", onclick: (event) => (event.preventDefault(), onFix(secret)) }));
 }
 
@@ -30,7 +30,8 @@ const labels = (secret, several) => [
 
 // A tick box wired to one secret. Its row cannot be ticked when the command would refuse the secret.
 function tickBox(secret, chosen, onTick) {
-  const box = check(`Load ${secret.login} / ${secret.name}`);
+  const box = check(`Load ${secretLabel(secret)}`);
+  box.dataset.key = secret.key;
   box.checked = chosen.has(secret.key);
   box.disabled = !secret.loadable;
   box.addEventListener("change", () => {

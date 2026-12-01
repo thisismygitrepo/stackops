@@ -46,7 +46,14 @@ function createWherePage({ activity, tools }) {
   const folder = h("div");
   const route = h("ol", { class: "vault-path-route" }, skeleton(2, "card"));
   const shipped = h("p", { class: "vault-path-shipped" });
-  const other = createCustom({ onChange: (path) => ((custom = path), load()) });
+  const other = createCustom({
+    onChange(path) {
+      custom = path;
+      // What is drawn there is about another file, so it goes at once and not when the answer is in.
+      other.slot.replaceChildren(...(path ? skeleton(1, "card") : []));
+      load();
+    },
+  });
   const folderSection = h("section", { class: "block" }, sectionHead("The folder you work in"), folder);
   const routeSection = h("section", { class: "block" }, sectionHead("The places, in the order they are read"), route, shipped);
   const again = button({ label: "Look again", glyph: "refresh", title: "Reads every place once more", onclick: () => load() });

@@ -63,6 +63,9 @@ def check_vault_path(path: Path) -> VaultCheckView:
         if said.startswith(("Invalid secret", "Invalid JSON", "Secrets file")):
             return {"verdict": "invalid", "finding": explain_vault_problem(message=said, path=path), "trouble": ""}
         return {"verdict": "unchecked", "finding": None, "trouble": said}
+    except FileNotFoundError as error:
+        # The check is run by uv. Without it nothing is known about the file, which is not the same as the file failing.
+        return {"verdict": "unchecked", "finding": None, "trouble": "It is run by uv, which was not found on this machine." if error.filename == "uv" else str(error)}
     except OSError as error:
         return {"verdict": "unchecked", "finding": None, "trouble": str(error)}
     return {"verdict": "valid", "finding": None, "trouble": ""}

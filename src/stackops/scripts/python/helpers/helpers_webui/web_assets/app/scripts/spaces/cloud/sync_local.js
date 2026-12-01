@@ -6,6 +6,7 @@ import { formatBytes, plural, relativeTime } from "../../words.js";
 
 const PURPOSE = "cloud-sync";
 const TYPING_PAUSE_MILLISECONDS = 250;
+const shown = (path) => tildify(path, state.boot.home);
 
 // The side of the sync that is on this computer: the app's path box for a folder, and under it what sits there. A folder that is not there
 // yet is taken too, since a sync from the cloud makes it. `onChange(found)` hears each time the pick settles: what sits at the path
@@ -15,7 +16,7 @@ export function createLocalSide({ value, onChange }) {
   const role = h("span", { class: "cloud-sync-role" });
   const card = h("div", { class: "cloud-sync-found", hidden: true });
   const field = createPathField({
-    label: "Folder on this computer", kind: "folder", value, purpose: PURPOSE, placeholder: "Type a folder, or pick one", places: true, start: "~/", remembers: false,
+    label: "Folder on this computer", kind: "folder", value: shown(value), purpose: PURPOSE, placeholder: "Type a folder, or pick one", places: true, start: "~/", remembers: false,
     onInput: debounce(() => look(), TYPING_PAUSE_MILLISECONDS), onPick: () => look(),
   });
   const element = h(
@@ -35,7 +36,7 @@ export function createLocalSide({ value, onChange }) {
       const facts = found.kind === "missing" ? "Not there yet. A sync that brings files here makes it." : [`${most}${plural(found.files, "file")}`, `${most}${formatBytes(found.size)}`, found.modified && `changed ${relativeTime(found.modified)}`].filter(Boolean).join(" · ");
       card.replaceChildren(
         h("span", { class: `cloud-sync-found-glyph${found.kind === "missing" ? " fresh" : ""}` }, icon(found.kind === "missing" ? "plus" : "folder", 20)),
-        h("div", { class: "cloud-sync-found-text" }, h("strong", { text: found.name || found.path }), h("span", { text: facts }), h("span", { class: "dim", title: found.path, text: `‎${tildify(found.path, state.boot.home)}` })),
+        h("div", { class: "cloud-sync-found-text" }, h("strong", { text: found.name || found.path }), h("span", { text: facts }), h("span", { class: "dim", title: found.path, text: `\u200e${shown(found.path)}` })),
       );
     }
     onChange(found);
@@ -62,7 +63,7 @@ export function createLocalSide({ value, onChange }) {
   return {
     element,
     set(path) {
-      field.setValue(path);
+      field.setValue(shown(path));
       return look();
     },
     look,

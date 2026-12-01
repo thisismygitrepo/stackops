@@ -24,6 +24,7 @@
 .vault-path-route.lone { margin-top: 16px; }
 .vault-path-route.lone:empty { display: none; }
 .vault-path-route.lone .vault-path-stop { grid-template-columns: minmax(0, 1fr); }
+.vault-path-route.lone .skeleton.card { margin-left: 0; }
 .vault-path-stop { --tone: var(--ink-faint); position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; scroll-margin-top: 16px; }
 .vault-path-stop.good { --tone: var(--good); }
 .vault-path-stop.warn { --tone: var(--warn); }

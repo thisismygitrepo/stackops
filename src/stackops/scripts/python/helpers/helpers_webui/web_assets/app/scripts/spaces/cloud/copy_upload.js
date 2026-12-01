@@ -92,7 +92,7 @@ export function createUpload({ cloud, locks, asked, start, onChange }) {
       on: locked, fixed: !locks.gpg,
       words: !locks.gpg ? "Needs GPG, which is not installed on this computer. It is under Apps." : locked ? `It is named ${arrival || `…${ARCHIVE_ENDING}`} in the cloud, and cannot be read there without ${lock.method === "key" ? "your key" : "the password"}.` : "Left off, whoever can open the cloud folder can read it.",
     });
-    treats.link.set({ on: linked, words: linked ? `A link is made once it is up. Anyone who has the link can open ${locked ? "the locked file, and needs the password as well" : "it, without signing in"}.` : "Left off, it is reached through your cloud account only." });
+    treats.link.set({ on: linked, words: linked ? `A link is made once it is up. ${linkWords(place.kind)} ${locked ? "the locked file, and needs the password as well" : "it"}.` : "Left off, it is reached through your cloud account only." });
     linkChoices.hidden = !hasLinkChoices(place.kind);
     scopes.set(scope);
     types.set(type);
@@ -138,6 +138,8 @@ export function createUpload({ cloud, locks, asked, start, onChange }) {
   }
 
   const linkTokens = (kind) => (hasLinkChoices(kind) ? ["--share-scope", scope, "--share-type", type] : ["--share-type", "view"]);
+  // Who a link opens for and what it lets them do, which only a service with link choices can narrow or widen.
+  const linkWords = (kind) => `${hasLinkChoices(kind) && scope === "organization" ? "People in your organisation who have the link" : "Anyone who has the link, signed in or not,"} can ${hasLinkChoices(kind) && type === "edit" ? "open and change" : hasLinkChoices(kind) && type === "embed" ? "embed" : "open"}`;
   paint();
   browser.open(start.remote, start.folder);
   return {
@@ -166,7 +168,7 @@ export function createUpload({ cloud, locks, asked, start, onChange }) {
       const notes = [
         clash === "file" && `${arrival} is already in that folder, and this upload overwrites it. The one there now cannot be brought back from here.`,
         clash === "folder" && replace && `Files in the folder ${arrival} that differ from yours are overwritten, and cannot be brought back from here.`,
-        linked && `A link is made, and anyone who has it can open ${arrival}.`,
+        linked && `A link is made. ${linkWords(place.kind)} ${arrival}.`,
       ].filter(Boolean);
       return {
         ready: true, problem: "", verb: overwrite ? "Upload and replace" : "Upload", emoji: "📤", lock, recap: () => ticketOf(found),

@@ -5,7 +5,7 @@ import { createPathField } from "../../path_picker/field.js";
 import { button, glyphTile, pill } from "../../widgets.js";
 import { plural } from "../../words.js";
 import { lookAt } from "./init_api.js";
-import { CUSTOM, NEW_FILE, canCreate, fileTitle, kindOf, lastName, lowerFirst, placeBlurb, placeTitle, takenWords } from "./init_words.js";
+import { CUSTOM, NEW_FILE, addLabel, canCreate, fileTitle, kindOf, lastName, lowerFirst, placeBlurb, placeTitle, takenWords } from "./init_words.js";
 import { mark } from "./tools_kit.js";
 
 const TILES = { user: ["key", 252], workspace: ["folder", 200], member: ["branch", 165], custom: ["pencil", 28] };
@@ -59,7 +59,7 @@ export function createPlaceList({ onChange, onAdd, onCheck }) {
       h(
         "span",
         { class: "vault-init-place-actions" },
-        holds && button({ label: place.holds.untouched ? "Add your first login" : "Add a login", glyph: "plus", small: true, onclick: () => onAdd(place) }),
+        holds && button({ label: addLabel(), glyph: "plus", small: true, onclick: () => onAdd(place) }),
         place.state !== "folder" && place.state !== "blocked" && button({ label: "Check it", glyph: "check", small: true, onclick: () => onCheck(place) }),
       ),
     );

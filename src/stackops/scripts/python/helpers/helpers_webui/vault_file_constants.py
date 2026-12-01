@@ -46,7 +46,8 @@ VAULT_SCHEMA_RULE_WORDS: Final[dict[str, str]] = {
 # The check of one file (vault_file_report.py). A finding is `bad` when the vault cannot read the file because of it, `warn` when the file works
 # and something about it is worth putting right, and `note` when it is only worth knowing.
 type VaultFindingLevel = Literal["bad", "warn", "note"]
-type VaultFileVerdict = Literal["passes", "attention", "broken", "missing", "checking"]
+# `unchecked` is a file that reads and has nothing to put right, whose full check could not be run.
+type VaultFileVerdict = Literal["passes", "attention", "unchecked", "broken", "missing", "checking"]
 # What stands at the file's place.
 type VaultFileState = Literal["file", "missing", "folder"]
 # The repairs the server makes itself: the file's permissions, its schema file, and a line in the repository's ignore list.

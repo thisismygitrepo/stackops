@@ -37,7 +37,10 @@ def add_vault_secret(body: object) -> VaultAdded | VaultProblem:
         return VaultProblem(status=400, message=str(error))
     if path is None:
         return VaultProblem(status=404, message=f"""There is no vault file called {source} for this folder.""")
-    content = path.read_bytes() if path.is_file() else None
+    try:
+        content = path.read_bytes() if path.is_file() else None
+    except OSError as error:
+        return VaultProblem(status=422, message=f"""Nothing was saved. This machine does not let the vault file be opened: {error.strerror}.""")
     if version != ("" if content is None else hashlib.sha256(content).hexdigest()):
         return VaultProblem(status=409, message=VAULT_ADD_MOVED_ON)
     entry = login_from_form(form=payload.get("login"), original=None)

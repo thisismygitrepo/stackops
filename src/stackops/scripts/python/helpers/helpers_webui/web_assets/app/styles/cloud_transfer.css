@@ -109,6 +109,8 @@
 .cloud-transfer-switch-text { display: grid; gap: 1px; min-width: 0; }
 .cloud-transfer-switch-text strong { font-weight: 650; }
 .cloud-transfer-switch-text span { font-size: 12.5px; color: var(--ink-soft); }
+.cloud-transfer-relay { padding: 8px 14px; background: none; border-color: var(--line); }
+.cloud-transfer-relay strong { font-size: 13px; }
 .cloud-transfer-sentence { display: flex; align-items: flex-start; gap: 11px; padding: 13px 15px; font-size: 13.5px; color: var(--ink-soft); background: var(--brand-wash); border: 1px solid color-mix(in srgb, var(--violet) 30%, transparent); border-radius: 14px; animation: swap-in 0.32s var(--smooth); }
 .cloud-transfer-sentence > svg { flex: none; margin-top: 2px; color: var(--violet); }
 .cloud-transfer-sentence > span { min-width: 0; overflow-wrap: anywhere; }

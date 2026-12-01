@@ -32,7 +32,7 @@ export function rowNotes({ rows, index, place, who }) {
     else if (others.length > 0 && !(empty && row.auto)) {
       const [first] = others;
       const where = `${[first.login.name, first.login.accountName].filter(Boolean).join(" · ")} › ${first.secret}${first.source === place.name ? "" : ` in ${placeLabel(first.source)}`}`;
-      notes.set(row, { tone: "note", text: `${where}${others.length > 1 ? ` and ${plural(others.length - 1, "other secret")}` : ""} also ${others.length > 1 ? "have" : "has"} a value called ${name}. A terminal keeps one value under a name, so loading both leaves the last.` });
+      notes.set(row, { tone: "note", text: `${where}${others.length > 1 ? ` and ${plural(others.length - 1, "other secret")}` : ""} also ${others.length > 1 ? "have" : "has"} a value called ${name}. Loaded into one terminal together, only the last of them is kept.` });
     }
     seen.add(name);
   }

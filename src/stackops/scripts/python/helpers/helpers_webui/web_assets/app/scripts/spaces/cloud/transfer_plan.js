@@ -28,9 +28,11 @@ export function createPlan({ facts, onChange }) {
   const wayHint = h("p", { class: "cloud-transfer-choice-hint" });
   const wayRow = h("div", { class: "cloud-transfer-choice" }, h("div", { class: "cloud-transfer-choice-head" }, h("strong", { text: "How the folder travels" }), way.element), wayHint);
   const replace = createSwitch({ label: "Replace it", onChange });
-  const relay = createSwitch({ label: "Send it through your cloud storage", onChange });
+  const relay = createSwitch({ label: "Send it through your cloud storage instead", onChange });
+  relay.element.classList.add("cloud-transfer-relay");
   const sentence = h("p", { class: "cloud-transfer-sentence" });
-  const element = h("div", { class: "cloud-transfer-plan" }, wayRow, replace.element, relay.element, sentence);
+  // The choices that what is being sent calls for come first, then the sentence. The other route is rarely wanted, so it stands last.
+  const element = h("div", { class: "cloud-transfer-plan" }, wayRow, replace.element, sentence, relay.element);
 
   function read(from, to) {
     const cloud = facts()?.cloud ?? "";
@@ -50,7 +52,7 @@ export function createPlan({ facts, onChange }) {
     replace.element.hidden = !replaceable;
     replace.say(there?.taken ? `The ${there.kind} that is there now is deleted first, then the copy is written. Left off, the transfer stops when it meets it.` : `Whatever is already called ${to.name} there is deleted first. Left off, the transfer stops if it meets something by that name.`);
     relay.element.hidden = cloud === "";
-    relay.say(`It is uploaded to ${cloud} from one machine and downloaded on the other, for when the line between the two is slow. Both machines need ${cloud} set up, and a copy stays in the cloud.`);
+    relay.say(`Uploaded to ${cloud} from one machine and downloaded on the other, for when the line between the two is slow. Both need ${cloud} set up.`);
 
     // What stands between this and a start, first things first. One that is `calm` is only something not chosen yet.
     const problems = [
@@ -64,15 +66,18 @@ export function createPlan({ facts, onChange }) {
     const settled = from.settled && to.settled;
     const complete = item !== null && there !== null && from.machine !== null && to.machine !== null && from.machine !== to.machine;
 
-    sentence.hidden = !complete;
-    if (complete) sentence.replaceChildren(icon("arrow", 16), h("span", {}, summaryParts({ from: from.machine, to: to.machine, item, name: to.name, folder: to.text }).map((part) => (typeof part === "string" ? part : h("strong", { text: part.strong })))));
-
     const replaces = complete && !viaCloud && (toOther ? replace.value() && replaceable : there.taken);
+    sentence.hidden = !complete;
+    if (complete) {
+      const parts = summaryParts({ from: from.machine, to: to.machine, item, name: to.name, folder: to.text, replaced: replaces && there.taken && !(there.kind === "folder" && !toOther) ? there.kind : "", way: kind !== "folder" ? "" : packed ? "packed" : "loose", cloud: viaCloud ? cloud : "" });
+      sentence.replaceChildren(icon("arrow", 16), h("span", {}, parts.map((part) => (typeof part === "string" ? part : h("strong", { text: part.strong })))));
+    }
+
     const lost = !replaces ? "" : !toOther && there.kind === "folder" ? "Files in it that have the same names are replaced by the copies, and the rest stays." : there.taken ? `The ${there.kind} that is there now is deleted and the copy takes its place. It cannot be brought back.` : `If something called ${to.name} is already in ${to.text} there, it is deleted and the copy takes its place. It cannot be brought back.`;
     return {
       problems, settled, ready: complete && settled && problems.length === 0,
-      // A machine that did not pass the check may still be tried: the check and the transfer do not sign in the same way.
-      doubtful: checked !== null && checked.tone === "bad",
+      // A machine that did not pass the look may still be tried, and the button says that it is a try.
+      doubtful: checked !== null && checked.can && checked.tone === "bad", note: checked !== null && checked.can && checked.tone === "bad" ? `${other} did not pass the look above. The transfer may still get through.` : "",
       label: to.machine === null ? "Copy" : `Copy to ${nameOfMachine(to.machine)}`,
       title: complete ? `Copy ${lastName(item.path)} ${toOther ? `to ${to.machine}` : `from ${from.machine}`}` : "",
       confirm: replaces ? { title: `Replace ${to.name} on ${nameOfMachine(to.machine)}?`, body: lost, confirm: "Replace and copy", tone: "danger" } : null,

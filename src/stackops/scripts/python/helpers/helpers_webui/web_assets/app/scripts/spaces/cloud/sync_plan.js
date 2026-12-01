@@ -5,8 +5,8 @@ import { cloudPlace, placeOf } from "./sync_api.js";
 import { ACTIONS, ACTION_ORDER, countsOf, drawn, pathParts, sizeWords } from "./sync_words.js";
 import { failureOf } from "./sync_problems.js";
 
-const TALLY_WORDS = { add: (count) => plural(count, "new file"), update: (count) => `${plural(count, "file")} replaced`, delete: (count) => `${plural(count, "file")} deleted`, keep: (count) => `${plural(count, "file")} only here, left alone` };
 const where = (place, cloud) => (place === "cloud" ? `in ${cloud}` : "on this computer");
+const TALLY_WORDS = { add: (count) => plural(count, "new file"), update: (count) => `${plural(count, "file")} replaced`, delete: (count) => `${plural(count, "file")} deleted`, keep: (count, there) => `${plural(count, "file")} only ${there}, left alone` };
 const mark = (action) => h("span", { class: `cloud-sync-mark ${ACTIONS[action].tone}` }, action === "add" || action === "keep" ? icon(ACTIONS[action].mark, 13) : drawn(ACTIONS[action].mark, 13));
 
 // What a sync would do, before it does it: what changes on each side, counted and sized, under the side it happens on; what deserves a second
@@ -26,7 +26,7 @@ export function createPlan({ onAgain, onStop, onWay, onKeeps, onRecord }) {
 
   function tally(plan, model, place) {
     const totals = plan.totals[placeOf(model, "source") === place ? "source" : "target"];
-    const rows = ACTION_ORDER.filter((action) => totals[action].count > 0).map((action) => h("div", { class: `cloud-sync-tally-row ${ACTIONS[action].tone}` }, mark(action), h("span", { text: TALLY_WORDS[action](totals[action].count) }), h("span", { class: "num", text: sizeWords(totals[action]) })));
+    const rows = ACTION_ORDER.filter((action) => totals[action].count > 0).map((action) => h("div", { class: `cloud-sync-tally-row ${ACTIONS[action].tone}` }, mark(action), h("span", { text: TALLY_WORDS[action](totals[action].count, where(place, model.cloud)) }), h("span", { class: "num", text: sizeWords(totals[action]) })));
     const untouched = model.way === "both" ? "Nothing changes here" : "Nothing changes here. It is only read.";
     return h("div", { class: "cloud-sync-tally", "data-place": place }, h("h3", {}, icon(place === "cloud" ? "globe" : "monitor", 14), h("span", { text: place === "cloud" ? `In ${model.cloud}` : "On this computer" })), rows.length > 0 ? rows : h("p", { class: "cloud-sync-tally-none", text: untouched }));
   }
@@ -100,6 +100,8 @@ export function createPlan({ onAgain, onStop, onWay, onKeeps, onRecord }) {
 
   return {
     element, show,
+    // While a sync runs the plan it was started from stays on show, and nothing is compared.
+    lock: (on) => (again.disabled = on),
     idle(text, offer = false) {
       head(false);
       holder.replaceChildren(h("p", { class: "cloud-sync-idle" }, icon("info", 15), h("span", { text }), offer && button({ label: "Compare", glyph: "refresh", small: true, onclick: onAgain })));

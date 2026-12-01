@@ -84,7 +84,7 @@ def run_git(folder: Path, arguments: list[str]) -> subprocess.CompletedProcess[s
 def _git_finding(path: Path) -> VaultFinding | str:
     top = run_git(folder=path.parent, arguments=["rev-parse", "--show-toplevel"])
     if top is None:
-        return "git is not installed here, or did not answer, so this was not checked."
+        return "git did not answer, so this was not checked."
     if top.returncode != 0:
         return VAULT_CHECK_WORDS["git"][1]
     root = top.stdout.strip()

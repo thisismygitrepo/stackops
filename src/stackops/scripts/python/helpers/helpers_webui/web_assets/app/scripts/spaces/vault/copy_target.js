@@ -73,7 +73,7 @@ export function createTargetField({ path, conflict, onChange }) {
     if (found.state === "same") return line("bad", "That is the file the logins are taken from. Choose another place.");
     if (found.state === "folder") return line("note", `${shown} is a folder. The copy needs a file name inside it.`, offer(`Use ${short(found.inside)}`, found.inside));
     if (found.block) return line("bad", BLOCKS[found.block](short(found.blocker)), found.block === "file" && beside);
-    if (found.state === "free") return line("good", `A new file is written at ${shown}.${found.makes ? ` The folder ${short(found.makes)} is made for it.` : ""} Only you can read it.`);
+    if (found.state === "free") return line("good", `${found.listed ? `${capital(fileWords(found.listed))} is not there yet. The copy starts it` : `A new file is written at ${shown}`}.${found.makes ? ` The folder ${short(found.makes)} is made for it.` : ""} Only you can read it.`);
     if (found.state === "other") return line("warn", `A file that is not a vault file is already at ${shown} (${formatBytes(found.size)}, changed ${relativeTime(found.modified)}). The copy replaces it.`, beside);
     const there = found.listed ? `${capital(fileWords(found.listed))} holds ${plural(found.holds.length, "login")}` : `A vault file with ${plural(found.holds.length, "login")} is already at ${shown}`;
     if (!found.same_version) return line("warn", `${there}. It was written for another version of the vault, so nothing can be added to it. The copy replaces it.`, beside);
@@ -87,6 +87,8 @@ export function createTargetField({ path, conflict, onChange }) {
 
   const ask = debounce(async () => {
     asked?.abort();
+    // The file to copy from can have gone in the moment this waited.
+    if (!from) return;
     const mine = (asked = new AbortController());
     try {
       const answer = await readTarget(from, combo.input.value.trim(), mine.signal);

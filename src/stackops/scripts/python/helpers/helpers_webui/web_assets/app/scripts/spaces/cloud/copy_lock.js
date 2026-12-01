@@ -15,7 +15,7 @@ const WORDS = {
     key: "Unlocked with your GPG key, if it was locked for that key. GPG may ask for the key's passphrase in a window of its own.",
   },
 };
-const ASKED_LATER = "The command asks for the password in the console when it starts: on this system a password typed here could not reach it unseen.";
+const ASKED_LATER = "You are asked for the password in the Activity panel when it starts. On this system a password typed here could not be passed on unseen.";
 const VAULT_HINT = "A password kept in your vault, as a login with a value named PASSWORD, could be picked here instead of typed.";
 
 // A box for a password: dots until the eye is pressed, and the browser is told it is a new one so it offers no saved password. What is

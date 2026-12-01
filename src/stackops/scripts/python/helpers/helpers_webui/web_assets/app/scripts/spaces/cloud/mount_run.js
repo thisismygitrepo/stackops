@@ -1,7 +1,7 @@
 import { toast } from "/assets/scripts/dom.js";
 import { confirmAction } from "../../overlays.js";
 import { endMount, openMount, startMount } from "./mount_api.js";
-import { PATH, listed, shown } from "./mount_words.js";
+import { PATH, SESSION_NAME, listed, shown } from "./mount_words.js";
 
 const SESSION_POLL_MILLISECONDS = 2000;
 // How long a mount kept in a terminal session may take to show up, and how long after its terminal ended it is still waited for.
@@ -104,7 +104,9 @@ export function createRunner({ activity, read, paint }) {
       toast(error.message);
       return read();
     }
-    toast(mounted.mounted ? `${remote.name} is unmounted.` : `The mount of ${remote.name} was stopped.`, "info");
+    // Ending the mount leaves the rest of its terminal session as it was: the file browser, the monitor and the shell.
+    const session = mounted.by === "tmux" || mounted.by === "tuios" ? ` Its ${mounted.by} session ${SESSION_NAME} is still open.` : "";
+    toast(mounted.mounted ? `${remote.name} is unmounted.${session}` : `The mount of ${remote.name} was stopped.`, "info");
     return read();
   }
 

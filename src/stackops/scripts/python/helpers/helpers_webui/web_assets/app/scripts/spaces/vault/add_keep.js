@@ -26,7 +26,7 @@ export function createPlaces({ onPick }) {
     // A file inside the folder the page works in is shown from there, which is how a project's file is thought of.
     const folder = `${state.settings.workingDirectory}/`;
     const shown = source.path.startsWith(folder) ? `./${source.path.slice(folder.length)}` : tildify(source.path, state.boot.home);
-    const holds = source.problem ? "It cannot be read, so nothing can be added to it." : source.exists ? `Holds ${plural(source.logins.length, "login")}.` : "Not created yet. Saving creates it, for you alone to read.";
+    const holds = source.problem ? `${source.problem} Nothing can be added to it until that is put right.` : source.exists ? `Holds ${plural(source.logins.length, "login")}.` : "Not created yet. Saving creates it, for you alone to read.";
     const git = !source.problem && GIT_WORDS[source.git];
     const parts = [
       h("span", { class: "vault-add-place-head" }, icon(GLYPHS[kind], 16), h("strong", { text: placeLabel(source.name) }), !alone && h("i", { class: "vault-add-radio" })),

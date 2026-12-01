@@ -32,15 +32,20 @@ export function thingsOf(receipt) {
 }
 
 // One file's part of an account as lines to show: the name of what goes, what kind of thing it is, and the value names where only those go.
-export function linesOf(file) {
+// `carried` names the logins and secrets, by file and place, that go because everything in them was ticked piece by piece: `look` marks
+// their lines.
+export function linesOf(file, carried) {
   return file.logins.flatMap((login) => {
     const values = login.secrets.reduce((total, secret) => total + secret.keys.length, 0);
-    if (login.whole) return [{ kind: "login", name: loginName(login), note: `The whole login: ${plural(login.secrets.length, "secret")}, ${plural(values, "value")}`, keys: [] }];
-    return login.secrets.map((secret) =>
-      secret.whole
-        ? { kind: "secret", name: `${login.name} › ${secret.name}`, note: secret.keys.length > 0 ? `The whole secret: ${plural(secret.keys.length, "value")}` : "The whole secret. It holds no value.", keys: [] }
-        : { kind: "value", name: `${login.name} › ${secret.name}`, note: `${plural(secret.keys.length, "value")} of this secret. The secret stays.`, keys: secret.keys },
-    );
+    const holds = `${plural(login.secrets.length, "secret")}, ${plural(values, "value")}`;
+    const look = carried.has(`${file.source}\n${login.index}`);
+    if (login.whole) return [{ kind: "login", name: loginName(login), note: look ? `Nothing is left of it, so the whole login goes: ${holds}` : `The whole login: ${holds}`, keys: [], look }];
+    return login.secrets.map((secret) => {
+      const name = `${login.name} › ${secret.name}`;
+      if (!secret.whole) return { kind: "value", name, note: `${plural(secret.keys.length, "value")} of this secret. The secret stays.`, keys: secret.keys };
+      if (carried.has(`${file.source}\n${login.index}\n${secret.index}`)) return { kind: "secret", name, note: `No value is left in it, so the whole secret goes: ${plural(secret.keys.length, "value")}`, keys: [], look: true };
+      return { kind: "secret", name, note: secret.keys.length > 0 ? `The whole secret: ${plural(secret.keys.length, "value")}` : "The whole secret. It holds no value.", keys: [] };
+    });
   });
 }
 

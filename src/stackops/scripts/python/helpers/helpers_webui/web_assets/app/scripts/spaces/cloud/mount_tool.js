@@ -3,13 +3,14 @@ import { state } from "/assets/scripts/state.js";
 import { agentButton } from "../../agent_ask.js";
 import { staleKeeper } from "../../data.js";
 import { aimBackLink, backLink } from "../../space_kit.js";
-import { button, copyChip, notice, pathChip, pill, sectionHead, skeleton } from "../../widgets.js";
+import { button, copyChip, notice, pathChip, pill, searchInput, sectionHead, skeleton } from "../../widgets.js";
 import { readState } from "./mount_api.js";
 import { remoteCard } from "./mount_card.js";
 import { needsStrip } from "./mount_needs.js";
 import { createRunner } from "./mount_run.js";
 import { openSetup } from "./mount_setup.js";
-import { MOUNT_HASH, PATH, PLACE, blockOf, cloudIcon, listed, readPreset, shown } from "./mount_words.js";
+import { loadProblem, noAccounts, unreadableAccounts } from "./mount_states.js";
+import { MOUNT_HASH, PATH, PLACE, blockOf, kindOf, listed, readPreset, shown } from "./mount_words.js";
 
 // This page's stylesheet comes with the page, on its first visit, the way its script does. The page waits for it, so it is never drawn bare.
 const STYLES = "/assets/app/styles/cloud_mount.css";
@@ -19,11 +20,14 @@ const MACHINE_HASH = "#/machine";
 // A page left open is read again when the person comes back to its window, unless it was read this recently.
 const FRESH_MILLISECONDS = 5000;
 const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
-const ADD_REQUEST = "Walk me through adding a cloud account to rclone: ";
+// With this many accounts the cards run past the window, and a box to filter them by name or service is worth its room.
+const FILTER_FROM = 9;
 
-// What the view was opened with and from where, kept until the page takes them: `open` can run before the page is made.
+// What the view was opened with and from where, kept until the page takes them: `open` can run before the page is made. An arrival that
+// no `open` led to came by the address, and its way back is the Machine page.
 let asked = null;
 let origin = MACHINE_HASH;
+let led = false;
 let arrive = () => {};
 
 // `preset` holds values by the command's parameter names: `clouds`, `destination`, `backend`, `daemon` and `timeout` open the setup with
@@ -34,28 +38,9 @@ export function open(context, { preset } = {}) {
   asked = wanted.any ? wanted : null;
   if (location.hash === MOUNT_HASH) return arrive();
   origin = location.hash || "#/";
+  led = true;
   location.hash = MOUNT_HASH;
   return undefined;
-}
-
-// How to add a cloud account, for a machine that has none: rclone asks for it in a terminal, which the app cannot do in its place.
-function noAccounts(found, { activity, reload }) {
-  return h(
-    "section",
-    { class: "cloud-mount-empty" },
-    h("span", { class: "cloud-mount-empty-glyph" }, cloudIcon(30)),
-    h("h2", { text: "No cloud account is set up yet" }),
-    h("p", { text: "A cloud account is added once, in a terminal. rclone asks which service it is (Google Drive, OneDrive, Dropbox, S3 and many more) and signs you in." }),
-    h(
-      "ol",
-      {},
-      h("li", {}, h("b", { text: "1" }), h("span", {}, "Open a terminal and run ", copyChip("rclone config"))),
-      h("li", {}, h("b", { text: "2" }), h("span", { text: "Choose “n” for a new one, give it a short name, pick the service and follow the sign-in." })),
-      h("li", {}, h("b", { text: "3" }), h("span", { text: "Come back and press Refresh. The account shows up here, ready to mount." })),
-    ),
-    h("div", { class: "cloud-mount-actions" }, agentButton(activity, { ...PLACE, request: ADD_REQUEST }), button({ label: "Refresh", glyph: "refresh", tone: "primary", onclick: reload })),
-    h("p", { class: "cloud-mount-hint" }, "The accounts are kept in ", pathChip(found.config_path)),
-  );
 }
 
 // Mount cloud storage, at #/machine/cloud-mount: on arrival the cloud accounts as cards, each with whether it is mounted right now, where
@@ -72,6 +57,15 @@ export function createPart(context) {
   const stamp = h("span", { class: "cloud-mount-stamp" });
   const refresh = button({ label: "Refresh", glyph: "refresh", onclick: () => keeper.load() });
   const body = h("div", { class: "cloud-mount-body" }, skeleton(1, "row"), h("div", { class: "cloud-mount-grid" }, skeleton(3, "card")));
+  const grid = h("div", { class: "cloud-mount-grid" });
+  let term = "";
+  const filter = searchInput({
+    placeholder: "Filter accounts",
+    oninput: (value) => {
+      term = value.trim().toLowerCase();
+      paintGrid();
+    },
+  });
   const element = h(
     "div",
     { class: "cloud-mount", hidden: true },
@@ -120,43 +114,41 @@ export function createPart(context) {
     reveal: (taskId) => activity.reveal(taskId),
   };
 
-  function accounts() {
+  // The cards alone, so that typing in the filter redraws nothing else. Mounted ones come first, in the order rclone lists them.
+  function paintGrid() {
     const block = blockOf(found);
     const isUp = (remote) => remote.mounts.some((mount) => mount.mounted);
-    const up = found.remotes.filter(isUp).length;
+    const matching = [...found.remotes].sort((left, right) => isUp(right) - isUp(left)).filter((remote) => `${remote.name} ${kindOf(remote).label}`.toLowerCase().includes(term));
+    grid.replaceChildren(
+      ...(matching.length > 0
+        ? matching.map((remote) => remoteCard({ remote, found, pending: runner.pending.get(remote.name), failure: runner.failures.get(remote.name), block, on }))
+        : [notice({ glyph: "search", title: "No account matches", body: "Try another word: a name, or a service such as OneDrive." })]),
+    );
+  }
+
+  function accounts() {
+    const up = found.remotes.filter((remote) => remote.mounts.some((mount) => mount.mounted)).length;
     const free = found.remotes.filter((remote) => remote.mounts.length === 0 && !runner.pending.has(remote.name));
-    // Mounted ones first, in the order rclone lists them.
-    const ordered = [...found.remotes].sort((left, right) => isUp(right) - isUp(left));
+    filter.element.hidden = found.remotes.length < FILTER_FROM;
+    if (filter.element.hidden) term = filter.input.value = "";
+    paintGrid();
     return h(
       "section",
       { class: "cloud-mount-accounts" },
       sectionHead(
-        "Your cloud storage", up > 0 && pill(`${up} mounted`, "good"), found.remotes.length - up > 0 && pill(`${found.remotes.length - up} not mounted`), h("span", { class: "spacer" }),
-        free.length > 1 && !block && button({ label: "Mount several", glyph: "layers", small: true, title: "Choose accounts, where they appear and how they are kept running", onclick: () => setup([], {}) }),
+        "Your cloud storage", up > 0 && pill(`${up} mounted`, "good"), found.remotes.length - up > 0 && pill(`${found.remotes.length - up} not mounted`), h("span", { class: "spacer" }), filter.element,
+        free.length > 1 && !blockOf(found) && button({ label: "Mount several", glyph: "layers", small: true, title: "Choose accounts, where they appear and how they are kept running", onclick: () => setup([], {}) }),
       ),
-      h("div", { class: "cloud-mount-grid" }, ordered.map((remote) => remoteCard({ remote, found, pending: runner.pending.get(remote.name), failure: runner.failures.get(remote.name), block, on }))),
-      h("p", { class: "cloud-mount-hint cloud-mount-source" }, "These are the accounts rclone knows, kept in ", pathChip(found.config_path), h("span", {}, ". Add another in a terminal with ", copyChip("rclone config"), ".")),
+      grid,
+      h("p", { class: "cloud-mount-hint cloud-mount-source" }, h("span", {}, "These are the accounts rclone knows, kept in ", pathChip(found.config_path)), h("span", {}, "Add another in a terminal with ", copyChip("rclone config"))),
     );
   }
 
   function paint() {
     stamp.textContent = found && readAt ? `Read at ${formatClock(readAt)}` : "";
-    if (problem) {
-      // A route that is not there at all means the page files are newer than the server that is running: it only learns new routes when it starts.
-      const stale = problem.status === 404 && !problem.payload;
-      return body.replaceChildren(
-        notice({
-          glyph: "alert", tone: "bad", title: stale ? "Restart the web UI to see this" : "The cloud accounts could not be read",
-          body: stale ? "This page is newer than the server that is running. Stop the web UI and start it again. Until then the command's own form works." : problem.message,
-          action: h("div", { class: "dialog-actions" }, button({ label: "Try again", glyph: "refresh", small: true, onclick: () => keeper.load() }), stale && button({ label: "Open the form", small: true, onclick: () => tools.open(PATH, { plain: true }) })),
-        }),
-      );
-    }
+    if (problem) return body.replaceChildren(loadProblem(problem, { tools, retry: () => keeper.load() }));
     if (!found) return undefined;
-    const unreadable = found.config === "unreadable" && notice({
-      glyph: "alert", tone: "bad", title: "The cloud accounts could not be read", body: `rclone's settings file is there, but it could not be understood. ${found.config_detail}`,
-      action: h("div", { class: "dialog-actions" }, pathChip(found.config_path), agentButton(activity, { ...PLACE, request: "rclone's settings file cannot be read. Find out what is wrong with it without printing what it holds: " }, { small: true }), button({ label: "Try again", glyph: "refresh", small: true, onclick: () => keeper.load() })),
-    });
+    const unreadable = found.config === "unreadable" && unreadableAccounts(found, { activity, retry: () => keeper.load() });
     return body.replaceChildren(needsStrip(found), unreadable || (found.remotes.length === 0 ? noAccounts(found, { activity, reload: () => keeper.load() }) : accounts()));
   }
 
@@ -201,5 +193,12 @@ export function createPart(context) {
     aimBackLink(back, origin, origin === MACHINE_HASH ? "Machine" : "Back");
     keeper.load();
   };
-  return { element, show: () => arrive() };
+  return {
+    element,
+    show() {
+      if (!led) origin = MACHINE_HASH;
+      led = false;
+      arrive();
+    },
+  };
 }

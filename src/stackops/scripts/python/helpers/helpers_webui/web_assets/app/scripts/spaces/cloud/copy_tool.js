@@ -1,4 +1,4 @@
-import { h } from "/assets/scripts/dom.js";
+import { h, tildify } from "/assets/scripts/dom.js";
 import { state } from "/assets/scripts/state.js";
 import { agentButton } from "../../agent_ask.js";
 import { confirmAction, openSheet } from "../../overlays.js";
@@ -66,7 +66,8 @@ export async function open(context, { preset = {} } = {}) {
     go.replaceChildren(wayIcon(way, 16), goLabel);
     goLabel.textContent = plan.ready ? plan.verb : WAYS[way].title;
     go.disabled = !plan.ready || launching;
-    go.hidden = !stage.hidden;
+    // No button where there is nothing to start: a machine that cannot copy yet, and a copy that is on its way or over.
+    go.hidden = makers === null || !stage.hidden;
     missing.className = "cloud-copy-missing";
     missing.textContent = launching || !stage.hidden ? "" : plan.problem;
     missing.title = missing.textContent;
@@ -112,10 +113,10 @@ export async function open(context, { preset = {} } = {}) {
     if (running === null) return sheet.close();
     recap.replaceChildren(plan.recap());
     setStage(true);
-    const end = await followCopy({ watched: running, plan, holder: runHolder, sheet, isOpen, onBack: () => setStage(false), onAgain: () => (half.again(), setStage(false)) });
+    const landed = await followCopy({ watched: running, plan, holder: runHolder, sheet, isOpen, onBack: () => setStage(false), onAgain: () => (half.again(), setStage(false)) });
     running = null;
-    // What is in the cloud folder, or at the landing place, is read again: the copy changed it, or may have.
-    if (isOpen() && !end.stopped) half.landed();
+    // What is in the cloud folder, or at the landing place, is read again once the copy has changed it.
+    if (isOpen() && landed) half.landed();
   }
 
   function build(cloud, locks, places) {
@@ -126,7 +127,7 @@ export async function open(context, { preset = {} } = {}) {
     const remote = known(asked.remote) ? asked.remote : known(kept.remote) ? kept.remote : cloud.chosen || cloud.remotes[0].name;
     // A caller's folder is opened in the account it named. The folder of last time is opened again for the same way in the same account.
     const folderFor = (name) => (known(asked.remote) && asked.way === name ? asked.folder : remote === kept.remote && kept.way === name ? (kept.folder ?? "") : "");
-    const downloads = places.find((place) => place.id === "downloads")?.path ?? state.settings.workingDirectory;
+    const downloads = tildify(places.find((place) => place.id === "downloads")?.path ?? state.settings.workingDirectory, state.boot.home);
     const landing = asked.way === "download" && asked.local ? asked.local.replace(/[\\/]*[^\\/]*$/, "") || state.settings.workingDirectory : downloads;
     const begin = (name) => ({ remote, folder: folderFor(name), chosen: cloud.chosen, landing, name: asked.way === "download" ? lastName(asked.local) : "" });
     makers = {

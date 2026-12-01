@@ -54,15 +54,15 @@ export async function handedOf(preset, custom) {
   return {
     aim(secrets) {
       const source = custom ? CUSTOM : (SOURCES[text(preset.secrets_source).toLowerCase()] ?? "");
-      if (!match.asked) return { source, text: "", keys: null, ticks: [] };
+      if (!match.asked) return { source, text: "", keys: null, ticks: [], look: "" };
       const wanted = new Set(match.picks.map((pick) => `${pick.source}\n${pick.entry}\n${pick.secret}`));
       const found = secrets.filter((secret) => wanted.has(secret.key));
-      if (found.length === 0) return { source: "", text: "", keys: [], words: "Nothing in the vault matches what was handed over.", ticks: [] };
-      if (found.length > 1 && !every) return { source, text: "", keys: [...wanted], words: `${plural(found.length, "secret")} match what was handed over. Tick the ones to load.`, ticks: [] };
+      if (found.length === 0) return { source: "", text: "", keys: [], words: "Nothing in the vault matches what you chose.", ticks: [], look: "" };
+      if (found.length > 1 && !every) return { source, text: "", keys: [...wanted], words: `${plural(found.length, "secret")} match what you chose. Tick the ones to load.`, ticks: [], look: "" };
       const refused = found.filter((secret) => !secret.loadable).length;
       return {
-        source, text: terms.join(" "), keys: null, ticks: found.filter((secret) => secret.loadable).map((secret) => secret.key),
-        words: refused > 0 ? `${plural(refused, "secret")} handed over cannot be loaded. The list says why.` : "",
+        source, text: terms.join(" "), keys: null, ticks: found.filter((secret) => secret.loadable).map((secret) => secret.key), look: found[0].key,
+        words: refused > 0 ? `${plural(refused, "secret")} you chose cannot be loaded. The list says why.` : "",
       };
     },
   };

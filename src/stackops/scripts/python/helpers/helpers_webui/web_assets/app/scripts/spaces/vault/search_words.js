@@ -90,16 +90,25 @@ export function marked(text, terms) {
   return [...parts, text.slice(done)].filter(Boolean);
 }
 
-export const found = (text, term) => text.toLowerCase().includes(term.toLowerCase());
+const found = (text, term) => text.toLowerCase().includes(term.toLowerCase());
+
+// A long note for a line that has room for part of it: cut at its start, so that the first word that was found is in view.
+const LEAD_ROOM = 48;
+const LEAD_KEPT = 24;
+export function excerpt(text, terms) {
+  const first = hitsIn(text, terms)[0]?.[0] ?? 0;
+  const cut = first > LEAD_ROOM ? text.lastIndexOf(" ", first - LEAD_KEPT) : -1;
+  return cut < 0 ? text : `…${text.slice(cut + 1)}`;
+}
 
 // What a bundle's own line shows, which is where a match is looked for first.
 const lineTexts = (bundle) => [bundle.login, bundle.account, bundle.name, ...bundle.login_tags, ...bundle.tags, ...bundle.scopes, ...bundle.keys.map((key) => key.name)];
 
-// The notes of a bundle that explain a match its own line does not: one for each term that is found nowhere on the line.
+// The notes of a bundle that explain a match its own line does not: the first one that carries it, for each term found nowhere on the line.
 export function hiddenReasons(bundle, terms) {
   const line = lineTexts(bundle);
   const missing = terms.filter((term) => !line.some((text) => found(text, term)));
-  return bundle.notes.filter((note) => missing.some((term) => found(note.text, term) || (note.own && found(note.label, term))));
+  return [...new Set(missing.map((term) => bundle.notes.find((note) => found(note.text, term) || (note.own && found(note.label, term)))).filter(Boolean))];
 }
 
 // How many of the terms a bundle's login or secret name carries: the matches a person most likely means come first.

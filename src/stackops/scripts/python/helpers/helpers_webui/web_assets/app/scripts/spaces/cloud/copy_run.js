@@ -47,7 +47,8 @@ function outcome({ end, plan, sheet, show, onAgain, onBack }) {
   });
 }
 
-// Shows a run on its way in `holder`, with how far rclone says it is, then how it ended. Resolves with the end once the run is over.
+// Shows a run on its way in `holder`, with how far rclone says it is, then how it ended. Resolves once the run is over, with whether the
+// thing landed: a copy that worked, or an upload that only failed to make its link.
 // `isOpen` says the sheet is still there to show it in: a sheet closed meanwhile has handed the task to the Activity panel.
 export async function followCopy({ watched, plan, holder, sheet, isOpen, onAgain, onBack }) {
   const card = runCard({ title: plan.running, onShow: () => sheet.close(), onStop: () => watched.stop() });
@@ -62,7 +63,6 @@ export async function followCopy({ watched, plan, holder, sheet, isOpen, onAgain
   const end = await watched.ended;
   clearInterval(timer);
   card.end();
-  if (!isOpen()) return end;
-  holder.replaceChildren(outcome({ end, plan, sheet, show: watched.show, onAgain, onBack }));
-  return end;
+  if (isOpen()) holder.replaceChildren(outcome({ end, plan, sheet, show: watched.show, onAgain, onBack }));
+  return end.ok || (plan.done.where !== undefined && end.text.includes(UPLOADED));
 }

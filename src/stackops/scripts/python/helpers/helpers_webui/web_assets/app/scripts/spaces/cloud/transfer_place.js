@@ -29,7 +29,7 @@ export function createPlaceBox({ machine, wants, label, value, purpose, canLook,
     if (!found?.looked || found.kind !== "folder") return usual(text);
     return found.entries
       .filter((entry) => entry.name.toLowerCase().startsWith(start) && (start.startsWith(".") || !entry.name.startsWith(".")) && (wants === "any" || entry.kind === "folder"))
-      .sort((first, second) => (first.kind === second.kind ? 0 : first.kind === "folder" ? -1 : 1))
+      .sort((first, second) => (first.kind === second.kind ? first.name.localeCompare(second.name, undefined, { sensitivity: "base" }) : first.kind === "folder" ? -1 : 1))
       .slice(0, SUGGESTIONS)
       .map((entry) => ({ value: `${cut < 0 ? "~/" : text.slice(0, cut + 1)}${entry.name}${entry.kind === "folder" ? "/" : ""}`, label: entry.kind === "folder" ? `${entry.name}/` : entry.name, keepOpen: entry.kind === "folder", lead: icon(entry.kind === "folder" ? "folder" : "report", 16) }));
   }

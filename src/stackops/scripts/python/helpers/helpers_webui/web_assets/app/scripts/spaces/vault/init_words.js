@@ -1,4 +1,5 @@
-import { plural } from "../../words.js";
+import { state } from "/assets/scripts/state.js";
+import { plural, titleOf } from "../../words.js";
 
 export const PATH = "devops vault init";
 export const ADD_PATH = "devops vault add";
@@ -14,6 +15,8 @@ export const memberOf = (id) => id.split(":").slice(1).join(":");
 export const lastName = (path) => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path;
 export const parentOf = (path) => path.slice(0, Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\")));
 export const canCreate = (place) => place?.state === "free";
+// What the tool that adds to a vault is called, so a button that leads to it carries the name the person then sees on it.
+export const addLabel = () => titleOf(state.nodes.get(ADD_PATH));
 export const lowerFirst = (text) => text.replace(/^./, (first) => first.toLowerCase());
 
 // The place a caller asked for, by the command's own parameter names: a path of the person's choosing wins over a named source.
@@ -76,14 +79,14 @@ export function standingWords(places, wanted) {
     const there = asked.state === "vault" || asked.state === "unreadable";
     return {
       title: there ? `${fileTitle(asked.id)} is already there` : `${fileTitle(asked.id)} cannot be created`, place: asked.state === "vault" ? asked : null,
-      text: there ? "Creating never replaces a file, so it stays as it is. Add a login to it, or choose another place below." : `${takenWords(asked, 0)} Choose another place below.`,
+      text: there ? "Creating never replaces a file, so it stays as it is. Add to it instead, or choose another place below." : `${takenWords(asked, 0)} Choose another place below.`,
     };
   }
   if (places.some(canCreate)) return null;
   const files = places.filter((place) => place.state === "vault" || place.state === "unreadable").length;
   return {
     title: files === 1 && places.length === 1 ? "Your vault file is already there" : files === places.length ? `All ${files} vault files for this folder are already there` : "No place for this folder can take a new vault file",
-    text: "Creating never replaces a file, so what a vault holds stays as it is. To put something into one, add a login. A file somewhere else can still be created below.",
+    text: `Creating never replaces a file, so what is there stays as it is. ${places.some((place) => place.state === "vault") ? `To put something into a vault, use ${addLabel()} on its row.` : "Check the files to see what stands in the way."} A file somewhere else can still be created below.`,
     place: null,
   };
 }

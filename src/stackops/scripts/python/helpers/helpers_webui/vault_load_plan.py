@@ -65,14 +65,17 @@ def _refusal(chosen: list[SecretCandidate]) -> VaultProblem | None:
     return None
 
 
-# From loose to exact: the login alone, which takes all its secrets in one call, then the secret, then everything else that tells it apart.
+# From loose to exact: one of its tags, which takes everything tagged alike in one call, then the login alone, which takes all its secrets,
+# then the secret, then everything else that tells it apart.
 # The words are trimmed the way the command trims what it is given, so a selector is only trusted when the command would read it the same.
 def _ladder(candidate: SecretCandidate) -> list[SecretSelectors]:
-    login = SecretSelectors(login_name=clean_optional_selector(candidate.login_name), secret_name=None, tags=(), login_tags=(), secret_tags=(), scopes=(), keys=())
+    nothing = SecretSelectors(login_name=None, secret_name=None, tags=(), login_tags=(), secret_tags=(), scopes=(), keys=())
+    tagged = [replace(nothing, tags=clean_selector_values([tag])) for tag in (*candidate.login_tags, *candidate.secret_tags)]
+    login = replace(nothing, login_name=clean_optional_selector(candidate.login_name))
     secret = replace(login, secret_name=clean_optional_selector(candidate.secret_name))
     keyed = replace(secret, keys=clean_selector_values(list(candidate.key_values)))
     labelled = replace(keyed, login_tags=clean_selector_values(list(candidate.login_tags)), secret_tags=clean_selector_values(list(candidate.secret_tags)), scopes=clean_selector_values(list(candidate.scopes)))
-    return [login, secret, keyed, labelled]
+    return [*tagged, login, secret, keyed, labelled]
 
 
 # The fewest calls this finds that load exactly the ticked secrets of one file, each checked with the command's own filter.
@@ -104,6 +107,7 @@ def _link_arguments(link: LoadLink) -> list[str]:
         f"""--custom-path={link.path}""",
         *([] if selectors.login_name is None else [f"""--name={selectors.login_name}"""]),
         *([] if selectors.secret_name is None else [f"""--secret-name={selectors.secret_name}"""]),
+        *(f"""--tag={tag}""" for tag in selectors.tags),
         *(f"""--key={key}""" for key in selectors.keys),
         *(f"""--login-tag={tag}""" for tag in selectors.login_tags),
         *(f"""--secret-tag={tag}""" for tag in selectors.secret_tags),

@@ -10,7 +10,7 @@ import { createParts, linkCard, toolButton, toolGrid, viewHead } from "../space_
 import { button, glyphTile, notice, sectionHead } from "../widgets.js";
 
 // Each opens a page of its own (features.js). What starts automatically is one of them and not a list on this page: it runs to dozens of rows.
-const CARE_TOOLS = ["utils machine kill-process", "utils machine autostart", "utils machine list-devices", "utils machine mount", "utils machine window", "utils machine environment", "devops self update"];
+const CARE_TOOLS = ["utils machine kill-process", "utils machine autostart", "utils machine list-devices", "utils machine mount", "cloud mount", "utils machine window", "utils machine environment", "devops self update"];
 
 // Views that swap in place: the overview at #/machine, the disk cleanup at #/machine/cleanup, and the ones features.js lists for this page.
 export function createMachineSpace(context) {

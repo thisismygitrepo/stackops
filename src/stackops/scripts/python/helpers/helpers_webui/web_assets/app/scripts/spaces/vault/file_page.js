@@ -23,8 +23,8 @@ const picked = [];
 
 // The check of the vault file, at #/vault/file: a page and not a sheet, because it is something to read and its findings should still be
 // there after a repair. `preset` names the file the way the command does: `source` for the person's own or the project's, `custom_path` for
-// any other. Counting what the vault holds and creating a file used to live here and have views of their own now. While their openers still
-// lead here they are sent on to the command's own form: this page hands over to both, so taking them in again would go round in a circle.
+// any other. Counting what the vault holds and creating a file used to live here and have views of their own now. An opener of theirs that
+// still leads here is sent on to the command's own form: this page hands over to both, so taking them in again would go round in a circle.
 export function open({ tools }, { preset = {}, focus: _focus = "", path = VALIDATE_PATH }) {
   if (path !== VALIDATE_PATH) return tools.open(path, { plain: true, preset });
   wanted = preset.custom_path ? { path: String(preset.custom_path) } : SOURCE_NAMES[preset.source] ? { source: SOURCE_NAMES[preset.source] } : null;

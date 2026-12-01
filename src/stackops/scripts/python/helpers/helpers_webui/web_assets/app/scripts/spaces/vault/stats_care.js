@@ -29,8 +29,8 @@ export function createOdd({ onRecords }) {
       const lines = [
         unloadable.length > 0 && line(
           "warn", `${plural(unloadable.length, "value name")} cannot be loaded into a terminal`,
-          "A name loads as a variable, so it must be letters, digits and underscores, and must not start with a digit. Rename it in the login's form.", "See which",
-          which("Names that cannot be loaded", "Each is skipped or refused when its secret is loaded.", bySecret(unloadable), (row) => row.names),
+          "A name loads as a variable, so it must be letters, digits and underscores, and must not start with a digit. A secret that holds such a name is refused when it is loaded.", "See which",
+          which("Names that cannot be loaded", "Rename each in its login's form, and its secret loads again.", bySecret(unloadable), (row) => row.names),
         ),
         hollow.length > 0 && line(
           "note", `${plural(hollow.length, "secret")} ${verb(hollow.length, "holds", "hold")} no value`, "There is nothing in it to load or to replace.", "See which",

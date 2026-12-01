@@ -3,6 +3,9 @@
 // what the server then removes. A secret that holds no value is ticked with an empty set.
 export function createTicks() {
   const ticked = new Map();
+  // The logins and secrets the person ticked as a whole. One that ends up wholly ticked without being here got there through its parts,
+  // which is worth pointing out: ticking the last secret of a login removes the login with it, and the last value of a secret the secret.
+  const meant = new Set();
 
   const stateOfSecret = (secret) => {
     const keys = ticked.get(secret.id);
@@ -11,8 +14,8 @@ export function createTicks() {
   const stateOf = (states) => (states.every((found) => found === "all") ? "all" : states.some((found) => found !== "none") ? "some" : "none");
   const stateOfLogin = (login) => stateOf(login.secrets.map(stateOfSecret));
 
-  function setSecret(secret, on) {
-    if (on) ticked.set(secret.id, new Set(secret.values));
+  function put(secret, keys) {
+    if (keys) ticked.set(secret.id, keys);
     else ticked.delete(secret.id);
   }
 
@@ -20,17 +23,34 @@ export function createTicks() {
     stateOfSecret, stateOfLogin,
     stateOfLogins: (logins) => (logins.length === 0 ? "none" : stateOf(logins.map(stateOfLogin))),
     hasValue: (secret, key) => ticked.get(secret.id)?.has(key) ?? false,
-    setSecret,
-    setLogin: (login, on) => login.secrets.forEach((secret) => setSecret(secret, on)),
+    carried: (login) => !meant.has(login.id) && stateOfLogin(login) === "all",
+    carriedSecret: (secret) => secret.values.length > 1 && !meant.has(secret.id) && stateOfSecret(secret) === "all",
+    setLogin(login, on) {
+      for (const part of [login, ...login.secrets]) {
+        if (on) meant.add(part.id);
+        else meant.delete(part.id);
+      }
+      for (const secret of login.secrets) put(secret, on && new Set(secret.values));
+    },
+    setSecret(secret, on) {
+      meant.delete(secret.login);
+      if (on) meant.add(secret.id);
+      else meant.delete(secret.id);
+      put(secret, on && new Set(secret.values));
+    },
     setValue(secret, key, on) {
-      const keys = ticked.get(secret.id) ?? new Set();
+      meant.delete(secret.login);
+      meant.delete(secret.id);
+      const keys = new Set(ticked.get(secret.id));
       if (on) keys.add(key);
       else keys.delete(key);
-      if (keys.size > 0) ticked.set(secret.id, keys);
-      else ticked.delete(secret.id);
+      put(secret, keys.size > 0 && keys);
     },
     any: () => ticked.size > 0,
-    clear: () => ticked.clear(),
+    clear() {
+      ticked.clear();
+      meant.clear();
+    },
     // Ticks only mean something for the file they were made in, as it was read: what is ticked in a file that has changed is let go.
     // Returns whether anything was.
     keep(files) {
@@ -57,7 +77,7 @@ export function withIds(files) {
     ...file,
     logins: file.logins.map((login) => {
       const id = `${file.name}\n${file.version}\n${login.index}`;
-      return { ...login, id, source: file.name, secrets: login.secrets.map((secret) => ({ ...secret, id: `${id}\n${secret.index}` })) };
+      return { ...login, id, source: file.name, secrets: login.secrets.map((secret) => ({ ...secret, id: `${id}\n${secret.index}`, login: id })) };
     }),
   }));
 }

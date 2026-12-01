@@ -2,7 +2,7 @@ import { h, icon } from "/assets/scripts/dom.js";
 import { button, glyphTile, pathChip, sectionHead } from "../../widgets.js";
 import { plural } from "../../words.js";
 import { IGNORE_FILE } from "./init_preview.js";
-import { ADD_PATH, CHECK_PATH, CUSTOM, fileTitle, handOver, lastName } from "./init_words.js";
+import { ADD_PATH, CHECK_PATH, CUSTOM, addLabel, fileTitle, handOver, lastName } from "./init_words.js";
 import { mark, showInList } from "./tools_kit.js";
 
 const line = (tone, title, text) => h("li", {}, mark(tone), h("div", {}, h("strong", { text: title }), text && h("p", { text })));
@@ -53,7 +53,7 @@ export function showDone({ sheet, created, view, tools, again }) {
         h(
           "div",
           { class: "vault-init-nexts" },
-          next("plus", 252, "Add your first login", "Put a login of your own into the new file.", leave(() => tools.open(ADD_PATH, { preset: hand.add }))),
+          next("plus", 252, addLabel(), "Put the first one of your own into the new file.", leave(() => tools.open(ADD_PATH, { preset: hand.add }))),
           place.id !== CUSTOM && next("key", 200, "See it in the Vault", "The example logins are in the list, ready to change or remove.", leave(() => showInList({}))),
           next("check", 150, "Check the file", "Run the full check on what was written.", leave(() => tools.open(CHECK_PATH, { preset: hand.check }))),
         ),

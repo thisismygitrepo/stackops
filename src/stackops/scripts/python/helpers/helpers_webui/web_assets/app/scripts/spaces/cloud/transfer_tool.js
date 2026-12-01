@@ -40,6 +40,7 @@ export async function open({ activity, tools }, { preset = {} } = {}) {
   const swapper = h("button", { class: "cloud-transfer-swap", type: "button", title: "Swap the two ends: send it the other way", "aria-label": "Swap the two ends", onclick: () => swap() }, icon("sync", 16), h("span", { text: "Swap" }));
   const problem = h("span", { class: "tool-problem" });
   const go = button({ label: "Copy", glyph: "play", tone: "primary", onclick: () => start() });
+  go.disabled = true;
 
   const homeOf = (end) => (end.machine === HERE ? state.boot.home : (end.checked?.check.home ?? ""));
 
@@ -51,12 +52,14 @@ export async function open({ activity, tools }, { preset = {} } = {}) {
     // The copy lands in the same folder under the same name, unless the person says otherwise: what the command does when told no target.
     if (source.item && landing.machine !== null) to.follow({ folder: parentOf(fromHome(source.item.path, homeOf(source))).replace(/^(?!~).*$/, "~"), name: lastName(source.item.path) });
     plan = choices.read(from.read(), to.read());
-    const first = launching || !plan.settled ? null : failure ? { text: failure } : plan.problems[0];
+    const first = launching || !plan.settled ? null : failure ? { text: failure } : (plan.problems[0] ?? (plan.note ? { calm: true, text: plan.note } : null));
     problem.textContent = first?.text ?? "";
     problem.classList.toggle("cloud-transfer-calm", Boolean(first?.calm));
     go.disabled = launching || !plan.ready;
-    go.className = `btn ${plan.doubtful ? "plain" : "primary"}`;
-    go.lastElementChild.textContent = launching ? "Starting" : plan.doubtful ? "Try it anyway" : plan.label;
+    // A machine that did not pass the look can still be tried, and the button says that it is a try.
+    const trying = plan.ready && plan.doubtful;
+    go.className = `btn ${trying ? "plain" : "primary"}`;
+    go.lastElementChild.textContent = launching ? "Starting" : trying ? "Try it anyway" : plan.label;
     swapper.disabled = from.machine() === null || to.machine() === null;
   }
 

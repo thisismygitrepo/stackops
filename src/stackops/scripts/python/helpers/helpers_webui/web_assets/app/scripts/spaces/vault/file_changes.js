@@ -5,26 +5,31 @@ import { itemKey, placeSteps } from "./file_words.js";
 const SHOWN_AT_FIRST = 4;
 const clock = (seconds) => new Date(seconds * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
-// Everything a check found, one entry per place: a finding about six values is six things that can each be put right.
+// Everything a check found, one entry per place: a finding about six values is six things that can each be put right. A place is known by
+// the names that lead to it and by where it stands in the file, since either can change between two checks: a login is renamed, or one
+// before it is deleted. It counts as the same place while one of the two still fits.
 function itemsOf(report) {
   const items = new Map();
   for (const finding of report.findings) {
     for (const place of finding.places.length > 0 ? finding.places : [null]) {
-      items.set(itemKey(finding, place), { title: finding.title, level: finding.level, where: place ? placeSteps(place).join(" › ") : "" });
+      const key = itemKey(finding, place);
+      const standing = place ? itemKey(finding, { key: `#${place.login}/${place.secret}/${place.field}` }) : key;
+      items.set(key, { key, standing, title: finding.title, where: place ? placeSteps(place).join(" › ") : "" });
     }
   }
-  return items;
+  return [...items.values()];
 }
 
-// What is different between two checks of one file: what was put right, what is new, and how much is still there. `asked` says the person
-// pressed for this check, so "nothing changed" is an answer worth giving.
+// What is different between two checks of one file: what was put right and what is new. `asked` says the person pressed for this check,
+// so "nothing changed" is an answer worth giving.
 export function changesBetween(before, after, asked) {
   const [old, now] = [itemsOf(before), itemsOf(after)];
+  const known = (items) => new Set(items.flatMap((item) => [item.key, item.standing]));
+  const [then, here] = [known(old), known(now)];
   return {
     asked, since: before.checked, edited: before.version !== after.version,
-    fixed: [...old].filter(([key]) => !now.has(key)).map(([, item]) => item),
-    added: [...now].filter(([key]) => !old.has(key)).map(([key, item]) => ({ ...item, key })),
-    kept: [...now].filter(([key]) => old.has(key)).length,
+    fixed: old.filter((item) => !here.has(item.key) && !here.has(item.standing)),
+    added: now.filter((item) => !then.has(item.key) && !then.has(item.standing)),
   };
 }
 
@@ -35,7 +40,7 @@ function row(item, tone, lead) {
 // The line under a file's verdict that says what the last check changed. Nothing is drawn where there is nothing to say.
 export function changesView(changes) {
   if (!changes) return null;
-  const { fixed, added, kept, since, asked, edited } = changes;
+  const { fixed, added, since, asked, edited } = changes;
   if (fixed.length === 0 && added.length === 0) {
     if (!asked) return null;
     return h(
@@ -59,7 +64,6 @@ export function changesView(changes) {
       "header", {}, icon("refresh", 15), h("strong", { text: `Since the check at ${clock(since)}` }),
       fixed.length > 0 && h("span", { class: "pill good", text: `${plural(fixed.length, "thing")} put right` }),
       added.length > 0 && h("span", { class: "pill warn", text: `${added.length} new` }),
-      h("span", { class: "dim", text: kept > 0 ? `${kept} still there` : "nothing else is left" }),
     ),
     list, more,
   );

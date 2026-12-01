@@ -105,8 +105,8 @@ export function createList({ actions, read, onEscape }) {
   return {
     element, step,
     // `groups` is [file name, its matches in order] for each file with a match, `query` what was asked for and `terms` its words, to mark
-    // in each line. `fresh` says the search itself changed, which starts the
-    // list from its top again; `empty` is what to say in place of the list when no secret is on show, and null otherwise.
+    // in each line. `fresh` says the search itself changed, which starts the list from its top again; `empty` is what to say in place of
+    // the list when no secret is on show, and null otherwise.
     show({ groups, terms, query, files, fresh, empty }) {
       last = { groups, terms, query, files };
       if (fresh) {

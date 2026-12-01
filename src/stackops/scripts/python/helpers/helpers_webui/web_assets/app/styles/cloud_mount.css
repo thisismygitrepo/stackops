@@ -31,10 +31,12 @@
 .cloud-mount-need-fix .link { display: inline-flex; align-items: center; gap: 4px; }
 
 .cloud-mount-accounts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
-.cloud-mount-accounts .section-head { min-height: 30px; }
+.cloud-mount-accounts .section-head { flex-wrap: wrap; min-height: 30px; }
+.cloud-mount-accounts .search-input { width: 200px; height: 32px; }
+.cloud-mount-grid > .notice { grid-column: 1 / -1; background: var(--panel); }
 .cloud-mount-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); align-items: start; gap: 16px; }
 .cloud-mount-grid > .skeleton.card { height: 190px; border-radius: 22px; }
-.cloud-mount-source { margin-top: 16px; line-height: 2; }
+.cloud-mount-source { display: flex; flex-wrap: wrap; gap: 2px 26px; margin-top: 16px; line-height: 2; }
 
 /* A cloud account. A mounted one is lit in the colour the app uses for "it is there". */
 .cloud-mount-card { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); transition: border-color 0.3s; }
@@ -55,7 +57,6 @@
 .cloud-mount-place.idle .copy-chip { margin-left: 0; font-size: 12.5px; color: var(--ink); }
 .cloud-mount-place .cloud-mount-path { font-weight: 600; color: var(--ink); }
 .cloud-mount-card.mounted .cloud-mount-live:not(.starting) .cloud-mount-place { color: var(--good); background: color-mix(in srgb, var(--good) 11%, transparent); }
-.cloud-mount-blocked { font-size: 12.5px; color: var(--warn); }
 
 .cloud-mount-live { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .cloud-mount-live + .cloud-mount-live { padding-top: 14px; border-top: 1px solid var(--line); }

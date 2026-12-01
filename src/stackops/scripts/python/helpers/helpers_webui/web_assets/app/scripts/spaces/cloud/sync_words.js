@@ -1,6 +1,7 @@
-import { h } from "/assets/scripts/dom.js";
+import { h, tildify } from "/assets/scripts/dom.js";
+import { state } from "/assets/scripts/state.js";
 import { formatBytes, plural } from "../../words.js";
-import { placeOf } from "./sync_api.js";
+import { PATH, cloudPlace, isComplete, placeOf } from "./sync_api.js";
 
 export const LEDE = "Hold a folder on this computer against one in your cloud storage, see what a sync would change, then bring them in line.";
 export const ABOUT = "Syncs a folder on this machine with a folder in cloud storage through rclone: one way (add and update, or an exact copy that also deletes) or both ways. The view shows what a sync would copy, replace and delete before it runs, from rclone's own trial run.";
@@ -14,8 +15,21 @@ const CLOUD_KINDS = {
 export const kindWord = (kind) => CLOUD_KINDS[kind] ?? kind;
 
 export const WAYS = [["up", "To the cloud"], ["down", "To this computer"], ["both", "Both ways"]];
-// The same three, as a note to the agent on what is set up.
-export const WAY_NOTES = { up: "one way, from this machine to the cloud", down: "one way, from the cloud to this machine", both: "both ways" };
+// What "Ask an agent" is told of this view, with what is set up in it at the moment the button is pressed.
+const WAY_NOTES = { up: "one way, from this machine to the cloud", down: "one way, from the cloud to this machine", both: "both ways" };
+export const agentPlace = (title, model) => ({
+  title, commands: [PATH], about: ABOUT, ideas: ["What is the difference between the three directions?"],
+  notes: isComplete(model) ? [`Set up in the view now: ${model.local} on this machine and ${cloudPlace(model)}, ${WAY_NOTES[model.way]}${model.way !== "both" && model.exact ? ", deleting what is only on the receiving side" : ""}.`] : [],
+});
+
+// Why there is nothing to compare yet, as a sentence, or "" when both sides are chosen. `found` is what sits at the folder on this computer.
+export const gapOf = (model, clouds, found) =>
+  clouds.problem ? "Once a cloud is connected, this shows what a sync would change."
+  : !model.local ? "Choose the folder on this computer to see what a sync would change."
+  : !model.cloud ? "Choose a cloud to see what a sync would change."
+  : model.folder === null ? `Choose the folder in ${model.cloud} to see what a sync would change.`
+  : found?.kind === "missing" && model.way === "up" ? `There is no folder at ${tildify(model.local, state.boot.home)} to send. Choose one that is there, or bring the cloud folder here.`
+  : "";
 
 // Glyphs this view needs and the app's set does not have, drawn the way that set is.
 const DRAWN = {
@@ -40,7 +54,7 @@ export function meaningOf(model) {
   const [from, to] = model.way === "up" ? ["local", "cloud"] : ["cloud", "local"];
   const fromWords = from === "cloud" ? cloud : "this computer";
   const toWords = to === "cloud" ? cloud : "this computer";
-  if (model.exact) return { tone: "bad", text: `The folder ${where(to, cloud)} is made to match ${fromWords}.`, strong: `Files that are only ${where(to, cloud)} are deleted there.` };
+  if (model.exact) return { tone: "bad", text: `The folder ${where(to, cloud)} is made to match ${fromWords}.`, strong: `Files that are only ${where(to, cloud)} are deleted ${to === "cloud" ? "there" : "here"}.` };
   return { tone: "", text: `New and changed files go from ${fromWords} to ${toWords}. Nothing is deleted. Where a file differs, the copy ${where(to, cloud)} is replaced.`, strong: "" };
 }
 
@@ -71,10 +85,12 @@ export function countsOf(plan) {
   return { add: count("add"), update: count("update"), delete: count("delete"), keep: count("keep"), all: count("add") + count("update") + count("delete") };
 }
 
-// The question before a run that cannot be undone, or null for a run that only adds files.
+// The question before a run that loses something, or null for one that does not: a run that only adds files, and a two-way run of a pair
+// with a record that deletes nothing. There a replaced file is the old copy of one that was edited on the other side, so nothing is lost.
 export function confirmWords(model, plan) {
   const counts = countsOf(plan);
-  if (counts.delete === 0 && counts.update === 0) return null;
+  const routine = model.way === "both" && !plan.first;
+  if (counts.delete === 0 && (counts.update === 0 || routine)) return null;
   const cloud = model.cloud;
   const lost = (action) => ["source", "target"].filter((side) => plan.totals[side][action].count > 0).map((side) => `${plural(plan.totals[side][action].count, "file")} ${where(placeOf(model, side), cloud)}`).join(" and ");
   const parts = [counts.delete > 0 && `It deletes ${lost("delete")}.`, counts.update > 0 && `It replaces ${lost("update")} with the other side's copy.`, plan.loses_newer > 0 && `${plural(plan.loses_newer, "replaced copy")} ${plan.loses_newer === 1 ? "is" : "are"} the newer one.`];

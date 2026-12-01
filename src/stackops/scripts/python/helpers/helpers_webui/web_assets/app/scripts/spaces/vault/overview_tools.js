@@ -2,23 +2,13 @@ import { h } from "/assets/scripts/dom.js";
 import { request, state } from "/assets/scripts/state.js";
 import { toolCard } from "../../space_kit.js";
 import { sectionHead } from "../../widgets.js";
-import { formatBytes, plural } from "../../words.js";
+import { blurbOf, formatBytes, plural } from "../../words.js";
 import { kindOf, rotationNote, valueCount } from "./words.js";
 
-const FILE_TOOLS = ["devops vault validate", "devops vault stats", "devops vault subset", "devops vault init"];
+const SECRET_TOOLS = ["devops vault search", "devops vault load", "devops vault add", "devops vault rotate", "devops vault delete"];
+const FILE_TOOLS = ["devops vault validate", "devops vault stats", "devops vault subset", "devops vault init", "devops vault path"];
 const BITWARDEN_TOOLS = ["devops vault bitwarden login-and-unlock", "devops vault bitwarden search", "devops vault bitwarden sync", "devops vault bitwarden clean-cache"];
 const NOT_INSTALLED = { text: "Not installed here", tone: "", off: true };
-// What each card says its tool does, in the words of its view. The shared catalogue still words these the way the commands' help does.
-const BLURBS = {
-  "devops vault validate": "Shows whether each vault file is usable, and what is wrong if not.",
-  "devops vault stats": "Counts of logins, secrets and values, and what is due.",
-  "devops vault subset": "Tick the logins to copy and write them to another vault file.",
-  "devops vault init": "Start a vault file for yourself or for this project.",
-  "devops vault bitwarden login-and-unlock": "Sign in with the API key in your vault and open Bitwarden.",
-  "devops vault bitwarden search": "Search your Bitwarden logins and copy a password or code.",
-  "devops vault bitwarden sync": "Bring this machine's copy of your Bitwarden vault up to date.",
-  "devops vault bitwarden clean-cache": "Remove the session and search results saved on this machine.",
-};
 
 // What each vault file card says about the files, from what the list of logins already read. Nothing more is asked of the server for it.
 function fileStates(sources) {
@@ -57,13 +47,13 @@ export function createToolSections({ tools }) {
     h("div", { class: "tool-grid" }, paths.filter((path) => state.nodes.has(path)).map((path) => {
       const card = toolCard(tools, state.nodes.get(path));
       const line = h("em", { class: "vault-tools-card-state", hidden: true });
-      card.title = BLURBS[path];
-      card.querySelector(".tool-card-text span").textContent = BLURBS[path];
+      card.title = blurbOf(state.nodes.get(path));
       card.querySelector(".tool-card-text").append(line);
       cards.set(path, { card, line });
       return card;
     }));
   const elements = [
+    h("section", { class: "block" }, sectionHead("Secrets"), grid(SECRET_TOOLS)),
     h("section", { class: "block" }, sectionHead("The vault file"), grid(FILE_TOOLS)),
     h("section", { class: "block" }, sectionHead("Bitwarden"), grid(BITWARDEN_TOOLS)),
   ];

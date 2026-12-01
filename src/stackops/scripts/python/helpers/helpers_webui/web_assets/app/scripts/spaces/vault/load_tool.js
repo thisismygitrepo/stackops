@@ -12,7 +12,7 @@ import { createPreview } from "./load_preview.js";
 import { createStart } from "./load_start.js";
 import { emptyNotice, fileNotes, handedOf } from "./load_states.js";
 import { CUSTOM, PATH, planLoad, readListing, readValue, rivalsOf, secretsOf, taskTitle } from "./load_words.js";
-import { busyButton, loadProblem, showInList } from "./tools_kit.js";
+import { VAULT_HASH, busyButton, loadProblem, showInList } from "./tools_kit.js";
 
 // This view's stylesheet comes with it, on first use. The sheet waits for it, so it is never drawn bare.
 const STYLES = "/assets/app/styles/vault_load.css";
@@ -45,7 +45,7 @@ export function open({ activity, tools }, { preset = {} }) {
   const problem = h("span", { class: "tool-problem", role: "alert" });
   const go = busyButton({ label: "Open the terminal", glyph: "terminal", tone: "primary" }, () => start().finally(() => setTimeout(paint)));
   const leave = (action) => () => (sheet.close(), action());
-  const list = createPickList({ chosen, onChange: paint, onFix: (secret) => leave(() => showInList({ key: `${secret.source}\n${secret.entry}` }))() });
+  const list = createPickList({ chosen, onChange: paint, onFix: fix });
   const preview = createPreview({
     read: (secret, name) =>
       readValue({ custom, source: secret.source, version: secret.version, entry: secret.entry, secret: secret.secret, name }).then((answer) => answer.text, (error) => {
@@ -84,11 +84,20 @@ export function open({ activity, tools }, { preset = {} }) {
 
   const picked = () => secrets.filter((secret) => chosen.has(secret.key));
 
+  // To the login on the Vault page, where its values can be renamed. The Vault page takes what it is asked to show when it is next shown, so
+  // from the Vault page itself it is told to show again.
+  function fix(secret) {
+    const there = location.hash === VAULT_HASH;
+    sheet.close();
+    showInList({ key: `${secret.source}\n${secret.entry}` });
+    if (there) window.dispatchEvent(new HashChangeEvent("hashchange"));
+  }
+
   function paint() {
     if (secrets.length === 0) return;
     const ticked = picked();
-    const { variables, clashes } = preview.show(ticked);
     const begin = starter.read();
+    const { variables, clashes } = preview.show(ticked, begin.start);
     starter.describe(variables.length);
     count.textContent = `${ticked.length} of ${secrets.length} chosen`;
     tally.textContent = ticked.length > 0 ? `${plural(variables.length, "variable")} · ${plural(ticked.length, "secret")}` : "";

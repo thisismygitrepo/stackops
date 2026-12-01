@@ -99,7 +99,7 @@ def _standing(path: Path, schema_path: Path, starter_names: list[str]) -> tuple[
     if path.exists() or path.is_symlink():
         try:
             entries = load_secrets_file(path)["entries"]
-        except (SecretsSchemaError, OSError, UnicodeDecodeError):
+        except (SecretsSchemaError, UnicodeDecodeError, OSError):
             return "unreadable", "", None
         secrets = [secret for login in entries for secret in login["secrets"]]
         values = sum(len(secret["keyValues"]) for secret in secrets)

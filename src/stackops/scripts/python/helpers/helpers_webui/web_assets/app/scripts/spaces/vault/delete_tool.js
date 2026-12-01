@@ -56,11 +56,20 @@ export function open({ activity, tools }, { preset = {} }) {
       replan();
     },
   });
-  sheet.body.append(
-    h("header", { class: "tool-head" }, emojiTile(node.icon || "🧹", node.path, 56), h("div", {}, h("span", { class: "overline", text: "Vault" }), h("h1", { text: titleOf(node) }), h("p", { text: "Tick what should go: a whole login, one of its secrets, or a single value. Only names are shown, and nothing is removed until you confirm." }))),
-    body,
-  );
+  const lede = h("p", { text: "Tick what should go: a whole login, one of its secrets, or a single value. Only names are shown, and nothing is removed until you confirm." });
+  sheet.body.append(h("header", { class: "tool-head" }, emojiTile(node.icon || "🧹", node.path, 56), h("div", {}, h("span", { class: "overline", text: "Vault" }), h("h1", { text: titleOf(node) }), lede)), body);
   sheet.foot.append(agentButton(activity, place), problem, button({ label: "All options", glyph: "sliders", tone: "ghost", title: "The command's own form, with every option it has", onclick: () => tools.open(PATH, { plain: true }) }), button({ label: "Cancel", onclick: () => sheet.close() }), go);
+
+  // The logins and secrets that go without having been ticked themselves, by file and place: everything in them was ticked piece by piece.
+  const carried = () =>
+    new Set(
+      files.flatMap((file) =>
+        file.logins.flatMap((login) => [
+          ...(ticks.carried(login) ? [`${file.name}\n${login.index}`] : []),
+          ...login.secrets.filter((secret) => ticks.carriedSecret(secret)).map((secret) => `${file.name}\n${login.index}\n${secret.index}`),
+        ]),
+      ),
+    );
 
   function paintFoot() {
     go.disabled = !plan;
@@ -80,10 +89,10 @@ export function open({ activity, tools }, { preset = {} }) {
       const answer = await planRemoval(ticks.request(files), mine.signal);
       if (mine.signal.aborted) return;
       plan = answer;
-      summary.showPlan(plan);
+      summary.showPlan(plan, carried());
     } catch (error) {
       if (mine.signal.aborted) return;
-      if (error.status === 409 || error.status === 404) return reread(error.message);
+      if (error.status === 409 || error.status === 404) return reread("A vault file changed on disk, so the vault was read again.");
       summary.showProblem(error.message);
     }
     paintFoot();
@@ -94,18 +103,21 @@ export function open({ activity, tools }, { preset = {} }) {
   async function reread(message) {
     const dropped = await load(false);
     problem.textContent = dropped ? `${message} What was ticked in the file that changed is unticked.` : message;
+    // The message is the foot's, where the button is; the tree it speaks of is brought back to its top.
+    tree.search.input.focus({ preventScroll: true });
   }
 
   async function remove() {
     if (!plan) return;
     const told = `The web UI is asking the person to confirm removing ${countsText(thingsOf(plan))} from the vault. It cannot be undone and no copy is kept.`;
-    if (!(await confirmRemoval({ plan, ask: agentButton(activity, { ...place, notes: [...PLACES.vault.notes, told], ideas: ["Explain what this would do before I decide"] }, { small: true }) }))) return;
+    if (!(await confirmRemoval({ plan, carried: carried(), ask: agentButton(activity, { ...place, notes: [...PLACES.vault.notes, told], ideas: ["Explain what this would do before I decide"] }, { small: true }) }))) return;
     try {
       const receipt = await removeTicked(ticks.request(files));
       markStale();
       ticks.clear();
       plan = null;
       body.replaceChildren(doneView(receipt));
+      lede.hidden = true;
       sheet.foot.replaceChildren(
         agentButton(activity, place),
         h("span", { class: "spacer" }),
@@ -116,7 +128,7 @@ export function open({ activity, tools }, { preset = {} }) {
     } catch (error) {
       if (error.status !== 409 && error.status !== 404) return void (problem.textContent = error.message);
       markStale();
-      await reread(error.message);
+      await reread("Nothing was removed: a vault file changed on disk after it was read here. The vault was read again.");
     }
   }
 
@@ -126,7 +138,8 @@ export function open({ activity, tools }, { preset = {} }) {
     const places = new Map(files.flatMap((file) => file.logins.flatMap((login) => login.secrets.map((secret) => [`${file.name}\n${login.index}\n${secret.index}`, secret]))));
     const found = answer.matches.map((match) => [places.get(`${match.source}\n${match.login}\n${match.secret}`), match.keys]).filter(([secret]) => secret);
     fits = found.map(([secret]) => secret.id);
-    if (answer.asked === "ticked") for (const [secret, keys] of found) (keys.length > 0 ? keys.forEach((key) => ticks.setValue(secret, key, true)) : ticks.setSecret(secret, true));
+    // A match names the values meant in it: all of them is the secret itself, as the command removes it when no value is named.
+    if (answer.asked === "ticked") for (const [secret, keys] of found) (keys.length < secret.values.length ? keys.forEach((key) => ticks.setValue(secret, key, true)) : ticks.setSecret(secret, true));
     arrival.hidden = answer.asked === "";
     arrival.textContent = {
       ticked: "What was asked for is ticked already. Look it over, and untick anything that should stay.",
@@ -159,6 +172,7 @@ export function open({ activity, tools }, { preset = {} }) {
     tree.show(there, { fits, narrow: first && answer.asked === "several" });
     replan();
     if (first) tree.search.input.focus({ preventScroll: true });
+    if (first) tree.reveal();
     return dropped;
   }
 

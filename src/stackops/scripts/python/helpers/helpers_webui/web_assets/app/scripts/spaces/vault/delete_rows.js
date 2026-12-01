@@ -58,6 +58,7 @@ function secretBlock(secret, context) {
     ticks.setSecret(secret, box.checked);
     changed();
   });
+  const carried = h("span", { class: "pill warn", hidden: true, title: "Every value of this secret is ticked, so nothing is left in it and the secret is removed too" }, icon("alert", 12), h("span", { text: "The secret goes too" }));
   const row = h(
     "div",
     { class: "vault-delete-row secret" },
@@ -78,7 +79,7 @@ function secretBlock(secret, context) {
         secret.description && h("span", {}, marked(secret.description, words)),
       ),
     ),
-    h("span", { class: "vault-delete-meta" }, hintsOf(secret), secret.values.length > 1 && h("span", { class: "dim", text: plural(secret.values.length, "value") })),
+    h("span", { class: "vault-delete-meta" }, hintsOf(secret), carried, secret.values.length > 1 && h("span", { class: "dim", text: plural(secret.values.length, "value") })),
   );
   const block = h("div", { class: "vault-delete-secret" }, row, secret.values.length > 1 && h("div", { class: "vault-delete-values" }, secret.values.map((key) => valueRow(secret, key, context))));
   register(() => {
@@ -86,6 +87,7 @@ function secretBlock(secret, context) {
     box.checked = state === "all";
     box.indeterminate = state === "some";
     row.dataset.ticked = state;
+    carried.hidden = !ticks.carriedSecret(secret);
   });
   return block;
 }
@@ -121,6 +123,8 @@ export function loginRow(login, context) {
     });
     place();
   }
+  // A login whose every secret was ticked one by one goes as well, which the person did not say in so many words.
+  const carried = !login.plain && h("span", { class: "pill warn", hidden: true, title: "Everything in this login is ticked, so nothing is left of it and the login is removed too" }, icon("alert", 12), h("span", { text: "The login goes too" }));
   const blurb = login.plain
     ? h("span", {}, marked(only.name, words), only.values.length === 1 ? [" › ", h("code", { class: "vault-delete-key" }, marked(only.values[0], words))] : " · holds no value")
     : h("span", {}, marked(login.description || login.secrets.map((secret) => secret.name).join(", "), words));
@@ -137,7 +141,7 @@ export function loginRow(login, context) {
         avatar(login.name, 34),
         h("span", { class: "vault-delete-text" }, h("strong", { title: login.account ? `${login.name} · ${login.account}` : login.name }, marked(login.name, words), login.account && h("span", { class: "dim" }, " · ", marked(login.account, words))), blurb),
       ),
-      h("span", { class: "vault-delete-meta" }, login.tags.slice(0, LABELS_SHOWN).map((tag) => pill(tag)), login.plain ? hintsOf(only) : closedHints(login)),
+      h("span", { class: "vault-delete-meta" }, login.tags.slice(0, LABELS_SHOWN).map((tag) => pill(tag)), login.plain ? hintsOf(only) : closedHints(login), carried),
       fold,
     ),
     inside,
@@ -147,6 +151,7 @@ export function loginRow(login, context) {
     box.checked = state === "all";
     box.indeterminate = state === "some";
     row.dataset.ticked = state;
+    if (carried) carried.hidden = !ticks.carried(login);
   });
   return row;
 }

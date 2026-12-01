@@ -2,7 +2,7 @@ import { h, icon, tildify } from "/assets/scripts/dom.js";
 import { state } from "/assets/scripts/state.js";
 import { button, callout, copyChip, pathChip, pill } from "../../widgets.js";
 import { plural } from "../../words.js";
-import { lastName, parentOf } from "./init_words.js";
+import { addLabel, lastName, parentOf } from "./init_words.js";
 import { mark } from "./tools_kit.js";
 
 export const IGNORE_FILE = ".gitignore";
@@ -92,7 +92,7 @@ export function createPreview({ onChange, onStartOwn }) {
           h("strong", { text: `It starts with ${plural(count, "example login")}` }),
           h("p", { text: "Every new vault file begins with them, to show what a login looks like. Their values are placeholders, not real secrets: change them into your own on the Vault page, or remove them." }),
           h("div", { class: "vault-init-logins" }, view.starter.map(loginCard)),
-          h("div", { class: "vault-init-own" }, h("p", { text: "Rather begin with a login of your own? Adding one creates the file with that login alone." }), button({ label: "Start with my own login", glyph: "arrow", small: true, onclick: () => onStartOwn(place) })),
+          h("div", { class: "vault-init-own" }, h("p", { text: `Rather begin with your own? “${addLabel()}” creates the file with what you add alone, and no examples.` }), button({ label: addLabel(), glyph: "arrow", small: true, onclick: () => onStartOwn(place) })),
         ),
       ].filter(Boolean),
     );

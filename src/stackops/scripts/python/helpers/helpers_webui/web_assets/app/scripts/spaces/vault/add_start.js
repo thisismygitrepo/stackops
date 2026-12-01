@@ -4,6 +4,8 @@ import { plural } from "../../words.js";
 import { parseEnv } from "./add_env.js";
 import { KINDS } from "./add_kinds.js";
 
+// How many of the names read from pasted lines are said back; the rows show them all.
+const NAMED_LIMIT = 4;
 const HUES = { "api-key": 252, password: 205, "key-pair": 165, url: 28, ssh: 300, other: 228 };
 
 // What the secret starts from: a kind, which names its rows, or lines pasted from a `.env` file, which fill them. `onKind` is handed the kind
@@ -41,7 +43,9 @@ export function createStart({ onKind, onLines }) {
     const { pairs, skipped } = parseEnv(text);
     if (pairs.length === 0) return say("bad", "Nothing in that reads as NAME=value, so no row was filled.");
     const left = skipped.length > 0 ? ` ${plural(skipped.length, "line")} could not be read and ${skipped.length === 1 ? "was" : "were"} left out: line ${skipped.join(", ")}.` : "";
-    say(skipped.length > 0 ? "warn" : "good", `Filled ${plural(pairs.length, "row")} from those lines: ${pairs.map((pair) => pair.name).join(", ")}.${left}`);
+    const names = pairs.map((pair) => pair.name);
+    const shown = names.length > NAMED_LIMIT ? `${names.slice(0, NAMED_LIMIT).join(", ")} and ${names.length - NAMED_LIMIT} more` : names.join(", ");
+    say(skipped.length > 0 ? "warn" : "good", `Filled ${plural(pairs.length, "row")} from those lines: ${shown}.${left}`);
     onLines(pairs);
   }
 
