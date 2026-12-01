@@ -149,7 +149,9 @@ def _install_stackops(dev: bool) -> None:
     from stackops.utils.ssh_utils.abc import STACKOPS_REQUIREMENT
 
     stackops_path = STACKOPS_REPO_DIR
-    if dev and not stackops_path.exists():
+    # A folder that is there but empty is as good as none: git clones into it.
+    missing = not stackops_path.exists() or (stackops_path.is_dir() and not any(stackops_path.iterdir()))
+    if dev and missing:
         import git
 
         stackops_path.parent.mkdir(parents=True, exist_ok=True)
