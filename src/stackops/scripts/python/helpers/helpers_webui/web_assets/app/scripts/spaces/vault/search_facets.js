@@ -20,7 +20,7 @@ export function createFacets({ onChange }) {
   function places(query, counts) {
     const total = counts.reduce((sum, [, count]) => sum + count, 0);
     const row = (name, label, count) =>
-      h("button", { class: "vault-search-place", type: "button", "aria-pressed": String(query.place === name), onclick: () => onChange({ place: name }) }, h("span", { text: label }), h("b", { text: count.toLocaleString() }));
+      h("button", { class: `vault-search-place${count === 0 ? " none" : ""}`, type: "button", "aria-pressed": String(query.place === name), onclick: () => onChange({ place: name }) }, h("span", { text: label }), h("b", { text: count.toLocaleString() }));
     return h("div", { class: "vault-search-places" }, row(EVERYWHERE, "Everywhere", total), counts.map(([name, count]) => row(name, placeLabel(name), count)));
   }
 

@@ -84,9 +84,10 @@ const noteText = (note, terms) =>
   note.label === "Address" && /^https?:\/\//i.test(note.text) ? h("a", { class: "link", href: note.text, target: "_blank", rel: "noreferrer" }, marked(note.text, terms)) : h("span", {}, marked(note.text, terms));
 
 // A bundle in full: its values to show or copy one at a time, everything else that is written on it, where it is kept and what to do with it.
-function detail(bundle, { terms, file, read, actions }) {
+function detail(bundle, { terms, query, file, read, actions }) {
   const values = bundle.keys.map((key) => valueRow(key, () => read(key), terms));
   const facts = [
+    ...labelPills(bundle, { terms, query }, Infinity),
     ...bundle.notes.map((note) => [note.own ? marked(note.label, terms) : note.label, noteText(note, terms)]),
     ["Kept in", h("span", { class: "vault-search-kept" }, pathChip(file.path), h("span", { class: "dim", text: placeLabel(bundle.source) }))],
   ];
@@ -106,17 +107,24 @@ function detail(bundle, { terms, file, read, actions }) {
   return { element, cover: () => values.forEach((row) => row.hide()) };
 }
 
-const labelPills = (bundle, terms) => {
-  const all = [...[...new Set([...bundle.login_tags, ...bundle.tags])].map((tag) => h("span", { class: "pill", title: "A tag" }, marked(tag, terms))), ...bundle.scopes.map((scope) => h("span", { class: "fact", title: "A scope this secret is meant for" }, marked(scope, terms)))];
-  const kept = all.slice(0, LABELS_ON_A_LINE);
-  return all.length > kept.length ? [...kept, h("span", { class: "dim", text: `+${all.length - kept.length}` })] : kept;
-};
+// The tags, the login's and the secret's own, and the scopes, as [what they are, the marks]. `room` is how many marks a line has room for;
+// what does not fit is counted.
+// A tag or scope the search was narrowed to stands out, as a marked word does.
+function labelPills(bundle, { terms, query }, room) {
+  const asked = [...query.tags, ...query.login_tags, ...query.secret_tags];
+  const tags = [...new Set([...bundle.login_tags, ...bundle.tags])].map((tag) => h("span", { class: `pill${asked.includes(tag) ? " accent" : ""}` }, marked(tag, terms)));
+  const scopes = bundle.scopes.map((scope) => h("span", { class: `fact${query.scopes.includes(scope) ? " vault-search-asked" : ""}` }, marked(scope, terms)));
+  const kept = [tags.slice(0, room), scopes.slice(0, Math.max(0, room - tags.length))];
+  const left = tags.length + scopes.length - kept[0].length - kept[1].length;
+  return [["Tags", kept[0]], ["Scopes", kept[1]]].filter(([, marks]) => marks.length > 0).map(([label, marks], at, all) => [label, h("span", { class: "vault-search-marks", title: label }, marks, left > 0 && at === all.length - 1 && h("span", { class: "dim", text: `+${left}` }))]);
+}
 
 // One secret among the results: the login it belongs to and its own name, the names of its values, its labels and whether it is due, with
 // every search word marked where it was found. A word found only in what the line does not show brings that note onto the line. Opened, the
-// secret is shown in full beneath. `file` is the vault file it is in, `read(key)` fetches one value, `actions` are the page's: toggle, load,
-// replace, showLogin. Returns the element, the line's button as `head`, and `cover`, which hides every value on show.
-export function bundleRow(bundle, { terms, file, open, current, read, actions }) {
+// secret is shown in full beneath. `query` is what is being looked for and `terms` its words, `file` the vault file the secret is in,
+// `read(key)` fetches one value, `actions` are the page's: toggle, load, replace, showLogin. Returns the element, the line's button as
+// `head`, and `cover`, which hides every value on show.
+export function bundleRow(bundle, { terms, query, file, open, current, read, actions }) {
   const reasons = hiddenReasons(bundle, terms);
   const pressing = bundle.rotation && PRESSING[bundle.rotation.state];
   const head = h(
@@ -134,15 +142,17 @@ export function bundleRow(bundle, { terms, file, open, current, read, actions })
         icon("chevron", 13),
         h("strong", {}, marked(bundle.name, terms)),
       ),
-      h("span", { class: "vault-search-names" }, bundle.keys.length > 0 ? bundle.keys.map((key) => h("code", {}, marked(key.name, terms))) : h("em", { text: "No values yet" })),
+      h("span", { class: "vault-search-names" }, bundle.keys.length > 0 ? bundle.keys.map((key) => h("code", { class: query.keys.includes(key.name) ? "vault-search-asked" : "" }, marked(key.name, terms))) : h("em", { text: "No values yet" })),
       reasons.map((note) => h("span", { class: "vault-search-reason" }, h("b", {}, note.own ? marked(note.label, terms) : note.label), h("span", {}, marked(note.text, terms)))),
     ),
-    h("span", { class: "vault-search-labels" }, labelPills(bundle, terms)),
+    h("span", { class: "vault-search-labels" }, labelPills(bundle, { terms, query }, LABELS_ON_A_LINE).map(([, marks]) => marks)),
     pressing && pill(rotationWords(bundle.rotation).text, pressing),
-    h("span", { class: "vault-search-fold" }, icon("down", 16)),
   );
-  const only = bundle.keys.length === 1 ? copyButton(bundle.keys[0], () => read(bundle.keys[0])) : null;
-  const full = open ? detail(bundle, { terms, file, read, actions }) : null;
-  const element = h("li", { class: `vault-search-item${open ? " open" : ""}${current ? " current" : ""}`, "data-id": bundle.id }, h("div", { class: "vault-search-line" }, head, only), full?.element);
+  // A secret with one value has its copy on the line itself: the usual errand is over in one click.
+  const only = bundle.keys.length === 1 ? copyButton(bundle.keys[0], () => read(bundle.keys[0])) : h("span", { class: "vault-search-nocopy" });
+  // The fold is the line's own button once more, for the pointer; the keys have the line.
+  const fold = h("button", { class: "icon-btn vault-search-fold", type: "button", tabindex: "-1", "aria-hidden": "true", onclick: () => actions.toggle(bundle) }, icon("down", 16));
+  const full = open ? detail(bundle, { terms, query, file, read, actions }) : null;
+  const element = h("li", { class: `vault-search-item${open ? " open" : ""}${current ? " current" : ""}`, "data-id": bundle.id }, h("div", { class: "vault-search-line" }, head, only, fold), full?.element);
   return { element, head, cover: () => full?.cover() };
 }

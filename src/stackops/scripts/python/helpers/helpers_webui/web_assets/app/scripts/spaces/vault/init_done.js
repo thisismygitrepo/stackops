@@ -63,5 +63,5 @@ export function showDone({ sheet, created, view, tools, again }) {
       ),
     ),
   );
-  sheet.foot.replaceChildren(h("span", { class: "spacer" }), again && button({ label: "Create another", onclick: again }), button({ label: "Done", tone: "primary", onclick: () => sheet.close() }));
+  sheet.foot.replaceChildren(...[h("span", { class: "spacer" }), again && button({ label: "Create another", onclick: again }), button({ label: "Done", tone: "primary", onclick: () => sheet.close() })].filter(Boolean));
 }

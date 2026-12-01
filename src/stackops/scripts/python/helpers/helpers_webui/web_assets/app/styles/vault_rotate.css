@@ -1,0 +1,157 @@
+/* Replace a secret (devops vault rotate). It is a dialog, so that it can ask before it closes on something typed, drawn as the side sheet the
+   other tools open in. Inside: the steps of a replacement, a list to choose from, the form, the check and what is left to do. */
+.dialog.vault-rotate { position: fixed; top: 12px; right: 12px; bottom: 12px; display: flex; flex-direction: column; width: min(760px, calc(100% - 24px)); max-height: none; border-radius: 26px; animation: sheet-in 0.5s var(--smooth); }
+.backdrop.closing .dialog.vault-rotate { animation: sheet-out 0.22s ease-in forwards; }
+.dialog.vault-rotate > .dialog-body { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.vault-rotate-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
+.vault-rotate-content > .skeleton.row { margin: 0; }
+.vault-rotate-tally { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+
+.vault-rotate-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: -6px 0 -4px; }
+.vault-rotate-steps li { display: flex; flex: none; align-items: center; gap: 6px; }
+.vault-rotate-steps li + li::before { content: ""; width: 18px; height: 2px; background: var(--line-strong); border-radius: 2px; }
+.vault-rotate-step { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px 0 5px; font-size: 12.5px; font-weight: 650; color: var(--ink-faint); border-radius: 999px; transition: background 0.2s, color 0.2s; }
+.vault-rotate-step b { display: grid; place-items: center; width: 20px; height: 20px; font-size: 11px; font-weight: 700; color: var(--ink-soft); background: var(--well); border-radius: 50%; }
+.vault-rotate-step.now { color: var(--ink); background: var(--violet-wash); }
+.vault-rotate-step.now b { color: #fff; background: var(--brand); }
+.vault-rotate-step.past { color: var(--ink-soft); }
+.vault-rotate-step.past b { color: var(--good); background: color-mix(in srgb, var(--good) 16%, transparent); }
+button.vault-rotate-step:hover { color: var(--ink); background: var(--well); }
+
+/* Choosing: the secrets in groups, the most pressing first. */
+.vault-rotate-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.vault-rotate-tools { display: flex; align-items: center; gap: 12px; }
+.vault-rotate-tools .search-input { flex: 1; width: auto; background: var(--panel-solid); border-color: var(--line-strong); }
+.vault-rotate-tools .count { flex: none; }
+.vault-rotate-notes { display: grid; gap: 8px; }
+.vault-rotate-notes:empty { display: none; }
+.vault-rotate-notes .health-callout .btn { margin-top: 8px; }
+.vault-rotate-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.vault-rotate-groups .notice { padding: 28px 20px; }
+.vault-rotate-group { --tone: var(--line-strong); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.vault-rotate-group.bad { --tone: var(--bad); }
+.vault-rotate-group.warn { --tone: var(--warn); }
+.vault-rotate-group.good { --tone: var(--good); }
+.vault-rotate-group h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding-left: 4px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+.vault-rotate-group h3 i { width: 8px; height: 8px; background: var(--tone); border-radius: 50%; }
+.vault-rotate-group h3 b { padding: 1px 7px; font-size: 11px; letter-spacing: 0; color: var(--ink-soft); background: var(--well); border-radius: 999px; }
+.vault-rotate-group h3 small { font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.vault-rotate-group ul { display: grid; overflow: hidden; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 16px; }
+.vault-rotate-group.bad ul { border-color: color-mix(in srgb, var(--bad) 34%, var(--line)); }
+.vault-rotate-group.warn ul { border-color: color-mix(in srgb, var(--warn) 34%, var(--line)); }
+.vault-rotate-group li + li { border-top: 1px solid var(--line); }
+.vault-rotate-row { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, auto) auto; align-items: center; gap: 12px; width: 100%; padding: 10px 12px 10px 14px; transition: background 0.2s; }
+.vault-rotate-row:hover, .vault-rotate-row:focus-visible { background: var(--brand-wash); }
+.vault-rotate-row:focus-visible { outline-offset: -2px; border-radius: 15px; }
+.vault-rotate-row > svg { color: var(--ink-faint); transition: transform 0.25s var(--spring), color 0.2s; }
+.vault-rotate-row:hover > svg { color: var(--violet); transform: translateX(3px); }
+.vault-rotate-row-text { display: grid; min-width: 0; }
+.vault-rotate-row-text strong { overflow: hidden; font-size: 13.5px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.vault-rotate-row-text > span { display: flex; align-items: baseline; gap: 8px; overflow: hidden; font-size: 12.5px; color: var(--ink-soft); white-space: nowrap; }
+.vault-rotate-row-text > span > span { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; }
+.vault-rotate-row-text code { min-width: 0; padding-left: 8px; overflow: hidden; font-size: 11.5px; color: var(--ink-faint); text-overflow: ellipsis; border-left: 1px solid var(--line-strong); }
+.vault-rotate-row-text em { flex: none; padding: 0 7px; font-size: 10.5px; font-style: normal; font-weight: 650; line-height: 17px; color: var(--violet); background: var(--violet-wash); border-radius: 999px; }
+.vault-rotate-row-standing { display: grid; justify-items: end; gap: 3px; max-width: 270px; font-size: 12px; }
+.vault-rotate-row-standing .dim { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The secret that was chosen. */
+.vault-rotate-form, .vault-rotate-review { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; min-width: 0; }
+.vault-rotate-who { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--well); border-radius: 18px; }
+.vault-rotate-who-text { display: grid; flex: 1; gap: 1px; min-width: 0; }
+.vault-rotate-who h2 { font-size: 18px; font-weight: 750; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.vault-rotate-who h2 .dim { font-weight: 600; }
+.vault-rotate-who p { font-size: 13px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-rotate-who-standing { display: grid; flex: none; justify-items: end; gap: 4px; max-width: 46%; font-size: 12px; text-align: right; }
+.vault-rotate-who-standing .vault-tools-meter { width: 150px; height: 6px; }
+.vault-rotate-who-standing .pill { background-color: var(--panel-solid); }
+
+/* The form's three stages, numbered down the side like the steps of a job. */
+.vault-rotate-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-left: 40px; }
+.vault-rotate-stage::before { content: ""; position: absolute; top: 32px; bottom: -18px; left: 12px; width: 2px; background: var(--line); border-radius: 2px; }
+.vault-rotate-stage:last-of-type::before { display: none; }
+.vault-rotate-stage > h3 { display: flex; align-items: center; gap: 14px; margin-left: -40px; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.vault-rotate-stage > h3 b { display: grid; flex: none; place-items: center; width: 26px; height: 26px; font-size: 12.5px; color: var(--violet); background: var(--violet-wash); border-radius: 50%; }
+.vault-rotate-stage > p { max-width: 72ch; font-size: 13.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-rotate-stage > p.dim { font-size: 12.5px; color: var(--ink-faint); }
+.vault-rotate-provider { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-width: 0; }
+.vault-rotate-provider .copy-chip { min-width: 0; margin-left: 0; }
+.vault-rotate-provider .copy-chip svg { flex: none; opacity: 0.55; }
+
+.vault-rotate-values { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.vault-rotate-value { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px 10px 12px 14px; background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 16px; transition: border-color 0.2s, box-shadow 0.25s; }
+.vault-rotate-value.filled { border-color: color-mix(in srgb, var(--violet) 60%, transparent); box-shadow: var(--ring); }
+.vault-rotate-value-head { display: flex; align-items: center; gap: 8px; min-width: 0; padding-right: 4px; }
+.vault-rotate-value-head code { min-width: 0; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.vault-rotate-value-head .pill { flex: none; }
+.vault-rotate-line { display: grid; grid-template-columns: 34px minmax(0, 1fr) 64px; align-items: center; gap: 8px; }
+.vault-rotate-tag { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+.vault-rotate-present { min-height: 34px; max-height: 132px; padding: 7px 12px; overflow-y: auto; font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--well); border-radius: 10px; scrollbar-width: thin; }
+.vault-rotate-present.covered { letter-spacing: 0.12em; color: var(--ink-faint); user-select: none; }
+.vault-rotate-present.blank { font-family: var(--sans); font-style: italic; color: var(--ink-faint); }
+.vault-rotate-acts { display: flex; justify-content: flex-end; }
+.vault-rotate-acts .copied { color: var(--good); }
+.vault-rotate-new { max-height: 190px; font: 13px/1.5 var(--mono); resize: none; }
+/* What is typed is drawn as dots, as a password box does it. */
+.vault-rotate-new.covered:not(:placeholder-shown) { -webkit-text-security: disc; }
+.vault-rotate-under { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 24px; padding: 0 72px 0 42px; font-size: 12px; }
+.vault-rotate-loose { display: inline-flex; flex-wrap: wrap; gap: 6px; color: var(--warn); }
+.vault-rotate-json { height: 24px; margin-left: auto; padding: 0 9px; font-size: 11px; }
+
+.vault-rotate-record { display: grid; grid-template-columns: minmax(150px, 190px) minmax(0, 1fr); align-items: start; gap: 14px; }
+.vault-rotate-every { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.vault-rotate-every .text-input { width: 92px; }
+.vault-rotate-every > .dim { margin-right: 6px; font-size: 13px; }
+.vault-rotate-every .chip-button { height: 30px; padding: 0 11px; }
+.vault-rotate-due { min-height: 20px; }
+.vault-rotate-stage > .vault-rotate-truth { display: flex; align-items: flex-start; gap: 9px; max-width: none; padding: 0 4px; font-size: 12.5px; color: var(--ink-faint); }
+.vault-rotate-truth svg { margin-top: 2px; }
+
+/* The check before saving. */
+.vault-rotate-changes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 18px; border: 1px solid var(--line-strong); border-radius: 18px; }
+.vault-rotate-changes h3 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.vault-rotate-changes li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; padding: 6px 0; font-size: 13.5px; color: var(--ink-soft); }
+.vault-rotate-changes li svg { align-self: center; color: var(--ink-faint); }
+.vault-rotate-changes li.new svg { color: var(--violet); }
+.vault-rotate-changes li code { min-width: 0; font-size: 13px; font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+.vault-rotate-changes li.new > span:not(.dim) { color: var(--ink); }
+.vault-rotate-changes li .dim { font-size: 12.5px; }
+.vault-rotate-changes .facts { padding-top: 14px; font-size: 13px; border-top: 1px solid var(--line); }
+.vault-rotate-file .copy-chip { margin-left: 0; text-align: left; background: var(--well); }
+.vault-rotate-file .copy-chip span { white-space: normal; overflow-wrap: anywhere; }
+.vault-rotate-copies { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.vault-rotate-copies:empty { display: none; }
+.vault-rotate-copies .btn span { overflow: hidden; max-width: 320px; text-overflow: ellipsis; }
+.vault-rotate-copies .copied { color: var(--good); border-color: color-mix(in srgb, var(--good) 50%, transparent); }
+
+/* After the save. */
+.vault-rotate-done { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 8px; padding: 14px 4px 4px; text-align: center; }
+.vault-rotate-done > .vault-tools-mark { width: 56px; height: 56px; margin-bottom: 6px; }
+.vault-rotate-done h2 { max-width: 100%; font-size: 22px; font-weight: 750; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.vault-rotate-done > p { max-width: 60ch; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-rotate-done > p.dim { font-size: 13px; color: var(--ink-faint); }
+.vault-rotate-recorded { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 4px; font-size: 13px; }
+.vault-rotate-recorded span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; color: var(--ink); background: var(--well); border-radius: 999px; }
+.vault-rotate-recorded svg { color: var(--ink-faint); }
+.vault-rotate-next { display: grid; gap: 10px; width: 100%; margin-top: 18px; text-align: left; }
+.vault-rotate-next h3 { padding-left: 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-faint); }
+.vault-rotate-next ol { display: grid; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 16px; }
+.vault-rotate-next li { display: flex; align-items: flex-start; gap: 13px; padding: 13px 16px; }
+.vault-rotate-next li + li { border-top: 1px solid var(--line); }
+.vault-rotate-next li > b { display: grid; flex: none; place-items: center; width: 24px; height: 24px; font-size: 12px; color: var(--violet); background: var(--violet-wash); border-radius: 50%; }
+.vault-rotate-next li > div { display: grid; flex: 1; justify-items: start; gap: 2px; min-width: 0; }
+.vault-rotate-next li strong { font-size: 14px; font-weight: 650; }
+.vault-rotate-next li p { max-width: 68ch; font-size: 13px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-rotate-next li .btn { margin-top: 7px; }
+
+@media (max-width: 640px) {
+  .vault-rotate-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .vault-rotate-row-standing { grid-column: 2; grid-row: 2; justify-items: start; max-width: 100%; }
+  .vault-rotate-row > svg { grid-column: 3; grid-row: 1 / span 2; }
+  .vault-rotate-who { flex-wrap: wrap; }
+  .vault-rotate-who-standing { flex: 1 1 100%; justify-items: start; max-width: 100%; padding-left: 60px; text-align: left; }
+  .vault-rotate-record { grid-template-columns: minmax(0, 1fr); }
+  .vault-rotate-stage { padding-left: 0; }
+  .vault-rotate-stage::before { display: none; }
+  .vault-rotate-stage > h3 { margin-left: 0; }
+  .vault-rotate-under { padding: 0; }
+}

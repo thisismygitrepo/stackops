@@ -8,15 +8,17 @@ import { CUSTOM, STATS_PATH, VALIDATE_PATH, kindOf, placeWords, shown, standingO
 
 const editTarget = (place) => ({ title: "the vault file", kind: "secrets", path: place.path });
 
-// One step of the way to the file: a folder or the file, as it is written, and what decides it.
-const step = (kind, glyph, text, caption) => h("div", { class: `vault-path-step ${kind}` }, icon(glyph, 16), h("div", {}, h("code", { text }), h("span", { text: caption })));
+// One step of the way to the file: a folder or the file, as it is written, and what decides it. Every step but the first is led by a mark
+// that it follows from the one before.
+const step = (kind, glyph, text, caption) =>
+  h("div", { class: `vault-path-step ${kind}` }, kind !== "anchor" && h("span", { class: "vault-path-sep" }, icon(kind === "link" ? "arrow" : "chevron", 14)), icon(glyph, 16), h("div", {}, h("code", { text }), h("span", { text: caption })));
 
 // The path of a place drawn as the way to it: the folder that decides it, then the part that is the same wherever the place is, then, for a
 // path that passes through a link, where it really ends.
 function address(place, words) {
   const inside = place.path.startsWith(place.anchor) && place.path.length > place.anchor.length;
   const copy = button({
-    label: "Copy the path", glyph: "copy", small: true, tone: "ghost", title: place.path,
+    label: "Copy the path", glyph: "copy", small: true, title: place.path,
     onclick: async () => {
       if (!(await copyText(place.path))) return;
       copy.lastElementChild.textContent = "Copied";
@@ -28,7 +30,7 @@ function address(place, words) {
     { class: "vault-path-address" },
     step("anchor", kindOf(place.name) === "user" ? "home" : "folder", shown(inside ? place.anchor : place.path), inside ? words.anchor : words.tail),
     inside && step("leaf", "report", place.path.slice(place.anchor.length).replace(/^[\\/]/, ""), words.tail),
-    place.file.standing === "file" && place.file.real && step("link", "arrow", shown(place.file.real), "Where the path really ends: it passes through a link"),
+    place.file.standing === "file" && place.file.real && step("link", "external", shown(place.file.real), "Where the file really is: the path passes through a link"),
     copy,
   );
 }
@@ -65,6 +67,6 @@ export function placeCard({ place, view, order, activity, tools, actions }) {
     "li",
     { class: `vault-path-stop ${standing.tone}`, "data-place": place.name },
     h("span", { class: "vault-path-node", "aria-hidden": "true" }, order ? h("b", { text: String(order) }) : icon("pointer", 14)),
-    h("article", { class: "vault-path-card" }, head, h("div", { class: "vault-path-body" }, address(place, words), h("ul", { class: "vault-path-facts" }, factRows({ place, view, activity, tools, actions }))), foot),
+    h("article", { class: "vault-path-card" }, head, address(place, words), h("ul", { class: "vault-path-facts" }, factRows({ place, view, activity, tools, actions })), foot),
   );
 }

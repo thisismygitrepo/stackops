@@ -33,20 +33,13 @@ def _describe(name: str, accounts: ConfigParser) -> tuple[str, str, str]:
     return kind, over, section.get("provider", fallback="", raw=True).strip() if kind == "s3" else ""
 
 
-# What the page shows on arrival: what a mount needs here, the cloud accounts, and for each where it is mounted now and what keeps it there.
-# The mounts are read from the system's own list and from the processes that hold them, never from what this page started earlier.
-def read_mount_state() -> MountState:
-    system_name = platform.system()
-    state: MountState = {
-        "system": system_name, "needs": read_mount_needs(system_name=system_name), "config": "ok", "config_path": str(config_file()), "config_detail": "",
-        "default_root": str(Path(DEFAULT_MOUNT_ROOT).expanduser()), "remotes": [],
-    }
+# The cloud accounts with where each is mounted now and what keeps it there, or None when no account was ever added. The mounts are read
+# from the system's own list and from the processes that hold them, never from what this page started earlier.
+def read_remotes(system_name: str) -> list[CloudRemote] | MountProblem | None:
     accounts = read_accounts()
     match accounts:
-        case None:
-            return {**state, "config": "missing"}
-        case MountProblem():
-            return {**state, "config": "unreadable", "config_detail": accounts.detail}
+        case None | MountProblem():
+            return accounts
         case _:
             table = read_mount_table()
             processes = read_mount_processes(table=table)
@@ -59,4 +52,21 @@ def read_mount_state() -> MountState:
                 "mounts": live_mounts(name=name, table=table, processes=processes, system_name=system_name),
             }
         )
-    return {**state, "remotes": remotes}
+    return remotes
+
+
+# What the page shows on arrival: what a mount needs here, and the cloud accounts with their mounts.
+def read_mount_state() -> MountState:
+    system_name = platform.system()
+    state: MountState = {
+        "system": system_name, "needs": read_mount_needs(system_name=system_name), "config": "ok", "config_path": str(config_file()), "config_detail": "",
+        "default_root": str(Path(DEFAULT_MOUNT_ROOT).expanduser()), "remotes": [],
+    }
+    remotes = read_remotes(system_name=system_name)
+    match remotes:
+        case None:
+            return {**state, "config": "missing"}
+        case MountProblem():
+            return {**state, "config": "unreadable", "config_detail": remotes.detail}
+        case _:
+            return {**state, "remotes": remotes}

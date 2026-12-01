@@ -1,0 +1,143 @@
+import { h, icon } from "/assets/scripts/dom.js";
+import { avatar, pill } from "../../widgets.js";
+import { plural } from "../../words.js";
+import { rotationPill } from "./delete_words.js";
+
+const LABELS_SHOWN = 2;
+
+// A name with the first search word found in it marked.
+function marked(text, words) {
+  const lower = text.toLowerCase();
+  const word = words.find((candidate) => lower.includes(candidate));
+  if (!word) return [text];
+  const start = lower.indexOf(word);
+  return [text.slice(0, start), h("mark", { text: text.slice(start, start + word.length) }), text.slice(start + word.length)];
+}
+
+const tickBox = (label) => h("input", { class: "vault-delete-check", type: "checkbox", "aria-label": label });
+
+// What a secret says about itself beside its name: its labels, how stale it is, and whether a tool of StackOps' own reads it.
+function hintsOf(secret) {
+  const rotation = rotationPill(secret.rotation);
+  return [
+    secret.tags.slice(0, LABELS_SHOWN).map((tag) => pill(tag)),
+    secret.scopes.slice(0, LABELS_SHOWN).map((scope) => h("span", { class: "fact", title: "A scope this secret is meant for", text: scope })),
+    rotation && h("span", { class: `pill ${rotation.tone}`, title: rotation.title }, rotation.tone === "bad" && icon("clock", 12), h("span", { text: rotation.text })),
+    secret.used_by && h("span", { class: "pill accent", title: `${secret.used_by} reads this secret from your vault` }, icon("plug", 12), h("span", { text: `Used by ${secret.used_by}` })),
+  ];
+}
+
+// What a login that opens says of its secrets while it is closed: that one is overdue, and that a tool reads one.
+function closedHints(login) {
+  const reader = login.secrets.find((secret) => secret.used_by)?.used_by;
+  return [
+    login.secrets.some((secret) => secret.rotation?.state === "due") && h("span", { class: "pill bad", title: "A secret in this login is overdue for replacement" }, icon("clock", 12), h("span", { text: "Overdue" })),
+    reader && h("span", { class: "pill accent", title: `${reader} reads a secret of this login from your vault` }, icon("plug", 12), h("span", { text: `Used by ${reader}` })),
+  ];
+}
+
+function valueRow(secret, key, { ticks, words, changed, register }) {
+  const box = tickBox(`Tick the value ${key}`);
+  box.addEventListener("change", () => {
+    ticks.setValue(secret, key, box.checked);
+    changed();
+  });
+  const row = h("label", { class: "vault-delete-row value" }, box, h("code", { class: "vault-delete-key" }, marked(key, words)));
+  register(() => {
+    box.checked = ticks.hasValue(secret, key);
+    row.dataset.ticked = box.checked ? "all" : "none";
+  });
+  return row;
+}
+
+// A secret inside an open login. One that holds a single value names it on its own line, since ticking that value is ticking the secret.
+function secretBlock(secret, context) {
+  const { ticks, words, changed, register } = context;
+  const box = tickBox(`Tick the secret ${secret.name}`);
+  box.addEventListener("change", () => {
+    ticks.setSecret(secret, box.checked);
+    changed();
+  });
+  const row = h(
+    "div",
+    { class: "vault-delete-row secret" },
+    h(
+      "label",
+      { class: "vault-delete-pick" },
+      box,
+      h("span", { class: "vault-delete-text" }, h("strong", {}, marked(secret.name, words)), secret.description && h("span", { text: secret.description })),
+      secret.values.length === 1 && h("code", { class: "vault-delete-key" }, marked(secret.values[0], words)),
+      secret.values.length === 0 && h("span", { class: "dim", text: "Holds no value" }),
+    ),
+    h("span", { class: "vault-delete-meta" }, hintsOf(secret), secret.values.length > 1 && h("span", { class: "dim", text: plural(secret.values.length, "value") })),
+  );
+  const block = h("div", { class: "vault-delete-secret" }, row, secret.values.length > 1 && h("div", { class: "vault-delete-values" }, secret.values.map((key) => valueRow(secret, key, context))));
+  register(() => {
+    const state = ticks.stateOfSecret(secret);
+    box.checked = state === "all";
+    box.indeterminate = state === "some";
+    row.dataset.ticked = state;
+  });
+  return block;
+}
+
+// One login of the tree. A login with a single secret that holds at most one value is a plain line: there is nothing finer in it to tick.
+// Any other opens to its secrets, and `forced` shows it open because what was searched for lies inside it.
+export function loginRow(login, context) {
+  const { ticks, words, opened, forced, changed, onFold, register } = context;
+  const [only] = login.secrets;
+  const values = login.secrets.reduce((total, secret) => total + secret.values.length, 0);
+  const box = tickBox(`Tick the login ${login.name}`);
+  box.addEventListener("change", () => {
+    ticks.setLogin(login, box.checked);
+    changed();
+  });
+  const inside = !login.plain && h("div", { class: "vault-delete-inside", id: `vault-delete-${login.source}-${login.index}` }, login.secrets.map((secret) => secretBlock(secret, context)));
+  const fold =
+    !login.plain &&
+    h("button", { class: "vault-delete-fold", type: "button", "aria-controls": inside.id }, h("span", { text: `${plural(login.secrets.length, "secret")} · ${plural(values, "value")}` }), icon("down", 15));
+  let shown = forced || opened.has(login.id);
+  const place = () => {
+    inside.hidden = !shown;
+    fold.setAttribute("aria-expanded", String(shown));
+    fold.title = shown ? `Close ${login.name}` : `Show the secrets and value names of ${login.name}`;
+  };
+  if (fold) {
+    fold.addEventListener("click", () => {
+      shown = !shown;
+      if (shown) opened.add(login.id);
+      else opened.delete(login.id);
+      place();
+      onFold();
+    });
+    place();
+  }
+  const blurb = login.plain
+    ? h("span", {}, marked(only.name, words), only.values.length === 1 ? [" › ", h("code", { class: "vault-delete-key" }, marked(only.values[0], words))] : " · holds no value")
+    : h("span", { text: login.description || login.secrets.map((secret) => secret.name).join(", ") });
+  const row = h(
+    "div",
+    { class: "vault-delete-login" },
+    h(
+      "div",
+      { class: "vault-delete-row login" },
+      h(
+        "label",
+        { class: "vault-delete-pick", title: login.plain ? login.description : "" },
+        box,
+        avatar(login.name, 34),
+        h("span", { class: "vault-delete-text" }, h("strong", {}, marked(login.name, words), login.account && h("span", { class: "dim", text: ` · ${login.account}` })), blurb),
+      ),
+      h("span", { class: "vault-delete-meta" }, login.tags.slice(0, LABELS_SHOWN).map((tag) => pill(tag)), login.plain ? hintsOf(only) : closedHints(login)),
+      fold,
+    ),
+    inside,
+  );
+  register(() => {
+    const state = ticks.stateOfLogin(login);
+    box.checked = state === "all";
+    box.indeterminate = state === "some";
+    row.dataset.ticked = state;
+  });
+  return row;
+}

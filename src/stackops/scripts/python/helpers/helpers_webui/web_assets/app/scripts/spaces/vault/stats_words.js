@@ -61,16 +61,16 @@ export function rotationWords(row) {
 export const loginWords = (row) => (row.account ? `${row.login} · ${row.account}` : row.login);
 export const secretWords = (row) => `${loginWords(row)} / ${row.secret}`;
 
-// The optional notes a login or secret can carry: [what it is called in the model, what it is a share of, the note in words].
+// The optional notes a login or secret can carry: [what it is called in the model, what it is a share of, carrying it in words, going without it].
 export const NOTES = [
-  ["description", "logins", "say what they are for"],
-  ["account", "logins", "name their account"],
-  ["username", "logins", "have a user name"],
-  ["email", "logins", "have an email"],
-  ["url", "logins", "have a web address"],
-  ["described", "secrets", "say what they are for"],
-  ["tagged", "secrets", "carry a tag"],
-  ["scoped", "secrets", "carry a scope"],
+  ["description", "logins", "say what they are for", "do not say what they are for"],
+  ["account", "logins", "name their account", "do not name their account"],
+  ["username", "logins", "have a user name", "have no user name"],
+  ["email", "logins", "have an email", "have no email"],
+  ["url", "logins", "have a web address", "have no web address"],
+  ["described", "secrets", "say what they are for", "do not say what they are for"],
+  ["tagged", "secrets", "carry a tag", "carry no tag"],
+  ["scoped", "secrets", "carry a scope", "carry no scope"],
 ];
 export const LABEL_KINDS = [
   { id: "loginTags", title: "Login tags", none: "No login carries a tag.", of: "login" },

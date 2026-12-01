@@ -62,9 +62,9 @@ type VaultFindingRule = Literal[
 VAULT_CHECK_ORDER: Final[tuple[VaultCheckRule, ...]] = (
     "opens", "json", "shape", "logins", "full", "twice", "apart", "loadable", "shared", "values", "rotation", "format", "private", "git", "schema",
 )
-# The checks that read the file's own text, the ones that need it to be JSON, and the ones that need every login to read.
-VAULT_CHECKS_OF_JSON: Final[tuple[VaultCheckRule, ...]] = ("shape", "logins", "twice", "format")
-VAULT_CHECKS_OF_LOGINS: Final[tuple[VaultCheckRule, ...]] = ("full", "apart", "loadable", "shared", "values", "rotation")
+# The checks made on any file that is JSON, and the ones that need every login in it to read. The full check is run after those.
+VAULT_CHECKS_OF_JSON: Final[tuple[VaultCheckRule, ...]] = ("json", "shape", "twice")
+VAULT_CHECKS_OF_LOGINS: Final[tuple[VaultCheckRule, ...]] = ("apart", "loadable", "shared", "values", "rotation", "format")
 # What each check says when it found nothing: the line itself, and what it looked at.
 VAULT_CHECK_WORDS: Final[dict[VaultCheckRule, tuple[str, str]]] = {
     "opens": ("It can be opened", "This account can read the file, and it is plain text."),

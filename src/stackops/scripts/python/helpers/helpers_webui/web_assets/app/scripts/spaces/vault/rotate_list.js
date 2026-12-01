@@ -2,6 +2,7 @@ import { h, icon } from "/assets/scripts/dom.js";
 import { avatar, button, callout, highlight, notice, pill, searchInput } from "../../widgets.js";
 import { plural } from "../../words.js";
 import { groupsOf, nameOf, placeOf, standingOf } from "./rotate_words.js";
+import { kindOf } from "./words.js";
 
 // The secrets to choose from, the ones whose replacement is overdue or close first, each with its record. Only names and dates are here.
 // `onPick` gets the secret that was chosen.
@@ -37,7 +38,8 @@ export function createList({ onPick }) {
           "span",
           { class: "vault-rotate-row-text" },
           h("strong", {}, highlight(secret.login, words[0]), secret.account && h("span", { class: "dim" }, " · ", highlight(secret.account, words[0]))),
-          h("span", {}, highlight(secret.secret, words[0]), secret.values.length > 0 && h("code", {}, secret.values.map((value) => value.key).join(" · ")), several && h("em", { text: placeOf(secret) })),
+          // Whose file it is in is said only for one that is not the person's own, where there is more than one file.
+          h("span", {}, h("span", {}, highlight(secret.secret, words[0])), secret.values.length > 0 && h("code", {}, secret.values.map((value) => value.key).join(", ")), several && kindOf(secret.source) !== "user" && h("em", { text: placeOf(secret) })),
         ),
         h(
           "span",

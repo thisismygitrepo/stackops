@@ -1,0 +1,153 @@
+/* Copy part of the vault (spaces/vault/copy_sheet.js): a side sheet wide enough for two things at once. On one side the logins of a vault
+   file to tick, on the other where the copy goes and what it does there. In a narrow window the two follow each other. */
+.sheet.wide.vault-copy-sheet { width: min(1180px, 100%); }
+.vault-copy-shell { gap: 18px; }
+.vault-copy-body { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.vault-copy-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; min-width: 0; }
+.vault-copy-step { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.vault-copy-step .section-head { flex-wrap: wrap; gap: 6px 10px; min-height: 36px; margin-bottom: 0; }
+.vault-copy-step .section-head .count { font-size: 12.5px; color: var(--ink-faint); white-space: nowrap; }
+.vault-copy-from { display: flex; min-width: 0; max-width: 100%; }
+.vault-copy-from .segmented button { white-space: nowrap; }
+.vault-copy-holder, .vault-copy-list { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.vault-copy-holder .notice { padding: 30px 20px; }
+
+/* The list: a search, the tags, then a row for each login with its tick box and a way to look inside it. */
+.vault-copy-tools { display: flex; align-items: center; gap: 12px; }
+.vault-copy-tools .search-input { flex: 1; width: auto; background: var(--panel-solid); border-color: var(--line-strong); }
+.vault-copy-all { display: flex; flex: none; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer; }
+.vault-copy-tags, .vault-copy-shortcuts { display: flex; flex-wrap: wrap; gap: 7px; }
+.vault-copy-tags:empty, .vault-copy-shortcuts:empty { display: none; }
+.vault-copy-tags .chip-button { height: 28px; padding: 0 10px; }
+.vault-copy-more { color: var(--violet); border-style: dashed; }
+.vault-copy-rows { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); max-height: min(46vh, 440px); min-height: 120px; overflow-y: auto; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 16px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.vault-copy-rows .notice { margin: 12px; padding: 24px 18px; }
+.vault-copy-item + .vault-copy-item { border-top: 1px solid var(--line); }
+.vault-copy-line { display: flex; align-items: center; padding-right: 8px; transition: background 0.2s; }
+.vault-copy-line:hover { background: var(--well); }
+.vault-copy-item:has(.vault-copy-check:checked) > .vault-copy-line { background: var(--brand-wash); }
+.vault-copy-row { display: grid; flex: 1; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-width: 0; padding: 9px 6px 9px 14px; cursor: pointer; }
+.vault-copy-row-text { display: grid; min-width: 0; }
+.vault-copy-row-text strong { overflow: hidden; font-size: 13.5px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.vault-copy-row-text strong .dim { font-weight: 500; }
+.vault-copy-row-text > span { overflow: hidden; font-size: 12.5px; color: var(--ink-soft); text-overflow: ellipsis; white-space: nowrap; }
+.vault-copy-why code { font-size: 12px; color: var(--ink); }
+.vault-copy-row-meta { display: flex; align-items: center; gap: 7px; font-size: 12px; white-space: nowrap; }
+.vault-copy-there { display: contents; }
+.vault-copy-peek-toggle svg { transition: transform 0.3s var(--smooth); }
+.vault-copy-peek-toggle[aria-expanded="true"] { color: var(--violet); background: var(--violet-wash); }
+.vault-copy-peek-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.vault-copy-check { flex: none; width: 18px; height: 18px; margin: 0; cursor: pointer; background: var(--panel-solid); border: 1.5px solid var(--line-strong); border-radius: 6px; -webkit-appearance: none; appearance: none; transition: transform 0.25s var(--spring), border-color 0.2s, box-shadow 0.2s; }
+.vault-copy-check:hover:not(:disabled) { border-color: var(--violet); box-shadow: var(--ring); }
+.vault-copy-check:active:not(:disabled) { transform: scale(0.86); }
+.vault-copy-check:checked, .vault-copy-check:indeterminate { border-color: transparent; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 13px no-repeat, var(--brand); }
+.vault-copy-check:indeterminate { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E") center / 13px no-repeat, var(--brand); }
+.vault-copy-check:disabled { cursor: not-allowed; opacity: 0.35; }
+
+/* What a login holds, opened under its row: names only. */
+.vault-copy-peek { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 2px 16px 14px 90px; animation: pop-in 0.3s var(--smooth); }
+.vault-copy-peek-note { font-size: 13px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-copy-peek-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 14px; font-size: 12.5px; }
+.vault-copy-peek-facts dt { color: var(--ink-faint); }
+.vault-copy-peek-facts dd { min-width: 0; overflow-wrap: anywhere; }
+.vault-copy-peek-tags, .vault-copy-secret header, .vault-copy-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.vault-copy-secret { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 10px 12px; background: var(--well); border-radius: 12px; }
+.vault-copy-secret header strong { margin-right: 2px; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.vault-copy-secret .pill { height: 20px; background: var(--panel-solid); }
+.vault-copy-secret .pill.warn { background: color-mix(in srgb, var(--warn) 16%, var(--panel-solid)); }
+.vault-copy-secret > p { font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-copy-scope { padding: 0 7px; font-size: 11.5px; line-height: 18px; color: var(--ink-soft); border: 1px solid var(--line-strong); border-radius: 6px; }
+.vault-copy-keys li { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 2px 8px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 8px; }
+.vault-copy-keys code { font-size: 12px; overflow-wrap: anywhere; }
+.vault-copy-keys em { font-size: 10px; font-style: normal; font-weight: 700; letter-spacing: 0.04em; color: var(--violet); }
+.vault-copy-peek-foot { font-size: 12px; color: var(--ink-faint); }
+
+/* Where the copy goes, and what stands there. */
+.vault-copy-parcel { display: flex; flex-direction: column; gap: 18px; min-width: 0; padding: 16px; background: var(--well); border-radius: 18px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.vault-copy-target { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.vault-copy-shortcuts .chip-button { height: 28px; padding: 0 11px; background: var(--panel-solid); }
+.vault-copy-standing { display: flex; align-items: flex-start; gap: 11px; padding: 12px 14px; font-size: 13.5px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 14px; }
+.vault-copy-standing > div { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 9px; min-width: 0; }
+.vault-copy-standing p { padding-top: 2px; overflow-wrap: anywhere; }
+.vault-copy-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.vault-copy-way { --tone: var(--violet); display: flex; align-items: flex-start; gap: 9px; padding: 10px 12px; color: var(--ink-soft); border: 1.5px solid var(--line-strong); border-radius: 13px; transition: border-color 0.2s, background 0.2s, transform 0.25s var(--spring); }
+.vault-copy-way[data-way="overwrite"] { --tone: var(--bad); }
+.vault-copy-way:hover { border-color: var(--tone); transform: translateY(-1px); }
+.vault-copy-way > svg { margin-top: 2px; color: var(--ink-faint); }
+.vault-copy-way > span { display: grid; gap: 1px; min-width: 0; font-size: 12.5px; }
+.vault-copy-way strong { font-size: 13.5px; font-weight: 650; color: var(--ink); }
+.vault-copy-way[aria-pressed="true"] { background: color-mix(in srgb, var(--tone) 9%, transparent); border-color: var(--tone); }
+.vault-copy-way[aria-pressed="true"] > svg { color: var(--tone); }
+.vault-copy-offer { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 8px; margin-left: -8px; font-size: 12.5px; font-weight: 600; color: var(--violet); text-align: left; border-radius: 8px; transition: background 0.2s; }
+.vault-copy-offer:hover { background: var(--violet-wash); }
+.vault-copy-offer span { min-width: 0; overflow-wrap: anywhere; }
+
+/* What the copy does, login by login. */
+.vault-copy-plan { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.vault-copy-plan > h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-faint); }
+.vault-copy-plan > h3 .count { font-size: 12.5px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.vault-copy-plan-body { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 10px; min-width: 0; }
+.vault-copy-plan-body > * { width: 100%; }
+.vault-copy-plan-body > .vault-copy-offer { width: auto; }
+.vault-copy-plan-empty { padding: 18px; font-size: 13px; color: var(--ink-faint); text-align: center; border: 1px dashed var(--line-strong); border-radius: 14px; }
+.vault-copy-plan-sum { font-size: 14.5px; font-weight: 650; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.vault-copy-plan-sum.waiting { font-size: 13.5px; font-weight: 500; color: var(--ink-soft); }
+.vault-copy-remark { --tone: var(--azure); display: flex; align-items: flex-start; gap: 9px; padding: 10px 12px; font-size: 13px; background: color-mix(in srgb, var(--tone) 9%, var(--panel-solid)); border: 1px solid color-mix(in srgb, var(--tone) 32%, var(--line)); border-radius: 12px; }
+.vault-copy-remark.warn { --tone: var(--warn); }
+.vault-copy-remark > svg { margin-top: 2px; color: var(--tone); }
+.vault-copy-remark p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.vault-copy-remark .btn { flex: none; }
+.vault-copy-plan-rows { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--panel-solid); border: 1px solid var(--line); border-radius: 14px; }
+.vault-copy-plan-row { display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 4px 12px; font-size: 13px; }
+.vault-copy-plan-row + .vault-copy-plan-row { border-top: 1px solid var(--line); }
+.vault-copy-plan-row .icon-btn { width: 28px; height: 28px; margin-right: -6px; }
+.vault-copy-plan-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vault-copy-plan-name strong { font-weight: 650; }
+.vault-copy-plan-size { font-size: 12px; white-space: nowrap; }
+.vault-copy-sign { --tone: var(--good); display: inline-grid; flex: none; place-items: center; width: 20px; height: 20px; color: var(--tone); background: color-mix(in srgb, var(--tone) 15%, transparent); border-radius: 50%; }
+.vault-copy-sign.twice { --tone: var(--warn); }
+.vault-copy-sign.lose { --tone: var(--bad); }
+.vault-copy-plan-lost { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.vault-copy-plan-lost h3 { font-size: 12px; font-weight: 700; letter-spacing: 0.02em; color: var(--bad); }
+.vault-copy-plan-kept { font-size: 12.5px; color: var(--ink-faint); overflow-wrap: anywhere; }
+.vault-copy-tally { min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+.vault-copy-tally.waiting { font-weight: 500; color: var(--ink-faint); }
+
+/* How it ended. */
+.vault-copy-done { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; gap: 8px; padding: 34px 20px; text-align: center; }
+.vault-copy-done > .vault-tools-mark { width: 56px; height: 56px; margin-bottom: 6px; }
+.vault-copy-done h2 { font-size: 22px; font-weight: 750; letter-spacing: -0.02em; }
+.vault-copy-done > p { max-width: 60ch; color: var(--ink-soft); }
+.vault-copy-done .copy-chip { margin: 4px 0; background: var(--well); }
+.vault-copy-check-back { display: flex; align-items: flex-start; gap: 11px; width: min(640px, 100%); margin-top: 8px; padding: 12px 14px; font-size: 13.5px; text-align: left; background: var(--well); border-radius: 14px; }
+.vault-copy-check-back > div { display: grid; flex: 1; gap: 9px; min-width: 0; }
+.vault-copy-check-back p { padding-top: 2px; overflow-wrap: anywhere; }
+.vault-copy-held { display: flex; flex-wrap: wrap; gap: 6px; }
+.vault-copy-held li { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 2px 4px 2px 10px; font-size: 12.5px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 99px; }
+.vault-copy-held li:not(.new), .vault-copy-held li.dim { padding-right: 10px; }
+.vault-copy-held li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vault-copy-held .pill { height: 18px; padding: 0 7px; font-size: 10.5px; }
+.vault-copy-next { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+.vault-copy-next:empty { display: none; }
+.vault-copy-done > .vault-copy-done-note { margin-top: 4px; font-size: 12.5px; color: var(--ink-faint); }
+
+/* Side by side where the window has the room: the list takes the height that is there, and the other side scrolls by itself. */
+@media (min-width: 1100px) {
+  .sheet.vault-copy-sheet { height: 100%; }
+  .vault-copy-shell { display: flex; flex-direction: column; overflow: hidden; }
+  .vault-copy-shell > .tool-head { flex: none; }
+  .vault-copy-body { flex: 1; grid-template-rows: minmax(0, 1fr); min-height: 0; overflow-y: auto; }
+  .vault-copy-columns { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 24px; min-height: 0; }
+  .vault-copy-step, .vault-copy-holder, .vault-copy-list { min-height: 0; }
+  .vault-copy-holder, .vault-copy-list, .vault-copy-parcel { flex: 1; }
+  .vault-copy-rows { flex: 1; max-height: none; min-height: 0; }
+  .vault-copy-parcel { min-height: 0; overflow-y: auto; }
+}
+@media (max-width: 720px) {
+  .vault-copy-row { grid-template-columns: auto auto minmax(0, 1fr); }
+  .vault-copy-row-meta { grid-column: 3; flex-wrap: wrap; }
+  .vault-copy-tools { flex-wrap: wrap; }
+  .vault-copy-peek { padding-left: 16px; }
+  .vault-copy-ways { grid-template-columns: minmax(0, 1fr); }
+  .vault-copy-parcel { padding: 12px; }
+}

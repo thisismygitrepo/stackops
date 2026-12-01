@@ -7,7 +7,7 @@ import subprocess
 from dataclasses import dataclass
 from typing import Literal, cast
 
-type SyncProblemKind = Literal["bad_request", "no_rclone", "no_default", "not_a_pair", "source_missing", "two_way_missing", "failed"]
+type SyncProblemKind = Literal["bad_request", "no_rclone", "no_default", "not_a_pair", "source_missing", "local_missing", "cloud_missing", "failed"]
 
 ANSI_PATTERN = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 

@@ -1,0 +1,38 @@
+import { h, icon, tildify } from "/assets/scripts/dom.js";
+import { state } from "/assets/scripts/state.js";
+import { openDialog } from "../../overlays.js";
+import { button, glyphTile } from "../../widgets.js";
+import { countsText, fileWords, linesOf, thingsOf } from "./delete_words.js";
+
+const LINES_SHOWN = 8;
+
+// The last stop before anything is removed: every ticked thing by name, the file it goes from, what goes with it and what that leaves the
+// rest of StackOps without. It resolves to true only on an explicit yes; the dialog opens with no button in focus, so Enter alone says nothing.
+// `ask` is the view's "Ask an agent" button for this question.
+export function confirmRemoval({ plan, ask }) {
+  const dialog = openDialog({ label: "Confirm the removal", size: "vault-delete-confirm" });
+  const what = countsText(thingsOf(plan));
+  const files = plan.files.map((file) => {
+    const lines = linesOf(file);
+    const { title } = fileWords(file.source);
+    return h(
+      "section",
+      {},
+      h("h3", {}, h("span", { text: title }), h("code", { text: tildify(file.path, state.boot.home) })),
+      h(
+        "ul",
+        {},
+        lines.slice(0, LINES_SHOWN).map((line) => h("li", {}, h("strong", { text: line.name }), h("span", { text: line.keys.length > 0 ? line.keys.join(", ") : line.note }))),
+        lines.length > LINES_SHOWN && h("li", { class: "dim", text: `and ${lines.length - LINES_SHOWN} more, listed beside the tree` }),
+      ),
+      file.file_removed && h("p", { class: "warn" }, icon("alert", 15), h("span", { text: "This is everything in the file, so the file itself is removed too." })),
+    );
+  });
+  dialog.body.append(
+    h("header", { class: "vault-delete-confirm-head" }, glyphTile("trash", 350, 46), h("div", {}, h("h2", { text: `Remove ${what}?` }), h("p", { text: "They are removed from the vault for good. No copy is kept, and this cannot be undone." }))),
+    h("div", { class: "vault-delete-confirm-list" }, files),
+    plan.cut_off.length > 0 && h("div", { class: "vault-delete-confirm-notes" }, plan.cut_off.map((cut) => h("p", { class: "warn" }, icon("alert", 15), h("span", {}, h("b", { text: `${cut.tool} will lose what it reads here. ` }), cut.loss)))),
+    h("div", { class: "dialog-actions" }, ask, button({ label: "Keep everything", onclick: () => dialog.close(false) }), button({ label: `Remove ${what}`, glyph: "trash", tone: "danger", onclick: () => dialog.close(true) })),
+  );
+  return dialog.closed.then((answer) => answer === true);
+}

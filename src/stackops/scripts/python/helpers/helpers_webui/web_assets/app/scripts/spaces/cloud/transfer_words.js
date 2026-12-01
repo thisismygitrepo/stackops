@@ -1,0 +1,85 @@
+import { formatDuration } from "/assets/scripts/dom.js";
+import { state } from "/assets/scripts/state.js";
+import { formatBytes, plural } from "../../words.js";
+
+export const PATH = "cloud transfer";
+// The machine the page shows, as the machine of an end. Any other machine is named as SSH names it.
+export const HERE = "";
+export const TOOLS = { setup: "devops network ssh install-server", debug: "devops network ssh debug", addKey: "devops network ssh add-key" };
+// A machine typed in place of a pick: `user@address`, as the server takes it (TRANSFER_MACHINE_PATTERN).
+export const TYPED_MACHINE = /^(?:[A-Za-z0-9_][A-Za-z0-9._-]*@)?[A-Za-z0-9][A-Za-z0-9._-]*$/;
+export const USUAL_PLACES = [["~", "Home"], ["~/Desktop", "Desktop"], ["~/Documents", "Documents"], ["~/Downloads", "Downloads"]];
+
+export const nameOfMachine = (machine) => (machine === HERE ? "this machine" : machine);
+export const lastName = (path) => path.split(/[\\/]/).filter(Boolean).at(-1) ?? "";
+const trimmed = (path) => (path.length > 1 ? path.replace(/[\\/]+$/, "") : path);
+export function parentOf(path) {
+  const text = trimmed(path);
+  const cut = Math.max(text.lastIndexOf("/"), text.lastIndexOf("\\"));
+  return cut < 0 ? "" : cut === 0 ? text[0] : text.slice(0, cut);
+}
+export const joinPath = (folder, name) => `${trimmed(folder)}${/[\\/]$/.test(trimmed(folder)) ? "" : folder.includes("\\") ? "\\" : "/"}${name}`;
+// A path under a home folder, written from `~`, which both machines read as their own home. Anything else is left as it is.
+export function fromHome(path, home) {
+  if (!home || !path.startsWith(home)) return path;
+  const rest = path.slice(home.length);
+  return rest === "" ? "~" : /^[\\/]/.test(rest) ? `~${rest}` : path;
+}
+
+// An end as the command takes it: `machine:path`, or a path on this machine. A colon in second place is a Windows drive, as the command reads it.
+export function readEndpoint(text) {
+  const remote = typeof text === "string" && text.includes(":") && text[1] !== ":";
+  if (typeof text !== "string" || text === "") return null;
+  // `^` stands for "the same place as on the other side", which is what an end without a path already means here.
+  const path = remote ? text.slice(text.indexOf(":") + 1) : text;
+  return { machine: remote ? text.slice(0, text.indexOf(":")) : HERE, path: path === "^" ? "" : path };
+}
+
+export function sizeWords(item) {
+  if (!item || item.size === null || item.size === undefined) return "";
+  return item.kind === "folder" ? `${item.capped ? "more than " : ""}${plural(item.files, "file")}, ${item.capped ? "more than " : ""}${formatBytes(item.size)}` : formatBytes(item.size);
+}
+
+// How a look at another machine went, as three steps (it answers, it lets this machine in, it has what the transfer runs there) with a tone
+// each, one sentence, and the ways out by name. `can` says the transfer may still be started: it runs in a terminal and can ask what this page cannot.
+export function verdictOf(check, machine, connectSeconds) {
+  const took = formatDuration(check.seconds);
+  const where = check.settings.address || machine;
+  if (!check.reached) {
+    const by = {
+      no_ssh: { steps: ["bad", "idle", "idle"], can: false, fixes: [], text: `This machine has no ssh program, and the transfer signs in to ${machine} with it.` },
+      timeout: { steps: ["bad", "idle", "idle"], can: false, fixes: ["again", "reverse"], text: `${machine} did not answer within ${connectSeconds} seconds. It may be off, asleep, or on a network this machine cannot see.` },
+      refused: { steps: ["bad", "idle", "idle"], can: false, fixes: ["again", "reverse"], text: `${machine} is there, but nothing on it accepts SSH connections. On ${machine} itself, StackOps has “Set up SSH access” to switch that on.` },
+      unknown_name: { steps: ["bad", "idle", "idle"], can: false, fixes: ["again", "settings"], text: `No machine was found at ${where}. Check the address your SSH settings give for ${machine}.` },
+      no_route: { steps: ["bad", "idle", "idle"], can: false, fixes: ["again", "reverse"], text: `This network has no way to ${where}. A VPN that is switched off is the usual reason.` },
+      sign_in: { steps: ["good", "warn", "idle"], can: true, fixes: ["again", "key"], text: `${machine} answered, but does not let this machine in without a password. The transfer can still run: it asks for the password in the Activity panel.` },
+      new_machine: { steps: ["good", "warn", "idle"], can: true, fixes: ["again"], text: `This machine has not connected to ${machine} before. The transfer can still run: it shows the fingerprint of ${machine} and asks whether to trust it.` },
+      changed_machine: { steps: ["good", "bad", "idle"], can: false, fixes: ["again", "agent"], text: `${machine} is not the machine this one remembers at ${where}: its fingerprint changed. That happens after a reinstall, and it is also what an impostor looks like. The transfer refuses it too.` },
+      failed: { steps: ["bad", "idle", "idle"], can: true, fixes: ["again", "agent"], text: `SSH could not connect to ${machine}.${check.said ? ` It said: ${check.said}` : ""}` },
+    };
+    return { tone: by[check.reason].steps.includes("bad") ? "bad" : "warn", ...by[check.reason] };
+  }
+  if (!check.looked) return { tone: "note", steps: ["good", "good", "idle"], can: true, fixes: ["again"], text: `${machine} answered in ${took}, but has no Unix shell for this page to look around with, as on Windows. Type the path there by hand. The transfer needs StackOps on ${machine}, which could not be seen from here.` };
+  if (!check.stackops || !check.uv) {
+    const missing = !check.stackops ? "StackOps is not installed there" : "uv is not in ~/.local/bin there, where the transfer looks for it";
+    return { tone: "warn", steps: ["good", "good", "warn"], can: false, fixes: ["install", "again"], text: `${machine} answered in ${took}, but ${missing}. The transfer runs StackOps on both machines.` };
+  }
+  return { tone: "good", steps: ["good", "good", "good"], can: true, fixes: [], text: `${machine} answered in ${took}. Signed in as ${check.user || check.settings.user}, and StackOps is there.` };
+}
+
+// The sentence that says exactly what goes from where to where, as parts: plain text, or `{ strong }` for what stands out.
+export function summaryParts({ from, to, item, name, folder }) {
+  const strong = (text) => ({ strong: text });
+  const size = sizeWords(item);
+  return [
+    "A copy of ", strong(lastName(item.path)), size ? ` (${size})` : "", " goes from ", strong(nameOfMachine(from)), " to ", strong(nameOfMachine(to)), ". It lands in ",
+    strong(to === HERE ? fromHome(folder, state.boot.home) : folder), ...(name === lastName(item.path) ? [" under the same name"] : [" as ", strong(name)]), ". The original stays where it is.",
+  ];
+}
+
+// The command's arguments for one transfer. `kind` is what is sent, "file" or "folder"; a folder goes packed as one archive or file by file.
+export function argumentsOf({ from, to, source, target, kind, packed, replace, relay }) {
+  const end = (machine, path) => (machine === HERE ? path : `${machine}:${path}`);
+  const how = relay ? ["--cloud"] : [...(kind === "folder" ? [packed ? "--zip-first" : "--recursive"] : []), ...(replace && to !== HERE ? ["--overwrite"] : [])];
+  return [...PATH.split(" "), ...how, "--", end(from, source), end(to, target)];
+}

@@ -93,17 +93,25 @@ def _file_health(name: str, path: Path, spec: ManagedFileSpec, today: date, star
     )
     if not path.is_file():
         return {"name": name, "path": str(path), "exists": False, "version": "", "bytes": 0, "modified": 0.0, "private": True, "schema": schema, "finding": None, "holds": None}
-    content = path.read_bytes()
     status = path.stat()
     finding: VaultFileFinding | None = None
     holds: VaultFileHolds | None = None
     try:
-        entries = load_secrets_file(path)["entries"]
-        # The command's own counting. It reads the file once more, and stops the way a command does if the file went missing in between.
-        row = load_secret_stats_from_sources(secret_sources=[SecretsFileSource(name=name, path=path)], show_paths=False)[0]
-        holds = _holds(row=row, entries=entries, today=today, starter_logins=starter_logins)
+        content = path.read_bytes()
+    except OSError as error:
+        # A file this account cannot open is a finding about that file, not a reason to show none of the files.
+        content = b""
+        finding = {"what": f"""This account cannot open the file. The machine said: {error.strerror or error}.""", "where": "", "line": 0, "column": 0, "said": ""}
+    try:
+        if finding is None:
+            entries = load_secrets_file(path)["entries"]
+            # The command's own counting. It reads the file once more, and stops the way a command does if the file went missing in between.
+            row = load_secret_stats_from_sources(secret_sources=[SecretsFileSource(name=name, path=path)], show_paths=False)[0]
+            holds = _holds(row=row, entries=entries, today=today, starter_logins=starter_logins)
     except SecretsSchemaError as error:
         finding = explain_vault_problem(message=str(error), path=path)
+    except UnicodeDecodeError:
+        finding = {"what": "The file is not plain text, so nothing in it can be read.", "where": "", "line": 0, "column": 0, "said": ""}
     except typer.Exit:
         finding = {"what": "The file changed while it was being read. Check again.", "where": "", "line": 0, "column": 0, "said": ""}
     return {

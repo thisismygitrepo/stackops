@@ -8,7 +8,7 @@ import { ignorePlace, protectPlace, readPlaces } from "./path_api.js";
 import { createCustom } from "./path_custom.js";
 import { folderCard, summaryBand } from "./path_folder.js";
 import { placeCard } from "./path_place.js";
-import { ABOUT, CUSTOM, PATH, WHERE_HASH, placeWords, shown } from "./path_words.js";
+import { ABOUT, CUSTOM, PATH, WHERE_HASH, shown } from "./path_words.js";
 import { loadProblem, partHead } from "./tools_kit.js";
 
 // This page's stylesheet comes with the page, on its first visit, the way its script does. The page waits for it, so it is never drawn bare.

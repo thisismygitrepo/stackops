@@ -88,7 +88,11 @@ export function createForm({ secret, today, marked, readPresent, onCopied, onCha
     { class: "vault-rotate-form" },
     whoCard(secret),
     providerStage(secret),
-    stage(2, secret.values.length === 1 ? "Enter it here" : "Enter it here, for the values that change", h("div", { class: "vault-rotate-values" }, rows.map((row) => row.element))),
+    stage(
+      2, secret.values.length === 1 ? "Enter it here" : "Enter it here, for the values that change",
+      h("div", { class: "vault-rotate-values" }, rows.map((row) => row.element)),
+      h("p", { class: "vault-rotate-truth" }, icon("info", 15), h("span", { text: `The old value is not kept. Saving writes the new one over it, and the vault has no history to bring it back from. If you may still need it, copy it from its row first${secret.values.length > 1 ? "; a box left empty leaves its value as it is" : ""}.` })),
+    ),
     stage(
       3, "Record the replacement",
       h(
@@ -99,7 +103,6 @@ export function createForm({ secret, today, marked, readPresent, onCopied, onCha
       ),
       due,
     ),
-    h("p", { class: "vault-rotate-truth" }, icon("info", 15), h("span", { text: "The old value is not kept. Saving writes the new one over it, and the vault has no history to bring it back from. If you may still need it, copy it from its row first." })),
   );
 
   return {
@@ -138,7 +141,7 @@ export function createForm({ secret, today, marked, readPresent, onCopied, onCha
       const filled = rows.filter((row) => row.filled()).length;
       const left = rows.length - filled;
       if (filled === 0) return "";
-      return left === 0 ? `${rows.length === 1 ? rows[0].key : `All ${rows.length} values`} replaced` : `${plural(filled, "value")} replaced · ${left} left as ${left === 1 ? "it is" : "they are"}`;
+      return left === 0 ? `${rows.length === 1 ? "The value" : `All ${rows.length} values`} will be replaced` : `${filled} of ${rows.length} values will be replaced`;
     },
   };
 }

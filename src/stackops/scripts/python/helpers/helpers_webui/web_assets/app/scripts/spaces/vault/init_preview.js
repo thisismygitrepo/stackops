@@ -9,9 +9,16 @@ export const IGNORE_FILE = ".gitignore";
 const SCHEMA_TAGS = { missing: ["New", "accent"], stale: ["Brought up to date", "accent"], current: ["Already there", ""] };
 const shown = (path) => tildify(path, state.boot.home);
 
-// The folder the file goes in, drawn as it will stand on the disk: what is made, what each file is for, and who can read it.
+// The folder the file goes in, drawn as it will stand on the disk: what is made, what each file is for, and who can read it. What needs
+// no decision is said under it in a line: the folders made on the way, and a rule that already keeps the file out of Git.
 function tree(place) {
   const made = place.folders.length;
+  const git = place.git;
+  const notes = [
+    made === 2 && ["folder", `The folder above it, ${lastName(place.folders[0])}, is made too.`],
+    made > 2 && ["folder", `The ${made - 1} folders above it are made too, starting with ${shown(place.folders[0])}.`],
+    git.state === "ignored" && ["check", `Git leaves the vault file alone: a rule in ${git.rule_file} (${git.rule}) keeps it out of what ${lastName(git.root)} commits.`],
+  ].filter(Boolean);
   const file = (glyph, path, text, [tag, tone]) =>
     h("li", {}, h("span", { class: "vault-init-file-glyph" }, icon(glyph, 15)), h("div", {}, copyChip(path, lastName(path)), h("p", { text })), pill(tag, tone));
   return h(
@@ -24,7 +31,7 @@ function tree(place) {
       file("lock", place.path, "The vault file. Only you can read it: no other account on this machine can open it.", ["New", "accent"]),
       file("report", place.schema_path, "Says what a vault file may hold, so a text editor can check yours as you type. It holds no secret.", SCHEMA_TAGS[place.schema]),
     ),
-    made > 1 && h("p", { class: "vault-init-tree-note", text: `The ${plural(made - 1, "folder")} above it ${made === 2 ? "is" : "are"} made too, starting with ${shown(place.folders[0])}.` }),
+    notes.length > 0 && h("footer", {}, notes.map(([glyph, text]) => h("p", {}, icon(glyph, 13), h("span", { text })))),
   );
 }
 
@@ -51,20 +58,20 @@ export function createPreview({ onChange, onStartOwn }) {
     const git = place.git;
     const project = lastName(git.root);
     const block = (tone, title, text, extra) => h("div", { class: `vault-init-git ${tone}` }, mark(tone), h("div", {}, h("strong", { text: title }), h("p", { text }), extra));
-    if (git.state === "ignored") return block("good", "Git leaves this file alone", `A rule in ${git.rule_file} (${git.rule}) keeps it out of what ${project} commits.`);
     if (git.state === "tracked") {
-      return block("bad", "Git already keeps a file at this place", `A vault file was committed here before, so ${project} carries it in its history, and the new file would show up as a change to commit. Take the file out of Git before creating it.`);
+      return block("bad", "Git already keeps a file at this place", `A file was committed here before, so the folder ${project} carries it in its history, and the new file would show up as a change to commit. Take the file out of Git before creating it.`);
     }
     if (git.state !== "open") return null;
     const toggle = h(
       "button",
-      { class: "vault-init-keep", type: "button", role: "switch", "aria-checked": String(keep), onclick: () => ((keep = !keep), paint(), onChange()) },
+      // The block is drawn again in its other tone, and the keyboard stays on the switch that was pressed.
+      { class: "vault-init-keep", type: "button", role: "switch", "aria-checked": String(keep), onclick: () => ((keep = !keep), paint(), element.querySelector(".vault-init-keep").focus(), onChange()) },
       h("i", { class: "switch" }),
       h("span", {}, h("strong", { text: "Keep it out of Git" }), h("span", {}, "Adds the line ", h("code", { text: git.line }), ` to ${IGNORE_FILE} in ${project}.`)),
     );
     return keep
-      ? block("note", "Git would commit this file, so it is kept out", `${project} is kept in Git, and nothing there tells Git to leave a vault file alone. The line below does.`, toggle)
-      : block("warn", "Git would commit this file", `${project} is kept in Git. The next commit that takes every new file carries your secrets to everyone who has the project.`, toggle);
+      ? block("note", "Git would commit this file, so it is kept out", `The folder ${project} is kept in Git, and nothing there tells Git to leave a vault file alone. The line below does.`, toggle)
+      : block("warn", "Git would commit this file", `The folder ${project} is kept in Git. The next commit that takes every new file carries your secrets to everyone who has the project.`, toggle);
   }
 
   function paint() {
@@ -101,6 +108,6 @@ export function createPreview({ onChange, onStartOwn }) {
     },
     keepsOut: () => open() && keep,
     // What will be written, in a few words for the foot of the sheet.
-    tally: () => (!place ? "" : [place.schema === "current" ? "1 file" : "2 files", open() && keep && `1 line in ${IGNORE_FILE}`].filter(Boolean).join(" · ")),
+    tally: () => (!place ? "" : [place.schema === "current" ? "1 file" : "2 files", open() && keep && `1 line in ${IGNORE_FILE}`].filter(Boolean).join(" and ")),
   };
 }

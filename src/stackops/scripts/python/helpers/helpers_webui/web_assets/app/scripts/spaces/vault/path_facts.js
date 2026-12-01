@@ -10,8 +10,9 @@ import { busyButton, mark } from "./tools_kit.js";
 export const targetOf = (place, sourceKey = "source") => (place.name === CUSTOM || place.name.includes(":") ? { custom_path: place.path } : { [sourceKey]: kindOf(place.name) });
 
 // One thing known about a place: what it is about, how it stands, what that means, and the one thing to do about it.
+// A line that needs no action reads in one go, what it found and then why; one in a warning tone keeps its explanation on lines of its own.
 function fact(tone, about, title, detail, action) {
-  return h("li", { class: `vault-path-fact ${tone}` }, mark(tone), h("span", { class: "vault-path-fact-about", text: about }), h("div", { class: "vault-path-fact-text" }, h("strong", { text: title }), h("p", { text: detail })), action);
+  return h("li", { class: `vault-path-fact ${tone}${tone === "warn" || tone === "bad" ? "" : " flat"}` }, mark(tone), h("span", { class: "vault-path-fact-about", text: about }), h("div", { class: "vault-path-fact-text" }, h("strong", { text: title }), h("p", { text: detail })), action);
 }
 
 // An agent is asked without being told which file: a vault file's place names none (agent_places.js).
@@ -34,7 +35,10 @@ function fileFact({ place, view, activity, tools }) {
     case "other":
       return fact("bad", "The file", "Something that is not a file is in the way", "Whatever stands here cannot be read as a file. Move it away, and a vault file can be created here.");
   }
-  if (file.reading === "closed") return fact("bad", "The file", "It is there, but this account may not open it", `It belongs to ${file.access.owner}, and its permissions keep ${view.account} out. ${measure}`);
+  if (file.reading === "closed") {
+    const why = file.access?.yours ? "Its permissions keep every account out, yours included." : `It belongs to ${file.access?.owner ?? "another account"}, and its permissions keep ${view.account} out.`;
+    return fact("bad", "The file", "It is there, but cannot be opened", `${why} ${measure}`);
+  }
   if (file.reading === "not_vault") {
     return fact("bad", "The file", "It is there, but does not read as a vault file", `Tools cannot use it until it is repaired. ${measure}`, button({ label: "See what is wrong", small: true, onclick: () => tools.open(VALIDATE_PATH, { preset: targetOf(place) }) }));
   }
@@ -51,6 +55,7 @@ function accessFact({ place, view, actions }) {
       const reach = access.reach === "owner" ? "Its permissions let nobody else open it." : `${others} can read it.`;
       return fact("warn", "Who can read it", `It belongs to ${access.owner}, not to you`, `The web UI runs as ${view.account}, which cannot change its permissions. ${reach}`);
     }
+    if (place.file.reading === "closed") return fact("warn", "Who can read it", "Nobody, not even you", "Its permissions let no account read it. Making it private gives it back to you, and to you alone.", fix());
     if (access.readers === "owner") return fact("good", "Who can read it", "Only you", "No other account on this machine can open it.");
     if (access.reach === "owner") {
       return fact(
@@ -103,7 +108,7 @@ function copiesFact({ place }) {
   }
   if (copies.backup) return fact(copies.backup.encrypted ? "good" : "note", "Copies elsewhere", "On your backup list", listed.replace(" too", ""));
   const list = copies.backup_list === "unreadable" ? "Your backup list could not be read, so whether it covers this file is not known." : "It is not on your backup list either: if this disk is lost, so is the file.";
-  return fact("note", "Copies elsewhere", "None that can be seen from here", `It is not in a folder that a sync program keeps. ${list}`, button({ label: "Backups", glyph: "arrow", small: true, title: "Go to the Data page, where the backup list is kept", onclick: () => (location.hash = "#/data") }));
+  return fact("note", "Copies elsewhere", "None that can be seen from here", `It is not in a folder a sync program keeps. ${list}`, button({ label: "Backups", glyph: "arrow", small: true, title: "Go to the Data page, where the backup list is kept", onclick: () => (location.hash = "#/data") }));
 }
 
 function schemaFact({ place, tools }) {
@@ -112,8 +117,8 @@ function schemaFact({ place, tools }) {
   if (schema.state === "current") return fact("good", "Schema file", "Beside it, and up to date", `A text editor reads ${name} to check the vault file as you type.`);
   return fact(
     "note", "Schema file", schema.state === "missing" ? "Missing" : "From another version of StackOps",
-    `The vault works without it. A text editor reads ${name}, beside the vault file, to check it as you type. Check the vault file puts it in place.`,
-    button({ label: "Check the vault file", glyph: "arrow", small: true, onclick: () => tools.open(VALIDATE_PATH, { preset: targetOf(place) }) }),
+    `The vault works without it. A text editor reads ${name} to check the vault file as you type.`,
+    button({ label: "Check the vault file", glyph: "arrow", small: true, title: "Opens the check of this vault file, which can put the schema file in place", onclick: () => tools.open(VALIDATE_PATH, { preset: targetOf(place) }) }),
   );
 }
 

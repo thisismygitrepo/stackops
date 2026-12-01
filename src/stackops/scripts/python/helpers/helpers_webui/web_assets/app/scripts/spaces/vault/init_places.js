@@ -34,7 +34,9 @@ export function createPlaceList({ onChange, onAdd, onCheck }) {
   const element = h("div", { class: "vault-init-places", role: "radiogroup", "aria-label": "Where the vault file goes" });
 
   const projectName = () => lastName(view.project);
-  const words = (id, more) => h("span", { class: "vault-init-place-text" }, h("strong", {}, h("span", { text: placeTitle(id) }), kindOf(id) === "member" && h("em", { text: `Inside ${projectName()}` })), h("span", { text: placeBlurb(id, projectName()) }), more);
+  // A file inside the project is shown from the project's folder on: the whole path is long, and is spelled out once the place is chosen.
+  const where = (place) => h("code", { title: place.path, text: view.project && place.path.startsWith(`${view.project}/`) ? `${projectName()}/${place.path.slice(view.project.length + 1)}` : shown(place.path) });
+  const words = (id, more, tag) => h("span", { class: "vault-init-place-text" }, h("strong", {}, h("span", { text: placeTitle(id) }), kindOf(id) === "member" && h("em", { text: `Inside ${projectName()}` }), tag), h("span", { text: placeBlurb(id, projectName()) }), more);
   const tile = (id) => glyphTile(...TILES[kindOf(id)], 38);
 
   function choice(id, more, tail) {
@@ -48,11 +50,10 @@ export function createPlaceList({ onChange, onAdd, onCheck }) {
       { class: `vault-init-place taken ${holds ? "" : "bad"}`, "data-place": place.id },
       mark(holds ? "good" : "bad"),
       tile(place.id),
-      words(place.id, [h("span", { class: "vault-init-held", text: takenWords(place, view.starter.length) }), h("code", { text: shown(place.path) })]),
+      words(place.id, [h("span", { class: "vault-init-held", text: takenWords(place, view.starter.length) }), where(place)], pill(holds ? "Already there" : place.state === "unreadable" ? "Cannot be read" : "Cannot be created", holds ? "" : "bad")),
       h(
         "span",
         { class: "vault-init-place-actions" },
-        pill(holds ? "Already there" : place.state === "unreadable" ? "Cannot be read" : "Cannot be created", holds ? "" : "bad"),
         holds && button({ label: place.holds.untouched ? "Add your first login" : "Add a login", glyph: "plus", small: true, onclick: () => onAdd(place) }),
         place.state !== "folder" && place.state !== "blocked" && button({ label: "Check it", glyph: "check", small: true, onclick: () => onCheck(place) }),
       ),
@@ -109,7 +110,7 @@ export function createPlaceList({ onChange, onAdd, onCheck }) {
     const folded = everyMember ? [] : members.slice(MEMBERS_SHOWN).filter((place) => place.id !== chosen);
     const more = folded.length > 0 && h("button", { class: "vault-init-more", type: "button", text: `Show the other ${plural(folded.length, "project")} inside ${projectName()}`, onclick: () => ((everyMember = true), paint()) });
     element.replaceChildren(
-      ...[...listed, ...members.filter((place) => !folded.includes(place))].map((place) => (canCreate(place) ? choice(place.id, h("code", { text: shown(place.path) }), pill("Free", "good")) : taken(place))),
+      ...[...listed, ...members.filter((place) => !folded.includes(place))].map((place) => (canCreate(place) ? choice(place.id, where(place), pill("Free", "good")) : taken(place))),
       ...[more, choice(CUSTOM), custom].filter(Boolean),
     );
     custom.hidden = chosen !== CUSTOM;

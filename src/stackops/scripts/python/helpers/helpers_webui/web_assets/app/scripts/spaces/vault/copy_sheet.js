@@ -1,144 +1,191 @@
 import { h } from "/assets/scripts/dom.js";
-import { api, state } from "/assets/scripts/state.js";
+import { state } from "/assets/scripts/state.js";
 import { agentButton } from "../../agent_ask.js";
 import { PLACES } from "../../agent_places.js";
 import { markStale } from "../../data.js";
 import { confirmAction, openSheet } from "../../overlays.js";
-import { button, emojiTile, notice, pathChip, sectionHead, segmented, skeleton } from "../../widgets.js";
+import { button, emojiTile, notice, sectionHead, skeleton } from "../../widgets.js";
 import { plural, titleOf } from "../../words.js";
+import { copySubset } from "./copy_api.js";
+import { doneView } from "./copy_done.js";
+import { createFromPicker } from "./copy_from.js";
 import { createPickList } from "./copy_list.js";
+import { createPlan } from "./copy_plan.js";
 import { createTargetField } from "./copy_target.js";
-import { copyLogins } from "./file_api.js";
-import { busyButton, loadProblem, mark } from "./tools_kit.js";
-import { kindOf, placeLabel, valueCount } from "./words.js";
+import { CUSTOM, PATH, capital, carryTicks, fileWords, fromOf, several, switchedOn } from "./copy_words.js";
+import { VAULT_HASH, busyButton, loadProblem } from "./tools_kit.js";
+import { valueCount } from "./words.js";
 
-const PATH = "devops vault subset";
-const NEW_FILE = "~/vault-copy.json";
+// This view's stylesheet comes with it, on its first use, and the view waits for it so it is never drawn bare.
+const STYLES = "/assets/app/styles/vault_subset.css";
+if (!document.querySelector(`link[href="${STYLES}"]`)) await new Promise((resolve) => document.head.append(h("link", { rel: "stylesheet", href: STYLES, onload: resolve, onerror: resolve })));
+
+const CHECK_PATH = "devops vault validate";
 const CONFLICTS = { append: "append", a: "append", overwrite: "overwrite", o: "overwrite" };
-const SOURCES = { workspace: "workspace", w: "workspace", user: "user", u: "user" };
+const MOVED = "The vault file changed on disk, so it was read again. A login that is still there as it was is still ticked.";
 
-// Copy part of the vault, as a side sheet: a job with a start and an end, done over the list it started from. Logins are chosen from their labels;
-// no value is read into the page. A copy from a file of the person's own choosing goes to the command's own form.
+// Copy part of the vault, as a side sheet: a job with a start and an end, done over the list it started from. On one side the logins of a
+// vault file to tick, on the other where the copy goes and what it does there, login by login. Logins are chosen by their labels; no value
+// is read into the page. `preset` holds what a caller hands over, by the command's own names.
 export function open({ activity, tools }, { preset = {} }) {
-  if (preset.custom_path) return tools.open(PATH, { plain: true, preset });
   const node = state.nodes.get(PATH);
   const sheet = openSheet({ label: titleOf(node), wide: true });
+  sheet.panel.classList.add("vault-copy-sheet");
+  sheet.body.classList.add("vault-copy-shell");
   const chosen = new Set();
-  let sources = [];
-  // The paths of every vault file the Vault page lists, to tell a copy into one of them from a copy to somewhere else.
-  let listed = [];
   let source = null;
+  // The file the ticks belong to: the last one that could be chosen from. It outlives the moments a file is being read again.
+  let ticked = null;
+  // What the caller asked to have ticked, honoured for the first file shown.
+  let given = { names: several(preset.names), places: several(preset.entry_indices).map(Number), all: switchedOn(preset.all_matches) };
+  let marks = { twins: new Set(), namesakes: new Set() };
 
   const body = h("div", { class: "vault-copy-body" }, skeleton(4, "row"));
-  const from = h("div", { class: "vault-copy-from" });
   const count = h("span", { class: "count" });
-  const tally = h("span", { class: "vault-copy-tally" });
+  const note = h("span", { class: "vault-copy-tally" });
   const problem = h("span", { class: "tool-problem", role: "alert" });
+  const holder = h("div", { class: "vault-copy-holder" });
   // The button is set again once it has let go: whether a copy can be made is this sheet's to say, not the button's.
-  const go = busyButton({ label: "Copy", glyph: "copy", tone: "primary" }, () => copy().finally(() => setTimeout(paintFoot)));
-  const list = createPickList({ chosen, onChange: paintFoot });
-  const target = createTargetField({ path: typeof preset.output_path === "string" && preset.output_path ? preset.output_path : NEW_FILE, conflict: CONFLICTS[preset.on_conflict] ?? "", onChange: paintFoot });
+  const go = busyButton({ label: "Copy", glyph: "copy", tone: "primary" }, () => copy().finally(() => setTimeout(paint)));
+  const from = createFromPicker({ preset, onPick: pick });
+  const list = createPickList({ chosen, onChange: paint });
+  const target = createTargetField({ path: typeof preset.output_path === "string" ? preset.output_path : "", conflict: CONFLICTS[preset.on_conflict] ?? "", onChange: settle });
+  const plan = createPlan({ onLeaveOut: (places) => (places.forEach((place) => chosen.delete(place)), list.sync(), paint()) });
+  const columns = h(
+    "div",
+    { class: "vault-copy-columns" },
+    h("section", { class: "vault-copy-step vault-copy-choose" }, sectionHead("Copy from", from.element, h("span", { class: "spacer" }), count), from.file, holder),
+    h("section", { class: "vault-copy-step vault-copy-side" }, sectionHead("Copy to"), h("div", { class: "vault-copy-parcel" }, target.element, plan.element)),
+  );
+  const foot = [
+    agentButton(activity, { ...PLACES.vault, title: titleOf(node), commands: [PATH], about: "Copies the logins a person ticks from one vault file into another: a new file, or one that is there, added to or replaced." }),
+    note, problem,
+    button({ label: "All options", glyph: "sliders", tone: "ghost", title: "The command's own form, with every option it has", onclick: () => tools.open(PATH, { plain: true, preset: handOver() }) }),
+    button({ label: "Cancel", onclick: () => sheet.close() }),
+    go,
+  ];
   sheet.body.append(
-    h("header", { class: "tool-head" }, emojiTile(node.icon || "📦", node.path, 56), h("div", {}, h("span", { class: "overline", text: "Vault" }), h("h1", { text: titleOf(node) }), h("p", { text: "Write the logins you choose, with their secrets and values, to another vault file. Nothing leaves this one." }))),
+    h("header", { class: "tool-head" }, emojiTile(node.icon || "📦", node.path, 56), h("div", {}, h("span", { class: "overline", text: "Vault" }), h("h1", { text: titleOf(node) }), h("p", { text: "Write the logins you tick, whole, to another vault file. The file they come from stays as it is." }))),
     body,
   );
-  sheet.foot.append(agentButton(activity, { ...PLACES.vault, title: titleOf(state.nodes.get(PATH)), commands: [PATH], about: "Copies the logins a person ticks from one vault file into another." }), tally, problem, button({ label: "All options", glyph: "sliders", tone: "ghost", title: "The command's own form, with every option it has", onclick: () => tools.open(PATH, { plain: true }) }), button({ label: "Cancel", onclick: () => sheet.close() }), go);
+  sheet.foot.append(...foot);
 
-  const picked = () => source.logins.filter((login) => chosen.has(login.index));
+  const usable = () => Boolean(source) && !source.problem && !source.pending && !source.blank && source.logins.length > 0;
+  const picked = () => (usable() ? source.logins.filter((login) => chosen.has(login.index)) : []);
+  // What has been chosen so far, in the command's own names, for its form to start from.
+  function handOver() {
+    const where = target.read();
+    const file = !source || source.blank ? {} : source.name === "user" || source.name === "workspace" ? { secrets_source: source.name } : { custom_path: source.path };
+    return { ...file, ...(where.path && { output_path: where.path }), ...(where.conflict === "append" || where.conflict === "overwrite" ? { on_conflict: where.conflict } : {}), ...(picked().length > 0 && { entry_indices: picked().map((login) => login.index).join(" ") }) };
+  }
 
-  function paintFoot() {
-    if (!source) return;
+  // What stands where the list would be, for a file nothing can be chosen from.
+  function standIn() {
+    if (source.pending) return h("div", {}, skeleton(4, "row"));
+    if (source.blank && from.lone())
+      return notice({ glyph: "lock", title: "No vault file here holds a login yet", body: "Add a login on the Vault page first, or name another vault file to copy from in the box above.", action: button({ label: "Go to the Vault page", small: true, onclick: () => (sheet.close(), (location.hash = VAULT_HASH)) }) });
+    if (source.blank) return notice({ glyph: "folder", title: "Which vault file?", body: "Type its path in the box above, or press Browse. Its logins are then listed here by name. No value is read into the page." });
+    if (source.name === CUSTOM) return notice({ glyph: "alert", tone: "bad", title: "Nothing can be copied from this file", body: source.problem });
+    return notice({ glyph: "alert", tone: "bad", title: `${capital(fileWords(source.name))} cannot be read`, body: "Something in it is not written the way the vault expects. The check says what, and where.", action: state.nodes.has(CHECK_PATH) && button({ label: "Check the vault file", small: true, onclick: () => (sheet.close(), tools.open(CHECK_PATH)) }) });
+  }
+
+  function pick(next) {
+    source = next;
+    if (usable()) {
+      const again = ticked !== null && ticked.name === next.name && ticked.path === next.path;
+      const asked = (login) => given.names.includes(login.name) || given.places.includes(login.index) || (given.all && given.names.length === 0 && given.places.length === 0);
+      const kept = again ? carryTicks(ticked.logins, next.logins, chosen) : new Set(next.logins.filter(asked).map((login) => login.index));
+      chosen.clear();
+      kept.forEach((place) => chosen.add(place));
+      given = { names: [], places: [], all: false };
+      ticked = next;
+      list.show(next.logins, next.name);
+    }
+    holder.replaceChildren(usable() ? list.element : standIn());
+    target.show(usable() ? fromOf(next) : null, [
+      ...from.others().map((other) => ({ label: other.exists ? `Add to ${fileWords(other.name)}` : `Start ${fileWords(other.name)}`, path: other.path, way: "append", suggestion: false })),
+      { label: "A new file in your home folder", path: `${state.boot.home}/vault-copy.json`, way: "", suggestion: true },
+    ]);
+    paint();
+  }
+
+  function paint() {
     const logins = picked();
     const where = target.read();
-    count.textContent = `${logins.length} of ${source.logins.length} chosen`;
-    tally.textContent = logins.length > 0 ? `${plural(logins.length, "login")} · ${plural(logins.reduce((total, login) => total + login.secrets.length, 0), "secret")} · ${plural(logins.reduce((total, login) => total + valueCount(login), 0), "value")}` : "";
-    go.querySelector("span").textContent = logins.length > 0 ? `Copy ${plural(logins.length, "login")}` : "Copy";
-    go.disabled = logins.length === 0 || !where.ready;
-    go.title = logins.length === 0 ? "Tick the logins to copy first." : where.why;
+    count.textContent = usable() ? `${logins.length} of ${source.logins.length} chosen` : "";
+    plan.paint({ logins, where, ...marks });
+    const why = !usable() ? "Choose the vault file to copy from." : logins.length === 0 ? "Tick the logins to copy." : where.why;
+    go.querySelector("span").textContent = logins.length === 0 ? "Copy" : `${where.replaces ? "Replace with" : where.conflict === "append" ? "Add" : "Copy"} ${plural(logins.length, "login")}`;
+    go.disabled = why !== "";
+    go.title = why;
+    // Beside the button, the whole of what pressing it does, in a line.
+    const file = where.found?.listed ? fileWords(where.found.listed) : where.shown.split(/[\\/]/).at(-1);
+    const size = `${plural(logins.length, "login")} with ${plural(logins.reduce((total, login) => total + valueCount(login), 0), "value")}`;
+    note.textContent = why || (where.replaces ? `${size} ${logins.length === 1 ? "replaces" : "replace"} what is in ${file}` : where.conflict === "append" ? `${size} ${logins.length === 1 ? "is" : "are"} added to ${file}` : `${size} ${logins.length === 1 ? "goes" : "go"} to a new file, ${file}`);
+    note.classList.toggle("waiting", why !== "");
+  }
+
+  // The place the copy goes to has been looked at. What it already holds is marked on the list, and a file that is no longer the one the
+  // list was read from is read again before anything is copied by its places.
+  function settle() {
+    const { found, looking } = target.read();
+    // While the place is being looked at again, what was last known of it stays on the list.
+    if (looking) return paint();
+    if (found?.version && usable() && found.version !== source.version) return refresh().then(() => (problem.textContent = MOVED));
+    const held = found?.state === "vault" ? found.holds : [];
+    const twins = new Set(held.flatMap((item) => item.twins));
+    const names = new Set(held.map((item) => item.name));
+    marks = { twins, namesakes: new Set(usable() ? source.logins.filter((login) => !twins.has(login.index) && names.has(login.name)).map((login) => login.index) : []) };
+    list.mark(marks);
+    paint();
   }
   // What went wrong with the last try stays until the person does something about it.
   for (const kind of ["input", "click"]) body.addEventListener(kind, () => (problem.textContent = ""));
 
-  function pick(name) {
-    source = sources.find((candidate) => candidate.name === name);
-    chosen.clear();
-    // Logins handed over by name are ticked to start with.
-    for (const login of source.logins) if ((preset.names ?? []).includes(login.name) || (preset.entry_indices ?? []).includes(login.index) || preset.all_matches === true) chosen.add(login.index);
-    list.show(source.logins, source.name);
-    const others = sources.filter((candidate) => candidate !== source && !candidate.problem);
-    target.show(source.name, [...others.map((other) => [kindOf(other.name) === "user" ? "Your vault file" : `${placeLabel(other.name)}'s vault file`, other.path]), ["A new file in your home folder", `${state.boot.home}/vault-copy.json`]]);
-    paintFoot();
-  }
-
   async function copy() {
     const where = target.read();
     const logins = picked();
+    const sent = source;
     if (logins.length === 0 || !where.ready) return;
     problem.textContent = "";
-    if (where.replaces && !(await confirmAction({ title: "Replace the file that is there?", body: `Everything in ${where.shown} is replaced by the ${plural(logins.length, "chosen login")}. What it holds now cannot be brought back.`, confirm: "Replace it", tone: "danger" }))) return;
+    const loses = where.found.state === "vault" ? `${where.shown} holds ${plural(where.found.holds.length, "login")} now. All of it is replaced by the ${plural(logins.length, "chosen login")}, and cannot be brought back.` : `Everything in ${where.shown} is replaced by the ${plural(logins.length, "chosen login")}. What it holds now cannot be brought back.`;
+    if (where.replaces && !(await confirmAction({ title: "Replace the file that is there?", body: loses, confirm: "Replace it", tone: "danger" }))) return;
     try {
-      const done = await copyLogins({ source: source.name, version: source.version, indices: logins.map((login) => login.index), path: where.path, conflict: where.conflict });
+      const done = await copySubset({ ...fromOf(sent), version: sent.version, indices: logins.map((login) => login.index), path: where.path, conflict: where.conflict });
       markStale();
-      showDone(done);
+      sheet.foot.replaceChildren(h("span", { class: "spacer" }), button({ label: "Copy more", title: "Back to the list, to copy more logins to the same file", onclick: () => more(done) }), button({ label: "Done", tone: "primary", onclick: () => sheet.close() }));
+      body.replaceChildren(doneView({ done, logins, source: sent, way: where.conflict, tools, close: () => sheet.close() }));
     } catch (error) {
-      problem.textContent = error.message;
-      // The vault file changed since it was read. It is read again and the choice starts over: a place in the file no longer means the same login.
-      if (error.status === 409) {
-        markStale();
-        load();
-      }
+      // A file that changed since it was read is read again: a place in the file no longer means the same login.
+      if (error.payload?.moved) await refresh();
+      problem.textContent = error.payload?.moved ? MOVED : error.message;
       target.look();
     }
   }
 
-  function showDone(done) {
-    sheet.foot.replaceChildren(h("span", { class: "spacer" }), button({ label: "Copy more", onclick: () => (sheet.close(), open({ activity, tools }, { preset: {} })) }), button({ label: "Done", tone: "primary", onclick: () => sheet.close() }));
-    body.replaceChildren(
-      h(
-        "div",
-        { class: "vault-copy-done" },
-        mark("good", 26),
-        h("h2", { text: `Copied ${plural(done.copied, "login")}` }),
-        h("p", { text: `With ${plural(done.secrets, "secret")}. The file now holds ${plural(done.holds, "login")}.` }),
-        pathChip(done.path),
-        h("p", {
-          class: "dim",
-          text: listed.includes(done.path)
-            ? "That file is one of the vault files the Vault page lists, so the logins are in the list now."
-            : "The copy holds the values themselves. Only its permissions protect it, and they let you alone read it. Remove it once it has done its job.",
-        }),
-      ),
-    );
+  // Back to choosing after a copy, with the file just written as the place more logins are added to.
+  function more(done) {
+    chosen.clear();
+    sheet.foot.replaceChildren(...foot);
+    target.go(done.path, "append");
+    load();
+  }
+
+  function refresh() {
+    markStale();
+    return load();
   }
 
   async function load() {
     try {
-      const answer = await api.vault(state.settings.workingDirectory, "hidden");
-      sources = answer.sources.filter((candidate) => candidate.logins.length > 0);
-      listed = answer.sources.map((candidate) => candidate.path);
+      await from.load();
     } catch (error) {
       body.replaceChildren(loadProblem(error, { retry: load, tools, path: PATH }));
       return;
     }
-    if (sources.length === 0) {
-      go.disabled = true;
-      body.replaceChildren(notice({ glyph: "lock", title: "There is nothing to copy yet", body: "No vault file here holds a login. Add one on the Vault page first." }));
-      return;
-    }
-    const wanted = SOURCES[preset.secrets_source];
-    const first = sources.find((candidate) => kindOf(candidate.name) === wanted) ?? sources.find((candidate) => candidate.name === source?.name) ?? sources.find((candidate) => kindOf(candidate.name) === "user") ?? sources[0];
-    const picker = segmented(sources.map((candidate) => [candidate.name, `${placeLabel(candidate.name)} · ${candidate.logins.length}`]), (name) => {
-      picker.set(name);
-      pick(name);
-    });
-    picker.set(first.name);
-    from.replaceChildren(...(sources.length > 1 ? [h("span", { class: "dim", text: "From" }), picker.element] : []));
-    body.replaceChildren(
-      h("section", { class: "vault-copy-step" }, sectionHead("Choose the logins", count, h("span", { class: "spacer" }), from), list.element),
-      h("section", { class: "vault-copy-step" }, sectionHead("Where the copy goes"), target.element),
-    );
-    pick(first.name);
-    list.search.input.focus({ preventScroll: true });
+    if (columns.isConnected) return;
+    body.replaceChildren(columns);
+    if (usable()) list.search.input.focus({ preventScroll: true });
   }
 
   sheet.foot.hidden = false;

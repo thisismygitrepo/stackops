@@ -15,21 +15,24 @@ export const shown = (path) => tildify(path, state.boot.home);
 export const kindOf = (name) => name.split(":")[0];
 const memberOf = (name) => name.split(":")[1] ?? "";
 
-// What a place is called, what it is for, and what its two halves are: the folder that decides it and the part that is always the same.
+// What a place is called, what it is for, whose file it holds (as the end of a sentence), and what its two halves are: the folder that decides
+// it and the part that is always the same.
 export function placeWords(place, base) {
   const workspace = base.kind === "workspace";
-  if (place.name === CUSTOM) return { title: "The file you chose", purpose: "Used only by a tool that is pointed at it.", anchor: "The folder it is in", tail: "The file you chose" };
-  if (kindOf(place.name) === "user") return { title: "Yours", purpose: "On hand in every project you work in.", anchor: "Your home folder", tail: "The same on every machine" };
+  if (place.name === CUSTOM) return { title: "The file you chose", purpose: "Used only by a tool that is pointed at it.", whose: "the one you chose", anchor: "The folder it is in", tail: "The file you chose" };
+  if (kindOf(place.name) === "user") return { title: "Yours", purpose: "On hand in every project you work in.", whose: "yours", anchor: "Your home folder", tail: "The same on every machine" };
   if (memberOf(place.name)) {
     return {
-      title: `${workspace ? "This workspace" : "This project"} · ${memberOf(place.name)}`,
+      title: `${workspace ? "This workspace" : "This project"} · ${memberOf(place.name)}`, whose: `the one in ${memberOf(place.name)}`,
       purpose: workspace ? "A project of this workspace that keeps a vault file of its own." : "A folder of this project that keeps a vault file of its own.",
       anchor: workspace ? "A project in the workspace" : "A folder at the top of the project", tail: "The same in every project",
     };
   }
-  if (workspace) return { title: "This workspace", purpose: "Kept in the folder that holds the projects, for work done across them.", anchor: "The workspace folder you work in", tail: "The same in every workspace" };
+  if (workspace) {
+    return { title: "This workspace", purpose: "Kept in the folder that holds the projects, for work done across them.", whose: "this workspace's", anchor: "The workspace folder you work in", tail: "The same in every workspace" };
+  }
   return {
-    title: "This project", purpose: "Kept inside the project, for work done in it.",
+    title: "This project", purpose: "Kept inside the project, for work done in it.", whose: "this project's",
     anchor: base.folder === base.root ? "The git project you work in" : "The top of the git project you work in", tail: "The same in every project",
   };
 }
@@ -50,7 +53,7 @@ export function concernsOf(place) {
 // How a place stands at a glance, for the pill in its head.
 export function standingOf(place) {
   const { standing } = place.file;
-  if (standing === "missing") return { tone: "idle", label: "Not created yet" };
+  if (standing === "missing") return place.git.state === "tracked" ? { tone: "bad", label: "Deleted here, but git keeps it" } : { tone: "idle", label: "Not created yet" };
   if (standing === "broken_link") return { tone: "bad", label: "Broken link" };
   if (standing !== "file") return { tone: "bad", label: "Something is in the way" };
   const concerns = concernsOf(place);
@@ -66,18 +69,23 @@ export function summaryOf(view) {
   const there = view.places.filter((place) => place.file.standing === "file");
   const standings = view.places.map(standingOf).filter((standing) => standing.tone === "bad" || standing.tone === "warn");
   const tone = there.length === 0 && standings.length === 0 ? "idle" : [...standings.map((standing) => standing.tone), "good"].sort((left, right) => TONE_RANK[left] - TONE_RANK[right])[0];
-  const names = there.map((place) => placeWords(place, view.base).title.toLowerCase());
   const title =
     there.length === 0 ? "There is no vault file yet"
-    : there.length === 1 ? `The vault is kept in one file: ${names[0]}`
+    : there.length === 1 ? `The vault is kept in one file: ${placeWords(there[0], view.base).whose}`
     : `The vault is kept in ${plural(there.length, "file")} here`;
   const first = view.places.filter((place) => place.first);
   const project = first.some((place) => kindOf(place.name) !== "user");
+  // A tool goes to these places whether or not what stands in them can be read, and stops at one that cannot.
+  const stuck = first.some((place) => place.file.standing !== "missing" && place.file.reading !== "vault");
+  const aside = "Yours is read when you pick it, and by the Vault page.";
+  const lead = "A tool that is not told which file to use";
   const rule =
-    there.length === 0 ? "Nothing is kept for this folder yet. A vault file can be created in each place below."
-    : project && first.length > 1 ? "A tool that is not told which file to use reads the files kept with this folder. Yours is read when you pick it, and by the Vault page."
-    : project ? `A tool that is not told which file to use reads ${placeWords(first[0], view.base).title.toLowerCase()}. Yours is read when you pick it, and by the Vault page.`
-    : view.base.root ? "A tool that is not told which file to use reads yours, since nothing is kept with this folder."
+    there.length === 0 && !stuck ? "Nothing is kept for this folder yet. A vault file can be created in each place below."
+    : stuck && project ? `${lead} goes to ${first.length > 1 ? "the places kept with this folder" : `${placeWords(first[0], view.base).whose} place`} first, and stops there: not everything in ${first.length > 1 ? "them" : "it"} can be read as a vault file. ${aside}`
+    : stuck ? `${lead} goes to yours, and stops there: it cannot be read as a vault file.`
+    : project && first.length > 1 ? `${lead} reads the files kept with this folder. ${aside}`
+    : project ? `${lead} reads ${placeWords(first[0], view.base).whose}. ${aside}`
+    : view.base.root ? `${lead} reads yours, since nothing is kept with this folder.`
     : "Every tool reads yours here: this folder has no place of its own.";
   const look = standings.length > 0 ? ` ${plural(standings.length, "place")} below ${standings.length === 1 ? "needs" : "need"} a look.` : "";
   return { tone, title, body: `${rule}${look}` };

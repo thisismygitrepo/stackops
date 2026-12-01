@@ -8,6 +8,8 @@ from starlette.routing import Route
 from stackops.scripts.python.helpers.helpers_webui.vault_file_copy import VaultCopied, copy_vault_logins, describe_copy_target
 from stackops.scripts.python.helpers.helpers_webui.vault_file_fixes import VaultFixed, check_vault_file, create_vault_file, protect_vault_file, refresh_vault_schema
 from stackops.scripts.python.helpers.helpers_webui.vault_file_health import read_vault_health
+from stackops.scripts.python.helpers.helpers_webui.vault_file_repairs import repair_vault_file
+from stackops.scripts.python.helpers.helpers_webui.vault_file_report import list_vault_files, read_vault_report
 from stackops.scripts.python.helpers.helpers_webui.vault_form import VaultProblem
 
 type VaultFileChange = Callable[[object], VaultFixed | VaultCopied | VaultProblem]
@@ -31,6 +33,23 @@ def vault_file_routes(working_directory: str) -> list[Route]:
     def check(request: Request) -> JSONResponse:
         return answer(check_vault_file(base_directory=request.query_params.get("base", working_directory), source=request.query_params.get("source", "")))
 
+    def report_files(request: Request) -> JSONResponse:
+        return answer(list_vault_files(base_directory=request.query_params.get("base", working_directory)))
+
+    # The check of one file, named by `source` or, for a file of the person's own choosing, by `path`. `full` says whether the command's full
+    # check is run with it, which starts a process and takes a second or two: kept, run or fresh.
+    def report(request: Request) -> JSONResponse:
+        match request.query_params.get("full", "kept"):
+            case "kept" | "run" | "fresh" as full:
+                return answer(
+                    read_vault_report(
+                        base_directory=request.query_params.get("base", working_directory), source=request.query_params.get("source", ""),
+                        text=request.query_params.get("path", ""), full=full,
+                    )
+                )
+            case _:
+                return JSONResponse({"error": "`full` must be kept, run or fresh."}, status_code=400)
+
     def copy_target(request: Request) -> JSONResponse:
         return answer(
             describe_copy_target(
@@ -52,6 +71,9 @@ def vault_file_routes(working_directory: str) -> list[Route]:
         Route("/api/vault/file/create", changing(create_vault_file), methods=["POST"]),
         Route("/api/vault/file/schema", changing(refresh_vault_schema), methods=["POST"]),
         Route("/api/vault/file/protect", changing(protect_vault_file), methods=["POST"]),
+        Route("/api/vault/file/report", report),
+        Route("/api/vault/file/report/files", report_files),
+        Route("/api/vault/file/repair", changing(repair_vault_file), methods=["POST"]),
         Route("/api/vault/file/copy/target", copy_target),
         Route("/api/vault/file/copy", changing(copy_vault_logins), methods=["POST"]),
     ]

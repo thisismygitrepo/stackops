@@ -1,0 +1,119 @@
+/* Create a vault file (spaces/vault/init_tool.js): the sheet's own parts. It builds on vault_tools.css for the marks. */
+.vault-init-body { display: grid; gap: 24px; min-width: 0; }
+.vault-init-step { display: grid; gap: 10px; min-width: 0; }
+.vault-init-step .section-head { margin-bottom: 0; }
+.vault-init-step .section-head .count { font-size: 12px; font-weight: 600; color: var(--ink-faint); }
+.vault-init-full:empty { display: none; }
+.vault-init-full .view-actions { margin-top: 8px; }
+.vault-init-note { font-size: 12.5px; color: var(--ink-faint); }
+
+/* The places: one list, where a free place is a choice and a place with a file says what stands there. */
+.vault-init-places { display: grid; min-width: 0; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 18px; }
+.vault-init-places > * + * { border-top: 1px solid var(--line); }
+.vault-init-place { display: grid; grid-template-columns: 24px auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 13px 14px; transition: background 0.2s; }
+.vault-init-place:first-child { border-radius: 17px 17px 0 0; }
+.vault-init-place:last-child { border-radius: 0 0 17px 17px; }
+button.vault-init-place:hover { background: var(--well); }
+button.vault-init-place[aria-checked="true"] { background: var(--brand-wash); }
+.vault-init-place:focus-visible { outline-offset: -2px; }
+.vault-init-place.taken { align-items: start; }
+.vault-init-place.taken .vault-tools-mark, .vault-init-place.taken .tile { margin-top: 2px; }
+.vault-init-place.taken .tile { opacity: 0.7; }
+.vault-init-radio { justify-self: center; width: 18px; height: 18px; background: var(--panel-solid); border: 1.5px solid var(--line-strong); border-radius: 50%; transition: border-color 0.2s, box-shadow 0.25s, border-width 0.25s var(--spring); }
+button.vault-init-place:hover .vault-init-radio { border-color: var(--violet); }
+[aria-checked="true"] > .vault-init-radio { border: 5.5px solid var(--violet); box-shadow: var(--ring); }
+.vault-init-place-text { display: grid; gap: 2px; min-width: 0; }
+.vault-init-place-text strong { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14.5px; font-weight: 650; }
+.vault-init-place-text strong > span { min-width: 0; overflow-wrap: anywhere; }
+.vault-init-place-text strong em { padding: 0 7px; font-size: 10.5px; font-style: normal; font-weight: 650; line-height: 17px; color: var(--ink-soft); background: var(--well); border-radius: 999px; }
+.vault-init-place-text > span { font-size: 12.5px; color: var(--ink-soft); }
+.vault-init-place-text > code { margin-top: 2px; font-size: 11.5px; color: var(--ink-faint); overflow-wrap: anywhere; }
+.vault-init-place-text > .vault-init-held { font-weight: 600; color: var(--ink); }
+.vault-init-place.bad .vault-init-held { color: var(--bad); }
+.vault-init-place-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.vault-init-more { padding: 10px 14px 10px 50px; font-size: 12.5px; font-weight: 650; color: var(--violet); transition: background 0.2s; }
+.vault-init-more:hover { background: var(--well); }
+.vault-init-spot { animation: vault-init-spot 1.8s var(--smooth); }
+@keyframes vault-init-spot { 0%, 50% { background: var(--brand-wash); box-shadow: inset 0 0 0 2px var(--violet); } }
+/* The box for a path of the person's own, opened under its row and lined up with the row's words. */
+.vault-init-custom { display: grid; gap: 10px; min-width: 0; padding: 2px 14px 14px 50px; border-top: 0 !important; background: var(--brand-wash); border-radius: 0 0 17px 17px; }
+.vault-init-places:has(> .vault-init-custom:not([hidden])) > button.vault-init-place[data-place="custom"] { border-radius: 0; }
+.vault-init-standing { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; }
+.vault-init-standing p { padding-top: 2px; min-width: 0; overflow-wrap: anywhere; }
+
+/* What is written: the folder as it will stand on the disk, how Git stands to it, and the logins the file starts with. */
+.vault-init-preview { display: grid; gap: 12px; min-width: 0; animation: swap-in 0.32s var(--smooth); }
+.vault-init-tree { display: grid; min-width: 0; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 18px; }
+.vault-init-tree > header { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 11px 14px; color: var(--ink-faint); background: var(--well); border-radius: 17px 17px 0 0; }
+.vault-init-tree > header .copy-chip { flex: 0 1 auto; min-width: 0; margin: 0 auto 0 -4px; font-size: 12.5px; color: var(--ink); }
+.vault-init-tree ul { position: relative; display: grid; padding: 4px 14px 4px 22px; }
+.vault-init-tree ul::before { content: ""; position: absolute; top: 0; bottom: 34px; left: 22px; width: 1.5px; background: var(--line-strong); }
+.vault-init-tree li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 11px; padding: 10px 0 10px 24px; }
+.vault-init-tree li::before { content: ""; position: absolute; top: 24px; left: 0; width: 16px; height: 1.5px; background: var(--line-strong); }
+.vault-init-tree li + li { border-top: 1px dashed var(--line); }
+.vault-init-file-glyph { display: grid; place-items: center; width: 30px; height: 30px; color: var(--violet); background: var(--violet-wash); border-radius: 10px; }
+.vault-init-tree li .copy-chip { margin-left: -6px; font-size: 13px; font-weight: 650; color: var(--ink); }
+.vault-init-tree li p { font-size: 12.5px; color: var(--ink-soft); }
+.vault-init-tree li .pill { margin-top: 4px; }
+.vault-init-tree > footer { display: grid; gap: 5px; padding: 10px 14px; font-size: 12px; color: var(--ink-faint); border-top: 1px solid var(--line); }
+.vault-init-tree > footer p { display: flex; align-items: flex-start; gap: 8px; overflow-wrap: anywhere; }
+.vault-init-tree > footer svg { margin-top: 2.5px; }
+.vault-init-tree .copy-chip span { overflow: visible; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+
+.vault-init-git { --tone: var(--azure); display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; background: color-mix(in srgb, var(--tone) 7%, var(--panel-solid)); border: 1px solid color-mix(in srgb, var(--tone) 30%, var(--line)); border-radius: 16px; }
+.vault-init-git.good { --tone: var(--good); }
+.vault-init-git.warn { --tone: var(--warn); }
+.vault-init-git.bad { --tone: var(--bad); }
+.vault-init-git > div { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.vault-init-git strong { font-weight: 650; }
+.vault-init-git p { font-size: 13px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-init-keep { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 9px 12px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 13px; transition: border-color 0.2s; }
+.vault-init-keep:hover { border-color: var(--line-strong); }
+.vault-init-keep > span { display: grid; min-width: 0; }
+.vault-init-keep > span > span { font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-init-keep code { padding: 1px 5px; font-size: 11.5px; color: var(--ink); background: var(--well); border-radius: 6px; }
+
+.vault-init-starter { display: grid; gap: 8px; min-width: 0; padding: 14px; background: var(--well); border-radius: 18px; }
+.vault-init-starter > strong { font-size: 14.5px; font-weight: 650; }
+.vault-init-starter > p { font-size: 12.5px; color: var(--ink-soft); }
+.vault-init-logins { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 10px; margin-top: 4px; }
+.vault-init-login { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 12px 13px; background: var(--panel-solid); border: 1px dashed var(--line-strong); border-radius: 14px; }
+.vault-init-login > strong { font-size: 13.5px; font-weight: 650; overflow-wrap: anywhere; }
+.vault-init-login > p { font-size: 12.5px; color: var(--ink-soft); }
+.vault-init-secret { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 4px; font-size: 12px; color: var(--ink-faint); }
+.vault-init-secret > span { margin-right: 2px; font-weight: 600; color: var(--ink-soft); }
+.vault-init-secret code { max-width: 100%; padding: 1px 6px; font-size: 11px; color: var(--ink-soft); background: var(--well); border-radius: 6px; overflow-wrap: anywhere; }
+.vault-init-own { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
+.vault-init-own p { flex: 1 1 260px; font-size: 12.5px; color: var(--ink-soft); }
+/* What went wrong takes a line of its own above the buttons: beside them there is no room for a sentence. */
+.sheet-foot .vault-init-problem:empty { flex: 1; }
+.sheet-foot .vault-init-problem:not(:empty) { flex: 1 0 100%; order: -1; padding: 0 2px 2px; font-size: 13px; }
+
+/* The end of the job: what stands on the disk now, and what to do next. */
+.vault-init-done { display: grid; gap: 22px; min-width: 0; animation: swap-in 0.32s var(--smooth); }
+.vault-init-done > header { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.vault-init-done > header .vault-tools-mark { width: 56px; height: 56px; animation: pop-in 0.5s var(--spring); }
+.vault-init-done > header > div { display: grid; justify-items: start; gap: 2px; min-width: 0; }
+.vault-init-done h2 { font-size: 22px; font-weight: 750; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.vault-init-done > header .copy-chip { margin-left: -8px; }
+.vault-init-receipt { display: grid; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 18px; }
+.vault-init-receipt li { display: flex; align-items: flex-start; gap: 11px; padding: 11px 14px; }
+.vault-init-receipt li + li { border-top: 1px solid var(--line); }
+.vault-init-receipt li > div { display: grid; flex: 1; gap: 1px; min-width: 0; }
+.vault-init-receipt strong { font-size: 13.5px; font-weight: 650; }
+.vault-init-receipt p { font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-init-nexts { display: grid; gap: 8px; }
+.vault-init-next { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 13px; padding: 12px 14px; color: var(--ink-faint); background: var(--panel-solid); border: 1px solid var(--line); border-radius: 16px; transition: transform 0.3s var(--smooth), border-color 0.2s, box-shadow 0.3s; }
+.vault-init-next:hover { border-color: var(--violet); box-shadow: var(--shadow); transform: translateY(-1px); }
+.vault-init-next:hover > svg { color: var(--violet); }
+.vault-init-next > span { display: grid; min-width: 0; }
+.vault-init-next strong { font-size: 14px; font-weight: 650; color: var(--ink); }
+.vault-init-next > span > span { font-size: 12.5px; color: var(--ink-soft); }
+.vault-init-next:first-child { background: var(--brand-wash), var(--panel-solid); border-color: color-mix(in srgb, var(--violet) 40%, transparent); }
+
+@media (max-width: 640px) {
+  .vault-init-place { grid-template-columns: 24px auto minmax(0, 1fr); }
+  .vault-init-place > .pill, .vault-init-place-actions { grid-column: 3; justify-content: flex-start; justify-self: start; }
+  .vault-init-custom { padding-left: 14px; }
+  .vault-init-more { padding-left: 14px; }
+}

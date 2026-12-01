@@ -69,8 +69,12 @@ def repair_vault_file(body: object) -> VaultFixed | VaultProblem:
             try:
                 ensure_managed_schema(spec=spec, data_path=path)
                 content = path.read_text(encoding="utf-8")
+                try:
+                    document: object = json.loads(content)
+                except json.JSONDecodeError:
+                    document = None
                 # The line that names the schema file is only added to a file that reads and has none: one the person wrote is theirs.
-                if isinstance(_read_json(content), dict) and "$schema" not in cast(dict[str, object], _read_json(content)):
+                if isinstance(document, dict) and "$schema" not in cast(dict[str, object], document):
                     path.write_text(render_managed_file_content(spec=spec, data_path=path, content=content), encoding="utf-8")
             except (OSError, UnicodeDecodeError) as error:
                 return VaultProblem(status=422, message=f"""The schema file could not be set up. {error}""")
@@ -91,10 +95,3 @@ def repair_vault_file(body: object) -> VaultFixed | VaultProblem:
             return {"path": str(ignore_path)}
         case _:
             return VaultProblem(status=400, message="`fix` must be protect, schema or ignore.")
-
-
-def _read_json(content: str) -> object:
-    try:
-        return json.loads(content)
-    except ValueError:
-        return None

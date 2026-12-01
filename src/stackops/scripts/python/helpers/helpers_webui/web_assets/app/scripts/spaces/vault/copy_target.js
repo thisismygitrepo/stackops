@@ -8,10 +8,10 @@ import { mark } from "./tools_kit.js";
 
 const CHECK_DELAY_MILLISECONDS = 300;
 const NEW_FILE = "~/vault-copy.json";
-// What can be done with a vault file that is already at the place: each with what becomes of the logins it holds, for one login and for several.
+// What can be done with a vault file that is already at the place, each with what becomes of what it holds.
 const WAYS = [
-  ["append", "plus", "Add to it", "The login it holds stays as it is, and the chosen ones are added after it.", "The logins it holds stay as they are, and the chosen ones are added after them."],
-  ["overwrite", "refresh", "Replace it", "The login it holds is removed. Only the chosen ones remain.", "The logins it holds are removed. Only the chosen ones remain."],
+  ["append", "plus", "Add to it", "Keeps what it holds. The chosen logins go in after."],
+  ["overwrite", "refresh", "Replace it", "Removes what it holds. Only the chosen logins remain."],
 ];
 const BLOCKS = {
   folder: (blocker) => `You are not allowed to write in ${blocker}. Choose another place.`,
@@ -42,11 +42,15 @@ export function createTargetField({ path, conflict, onChange }) {
   const standing = h("div", { class: "vault-copy-standing", role: "status" });
   const element = h("div", { class: "vault-copy-target" }, combo.element, shortcuts, standing);
 
-  function go(place, way = "") {
+  // `suggestion` says the name is only proposed, so one that is taken gives way to a free one beside it.
+  function go(place, way = "", suggestion = false) {
     combo.setValue(short(place));
+    // A long path is shown from its end, where the file's name is.
+    combo.input.scrollLeft = combo.input.scrollWidth;
     choice = way;
     choiceFor = null;
-    look(true);
+    fresh = suggestion;
+    look(!suggestion);
   }
   const offer = (label, place) => h("button", { class: "vault-copy-offer", type: "button", onclick: () => go(place) }, icon("arrow", 13), h("span", { text: label }));
 
@@ -61,6 +65,7 @@ export function createTargetField({ path, conflict, onChange }) {
 
   function paint() {
     const line = (tone, text, ...extra) => standing.replaceChildren(mark(tone), h("div", {}, h("p", { text }), ...extra.filter(Boolean)));
+    if (!from) return line("idle", "What happens at this place is shown once there is a file to copy from.");
     if (trouble) return line("bad", trouble);
     if (!found) return line("busy", "Looking at that place");
     const shown = short(found.path);
@@ -75,9 +80,7 @@ export function createTargetField({ path, conflict, onChange }) {
     const ways = h(
       "div",
       { class: "vault-copy-ways", role: "group", "aria-label": "What the copy does to the file that is there" },
-      WAYS.map(([id, glyph, title, one, many]) =>
-        h("button", { class: "vault-copy-way", type: "button", "data-way": id, "aria-pressed": String(choice === id), onclick: () => choose(id) }, icon(glyph, 16), h("span", {}, h("strong", { text: title }), h("span", { text: found.holds.length === 1 ? one : many }))),
-      ),
+      WAYS.map(([id, glyph, title, effect]) => h("button", { class: "vault-copy-way", type: "button", "data-way": id, "aria-pressed": String(choice === id), onclick: () => choose(id) }, icon(glyph, 16), h("span", {}, h("strong", { text: title }), h("span", { text: effect })))),
     );
     line(choice === "overwrite" ? "warn" : choice === "append" ? "good" : "note", `${there}.${choice ? "" : " Say what the copy does to it."}`, ways, !found.listed && beside);
   }
@@ -88,7 +91,6 @@ export function createTargetField({ path, conflict, onChange }) {
     try {
       const answer = await readTarget(from, combo.input.value.trim(), mine.signal);
       if (mine.signal.aborted) return;
-      // The name a copy starts under is only a suggestion, so one that is taken gives way to a free one beside it.
       if (fresh && answer.free_name && !answer.listed) return go(answer.free_name);
       if (choiceFor !== null && choiceFor !== answer.path) choice = "";
       choiceFor = answer.path;
@@ -117,11 +119,12 @@ export function createTargetField({ path, conflict, onChange }) {
   }
 
   return {
-    element, look, choose,
-    // `given` names the file being copied from, and `places` are the shortcuts for it: each a label, a path, and what a click says of a file there.
+    element, look, go,
+    // `given` names the file being copied from, or is null while there is none. `places` are the shortcuts: each a label, a path, what a
+    // click says of a file already there, and whether the name is only a suggestion.
     show(given, places) {
       from = given;
-      shortcuts.replaceChildren(...places.map((place) => h("button", { class: "chip-button", type: "button", text: place.label, title: short(place.path), onclick: () => go(place.path, place.way) })));
+      shortcuts.replaceChildren(...places.map((place) => h("button", { class: "chip-button", type: "button", text: place.label, title: short(place.path), onclick: () => go(place.path, place.way, place.suggestion) })));
       look();
     },
     read() {
@@ -130,8 +133,8 @@ export function createTargetField({ path, conflict, onChange }) {
       // A file that nothing can be added to can only be replaced, so there is nothing to choose.
       const way = !taken ? "throw-error" : found.state === "vault" && found.same_version ? choice : "overwrite";
       const ready = settled && !found.block && (found.state === "free" || (taken && way !== ""));
-      const why = trouble || (!settled ? "Looking at where the copy goes." : taken && !found.block && way === "" ? "Say whether the copy is added to the file that is there, or replaces it." : !ready ? "Choose another place for the copy." : "");
-      return { path: combo.input.value.trim(), shown: settled ? short(found.path) : "", found: settled ? found : null, conflict: way, replaces: taken && way === "overwrite", ready, why };
+      const why = trouble || (!from ? "Choose the vault file to copy from." : !settled ? "Looking at where the copy goes." : taken && !found.block && way === "" ? "Say whether the copy is added to the file that is there, or replaces it." : !ready ? "Choose another place for the copy." : "");
+      return { path: combo.input.value.trim(), shown: settled ? short(found.path) : "", found: settled ? found : null, looking: Boolean(from) && found === null && !trouble, conflict: way, replaces: taken && way === "overwrite", ready, why };
     },
   };
 }

@@ -48,7 +48,7 @@ export function createList({ actions, read, onEscape }) {
   }
 
   function draw() {
-    const { groups, terms, files } = last;
+    const { groups, terms, query, files } = last;
     const held = list.contains(document.activeElement);
     const total = groups.reduce((sum, [, bundles]) => sum + bundles.length, 0);
     const ids = groups.flatMap(([, bundles]) => bundles).slice(0, limit).map((bundle) => bundle.id);
@@ -61,7 +61,7 @@ export function createList({ actions, read, onEscape }) {
       if (room <= 0) break;
       if (groups.length > 1) items.push(h("li", { class: "vault-search-group" }, h("span", { text: placeLabel(place) }), h("span", { class: "count", text: bundles.length.toLocaleString() })));
       for (const bundle of bundles.slice(0, room)) {
-        const row = bundleRow(bundle, { terms, file: files.get(bundle.source), open: bundle.id === open, current: bundle.id === current, read: (key) => read(bundle, key), actions: { ...actions, toggle: () => toggle(bundle.id) } });
+        const row = bundleRow(bundle, { terms, query, file: files.get(bundle.source), open: bundle.id === open, current: bundle.id === current, read: (key) => read(bundle, key), actions: { ...actions, toggle: () => toggle(bundle.id) } });
         rows.push({ id: bundle.id, ...row });
         items.push(row.element);
       }
@@ -104,16 +104,17 @@ export function createList({ actions, read, onEscape }) {
 
   return {
     element, step,
-    // `groups` is [file name, its matches in order] for each file with a match. `fresh` says the search itself changed, which starts the
-    // list from its top again; `empty` is what to say when nothing is on show.
-    show({ groups, terms, files, fresh, empty }) {
-      last = { groups, terms, files };
+    // `groups` is [file name, its matches in order] for each file with a match, `query` what was asked for and `terms` its words, to mark
+    // in each line. `fresh` says the search itself changed, which starts the
+    // list from its top again; `empty` is what to say in place of the list when no secret is on show, and null otherwise.
+    show({ groups, terms, query, files, fresh, empty }) {
+      last = { groups, terms, query, files };
       if (fresh) {
         limit = ROWS_AT_A_TIME;
         current = null;
       }
       draw();
-      blank.replaceChildren(...(rows.length === 0 && empty ? [empty] : []));
+      blank.replaceChildren(...(empty ? [empty] : []));
     },
     openCurrent: () => current && toggle(current),
     closeOpen() {

@@ -49,7 +49,7 @@ function createSearchPage({ activity, tools }) {
   search.element.append(clear, h("span", { class: "vault-search-keys-hint" }, h("kbd", { text: "↑" }), h("kbd", { text: "↓" }), "to move", h("kbd", { text: "Enter" }), "to open"));
   const tally = h("p", { class: "vault-search-tally" });
   const everything = button({ label: "Show everything", small: true, tone: "ghost", onclick: () => showAll() });
-  const loadThese = button({ label: "", glyph: "terminal", small: true, tone: "primary", title: "Opens the tool that makes these secrets' values available to a terminal or a program", onclick: () => tools.open(LOAD_PATH, { preset: presetOf(query, shown.length > 1) }) });
+  const loadThese = button({ label: "Load into a terminal", glyph: "terminal", small: true, tone: "primary", title: "Opens the tool that makes these secrets' values available to a terminal or a program", onclick: () => tools.open(LOAD_PATH, { preset: presetOf(query, shown.length > 1) }) });
   const facets = createFacets({ onChange: change });
   const list = createList({
     read: (bundle, key) =>
@@ -117,8 +117,8 @@ function createSearchPage({ activity, tools }) {
     loadThese.lastElementChild.textContent = shown.length === 1 ? "Load it into a terminal" : `Load these ${shown.length} into a terminal`;
     list.show({
       groups: places.map((name) => [name, shown.filter((bundle) => bundle.source === name)]).filter(([, bundles]) => bundles.length > 0),
-      terms, files: data.files, fresh,
-      empty: emptyNotice({ data, query, elsewhere: found.length, activity, tools, showAll, lookEverywhere: () => change({ place: "" }) }),
+      terms, query, files: data.files, fresh,
+      empty: shown.length === 0 ? emptyNotice({ data, query, elsewhere: found.length, activity, tools, showAll, lookEverywhere: () => change({ place: "" }) }) : null,
     });
     fresh = false;
   }
@@ -177,11 +177,13 @@ function createSearchPage({ activity, tools }) {
     fresh = true;
   }
 
+  // The keys work the results from the search box, so the hands stay where the typing is. Escape puts away the open secret first, then
+  // what was typed.
   search.input.addEventListener("keydown", (event) => {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") list.step(event.key === "ArrowDown" ? 1 : -1, false);
     else if (event.key === "Enter") list.openCurrent();
-    // Escape puts away the open secret first, then what was typed.
-    else if (event.key === "Escape" && (list.closeOpen() || query.text)) query.text && !list.closeOpen() && change({ text: (search.input.value = "") });
+    else if (event.key === "Escape" && list.closeOpen()) search.input.focus({ preventScroll: true });
+    else if (event.key === "Escape" && query.text !== "") change({ text: (search.input.value = "") });
     else return;
     event.preventDefault();
   });

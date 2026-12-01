@@ -6,6 +6,7 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 
 from stackops.scripts.python.helpers.helpers_webui.vault_form import VaultProblem
+from stackops.scripts.python.helpers.helpers_webui.vault_store import MOVED_ON
 from stackops.scripts.python.helpers.helpers_webui.vault_subset_copy import copy_vault_subset
 from stackops.scripts.python.helpers.helpers_webui.vault_subset_source import read_subset_source, resolve_subset_source
 from stackops.scripts.python.helpers.helpers_webui.vault_subset_target import look_at_subset_target
@@ -18,7 +19,8 @@ def vault_subset_routes(working_directory: str) -> list[Route]:
     def answer(result: object) -> JSONResponse:
         match result:
             case VaultProblem():
-                return JSONResponse({"error": result.message}, status_code=result.status)
+                # `moved` tells a refusal because the file copied from changed apart from any other, so the page reads that file again.
+                return JSONResponse({"error": result.message, "moved": result.message == MOVED_ON}, status_code=result.status)
             case _:
                 return JSONResponse(result)
 

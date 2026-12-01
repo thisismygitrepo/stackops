@@ -1,0 +1,89 @@
+/* Where the vault is kept (#/vault/where): the answer in a sentence, the folder that decides it, and the places as stops on the way they are read. */
+.vault-path-top .skeleton.row { height: 82px; margin: 0; border-radius: 22px; }
+.vault-path-summary { --tone: var(--ink-faint); display: flex; align-items: center; gap: 16px; padding: 18px 22px; background: color-mix(in srgb, var(--tone) 8%, var(--panel-solid)); border: 1px solid color-mix(in srgb, var(--tone) 30%, var(--line)); border-radius: 22px; }
+.vault-path-summary[data-tone="good"] { --tone: var(--good); }
+.vault-path-summary[data-tone="warn"] { --tone: var(--warn); }
+.vault-path-summary[data-tone="bad"] { --tone: var(--bad); }
+.vault-path-summary .vault-tools-mark { width: 46px; height: 46px; }
+.vault-path-summary h2 { font-size: 19px; font-weight: 750; letter-spacing: -0.02em; }
+.vault-path-summary p { margin-top: 2px; max-width: 96ch; font-size: 13.5px; color: var(--ink-soft); }
+
+.vault-path-folder { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 16px; padding: 18px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; }
+.vault-path-folder-glyph { display: grid; flex: none; place-items: center; width: 44px; height: 44px; color: var(--violet); background: var(--violet-wash); border-radius: 14px; }
+.vault-path-folder-text { display: grid; flex: 1; gap: 5px; min-width: min(320px, 100%); }
+.vault-path-folder-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; }
+.vault-path-folder-line .copy-chip { margin-left: -8px; font-size: 15px; font-weight: 650; color: var(--ink); text-align: left; }
+.vault-path-folder-line .copy-chip span { white-space: normal; overflow-wrap: anywhere; }
+.vault-path-folder-line .copy-chip svg { flex: none; }
+.vault-path-folder p { max-width: 96ch; font-size: 13.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-path-folder p.dim { font-size: 12.5px; color: var(--ink-faint); }
+
+/* The stops: a numbered mark on a line down the left, and a card beside each. */
+.vault-path-route { display: grid; gap: 18px; }
+.vault-path-route .skeleton.card { height: 250px; margin-left: 48px; border-radius: 22px; }
+.vault-path-route.lone { margin-top: 16px; }
+.vault-path-route.lone:empty { display: none; }
+.vault-path-stop { --tone: var(--ink-faint); position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; scroll-margin-top: 16px; }
+.vault-path-stop.good { --tone: var(--good); }
+.vault-path-stop.warn { --tone: var(--warn); }
+.vault-path-stop.bad { --tone: var(--bad); }
+.vault-path-stop:not(:last-child)::before { content: ""; position: absolute; top: 56px; bottom: -40px; left: 16px; width: 2px; background: var(--line-strong); border-radius: 2px; }
+.vault-path-node { position: relative; display: grid; place-items: center; width: 34px; height: 34px; margin-top: 22px; font-size: 14px; color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, var(--panel-solid)); border: 2px solid color-mix(in srgb, var(--tone) 55%, transparent); border-radius: 50%; }
+.vault-path-node b { font-weight: 750; }
+.vault-path-stop.idle .vault-path-node { background: var(--bg); border-style: dashed; border-color: var(--line-strong); }
+.vault-path-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); transition: border-color 0.4s, box-shadow 0.4s; }
+.vault-path-stop.warn .vault-path-card { border-color: color-mix(in srgb, var(--warn) 34%, var(--line)); }
+.vault-path-stop.bad .vault-path-card { border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.vault-path-stop.idle .vault-path-card { background: none; border-style: dashed; border-color: var(--line-strong); box-shadow: none; }
+.vault-path-stop.asked .vault-path-card { border-color: var(--violet); box-shadow: var(--ring), var(--shadow); }
+.vault-path-card > header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.vault-path-title { display: grid; flex: 1; min-width: min(220px, 100%); }
+.vault-path-title h3 { font-size: 18px; font-weight: 750; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.vault-path-title p { font-size: 13px; color: var(--ink-soft); }
+.vault-path-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* The way to the file: the folder that decides the place, then the part that never changes. The steps sit in a row and fold under each other where there is no room. */
+.vault-path-address { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 14px; min-width: 0; padding: 12px 14px 12px 16px; background: var(--well); border-radius: 16px; }
+.vault-path-step { display: flex; flex: 0 1 auto; align-items: flex-start; gap: 9px; min-width: 0; padding: 2px 0; }
+.vault-path-step > svg { margin-top: 2px; color: var(--violet); }
+.vault-path-step > div { display: grid; min-width: 0; }
+.vault-path-step code { font-size: 13px; font-weight: 600; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
+.vault-path-step span { font-size: 12px; color: var(--ink-faint); }
+.vault-path-sep { display: grid; flex: none; place-items: center; height: 19px; margin-right: 4px; color: var(--ink-faint); }
+.vault-path-step.link > svg { color: var(--azure); }
+.vault-path-address > .btn { flex: none; margin-left: auto; }
+
+.vault-path-facts { display: grid; min-width: 0; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 16px; }
+.vault-path-fact { display: grid; grid-template-columns: 24px 112px minmax(0, 1fr) auto; align-items: start; gap: 4px 12px; padding: 9px 12px 9px 14px; }
+.vault-path-fact + .vault-path-fact { border-top: 1px solid var(--line); }
+.vault-path-fact.warn { background: color-mix(in srgb, var(--warn) 6%, transparent); }
+.vault-path-fact.bad { background: color-mix(in srgb, var(--bad) 6%, transparent); }
+.vault-path-fact:first-child { border-radius: 15px 15px 0 0; }
+.vault-path-fact:last-child { border-radius: 0 0 15px 15px; }
+.vault-path-fact:only-child { border-radius: 15px; }
+.vault-path-fact-about { padding-top: 3px; font-size: 12px; font-weight: 650; color: var(--ink-faint); }
+.vault-path-fact-text { display: grid; gap: 1px; min-width: 0; padding-top: 1px; }
+.vault-path-fact-text strong { font-size: 13.5px; font-weight: 650; overflow-wrap: anywhere; }
+.vault-path-fact-text p { max-width: 100ch; font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-path-fact.flat .vault-path-fact-text { display: block; }
+.vault-path-fact.flat .vault-path-fact-text strong { margin-right: 7px; }
+.vault-path-fact.flat .vault-path-fact-text p { display: inline; }
+.vault-path-fact > .btn { flex: none; }
+.vault-path-card > footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.vault-path-shipped { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: 14px 0 0 48px; font-size: 12.5px; color: var(--ink-faint); }
+.vault-path-shipped .copy-chip { margin-left: 0; }
+.vault-path-lead { max-width: 86ch; margin-bottom: 12px; font-size: 13.5px; color: var(--ink-soft); }
+.vault-path-custom .section-head { min-height: 30px; }
+.vault-path-custom .pick { max-width: 760px; }
+
+@media (max-width: 720px) {
+  .vault-path-stop { grid-template-columns: 26px minmax(0, 1fr); gap: 10px; }
+  .vault-path-stop:not(:last-child)::before { left: 12px; top: 50px; }
+  .vault-path-node { width: 26px; height: 26px; margin-top: 26px; font-size: 12px; }
+  .vault-path-route .skeleton.card, .vault-path-shipped { margin-left: 36px; }
+  .vault-path-fact { grid-template-columns: 24px minmax(0, 1fr); }
+  .vault-path-fact > :not(.vault-tools-mark) { grid-column: 2; }
+  .vault-path-fact-about { padding-top: 4px; }
+  .vault-path-fact > .btn { justify-self: start; margin-top: 4px; }
+}

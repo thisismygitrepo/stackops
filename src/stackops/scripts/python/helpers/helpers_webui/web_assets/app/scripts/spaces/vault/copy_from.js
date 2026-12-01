@@ -57,7 +57,6 @@ export function createFromPicker({ preset, onPick }) {
     current = custom;
     if (field.input.value.trim() !== "" && !custom.version && !custom.problem) look();
     else onPick(custom);
-    field.input.focus({ preventScroll: true });
   }
 
   // Reads the Vault page's files and shows the one to start on. Thrown at the caller when they cannot be read at all.
@@ -71,6 +70,7 @@ export function createFromPicker({ preset, onPick }) {
     const picker = segmented([...offered.map((candidate) => [candidate.name, `${placeLabel(candidate.name)} · ${candidate.problem ? "unreadable" : candidate.logins.length}`]), [CUSTOM, "Another file"]], (name) => {
       picker.set(name);
       choose(name);
+      if (name === CUSTOM) field.input.focus({ preventScroll: true });
     });
     picker.set(start);
     // With no vault file here, a file of the person's own is the one way in, so there is nothing to choose between.
@@ -82,6 +82,8 @@ export function createFromPicker({ preset, onPick }) {
   return {
     element, file, load,
     current: () => current,
+    // Whether a file of the person's own is the only one there is to copy from.
+    lone: () => named.every((candidate) => !candidate.exists),
     // The Vault page's other files, each a place a copy can go to. One that is not there yet can be started with a copy.
     others: () => named.filter((candidate) => candidate.path !== current?.path && !candidate.problem),
   };
