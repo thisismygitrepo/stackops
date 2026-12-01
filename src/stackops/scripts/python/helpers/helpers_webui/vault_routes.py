@@ -5,6 +5,15 @@ from starlette.routing import Route
 from stackops.scripts.python.helpers.helpers_webui.vault_bitwarden_routes import vault_bitwarden_routes
 from stackops.scripts.python.helpers.helpers_webui.vault_file_routes import vault_file_routes
 from stackops.scripts.python.helpers.helpers_webui.vault_form import VaultProblem
+from stackops.scripts.python.helpers.helpers_webui.vault_add_routes import vault_add_routes
+from stackops.scripts.python.helpers.helpers_webui.vault_delete_routes import vault_delete_routes
+from stackops.scripts.python.helpers.helpers_webui.vault_init_routes import vault_init_routes
+from stackops.scripts.python.helpers.helpers_webui.vault_load_routes import vault_load_routes
+from stackops.scripts.python.helpers.helpers_webui.vault_path_routes import vault_path_routes
+from stackops.scripts.python.helpers.helpers_webui.vault_rotate_routes import vault_rotate_routes
+from stackops.scripts.python.helpers.helpers_webui.vault_search_routes import vault_search_routes
+from stackops.scripts.python.helpers.helpers_webui.vault_stats_routes import vault_stats_routes
+from stackops.scripts.python.helpers.helpers_webui.vault_subset_routes import vault_subset_routes
 from stackops.scripts.python.helpers.helpers_webui.vault_store import delete_vault_login, read_vault_login, save_vault_login
 from stackops.scripts.python.helpers.helpers_webui.vault_views import read_vault
 
@@ -67,4 +76,13 @@ def vault_routes(working_directory: str) -> list[Route]:
         Route("/api/vault/login", delete_login, methods=["DELETE"]),
         *vault_file_routes(working_directory=working_directory),
         *vault_bitwarden_routes(),
+        *vault_add_routes(working_directory=working_directory),
+        *vault_delete_routes(working_directory=working_directory),
+        *vault_init_routes(working_directory=working_directory),
+        *vault_load_routes(working_directory=working_directory),
+        *vault_path_routes(working_directory=working_directory),
+        *vault_rotate_routes(working_directory=working_directory),
+        *vault_search_routes(working_directory=working_directory),
+        *vault_stats_routes(working_directory=working_directory),
+        *vault_subset_routes(working_directory=working_directory),
     ]

@@ -1,5 +1,9 @@
 from starlette.routing import Route
 
+from stackops.scripts.python.helpers.helpers_webui.cloud_copy_routes import cloud_copy_routes
+from stackops.scripts.python.helpers.helpers_webui.cloud_mount_routes import cloud_mount_routes
+from stackops.scripts.python.helpers.helpers_webui.cloud_sync_routes import cloud_sync_routes
+from stackops.scripts.python.helpers.helpers_webui.cloud_transfer_routes import cloud_transfer_routes
 from stackops.scripts.python.helpers.helpers_webui.dotfiles_routes import dotfiles_routes
 from stackops.scripts.python.helpers.helpers_webui.machine_autostart_routes import machine_autostart_routes
 from stackops.scripts.python.helpers.helpers_webui.machine_devices_routes import machine_devices_routes
@@ -44,4 +48,8 @@ def feature_routes() -> list[Route]:
         *network_share_routes(),
         *security_routes(),
         *path_picker_routes(),
+        *cloud_copy_routes(),
+        *cloud_mount_routes(),
+        *cloud_sync_routes(),
+        *cloud_transfer_routes(),
     ]

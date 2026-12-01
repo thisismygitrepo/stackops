@@ -1,0 +1,70 @@
+import { h, icon } from "/assets/scripts/dom.js";
+import { agentButton } from "../../agent_ask.js";
+import { filePlace } from "../../agent_places.js";
+import { editButton } from "../../space_kit.js";
+import { button, copyText, glyphTile, pill } from "../../widgets.js";
+import { factRows, targetOf } from "./path_facts.js";
+import { CUSTOM, STATS_PATH, VALIDATE_PATH, kindOf, placeWords, shown, standingOf } from "./path_words.js";
+
+const editTarget = (place) => ({ title: "the vault file", kind: "secrets", path: place.path });
+
+// One step of the way to the file: a folder or the file, as it is written, and what decides it.
+const step = (kind, glyph, text, caption) => h("div", { class: `vault-path-step ${kind}` }, icon(glyph, 16), h("div", {}, h("code", { text }), h("span", { text: caption })));
+
+// The path of a place drawn as the way to it: the folder that decides it, then the part that is the same wherever the place is, then, for a
+// path that passes through a link, where it really ends.
+function address(place, words) {
+  const inside = place.path.startsWith(place.anchor) && place.path.length > place.anchor.length;
+  const copy = button({
+    label: "Copy the path", glyph: "copy", small: true, tone: "ghost", title: place.path,
+    onclick: async () => {
+      if (!(await copyText(place.path))) return;
+      copy.lastElementChild.textContent = "Copied";
+      setTimeout(() => (copy.lastElementChild.textContent = "Copy the path"), 1200);
+    },
+  });
+  return h(
+    "div",
+    { class: "vault-path-address" },
+    step("anchor", kindOf(place.name) === "user" ? "home" : "folder", shown(inside ? place.anchor : place.path), inside ? words.anchor : words.tail),
+    inside && step("leaf", "report", place.path.slice(place.anchor.length).replace(/^[\\/]/, ""), words.tail),
+    place.file.standing === "file" && place.file.real && step("link", "arrow", shown(place.file.real), "Where the path really ends: it passes through a link"),
+    copy,
+  );
+}
+
+// One place a vault file can live, as a stop on the way the vault is read: what it is for, where it is, how it is kept, and the ways on.
+// `order` is its number on that way, and absent for a file of the person's own choosing, which is on no tool's way unless it is pointed there.
+export function placeCard({ place, view, order, activity, tools, actions }) {
+  const words = placeWords(place, view.base);
+  const standing = standingOf(place);
+  const there = place.file.standing === "file";
+  const readable = there && place.file.reading === "vault";
+  const tile = place.name === CUSTOM ? glyphTile("report", 28, 42) : kindOf(place.name) === "user" ? glyphTile("key", 252, 42) : glyphTile("folder", 200, 42);
+  const head = h(
+    "header",
+    {},
+    tile,
+    h("div", { class: "vault-path-title" }, h("h3", { text: words.title }), h("p", { text: words.purpose })),
+    h(
+      "div",
+      { class: "vault-path-pills" },
+      place.first && h("span", { class: "pill accent", title: "A tool that is not told which vault file to use reads this one", text: "Read by default" }),
+      pill(standing.label, standing.tone === "idle" ? "" : standing.tone),
+    ),
+  );
+  const foot = there && h(
+    "footer",
+    {},
+    agentButton(activity, filePlace(editTarget(place)), { small: true }),
+    editButton(activity, editTarget(place), { label: "Open the file", small: true }),
+    button({ label: "Check it", glyph: "check", small: true, title: "Runs the full check on this vault file", onclick: () => tools.open(VALIDATE_PATH, { preset: targetOf(place) }) }),
+    readable && button({ label: "What it holds", glyph: "chart", small: true, title: "Counts its logins, secrets and values, without showing a value", onclick: () => tools.open(STATS_PATH, { preset: targetOf(place, "secrets_source") }) }),
+  );
+  return h(
+    "li",
+    { class: `vault-path-stop ${standing.tone}`, "data-place": place.name },
+    h("span", { class: "vault-path-node", "aria-hidden": "true" }, order ? h("b", { text: String(order) }) : icon("pointer", 14)),
+    h("article", { class: "vault-path-card" }, head, h("div", { class: "vault-path-body" }, address(place, words), h("ul", { class: "vault-path-facts" }, factRows({ place, view, activity, tools, actions }))), foot),
+  );
+}

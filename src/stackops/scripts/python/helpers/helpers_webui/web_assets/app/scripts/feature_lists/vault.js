@@ -7,9 +7,15 @@ const bitwardenPage = (path, focus) => ({ path, space: "vault", part: "bitwarden
 
 export const VAULT_FEATURES = [
   filePage("devops vault validate", "check"),
-  filePage("devops vault stats", "holds"),
-  filePage("devops vault init", "create"),
+  { path: "devops vault stats", load: () => import("../spaces/vault/stats_tool.js") },
+  { path: "devops vault init", load: () => import("../spaces/vault/init_tool.js") },
   { path: "devops vault subset", load: () => import("../spaces/vault/copy_sheet.js") },
+  { path: "devops vault search", load: () => import("../spaces/vault/search_tool.js") },
+  { path: "devops vault load", load: () => import("../spaces/vault/load_tool.js") },
+  { path: "devops vault add", load: () => import("../spaces/vault/add_tool.js") },
+  { path: "devops vault rotate", load: () => import("../spaces/vault/rotate_tool.js") },
+  { path: "devops vault delete", load: () => import("../spaces/vault/delete_tool.js") },
+  { path: "devops vault path", load: () => import("../spaces/vault/path_tool.js") },
   bitwardenPage("devops vault bitwarden login-and-unlock", "unlock"),
   bitwardenPage("devops vault bitwarden search", "find"),
   bitwardenPage("devops vault bitwarden sync", "sync"),

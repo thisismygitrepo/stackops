@@ -1,5 +1,6 @@
 import json
 import re
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TypedDict, cast
 
@@ -59,6 +60,45 @@ def explain_vault_problem(message: str, path: Path) -> VaultFileFinding:
         if found is not None:
             return {"what": sentence.format(subject=subject, place=place_words, **found.groupdict()), "where": where, "line": 0, "column": 0, "said": said}
     return {"what": said, "where": where, "line": 0, "column": 0, "said": said}
+
+
+# A checker's sentence taken apart for the check of one file (vault_file_report.py), which labels the place itself: the sentence to show, and
+# where it points. `login` and `secret` are places in the file's lists, -1 when the sentence names none, and `steps` leads on from there.
+@dataclass(frozen=True)
+class VaultProblemParts:
+    what: str
+    said: str
+    login: int
+    secret: int
+    steps: tuple[str | int, ...]
+
+
+def split_vault_problem(message: str, path: Path) -> VaultProblemParts:
+    said = message.replace(str(path), "the vault file")
+    place = _ENTRY_PLACE.search(message)
+    subject = "The file" if place is None else _subject(rest=place.group("rest"), in_secret=place.group("secret") is not None)
+    place_words = f"""{subject[0].lower()}{subject[1:]}"""
+    rule = _SCHEMA_RULE.search(message)
+    what = said
+    if rule is not None:
+        what = VAULT_SCHEMA_RULE_WORDS.get(rule.group("rule"), f"""Something in {{place}} breaks the rule the schema calls {rule.group("rule")}.""").format(place=place_words)
+    else:
+        for pattern, sentence in _SENTENCES:
+            found = pattern.search(message)
+            if found is not None:
+                what = sentence.format(subject=subject, place=place_words, **found.groupdict())
+                break
+    if place is None:
+        return VaultProblemParts(what=what, said=said, login=-1, secret=-1, steps=())
+    steps: list[str | int] = []
+    for step in _STEP.finditer(place.group("rest")):
+        if step.group("field") is not None:
+            steps.append(step.group("field"))
+        elif step.group("item") is not None:
+            steps.append(int(step.group("item")))
+        else:
+            steps.append(str(json.loads(step.group("key"))))
+    return VaultProblemParts(what=what, said=said, login=int(place.group("login")), secret=-1 if place.group("secret") is None else int(place.group("secret")), steps=tuple(steps))
 
 
 # The thing a checker points at inside a login or secret, as the start of a sentence: the last field it names, or an item or entry of that field.

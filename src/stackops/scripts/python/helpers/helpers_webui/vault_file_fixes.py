@@ -49,6 +49,11 @@ def check_vault_file(base_directory: str, source: str) -> VaultCheckView | Vault
         case Path():
             if not path.is_file():
                 return VaultProblem(status=404, message=NOT_THERE)
+    return check_vault_path(path)
+
+
+# The same check for a file named by its path, which is how the check of one file (vault_file_report.py) names a file of the person's own choosing.
+def check_vault_path(path: Path) -> VaultCheckView:
     try:
         validate_managed_file(kind="secrets", data_path=path)
     except ValueError as error:
