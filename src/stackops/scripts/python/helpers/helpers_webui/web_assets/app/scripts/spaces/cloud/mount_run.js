@@ -40,7 +40,7 @@ export function createRunner({ activity, read, paint }) {
     }
     pending.delete(target.name);
     await read();
-    if (started) toast(started.already ? `${target.name} was already mounted at ${shown(started.place)}.` : `${target.name} is mounted at ${shown(started.place)}.`, "info");
+    if (started) toast(started.already ? `${target.name} was already mounted.` : `${target.name} is mounted.`, "info");
   }
 
   // A mount kept in a terminal session is the command itself, as a task in the Activity panel: it builds the session and opens it there.
@@ -104,7 +104,7 @@ export function createRunner({ activity, read, paint }) {
       toast(error.message);
       return read();
     }
-    toast(mounted.mounted ? `${remote.name} is unmounted. Its folder ${shown(mounted.place)} is empty again.` : `The mount of ${remote.name} was stopped.`, "info");
+    toast(mounted.mounted ? `${remote.name} is unmounted.` : `The mount of ${remote.name} was stopped.`, "info");
     return read();
   }
 

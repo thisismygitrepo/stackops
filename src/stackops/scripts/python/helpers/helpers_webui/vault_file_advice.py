@@ -30,7 +30,7 @@ def advise_on_logins(logins: list[Login], version: str, reading: VaultReading, t
         if len(indices) > 1:
             called = f"""“{name}”{f" ({account})" if account else ""}"""
             add(
-                rule="duplicate-login", check="apart", level="warn", places=[at(login=index, secret=-1, steps=(), field="", note="") for index in indices],
+                rule="duplicate-login", check="apart", level="warn", places=[at(login=index, secret=-1, steps=(), field="", note=f"""login {index + 1} in the file""") for index in indices],
                 one="", several=f"""{len(indices)} logins are {"both" if len(indices) == 2 else "all"} called {called}""",
                 why="A command that names a login cannot tell them apart, so copying, replacing or deleting one of them by name stops. Rename one, or give each an account of its own.",
             )
@@ -39,7 +39,7 @@ def advise_on_logins(logins: list[Login], version: str, reading: VaultReading, t
         for name in sorted({name for name in names if names.count(name) > 1}):
             add(
                 rule="duplicate-secret", check="apart", level="warn", one="", several=f"""“{login["name"]}” has {names.count(name)} secrets called “{name}”""",
-                places=[at(login=index, secret=position, steps=(), field="", note="") for position, other in enumerate(names) if other == name],
+                places=[at(login=index, secret=position, steps=(), field="", note=f"""secret {position + 1} of this login""") for position, other in enumerate(names) if other == name],
                 why="Replacing or deleting one of them by name cannot tell which is meant. Give each secret of a login a name of its own.",
             )
 

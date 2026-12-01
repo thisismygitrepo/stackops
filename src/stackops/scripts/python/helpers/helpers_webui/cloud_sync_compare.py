@@ -75,14 +75,17 @@ def compare(job: RcloneJob, source: str, target: str, exact: bool) -> Comparison
     for line in output.stdout.splitlines():
         if line[:1] in signs and line[1:2] == " ":
             signs[line[0]].append(line[2:])
-    sizes: dict[str, dict[str, int]] = {"copy": {}, "delete": {}}
+    copy_sizes: dict[str, int] = {}
+    delete_sizes: dict[str, int] = {}
     for entry in log_entries(output.stderr):
         match entry:
-            case {"skipped": "copy" | "delete" as skipped, "object": str() as path, "size": int() as size}:
-                sizes[skipped][path] = size
+            case {"skipped": "copy", "object": str() as path, "size": int() as size}:
+                copy_sizes[path] = size
+            case {"skipped": "delete", "object": str() as path, "size": int() as size}:
+                delete_sizes[path] = size
             case _:
                 continue
-    return Comparison(only_source=signs["+"], differ=signs["*"], only_target=signs["-"], same=len(signs["="]), copy_sizes=sizes["copy"], delete_sizes=sizes["delete"])
+    return Comparison(only_source=signs["+"], differ=signs["*"], only_target=signs["-"], same=len(signs["="]), copy_sizes=copy_sizes, delete_sizes=delete_sizes)
 
 
 # The size and date of the named files on one side, for saying which copy of a file is the newer one.

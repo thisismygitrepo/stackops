@@ -107,7 +107,11 @@ def ask_machine(machine: str, script: str) -> Answer:
     seconds = time.monotonic() - started
     said = " ".join([line.strip() for line in finished.stderr.splitlines() if line.strip() != ""][-TRANSFER_SAID_LINES:])
     if finished.returncode == 255:
-        reason = next((found_reason for words, found_reason in SSH_WORDS if words in finished.stderr), "failed")
+        reason: Unreached = "failed"
+        for words, found_reason in SSH_WORDS:
+            if words in finished.stderr:
+                reason = found_reason
+                break
         return Answer(reached=False, looked=False, seconds=seconds, lines=(), reason=reason, said=said)
     printed = finished.stdout.splitlines()
     # No mark: the machine let this one in and then had no `sh` to run the look with, as a Windows machine does not.

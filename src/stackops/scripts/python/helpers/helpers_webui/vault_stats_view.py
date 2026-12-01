@@ -106,8 +106,11 @@ def _read_entries(path: Path) -> list[Login] | str | None:
         return None
     try:
         return load_secrets_file(path)["entries"]
-    except SecretsSchemaError as error:
-        return str(error).replace(str(path), "the file")
+    except OSError as error:
+        return f"""{error.strerror or error}."""
+    except (SecretsSchemaError, UnicodeDecodeError) as error:
+        # The loader names the file by its path. The page names it by whose it is.
+        return str(error).replace(f""": {path}""", ".").replace(str(path), "the file")
 
 
 def _login_view(index: int, login: Login, today: date, variants: dict[str, dict[str, int]]) -> VaultStatsLogin:

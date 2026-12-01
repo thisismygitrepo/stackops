@@ -73,6 +73,10 @@ export function createDetails({ sources, onChange }) {
   );
   drawer.classList.add("vault-add-more");
   const toggle = drawer.querySelector(".more-toggle");
+  // What is folded away is out of the keyboard's way too: Tab goes past it until it is opened.
+  const folds = drawer.querySelector(".more-body");
+  folds.inert = true;
+  toggle.addEventListener("click", () => (folds.inert = toggle.getAttribute("aria-expanded") !== "true"));
 
   // Whether the person named the secret, or wrote something about the login, themselves: what they wrote is not overwritten by a suggestion.
   let named = false;

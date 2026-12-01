@@ -183,7 +183,9 @@ export async function open({ activity, tools }, { preset = {} } = {}) {
       });
       main.replaceChildren(done.body);
       foot.replaceChildren(...done.foot);
-      dialog.panel.classList.add("vault-add-finished");
+      dialog.panel.classList.add("vault-add-short");
+      // The box the focus was in is gone with the form.
+      done.foot.at(-1).focus();
     } catch (error) {
       problem.textContent = error.message;
       // The file is not the one the view described. It is read again, so what the view says is true of the file as it is now; what was typed stays.
@@ -199,6 +201,7 @@ export async function open({ activity, tools }, { preset = {} } = {}) {
     } catch (error) {
       if (again) problem.textContent = error.message;
       else main.replaceChildren(loadProblem(error, { retry: () => load(false), tools, path: PATH }));
+      dialog.panel.classList.toggle("vault-add-short", !again);
       return;
     }
     sources = answer.sources;
@@ -208,6 +211,7 @@ export async function open({ activity, tools }, { preset = {} } = {}) {
     // A file of the person's own choosing is not one of this folder's vault files: the command's own form takes any file.
     if (preset.custom_path && !byPath && !again) return (dialog.close(), tools.open(PATH, { plain: true, preset }));
     go.disabled = usable.length === 0;
+    dialog.panel.classList.toggle("vault-add-short", usable.length === 0);
     if (usable.length === 0) {
       dirty = false;
       return main.replaceChildren(notice({ glyph: "alert", tone: "bad", title: "No vault file here can be read", body: "A secret is kept in a vault file, and something is wrong with every one this folder has. Repair the file first: its page says what is wrong, and where.", action: h("a", { class: "btn small", href: "#/vault/file" }, h("span", { text: "See the vault file" })) }));

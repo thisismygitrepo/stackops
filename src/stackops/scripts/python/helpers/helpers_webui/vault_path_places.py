@@ -38,10 +38,10 @@ class VaultPathPlace(TypedDict):
 
 
 # `places` are in the order the command reads them. `custom` is the file of the person's own choosing, when one was asked about.
+# `account` is the one the web UI runs as, which "you" stands for where the page says who can read a file.
 # `packaged_schema` is the schema this version of StackOps ships, which the one beside each vault file is a copy of.
 class VaultPathView(TypedDict):
     base: VaultPathBase
-    home: str
     account: str
     places: list[VaultPathPlace]
     custom: VaultPathPlace | None
@@ -67,7 +67,6 @@ def read_vault_places(base_directory: str, custom: str) -> VaultPathView | Vault
     chosen = None if custom.strip() == "" else custom_path(base_directory=str(folder), text=custom)
     return {
         "base": {"folder": str(folder), "kind": kind, "root": "" if root is None else str(root), "projects": projects},
-        "home": str(home),
         "account": getpass.getuser(),
         "places": [
             _place(

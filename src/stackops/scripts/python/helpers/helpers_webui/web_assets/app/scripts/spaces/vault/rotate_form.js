@@ -60,7 +60,7 @@ export function createForm({ secret, today, marked, readPresent, onCopied, onCha
       glyph: "key", title: "This secret holds no values", body: "There is nothing to replace yet. A value is added to a secret in its login, on the Vault page.",
       action: button({ label: "Show the login on the Vault page", small: true, onclick: onShowLogin }),
     });
-    return { secret, element: h("div", { class: "vault-rotate-form" }, whoCard(secret), empty), rows: [], dirty: () => false, focus: () => {}, problem: () => ["This secret holds no values.", null], read: () => null };
+    return { secret, element: h("div", { class: "vault-rotate-form" }, whoCard(secret), empty), rows: [], dirty: () => false, focus: () => {}, tally: () => "" };
   }
   const rows = secret.values.map((row) => valueRow(row, { readPresent, onCopied, onChange }));
   const date = h("input", { class: "text-input", type: "date", value: today, max: today, "aria-label": "The day it was replaced" });
@@ -141,7 +141,7 @@ export function createForm({ secret, today, marked, readPresent, onCopied, onCha
       const filled = rows.filter((row) => row.filled()).length;
       const left = rows.length - filled;
       if (filled === 0) return "";
-      return rows.length === 1 ? "" : left === 0 ? `All ${rows.length} values change` : `${filled} of ${rows.length} values ${filled === 1 ? "changes" : "change"}`;
+      return rows.length === 1 ? "" : left === 0 ? `All ${rows.length} values will change` : `${filled} of ${rows.length} values will change`;
     },
   };
 }

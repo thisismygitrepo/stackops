@@ -4,16 +4,16 @@
 .cloud-transfer-ends { --rail: color-mix(in srgb, var(--violet) 50%, transparent); display: grid; grid-template-columns: minmax(0, 1fr); padding-left: 30px; }
 
 /* One end: a card with its mark on the line of travel. The line runs from the From mark, through the swap button, to the To mark. */
-.cloud-transfer-end { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px; background: var(--well); border: 1px solid var(--line); border-radius: 18px; }
-.cloud-transfer-end::before { content: ""; position: absolute; top: 30px; left: -27px; width: 14px; height: 14px; background: var(--panel-solid); border: 3px solid var(--violet); border-radius: 50%; }
+.cloud-transfer-end { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px 14px; background: var(--well); border: 1px solid var(--line); border-radius: 18px; }
+.cloud-transfer-end::before { content: ""; position: absolute; top: 28px; left: -27px; width: 14px; height: 14px; background: var(--panel-solid); border: 3px solid var(--violet); border-radius: 50%; }
 .cloud-transfer-end.to::before { background: var(--violet); box-shadow: 0 0 0 4px var(--violet-wash); }
 .cloud-transfer-end::after { content: ""; position: absolute; left: -21px; width: 2px; background: var(--rail); }
-.cloud-transfer-end.from::after { top: 46px; bottom: -1px; }
-.cloud-transfer-end.to::after { top: -1px; height: 30px; }
+.cloud-transfer-end.from::after { top: 44px; bottom: -1px; }
+.cloud-transfer-end.to::after { top: -1px; height: 28px; }
 .cloud-transfer-end-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .cloud-transfer-role { flex: none; width: 40px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-faint); }
 
-.cloud-transfer-swap { position: relative; display: inline-flex; align-items: center; justify-self: start; gap: 9px; height: 40px; margin-left: -34px; padding-right: 10px; font-size: 12px; font-weight: 600; color: var(--ink-faint); transition: color 0.2s; }
+.cloud-transfer-swap { position: relative; display: inline-flex; align-items: center; justify-self: start; gap: 9px; height: 36px; margin-left: -34px; padding-right: 10px; font-size: 12px; font-weight: 600; color: var(--ink-faint); transition: color 0.2s; }
 .cloud-transfer-swap::before { content: ""; position: absolute; top: 0; bottom: 0; left: 13px; width: 2px; background: var(--rail); }
 .cloud-transfer-swap svg { position: relative; box-sizing: content-box; padding: 6px; color: var(--ink-soft); background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 50%; transition: transform 0.45s var(--spring), border-color 0.2s, color 0.2s; }
 .cloud-transfer-swap:hover:not(:disabled) { color: var(--ink); }
@@ -48,6 +48,9 @@
 .cloud-transfer-check { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 10px 12px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 14px; }
 .cloud-transfer-check.bad { border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
 .cloud-transfer-check.warn { border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+.cloud-transfer-check-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; }
+.cloud-transfer-check-brief { font-size: 12px; color: var(--ink-faint); }
+.cloud-transfer-check-brief:empty { display: none; }
 .cloud-transfer-track { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; }
 .cloud-transfer-track li { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink-faint); }
 .cloud-transfer-track li + li::before { content: ""; width: 18px; height: 2px; margin: 0 8px; background: var(--line-strong); border-radius: 2px; }

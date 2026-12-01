@@ -115,7 +115,7 @@ export function verdictWords(file, report) {
   if (report.verdict === "broken") {
     // A file only the full check refuses is still read by the vault: what stops is saving it from a text editor.
     const refused = report.findings.some((finding) => finding.level === "bad" && finding.rule !== "full");
-    if (report.findings.some((finding) => finding.rule === "foreign")) return { tone: "bad", short: "Not a vault file", title: `${name} is not a vault file`, body: "Nothing else was checked in it." };
+    if (report.findings.some((finding) => finding.rule === "foreign")) return { tone: "bad", short: "Not a vault file", title: file.name === CUSTOM ? `${name} is not a vault file` : "The file at this place is not a vault file", body: "Nothing else was checked in it." };
     return refused
       ? { tone: "bad", short: "Cannot be used", title: `${name} cannot be used`, body: `The vault refuses the whole file until ${are(count("bad"), "thing")} repaired. No login in it can be loaded or changed until then.` }
       : { tone: "bad", short: "Fails the full check", title: `${name} does not pass the full check`, body: "The vault still reads it. The full check, which is also made when the file is saved from a text editor, refuses it." };

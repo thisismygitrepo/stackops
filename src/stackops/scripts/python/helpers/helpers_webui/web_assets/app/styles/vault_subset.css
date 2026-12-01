@@ -150,7 +150,7 @@
   .vault-copy-columns { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 24px; min-height: 0; }
   .vault-copy-step, .vault-copy-holder, .vault-copy-list { min-height: 0; }
   .vault-copy-holder, .vault-copy-list, .vault-copy-parcel { flex: 1; }
-  .vault-copy-rows { flex: 1; max-height: none; min-height: 0; }
+  .vault-copy-rows { flex: 0 1 auto; max-height: none; min-height: 0; }
   .vault-copy-parcel { min-height: 0; overflow-y: auto; }
 }
 @media (max-width: 720px) {

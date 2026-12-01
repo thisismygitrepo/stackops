@@ -3,7 +3,7 @@ import { button, iconButton, notice, pill, sectionHead } from "../../widgets.js"
 import { plural } from "../../words.js";
 import { clashesOf, rivalsOf, secretLabel, variablesOf } from "./load_words.js";
 import { mark } from "./tools_kit.js";
-import { MASK, copyPending, telling } from "./words.js";
+import { copyPending, telling } from "./words.js";
 
 const COPIED_MILLISECONDS = 1200;
 
@@ -16,21 +16,22 @@ function standing(variable) {
   return null;
 }
 
-// One name the terminal would get: where its value comes from, how it stands, and the value itself only when it is asked for.
+// One name the terminal would get: where its value comes from and how it stands. The value is not in the page: Show fetches it into this
+// row until it is hidden again, and Copy puts it on the clipboard without showing it.
 function variableRow(variable, read) {
   const giver = variable.givers[0];
   const state = standing(variable);
-  const value = h("code", { class: "vault-load-value covered", text: MASK });
+  const value = h("code", { class: "vault-load-value", hidden: true });
   let open = false;
   const fetch = () => read(giver.secret, variable.name);
-  const eye = iconButton("eye", `Show ${variable.name}`, telling(async () => {
-    const whole = open ? null : await fetch();
+  const eye = iconButton("eye", `Show the value of ${variable.name}`, telling(async () => {
+    const whole = open ? "" : await fetch();
     open = !open;
-    value.textContent = open ? (whole === "" ? "Empty" : whole) : MASK;
-    value.classList.toggle("covered", !open);
-    value.classList.toggle("blank", open && whole === "");
+    value.hidden = !open;
+    value.textContent = whole === "" ? "Empty" : whole;
+    value.classList.toggle("blank", whole === "");
     eye.replaceChildren(icon(open ? "eyeOff" : "eye", 16));
-    eye.title = `${open ? "Hide" : "Show"} ${variable.name}`;
+    eye.title = `${open ? "Hide" : "Show"} the value of ${variable.name}`;
     eye.setAttribute("aria-label", eye.title);
   }));
   const copy = iconButton("copy", `Copy the value of ${variable.name}`, telling(async () => {
@@ -48,28 +49,27 @@ function variableRow(variable, read) {
       h("span", { class: "vault-load-var-name" }, h("code", { text: variable.name }), variable.json && pill("JSON")),
       h("span", { class: "vault-load-var-from", text: `from ${variable.givers.map((each) => secretLabel(each.secret)).join(variable.clash ? " or " : " and ")}` }),
       state && h("p", { class: "vault-load-var-note", text: state.text }),
-      // Two values under one name: neither is the one the terminal gets, so there is none to show.
-      !variable.clash && value,
+      value,
     ),
+    // Two values under one name: neither is the one the terminal gets, so there is none to show.
     !variable.clash && h("span", { class: "vault-load-var-actions" }, eye, copy),
   );
 }
 
-// Secrets that give one name different values. The command loads a single value per name and refuses such a selection, so one side has to go.
-function clashCard(clash, onKeep) {
+// The names that ticked secrets give different values. The command loads a single value per name and refuses such a selection, so for each
+// clash one side has to go: a button per secret keeps that one and unticks the ones that disagree with it.
+function clashBlock(clashes, onKeep) {
+  const names = clashes.reduce((total, clash) => total + clash.names.length, 0);
   return h(
     "div",
-    { class: "vault-load-clash", role: "alert" },
-    mark("bad", 15),
-    h(
-      "div",
-      { class: "vault-load-clash-text" },
-      h("strong", { text: `${clash.names.join(", ")} ${clash.names.length === 1 ? "gets" : "get"} different values` }),
-      h("p", { text: `A terminal holds one value under a name, and the command will not choose between ${clash.secrets.length === 2 ? "the two" : "them"}. Keep one:` }),
+    { class: "vault-load-clashes", role: "alert" },
+    h("header", {}, mark("bad", 14), h("div", {}, h("strong", { text: `${plural(names, "name")} would get two different values` }), h("p", { text: "A terminal holds one value under a name, and the command will not choose between them. Keep one side:" }))),
+    clashes.map((clash) =>
       h(
         "div",
-        { class: "vault-load-clash-keep" },
-        clash.secrets.map((secret) => button({ label: secretLabel(secret), small: true, title: `Keeps ${secretLabel(secret)} ticked and unticks ${rivalsOf(clash, secret).map(secretLabel).join(", ")}`, onclick: () => onKeep(clash, secret) })),
+        { class: "vault-load-clash" },
+        h("code", { text: clash.names.join(", ") }),
+        h("div", { class: "vault-load-clash-keep" }, clash.secrets.map((secret) => button({ label: secretLabel(secret), small: true, title: `Keeps ${secretLabel(secret)} ticked and unticks ${rivalsOf(clash, secret).map(secretLabel).join(", ")}`, onclick: () => onKeep(clash, secret) }))),
       ),
     ),
   );
@@ -89,13 +89,13 @@ export function createPreview({ read, onKeep }) {
       const variables = variablesOf(chosen);
       const clashes = clashesOf(variables);
       const replaced = variables.filter((variable) => !variable.clash && variable.terminal === "other").length;
-      count.textContent = chosen.length > 0 ? `${plural(variables.length, "variable")} from ${plural(chosen.length, "secret")}` : "";
+      count.textContent = chosen.length > 0 ? plural(variables.length, "variable") : "";
       flags.replaceChildren(...[clashes.length > 0 && pill(clashes.length === 1 ? "1 clash" : `${clashes.length} clashes`, "bad"), replaced > 0 && pill(`${replaced} already set`, "warn")].filter(Boolean));
       if (chosen.length === 0) {
         body.replaceChildren(notice({ glyph: "terminal", title: "Nothing ticked yet", body: "Tick a secret and the variables it would set are listed here, before anything starts. No value is shown unless you ask for it." }));
         return { variables, clashes };
       }
-      body.replaceChildren(...clashes.map((clash) => clashCard(clash, onKeep)), h("ul", { class: "vault-load-vars" }, variables.map((variable) => variableRow(variable, read))));
+      body.replaceChildren(...(clashes.length > 0 ? [clashBlock(clashes, onKeep)] : []), h("ul", { class: "vault-load-vars" }, variables.map((variable) => variableRow(variable, read))));
       return { variables, clashes };
     },
   };

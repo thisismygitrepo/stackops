@@ -1,4 +1,4 @@
-import { h, icon } from "/assets/scripts/dom.js";
+import { h } from "/assets/scripts/dom.js";
 import { agentButton } from "../../agent_ask.js";
 import { PLACES } from "../../agent_places.js";
 import { markStale, staleKeeper } from "../../data.js";
@@ -49,7 +49,7 @@ function createSearchPage({ activity, tools }) {
   search.element.append(clear, h("span", { class: "vault-search-keys-hint" }, h("kbd", { text: "↑" }), h("kbd", { text: "↓" }), "to move", h("kbd", { text: "Enter" }), "to open"));
   const tally = h("p", { class: "vault-search-tally" });
   const everything = button({ label: "Show everything", small: true, tone: "ghost", onclick: () => showAll() });
-  const loadThese = button({ label: "Load into a terminal", glyph: "terminal", small: true, tone: "primary", title: "Opens the tool that makes these secrets' values available to a terminal or a program", onclick: () => tools.open(LOAD_PATH, { preset: presetOf(query, shown.length > 1) }) });
+  const loadThese = button({ label: "Load these into a terminal", glyph: "terminal", small: true, tone: "primary", title: "Opens the tool that makes these secrets' values available to a terminal or a program", onclick: () => tools.open(LOAD_PATH, { preset: presetOf(query, shown.length > 1, data.files) }) });
   const facets = createFacets({ onChange: change });
   const list = createList({
     read: (bundle, key) =>
@@ -60,15 +60,17 @@ function createSearchPage({ activity, tools }) {
       }),
     onEscape: () => search.input.focus({ preventScroll: true }),
     actions: {
-      load: (bundle) => tools.open(LOAD_PATH, { preset: bundlePreset(bundle, data.bundles) }),
-      replace: (bundle) => tools.open(ROTATE_PATH, { preset: bundlePreset(bundle, data.bundles) }),
+      load: (bundle) => tools.open(LOAD_PATH, { preset: bundlePreset(bundle, data.bundles, data.files) }),
+      replace: (bundle) => tools.open(ROTATE_PATH, { preset: bundlePreset(bundle, data.bundles, data.files) }),
       showLogin: (bundle) => showInList({ key: `${bundle.source}\n${bundle.index}` }),
     },
   });
   const failure = h("div");
   const broken = h("div", { class: "vault-search-broken" });
   const waiting = h("div", { class: "vault-search-waiting" }, skeleton(6, "row"));
-  const body = h("div", { class: "vault-search-body", hidden: true }, facets.element, h("div", { class: "vault-search-main" }, h("div", { class: "vault-search-summary" }, tally, h("span", { class: "spacer" }), everything, loadThese), list.element));
+  const loadLabel = loadThese.querySelector("span");
+  const summary = h("div", { class: "vault-search-summary" }, tally, h("span", { class: "spacer" }), everything, loadThese);
+  const body = h("div", { class: "vault-search-body", hidden: true }, facets.element, h("div", { class: "vault-search-main" }, summary, list.element));
   const element = h(
     "div",
     { class: "vault-search", hidden: true },
@@ -76,7 +78,7 @@ function createSearchPage({ activity, tools }) {
       title: "Search the vault", lede: "Find a secret by any word written on it. Values are never searched, and none is read into this page until you ask to see or copy it.",
       actions: [
         agentButton(activity, { ...PLACES.vault, title: "Search the vault", commands: [PATH], about: "Finding secrets in the vault files by the words on them: the login, its account, tags, scopes and the names of the values. What the command calls a secret bundle is one secret inside a login.", ideas: ["Which of my secrets hold a GitHub token?"] }),
-        button({ label: "All options", glyph: "sliders", title: "The command's own form, with every option it has", onclick: () => tools.open(PATH, { plain: true, preset: presetOf(query, shown.length > 1) }) }),
+        button({ label: "All options", glyph: "sliders", title: "The command's own form, with every option it has", onclick: () => tools.open(PATH, { plain: true, preset: data ? presetOf(query, shown.length > 1, data.files) : {} }) }),
       ],
     }),
     h("div", { class: "vault-search-bar" }, search.element),
@@ -111,11 +113,11 @@ function createSearchPage({ activity, tools }) {
     const narrowed = isNarrowed(query);
     facets.paint({ query, placeCounts: places.map((name) => [name, found.filter((bundle) => bundle.source === name).length]), shown });
     tally.replaceChildren(...tallyOf({ shown: shown.length, total: data.bundles.length, files: places.length }));
-    tally.parentElement.hidden = data.bundles.length === 0;
+    summary.hidden = data.bundles.length === 0;
     clear.hidden = query.text === "";
     everything.hidden = !narrowed && !query.place;
     loadThese.hidden = !narrowed || shown.length === 0;
-    loadThese.lastElementChild.textContent = shown.length === 1 ? "Load it into a terminal" : `Load these ${shown.length} into a terminal`;
+    loadLabel.textContent = shown.length === 1 ? "Load it into a terminal" : `Load these ${shown.length} into a terminal`;
     list.show({
       groups: places.map((name) => [name, shown.filter((bundle) => bundle.source === name)]).filter(([, bundles]) => bundles.length > 0),
       terms, query, files: data.files, fresh,

@@ -46,11 +46,11 @@ export function createAgeing({ onShow, onReplace }) {
   function column(bucket) {
     const count = bucket.rows.length;
     const dots = bucket.rows.slice(0, count > DOTS_AT_MOST ? DOTS_AT_MOST - 1 : DOTS_AT_MOST).map((row) => h("i", { title: `${secretWords(row)}: ${rotationWords(row).text.toLowerCase()}` }));
+    const says = count === 0 ? `${bucketTitle(bucket)}: none` : `${bucketTitle(bucket)}: ${plural(count, "secret")}. Press to list ${count === 1 ? "it" : "them"}.`;
     return h(
       "button",
       {
-        class: `vault-stats-bucket ${bucket.tone}`, type: "button", disabled: count === 0, "data-pick": `bucket:${bucket.id}`, "aria-pressed": String(chosen?.kind === "bucket" && chosen.id === bucket.id),
-        title: count === 0 ? `${bucketTitle(bucket)}: none` : `${bucketTitle(bucket)}: ${plural(count, "secret")}. Press to list ${count === 1 ? "it" : "them"}.`,
+        class: `vault-stats-bucket ${bucket.tone}`, type: "button", disabled: count === 0, "data-pick": `bucket:${bucket.id}`, "aria-pressed": String(chosen?.kind === "bucket" && chosen.id === bucket.id), title: says, "aria-label": says,
         onclick: () => choose({ kind: "bucket", id: bucket.id }),
       },
       h("span", { class: "vault-stats-dots" }, dots, count > DOTS_AT_MOST && h("em", { text: `+${count - dots.length}` })),
@@ -63,7 +63,6 @@ export function createAgeing({ onShow, onReplace }) {
     const { view, model } = shown;
     const { standings, secrets, buckets } = view;
     const found = verdictOf(view, model.soonDays);
-    verdict.dataset.tone = found.tone;
     // What is late or nearly so is marked with a clock in the kit's own shape: its cross would say something failed.
     const sign = found.tone === "bad" || found.tone === "warn" ? h("span", { class: `vault-tools-mark ${found.tone}` }, icon("clock", 22)) : mark(found.tone, 22);
     verdict.replaceChildren(sign, h("div", {}, h("h2", { text: found.title }), h("p", { text: found.body })));
@@ -73,6 +72,8 @@ export function createAgeing({ onShow, onReplace }) {
     if (chosen && rowsOf(chosen).length === 0) chosen = null;
     const present = STANDINGS.filter((standing) => standings[standing.id] > 0);
     const legendLabel = (standing) => (standing.id === "soon" ? `Due within ${model.soonDays} days` : standing.label);
+    // One standing alone is no split to draw: its line of the legend says it all.
+    split.hidden = present.length < 2;
     split.setAttribute("aria-label", `Of ${plural(secrets.length, "secret")}: ${present.map((standing) => `${standings[standing.id]} ${legendLabel(standing).toLowerCase()}`).join(", ")}`);
     split.replaceChildren(...present.map((standing) => h("i", { class: standing.tone, style: `flex-grow:${standings[standing.id]}`, title: `${legendLabel(standing)}: ${standings[standing.id]} of ${plural(secrets.length, "secret")}` })));
     legend.replaceChildren(
@@ -91,7 +92,7 @@ export function createAgeing({ onShow, onReplace }) {
     timeline.hidden = scheduled === 0;
     if (scheduled > 0) {
       // The plot is as tall as its tallest pile needs, between three marks and the six a pile stacks before it starts another column.
-      timeline.style.setProperty("--rows", String(Math.max(3, Math.min(6, ...buckets.map((bucket) => bucket.rows.length)))));
+      timeline.style.setProperty("--rows", String(Math.max(3, Math.min(6, Math.max(...buckets.map((bucket) => bucket.rows.length))))));
       timeline.replaceChildren(
         h("span", { class: "vault-stats-axis late", text: "Overdue by" }),
         h("span", { class: "vault-stats-axis now" }, h("strong", { text: "Today" }), h("span", { class: "dim", text: dayWords(model.today).replace(/\s\d{4}$/, "") })),

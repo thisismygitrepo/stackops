@@ -14,6 +14,8 @@ const CLOUD_KINDS = {
 export const kindWord = (kind) => CLOUD_KINDS[kind] ?? kind;
 
 export const WAYS = [["up", "To the cloud"], ["down", "To this computer"], ["both", "Both ways"]];
+// The same three, as a note to the agent on what is set up.
+export const WAY_NOTES = { up: "one way, from this machine to the cloud", down: "one way, from the cloud to this machine", both: "both ways" };
 
 // Glyphs this view needs and the app's set does not have, drawn the way that set is.
 const DRAWN = {

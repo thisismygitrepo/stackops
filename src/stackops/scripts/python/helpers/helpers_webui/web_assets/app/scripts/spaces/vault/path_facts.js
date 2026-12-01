@@ -112,7 +112,7 @@ function copiesFact({ place }) {
   const { copies } = place;
   const listed = copies.backup && `The entry “${copies.backup.entry}” of your backup list covers it too: a backup run copies it to your cloud storage, ${copies.backup.encrypted ? "encrypted first" : "as it is, since that entry does not encrypt"}.`;
   if (copies.synced_by) {
-    return fact("note", "Copies elsewhere", `${copies.synced_by} keeps a copy`, `It is inside ${shown(copies.synced_folder)}, which ${copies.synced_by} keeps in step with its own storage: a copy is there, and on every device signed in to it.${listed ? ` ${listed}` : ""}`);
+    return fact("note", "Copies elsewhere", `${copies.synced_by} keeps a copy`, `It is inside ${shown(copies.synced_folder)}, a folder ${copies.synced_by} keeps in step with other places: a copy of the file goes wherever ${copies.synced_by} takes that folder.${listed ? ` ${listed}` : ""}`);
   }
   if (copies.backup) return fact(copies.backup.encrypted ? "good" : "note", "Copies elsewhere", "On your backup list", listed.replace(" too", ""));
   const list = copies.backup_list === "unreadable" ? "Your backup list could not be read, so whether it covers this file is not known." : "It is not on your backup list either: if this disk is lost, so is the file.";

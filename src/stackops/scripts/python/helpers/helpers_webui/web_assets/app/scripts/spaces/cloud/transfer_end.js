@@ -78,7 +78,8 @@ export function createEnd({ role, context, facts, known, leave, onMachine, onCha
   // check judges once more when it is done.
   async function judge(fresh = false) {
     const mine = (ticket += 1);
-    judged = NOTHING;
+    // A second look at what was already judged keeps the first answer on show until the new one is in, so nothing on the page jumps.
+    if (!fresh) judged = NOTHING;
     looking = box !== null && !check.busy() && box.read() !== "";
     paint();
     if (!looking) return;

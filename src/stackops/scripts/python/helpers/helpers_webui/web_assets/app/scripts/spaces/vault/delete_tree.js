@@ -85,7 +85,7 @@ export function createTree({ ticks, onChange, onCheck }) {
       all.disabled = shown.length === 0;
     });
     const rows = shown.map((login) => {
-      const forced = (words.length > 0 && words.some((word) => !login.own.includes(word))) || Boolean(hint?.inside(login));
+      const forced = words.some((word) => login.inner.includes(word)) || Boolean(hint?.inside(login));
       return loginRow(login, { ticks, words, opened, forced, changed, onFold: () => (unfold.querySelector("span").textContent = everyOpen() ? "Close all" : "Open all"), register: (sync) => syncs.push(sync) });
     });
     return h(
@@ -148,7 +148,7 @@ export function createTree({ ticks, onChange, onCheck }) {
         logins: file.logins.map((login) => {
           const own = [login.name, login.account, login.description, ...login.tags, fileWords(file.name).place].join(" ").toLowerCase();
           const inner = login.secrets.flatMap((secret) => [secret.name, secret.description, ...secret.tags, ...secret.scopes, ...secret.values, secret.used_by]).join(" ").toLowerCase();
-          return { ...login, own, haystack: `${own} ${inner}`, plain: login.secrets.length === 1 && login.secrets[0].values.length <= 1 };
+          return { ...login, inner, haystack: `${own} ${inner}`, plain: login.secrets.length === 1 && login.secrets[0].values.length <= 1 };
         }),
       }));
       asked = new Set(fits);

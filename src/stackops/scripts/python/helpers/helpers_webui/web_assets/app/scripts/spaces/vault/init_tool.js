@@ -10,7 +10,7 @@ import { createAt, readPlaces } from "./init_api.js";
 import { showDone } from "./init_done.js";
 import { createPlaceList } from "./init_places.js";
 import { createPreview } from "./init_preview.js";
-import { ADD_PATH, CHECK_PATH, CUSTOM, PATH, canCreate, createLabel, fullWords, handOver, kindOf, wantedPlace } from "./init_words.js";
+import { ADD_PATH, CHECK_PATH, CUSTOM, PATH, canCreate, createLabel, handOver, kindOf, standingWords, wantedPlace } from "./init_words.js";
 import { busyButton, loadProblem, showInList } from "./tools_kit.js";
 
 // The sheet's stylesheet comes with the sheet, the first time it is opened, and the sheet waits for it so it is never drawn bare.
@@ -75,10 +75,10 @@ export function open({ activity, tools }, { preset = {} }) {
     paintFoot();
   }
 
-  // What stands in the way of every listed place, with the tools that are of use instead of this one.
-  function paintFull() {
-    const words = fullWords(view.places);
-    const holding = view.places.find((place) => place.state === "vault");
+  // What stands in the way of the place that was asked for, or of every listed place, with the tools that are of use instead of this one.
+  function paintFull(wanted) {
+    const words = standingWords(view.places, wanted);
+    const holding = view.places.some((place) => place.state === "vault");
     full.replaceChildren(
       ...(words
         ? [callout({
@@ -86,7 +86,7 @@ export function open({ activity, tools }, { preset = {} }) {
             extra: h(
               "div",
               { class: "view-actions" },
-              holding && button({ label: "Add a login", glyph: "plus", small: true, tone: "primary", onclick: () => leave(() => tools.open(ADD_PATH)) }),
+              holding && button({ label: "Add a login", glyph: "plus", small: true, tone: "primary", onclick: () => (words.place ? addTo(words.place) : leave(() => tools.open(ADD_PATH))) }),
               holding && button({ label: "Open the Vault", glyph: "key", small: true, onclick: () => leave(() => showInList({})) }),
               button({ label: "Check the files", glyph: "check", small: true, onclick: () => leave(() => tools.open(CHECK_PATH)) }),
             ),
@@ -133,7 +133,7 @@ export function open({ activity, tools }, { preset = {} }) {
       : "The folder this app works in is not a project, so it has no vault file of its own. Yours is read here all the same.";
     body.replaceChildren(h("section", { class: "vault-init-step" }, sectionHead("Where it goes", count), full, places.element, note), written);
     places.show(view, wanted);
-    paintFull();
+    paintFull(wanted);
     paint();
     if (wanted && wanted.id !== CUSTOM && !canCreate(view.places.find((place) => place.id === wanted.id))) places.spot(wanted.id);
     (places.element.querySelector('[role="radio"][aria-checked="true"]') ?? sheet.panel).focus({ preventScroll: true });

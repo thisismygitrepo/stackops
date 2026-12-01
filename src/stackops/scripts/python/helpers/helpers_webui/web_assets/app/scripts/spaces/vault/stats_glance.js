@@ -63,7 +63,7 @@ export function createGlance({ onLogins, onSecrets, onNames, onCheck }) {
       const readable = model.files.filter((file) => file.exists && !file.problem);
       const inScope = readable.filter((file) => scope === EVERYWHERE || file.name === scope);
       logins.set(totals.logins, "login", inScope.length > 1 ? `in ${inScope.length} vault files` : (SCOPE_WORDS[inScope[0].name] ?? `in the vault file of ${inScope[0].name.split(":")[1]}`));
-      secrets.set(totals.secrets, "secret", `${(totals.secrets / totals.logins).toFixed(1)} a login`);
+      secrets.set(totals.secrets, "secret", `${Number((totals.secrets / totals.logins).toFixed(1))} a login`);
       values.set(totals.values, "value", `under ${plural(totals.names, "different name")}`);
       const heldBy = (file) => ({
         logins: model.logins.filter((row) => row.source === file.name).length,

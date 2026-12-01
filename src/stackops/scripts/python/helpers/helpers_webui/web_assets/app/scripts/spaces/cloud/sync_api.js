@@ -30,6 +30,10 @@ export const endsOf = (model) => (cloudLeads(model) ? { source: cloudPlace(model
 // The plan speaks of "source" and "target"; the view of "local" and "cloud".
 export const placeOf = (model, side) => ((side === "source") === cloudLeads(model) ? "cloud" : "local");
 
+// A plan read with the sides the other way round from how the view now names them: its two sides change names.
+const OTHER_SIDE = { source: "target", target: "source" };
+export const turnedPlan = (plan) => ({ ...plan, swapped: false, changes: plan.changes.map((change) => ({ ...change, side: OTHER_SIDE[change.side] })), totals: { source: plan.totals.target, target: plan.totals.source } });
+
 export const planRequest = (model) => ({ ...endsOf(model), bisync: model.way === "both", delete: model.way !== "both" && model.exact, resync: model.way === "both" && model.anew });
 
 // What the task is started with. `first` says the pair has no two-way record yet, so this run starts one.

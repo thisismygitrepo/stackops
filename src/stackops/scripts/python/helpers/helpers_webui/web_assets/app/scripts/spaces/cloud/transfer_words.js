@@ -64,7 +64,8 @@ export function verdictOf(check, machine, connectSeconds) {
     const missing = !check.stackops ? "StackOps is not installed there" : "uv is not in ~/.local/bin there, where the transfer looks for it";
     return { tone: "warn", steps: ["good", "good", "warn"], can: false, fixes: ["install", "again"], text: `${machine} answered in ${took}, but ${missing}. The transfer runs StackOps on both machines.` };
   }
-  return { tone: "good", steps: ["good", "good", "good"], can: true, fixes: [], text: `${machine} answered in ${took}. Signed in as ${check.user || check.settings.user}, and StackOps is there.` };
+  // All is well: the three marks say it, so what is left to tell fits beside them.
+  return { tone: "good", steps: ["good", "good", "good"], can: true, fixes: [], text: "", brief: `Answered in ${took} · signed in as ${check.user || check.settings.user}` };
 }
 
 // The sentence that says exactly what goes from where to where, as parts: plain text, or `{ strong }` for what stands out.

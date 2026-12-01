@@ -5,7 +5,7 @@ import { button } from "../../widgets.js";
 import { checkMachine, forgetLooks, installThere } from "./transfer_api.js";
 import { TOOLS, verdictOf } from "./transfer_words.js";
 
-const STEPS = ["It answers", "It lets this machine in", "StackOps is there"];
+const STEPS = ["Answers", "Lets this machine in", "Has StackOps"];
 const STEP_GLYPHS = { good: "check", warn: "alert", bad: "close" };
 
 // The look at the other machine before anything is sent, under that machine's name: three steps with a mark each, one sentence that says how
@@ -19,9 +19,10 @@ export function createCheck({ activity, tools, facts, leave, onChange }) {
   let failure = "";
   let ticket = 0;
   const track = h("ol", { class: "cloud-transfer-track" });
+  const brief = h("span", { class: "cloud-transfer-check-brief" });
   const words = h("p", { class: "cloud-transfer-check-words" });
   const fixes = h("div", { class: "cloud-transfer-fixes" });
-  const element = h("div", { class: "cloud-transfer-check", hidden: true, role: "status" }, track, words, fixes);
+  const element = h("div", { class: "cloud-transfer-check", hidden: true, role: "status" }, h("div", { class: "cloud-transfer-check-top" }, track, brief), words, fixes);
 
   const verdict = () => (check ? verdictOf(check, machine, facts().connect_seconds) : null);
   const openTool = (path, given) => tools.open(path, given);
@@ -49,8 +50,10 @@ export function createCheck({ activity, tools, facts, leave, onChange }) {
     const tone = doing ? "busy" : failure ? "bad" : (found?.tone ?? "");
     element.className = `cloud-transfer-check ${tone}`;
     track.replaceChildren(...STEPS.map((label, index) => h("li", { class: tones[index] }, h("i", {}, tones[index] === "busy" ? h("b", { class: "ring" }) : STEP_GLYPHS[tones[index]] && icon(STEP_GLYPHS[tones[index]], 11)), h("span", { text: label }))));
+    brief.textContent = doing || failure ? "" : (found?.brief ?? "");
     words.textContent = doing === "check" ? `Signing in to ${machine} to see whether it answers` : doing === "install" ? `Installing StackOps on ${machine} over SSH. This can take a few minutes.` : failure || found?.text || "";
     fixes.replaceChildren(...(doing ? [] : failure ? [FIXES.again()] : (found?.fixes ?? []).filter((fix) => FIXES[fix]).map((fix) => FIXES[fix]())));
+    words.hidden = words.textContent === "";
     fixes.hidden = fixes.childElementCount === 0;
   }
 

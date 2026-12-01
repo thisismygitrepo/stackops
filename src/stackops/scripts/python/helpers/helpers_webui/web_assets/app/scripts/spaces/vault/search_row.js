@@ -1,7 +1,6 @@
 import { h, icon, toast } from "/assets/scripts/dom.js";
 import { avatar, button, copyChip, iconButton, pathChip, pill } from "../../widgets.js";
 import { rotationWords } from "./file_words.js";
-import { readValue } from "./search_api.js";
 import { hiddenReasons, marked } from "./search_words.js";
 import { meter } from "./tools_kit.js";
 import { MASK, copyPending, placeLabel } from "./words.js";
@@ -108,8 +107,7 @@ function detail(bundle, { terms, query, file, read, actions }) {
 }
 
 // The tags, the login's and the secret's own, and the scopes, as [what they are, the marks]. `room` is how many marks a line has room for;
-// what does not fit is counted.
-// A tag or scope the search was narrowed to stands out, as a marked word does.
+// what does not fit is counted. A tag or scope the search was narrowed to stands out, as a marked word does.
 function labelPills(bundle, { terms, query }, room) {
   const asked = [...query.tags, ...query.login_tags, ...query.secret_tags];
   const tags = [...new Set([...bundle.login_tags, ...bundle.tags])].map((tag) => h("span", { class: `pill${asked.includes(tag) ? " accent" : ""}` }, marked(tag, terms)));

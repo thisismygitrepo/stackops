@@ -30,6 +30,7 @@ button.vault-init-place:hover .vault-init-radio { border-color: var(--violet); }
 .vault-init-place-text > .vault-init-held { font-weight: 600; color: var(--ink); }
 .vault-init-place.bad .vault-init-held { color: var(--bad); }
 .vault-init-place-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.vault-init-group { padding: 9px 14px; font-size: 12px; color: var(--ink-faint); background: var(--well); }
 .vault-init-more { padding: 10px 14px 10px 50px; font-size: 12.5px; font-weight: 650; color: var(--violet); transition: background 0.2s; }
 .vault-init-more:hover { background: var(--well); }
 .vault-init-spot { animation: vault-init-spot 1.8s var(--smooth); }

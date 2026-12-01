@@ -62,13 +62,15 @@ export function keptWords(mount) {
   return "Mounted by something this account cannot see";
 }
 
-// How each way of keeping a mount running reads in the setup: its name, and what it means for the person.
+// How each way of keeping a mount running reads in the setup: its name, and what it means for the person. A terminal session is tmux or
+// tuios on macOS and Linux, and an mprocs window on Windows.
+const SESSION_WORDS = `Opens a dashboard in the Activity panel with the mount, the cloud's free space, a file browser and a shell. It stays mounted while that session, ${SESSION_NAME}, is open.`;
 export const KEEPERS = {
   background: ["In the background", "No window to keep open. It stays mounted until you unmount it here or the computer restarts."],
-  tmux: ["In a tmux session", `Opens a terminal dashboard with the mount, the cloud's free space, a file browser and a shell. It stays mounted while that session, ${SESSION_NAME}, is open.`],
-  tuios: ["In a tuios session", `Opens a terminal dashboard with the mount, the cloud's free space, a file browser and a shell. It stays mounted while that session, ${SESSION_NAME}, is open.`],
-  mprocs: ["In an mprocs window", "Opens a terminal dashboard with the mount and the cloud's free space. It stays mounted while that window is open. One account at a time."],
+  session: ["In a terminal session", SESSION_WORDS],
+  mprocs: ["In an mprocs window", "Opens a dashboard in the Activity panel with the mount and the cloud's free space. It stays mounted while that window is open. One account at a time."],
 };
+export const sessionTitle = (program) => (program === "mprocs" ? KEEPERS.mprocs[0] : `In a ${program} session`);
 
 // What sits where a mount should appear: a tone, the words for it, and whether a mount can go there.
 const PLACES = {

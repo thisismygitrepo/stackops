@@ -99,6 +99,9 @@ export function createLoginField({ onChange, onPlace, onList }) {
         offer: ["See them in the Vault list", () => onList(name)], aside: "Give it an account under More details, to tell it apart. To change one of the others, open it from the list.",
       });
     }
+    // What StackOps reads itself it reads from the person's own vault file, never from a project's.
+    const yours = sources.find((source) => source.name === "user" && !source.problem);
+    if (service?.own && place.name !== "user") return line("warn", `${service.own} It only looks for it in Yours, so here it would not be found.`, yours ? { offer: ["Keep it in Yours instead", () => onPlace("user")] } : {});
     if (near) return line("note", `There is a login called ${near.name} here, written with other capitals. A name has to match exactly to add to it.`, { offer: [`Use ${near.name}`, () => set(near.name)] });
     if (elsewhere) return line("note", `A new login in ${placeLabel(place.name)}. ${placeLabel(elsewhere.name)} also has a login called ${name}.`, { offer: [`Keep it in ${placeLabel(elsewhere.name)} instead`, () => onPlace(elsewhere.name)] });
     if (service?.own) return line("note", `A new login. ${service.own} StackOps looks for it under exactly this name${service.account ? ", and tells its keys apart by their account: give it one under More details" : ""}.`);

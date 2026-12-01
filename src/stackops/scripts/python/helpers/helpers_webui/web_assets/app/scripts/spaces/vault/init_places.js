@@ -12,6 +12,8 @@ const TILES = { user: ["key", 252], workspace: ["folder", 200], member: ["branch
 const MEMBERS_SHOWN = 4;
 const LOOK_DELAY_MILLISECONDS = 300;
 const shown = (path) => tildify(path, state.boot.home);
+// A sentence from the server names folders in full. The home folder in it is written the short way, as everywhere else in the app.
+const homely = (text) => text.replaceAll(state.boot.home, "~");
 
 // Where the new file goes, as one list of every place a vault file can be for this folder. A place with nothing at it is a choice to make;
 // a place that already has a file is not, and says what the file holds and what can be done with it instead. The last choice is a file of
@@ -25,6 +27,8 @@ export function createPlaceList({ onChange, onAdd, onCheck }) {
   let asked = null;
   let everyMember = false;
   let arrived = false;
+  // Several projects inside this one stand under one heading that says what they are, so their rows do not each say it again.
+  let grouped = false;
   const field = createPathField({
     label: "Where the vault file goes", kind: "file", fresh: true, purpose: "vault-init", start: "~/", placeholder: `A file name, such as ${NEW_FILE}`,
     onInput: () => look(),
@@ -37,7 +41,7 @@ export function createPlaceList({ onChange, onAdd, onCheck }) {
   const projectName = () => lastName(view.project);
   // A file inside the project is shown from the project's folder on: the whole path is long, and is spelled out once the place is chosen.
   const where = (place) => h("code", { title: place.path, text: view.project && place.path.startsWith(`${view.project}/`) ? `${projectName()}/${place.path.slice(view.project.length + 1)}` : shown(place.path) });
-  const words = (id, more, tag) => h("span", { class: "vault-init-place-text" }, h("strong", {}, h("span", { text: placeTitle(id) }), tag), h("span", { text: placeBlurb(id, projectName()) }), more);
+  const words = (id, more, tag) => h("span", { class: "vault-init-place-text" }, h("strong", {}, h("span", { text: placeTitle(id) }), tag), !(grouped && kindOf(id) === "member") && h("span", { text: placeBlurb(id, projectName()) }), more);
   const tile = (id) => glyphTile(...TILES[kindOf(id)], 38);
 
   function choice(id, more, tail) {
@@ -51,7 +55,7 @@ export function createPlaceList({ onChange, onAdd, onCheck }) {
       { class: `vault-init-place taken ${holds ? "" : "bad"}`, "data-place": place.id },
       mark(holds ? "good" : "bad"),
       tile(place.id),
-      words(place.id, [h("span", { class: "vault-init-held", text: takenWords(place, view.starter.length) }), where(place)], pill(holds ? "Already there" : place.state === "unreadable" ? "Cannot be read" : "Cannot be created", holds ? "" : "bad")),
+      words(place.id, [h("span", { class: "vault-init-held", text: homely(takenWords(place, view.starter.length)) }), where(place)], pill(holds ? "Already there" : place.state === "unreadable" ? "Cannot be read" : "Cannot be created", holds ? "" : "bad")),
       h(
         "span",
         { class: "vault-init-place-actions" },
@@ -68,7 +72,7 @@ export function createPlaceList({ onChange, onAdd, onCheck }) {
     const listed = found.id === CUSTOM ? "" : ` That is where ${lowerFirst(fileTitle(found.id))} belongs, so the Vault page will list it.`;
     if (found.state === "free") return line("good", `Nothing is at ${shown(found.path)} yet, so a new file can go there.${listed}`);
     if (found.state === "vault") return line("note", `A vault file is already at ${shown(found.path)}. ${takenWords(found, view.starter.length)} Creating never replaces a file.`);
-    line("bad", found.state === "unreadable" ? `A file is already at ${shown(found.path)}, and it does not read as a vault file. Creating never replaces a file.` : takenWords(found, view.starter.length));
+    line("bad", found.state === "unreadable" ? `A file is already at ${shown(found.path)}, and it does not read as a vault file. Creating never replaces a file.` : homely(takenWords(found, view.starter.length)));
   }
 
   const ask = debounce(async () => {
@@ -106,13 +110,21 @@ export function createPlaceList({ onChange, onAdd, onCheck }) {
   }
 
   function paint() {
-    const listed = view.places.filter((place) => kindOf(place.id) !== "member");
-    const members = view.places.filter((place) => kindOf(place.id) === "member");
+    const row = (place) => (canCreate(place) ? choice(place.id, where(place), pill("Free", "good")) : taken(place));
+    const inside = view.places.filter((place) => kindOf(place.id) === "member");
+    // The projects that already keep a vault file come first, so a file that is there is never among the ones folded away.
+    const members = [...inside.filter((place) => !canCreate(place)), ...inside.filter(canCreate)];
     const folded = everyMember ? [] : members.slice(MEMBERS_SHOWN).filter((place) => place.id !== chosen);
-    const more = folded.length > 0 && h("button", { class: "vault-init-more", type: "button", text: `Show the other ${plural(folded.length, "project")} inside ${projectName()}`, onclick: () => ((everyMember = true), paint()) });
+    grouped = members.length > 1;
     element.replaceChildren(
-      ...[...listed, ...members.filter((place) => !folded.includes(place))].map((place) => (canCreate(place) ? choice(place.id, where(place), pill("Free", "good")) : taken(place))),
-      ...[more, choice(CUSTOM), custom].filter(Boolean),
+      ...[
+        ...view.places.filter((place) => kindOf(place.id) !== "member").map(row),
+        grouped && h("p", { class: "vault-init-group", text: `Projects inside ${projectName()}. Each can keep a vault file of its own, read while you work in ${projectName()}.` }),
+        ...members.filter((place) => !folded.includes(place)).map(row),
+        folded.length > 0 && h("button", { class: "vault-init-more", type: "button", text: `Show the other ${plural(folded.length, "project")} inside ${projectName()}`, onclick: () => ((everyMember = true), paint()) }),
+        choice(CUSTOM),
+        custom,
+      ].filter(Boolean),
     );
     custom.hidden = chosen !== CUSTOM;
   }

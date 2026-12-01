@@ -75,7 +75,7 @@ function secretBlock(secret, context) {
           secret.values.length === 1 && [h("span", { class: "dim", text: " › " }), h("code", { class: "vault-delete-key" }, marked(secret.values[0], words))],
           secret.values.length === 0 && h("span", { class: "dim", text: " · holds no value" }),
         ),
-        secret.description && h("span", { text: secret.description }),
+        secret.description && h("span", {}, marked(secret.description, words)),
       ),
     ),
     h("span", { class: "vault-delete-meta" }, hintsOf(secret), secret.values.length > 1 && h("span", { class: "dim", text: plural(secret.values.length, "value") })),
@@ -123,7 +123,7 @@ export function loginRow(login, context) {
   }
   const blurb = login.plain
     ? h("span", {}, marked(only.name, words), only.values.length === 1 ? [" › ", h("code", { class: "vault-delete-key" }, marked(only.values[0], words))] : " · holds no value")
-    : h("span", { text: login.description || login.secrets.map((secret) => secret.name).join(", ") });
+    : h("span", {}, marked(login.description || login.secrets.map((secret) => secret.name).join(", "), words));
   const row = h(
     "div",
     { class: "vault-delete-login" },
@@ -135,7 +135,7 @@ export function loginRow(login, context) {
         { class: "vault-delete-pick", title: login.plain ? login.description : "" },
         box,
         avatar(login.name, 34),
-        h("span", { class: "vault-delete-text" }, h("strong", {}, marked(login.name, words), login.account && h("span", { class: "dim", text: ` · ${login.account}` })), blurb),
+        h("span", { class: "vault-delete-text" }, h("strong", { title: login.account ? `${login.name} · ${login.account}` : login.name }, marked(login.name, words), login.account && h("span", { class: "dim" }, " · ", marked(login.account, words))), blurb),
       ),
       h("span", { class: "vault-delete-meta" }, login.tags.slice(0, LABELS_SHOWN).map((tag) => pill(tag)), login.plain ? hintsOf(only) : closedHints(login)),
       fold,

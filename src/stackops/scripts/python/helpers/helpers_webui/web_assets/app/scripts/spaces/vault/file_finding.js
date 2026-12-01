@@ -6,16 +6,16 @@ import { mark } from "./tools_kit.js";
 const PLACES_AT_FIRST = 4;
 // The rules whose place is put right in the file's own text and not in a login's form: the form would quietly keep one of the two.
 const TEXT_ONLY = new Set(["twice"]);
-// The rules a text editor is the way to: what the vault refuses, and what only shows in the file's own text.
-const opensFile = (finding) => (finding.level === "bad" && finding.rule !== "opens" && finding.rule !== "foreign" && finding.rule !== "folder") || finding.rule === "twice" || finding.rule === "version";
+// The rules whose way out is a text editor, beyond what the vault refuses: those share one button, at the head of their group.
+const TEXT_RULES = new Set(["twice", "version"]);
 
 // Where one thing is: the login, the secret and the name that lead to it, what sets it apart, and its line in the file.
 function placeWords(place) {
   const steps = placeSteps(place);
   return [
     steps.length > 0 && h("span", { class: "vault-file-steps" }, steps.flatMap((step, index) => [index > 0 && h("i", { "aria-hidden": "true", text: "›" }), h("span", { text: step })])),
-    place.note && h("span", { class: "vault-file-aside", text: place.note }),
     place.line > 0 && h("span", { class: "vault-file-line", title: "The line of the file this is on", text: `line ${place.line}` }),
+    place.note && h("span", { class: "vault-file-aside", text: place.note }),
   ];
 }
 
@@ -40,6 +40,12 @@ export function findingCard({ file, report, finding, fixes, added }) {
       more.remove();
     },
   });
+  const actions = [
+    finding.fix && fixes.repairButton(file, finding),
+    only && placeActions({ ...context, place: only }),
+    finding.rule === "examples" && report.editable && fixes.loginsButton(),
+    TEXT_RULES.has(finding.rule) && fixes.openButton(file),
+  ].flat().filter(Boolean);
   return h(
     "article",
     { class: `vault-file-item ${finding.level}`, "data-rule": finding.rule },
@@ -53,15 +59,9 @@ export function findingCard({ file, report, finding, fixes, added }) {
       !only && rows.length > 0 && list,
       more,
       finding.said && h("details", { class: "vault-file-said" }, h("summary", { text: "The check's own words" }), h("code", { text: finding.said })),
-      h(
-        "div",
-        { class: "vault-file-item-actions" },
-        finding.fix && fixes.repairButton(file, finding),
-        only && placeActions({ ...context, place: only }),
-        finding.rule === "examples" && report.editable && fixes.loginsButton(),
-        opensFile(finding) && fixes.openButton(file, finding.level === "bad" ? "Open the file to repair it" : "Open the file"),
-        fixes.askButton(file, finding.rule),
-      ),
+      actions.length > 0 && h("div", { class: "vault-file-item-actions" }, actions),
     ),
+    // Beside the finding and not among its repairs: it explains, where the buttons under the finding put right.
+    fixes.askButton(file, finding.rule),
   );
 }

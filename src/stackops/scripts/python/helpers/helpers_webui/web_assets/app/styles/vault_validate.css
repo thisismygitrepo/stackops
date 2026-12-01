@@ -15,7 +15,7 @@
 .vault-file-tab > button[role="tab"]:hover { background: var(--well); }
 .vault-file-tab > button[role="tab"][aria-selected="true"] { background: var(--panel-solid); border-color: color-mix(in srgb, var(--tone) 32%, var(--line-strong)); box-shadow: var(--shadow); }
 .vault-file-tab-text { display: grid; flex: 1; min-width: 0; }
-.vault-file-tab-text strong { overflow: hidden; font-size: 13.5px; font-weight: 650; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
+.vault-file-tab-text strong { font-size: 13.5px; font-weight: 650; line-height: 1.3; color: var(--ink); overflow-wrap: anywhere; }
 .vault-file-tab-text > span { overflow: hidden; font-size: 12.5px; font-weight: 550; color: var(--tone); text-overflow: ellipsis; white-space: nowrap; }
 /* A path is cut on the left, where it says least. The mark in front keeps what is left reading left to right. */
 .vault-file-tab-text em { overflow: hidden; font: normal 11px var(--mono); color: var(--ink-faint); text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
@@ -30,7 +30,8 @@
 .vault-file-hero[data-tone="busy"] { --tone: var(--violet); }
 .vault-file-verdict { display: flex; align-items: flex-start; gap: 16px; }
 .vault-file-verdict > .vault-tools-mark { width: 48px; height: 48px; }
-.vault-file-verdict > div { display: grid; gap: 2px; min-width: 0; }
+.vault-file-verdict > div { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.vault-file-verdict > .btn { flex: none; }
 .vault-file-verdict .overline { font-size: 10.5px; }
 .vault-file-verdict h2 { font-size: 21px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.25; overflow-wrap: anywhere; }
 .vault-file-verdict p { max-width: 78ch; font-size: 13.5px; color: var(--ink-soft); }
@@ -48,8 +49,10 @@
 .vault-file-legend strong { font-weight: 650; color: var(--ink); }
 .vault-file-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .vault-file-legend span i { width: 8px; height: 8px; background: var(--line-strong); border-radius: 50%; }
-.vault-file-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-width: 0; min-height: 44px; padding-top: 12px; font-size: 12.5px; border-top: 1px solid color-mix(in srgb, var(--tone) 16%, var(--line)); }
-.vault-file-facts .copy-chip { max-width: min(100%, 560px); margin-left: 0; background: var(--well); }
+.vault-file-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-width: 0; padding-top: 12px; font-size: 12.5px; border-top: 1px solid color-mix(in srgb, var(--tone) 16%, var(--line)); }
+/* A path is shown whole, on as many lines as it needs: its end is what tells one vault file from another. */
+.vault-file-facts .copy-chip { margin-left: 0; text-align: left; background: var(--well); }
+.vault-file-facts .copy-chip span { white-space: normal; overflow-wrap: anywhere; }
 .vault-file-busy { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: var(--violet); }
 .vault-file-busy .ring { width: 13px; height: 13px; }
 
@@ -72,15 +75,15 @@
 .vault-file-group.bad { --tone: var(--bad); }
 .vault-file-group.warn { --tone: var(--warn); }
 .vault-file-group.note { --tone: var(--azure); }
-.vault-file-group > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 8px 4px 0; }
+.vault-file-group > header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 30px; padding: 8px 4px 0; }
 .vault-file-group h3 { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--tone); }
 .vault-file-group h3 b { min-width: 20px; padding: 0 6px; font-size: 11px; line-height: 19px; letter-spacing: 0; text-align: center; background: color-mix(in srgb, var(--tone) 15%, transparent); border-radius: 99px; }
-.vault-file-group > header p { font-size: 13px; color: var(--ink-faint); }
+.vault-file-group > header p { flex: 1; min-width: min(100%, 240px); font-size: 13px; color: var(--ink-faint); }
 .vault-file-item { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
 .vault-file-item.bad { background: color-mix(in srgb, var(--bad) 5%, var(--panel)); border-color: color-mix(in srgb, var(--bad) 30%, var(--line)); }
 .vault-file-item > .vault-tools-mark { width: 28px; height: 28px; }
 .vault-file-item-text { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 6px; min-width: 0; }
-.vault-file-item h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; font-size: 15px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+.vault-file-item h4 { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; font-size: 15px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
 .vault-file-item-text > p { max-width: 88ch; font-size: 13.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
 .vault-file-spot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12.5px; }
 .vault-file-steps { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 1px 6px; min-width: 0; font-weight: 600; }
@@ -130,7 +133,9 @@
   .vault-file-rail { position: static; }
   .vault-file-rail-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
   .vault-file-hero { padding: 16px 16px 12px; }
-  .vault-file-verdict { gap: 12px; }
+  .vault-file-verdict { flex-wrap: wrap; gap: 12px; }
+  .vault-file-verdict > div { flex-basis: calc(100% - 56px); }
+  .vault-file-verdict > .btn { margin-left: 52px; }
   .vault-file-verdict > .vault-tools-mark { width: 40px; height: 40px; }
   .vault-file-verdict h2 { font-size: 18px; }
   .vault-file-item { gap: 11px; padding: 14px; }

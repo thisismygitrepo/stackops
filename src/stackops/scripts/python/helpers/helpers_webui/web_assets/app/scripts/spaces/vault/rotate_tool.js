@@ -108,12 +108,15 @@ export function open({ activity, tools }, { preset = {} }) {
     if (step === "values") foot.replaceChildren(ask, tally, h("span", { class: "spacer" }), options, close("Cancel"), check);
     if (step === "values") heard();
     body.scrollTop = 0;
+    // What had the focus may have just been taken off the page. It stays inside the sheet, so the keyboard goes on working it.
+    if (!dialog.panel.contains(document.activeElement)) dialog.panel.focus({ preventScroll: true });
   }
 
   // Something in the form changed: what went wrong with the last try no longer stands, and the way on opens once a value is entered.
   function heard() {
     say("");
     tally.textContent = form.tally();
+    check.hidden = form.rows.length === 0;
     check.disabled = !form.dirty();
     check.title = form.dirty() ? "Shows what saving does before anything is written" : "Enter a new value first.";
   }
@@ -162,7 +165,7 @@ export function open({ activity, tools }, { preset = {} }) {
 
   function showCheck() {
     const found = form.problem();
-    if (found) return (say(found[0]), found[1]?.focus());
+    if (found) return (say(found[0]), found[1]?.focus({ preventScroll: true }), found[1]?.scrollIntoView({ block: "center" }));
     change = form.read();
     step = "check";
     const one = change.replaced.length === 1 && change.replaced[0].key.length <= 24;

@@ -42,8 +42,9 @@ async function readBack({ done, logins, source, way, holder }) {
       h(
         "ul",
         { class: "vault-copy-held", "aria-label": "The logins the file holds now" },
-        back.holds.slice(0, HELD_SHOWN).map((held, position) => h("li", { class: position >= fresh ? "new" : "" }, h("span", { text: held.account ? `${held.name} · ${held.account}` : held.name }), position >= fresh && pill("New", "good"))),
-        back.holds.length > HELD_SHOWN && h("li", { class: "dim", text: `and ${back.holds.length - HELD_SHOWN} more` }),
+        fresh > 0 && h("li", { class: "dim", text: `${plural(fresh, "login")} it held before` }),
+        back.holds.slice(fresh, fresh + HELD_SHOWN).map((held) => h("li", { class: "new" }, h("span", { text: held.account ? `${held.name} · ${held.account}` : held.name }), pill("New", "good"))),
+        back.holds.length - fresh > HELD_SHOWN && h("li", { class: "dim", text: `and ${back.holds.length - fresh - HELD_SHOWN} more` }),
       ),
     ),
   );

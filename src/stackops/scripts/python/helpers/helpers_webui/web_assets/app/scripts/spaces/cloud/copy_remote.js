@@ -73,12 +73,15 @@ export function createRemoteBrowser({ way, remotes, start, onChange }) {
     else newFolder.focus();
   }
 
-  // A name that is already a folder here opens that folder. Anything else is added as a folder still to be made, and may hold slashes.
-  function addFolder() {
-    const names = namer.value.split("/").map((name) => name.trim()).filter((name) => name !== "" && name !== "." && name !== "..");
-    if (names.length === 0) return;
+  // What is typed may hold slashes. Its parts that are folders here already are walked into, and only the rest is added as still to be made.
+  async function addFolder() {
+    let names = namer.value.split("/").map((name) => name.trim()).filter((name) => name !== "" && name !== "." && name !== "..");
     setNaming(false);
-    if (added.length === 0 && names.length === 1 && (entries ?? []).some((entry) => entry.kind === "folder" && entry.name === names[0])) return open(remote, joinRemote(base, names[0]));
+    while (added.length === 0 && names.length > 0 && (entries ?? []).some((entry) => entry.kind === "folder" && entry.name === names[0])) {
+      await open(remote, joinRemote(base, names[0]));
+      names = names.slice(1);
+    }
+    if (names.length === 0 || (entries === null && added.length === 0)) return;
     added = [...added, ...names];
     settle();
   }

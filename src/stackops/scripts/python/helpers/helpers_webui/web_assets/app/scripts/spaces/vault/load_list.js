@@ -18,7 +18,7 @@ export function createPickList({ chosen, onChange, onFix }) {
   // The secrets a caller's selection picked out, when it did not settle on one: only these are listed until the person asks for the rest.
   let handed = null;
   const search = searchInput({
-    placeholder: "Search by login, account, tag or variable name",
+    placeholder: "Search by name, tag or variable",
     oninput: (value) => {
       terms = termsOf(value);
       paint();
@@ -30,7 +30,9 @@ export function createPickList({ chosen, onChange, onFix }) {
   const rows = h("div", { class: "vault-load-rows", role: "group", "aria-label": "Secrets to load" });
   const tally = h("span", { class: "dim" });
   const all = h("input", { class: "vault-load-check", type: "checkbox", "aria-label": "Tick every secret shown", title: "Tick every secret shown" });
-  const element = h("div", { class: "vault-load-list" }, h("div", { class: "vault-load-tools" }, search.element, places, h("label", { class: "vault-load-all" }, all, tally)), tags, note, rows);
+  // The tick for everything shown heads the rows, and stays in view as they scroll.
+  const everything = h("label", { class: "vault-load-all" }, all, tally);
+  const element = h("div", { class: "vault-load-list" }, h("div", { class: "vault-load-tools" }, search.element, places), tags, note, rows);
 
   const tagsOf = (secret) => [...new Set([...secret.login_tags, ...secret.tags])];
   const shown = () => secrets.filter((secret) => (!handed || handed.has(secret.key)) && (place === EVERYWHERE || secret.source === place) && (!tag || tagsOf(secret).includes(tag)) && matches(secret, terms));
@@ -41,7 +43,7 @@ export function createPickList({ chosen, onChange, onFix }) {
     all.checked = visible.length > 0 && ticked === visible.length;
     all.indeterminate = ticked > 0 && ticked < visible.length;
     all.disabled = visible.length === 0;
-    tally.textContent = shown().length === secrets.length ? `All ${secrets.length}` : `All ${shown().length} shown`;
+    tally.textContent = shown().length === secrets.length ? `All ${secrets.length} secrets` : `All ${shown().length} shown`;
   }
 
   all.addEventListener("change", () => {
@@ -102,7 +104,7 @@ export function createPickList({ chosen, onChange, onFix }) {
     };
     rows.replaceChildren(
       ...(groups.length > 0
-        ? groups.map((group) => loginGroup(group, { chosen, term: terms[0] ?? "", several, onTick: tick, onFix }))
+        ? [everything, ...groups.map((group) => loginGroup(group, { chosen, term: terms[0] ?? "", several, onTick: tick, onFix }))]
         : [notice({ glyph: "search", title: "No secret matches", body: "Try another word, take the tag off, or look in every place.", action: button({ label: "Show every secret", small: true, onclick: showAll }) })]),
     );
     paintTally();

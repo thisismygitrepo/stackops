@@ -1,0 +1,205 @@
+/* "Keep a folder in sync" (app/scripts/spaces/cloud/sync_*.js): two sides, the way between them, and what a sync would do. Every name starts with "cloud-sync-". */
+
+/* Wider than a sheet usually is: the two sides stand next to each other, with what happens on each under it. */
+.sheet.cloud-sync-sheet { width: min(1000px, 100%); }
+.cloud-sync { container: cloud-sync / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.cloud-sync > .skeleton { margin: 0; }
+.cloud-sync.running :is(.cloud-sync-pairs, .cloud-sync-sides, .cloud-sync-way) { opacity: 0.55; }
+
+/* The pairs synced before: one click sets a pair up again. */
+.cloud-sync-pairs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.cloud-sync-pairs h2, .cloud-sync-tally h3 { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+.cloud-sync-pairs-list { display: flex; flex: 1; flex-wrap: wrap; gap: 7px; min-width: 0; }
+.cloud-sync-pair { display: flex; align-items: center; max-width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; transition: border-color 0.2s, background 0.2s; }
+.cloud-sync-pair:hover { border-color: var(--violet); }
+.cloud-sync-pair[aria-current="true"] { background: var(--brand-wash); border-color: color-mix(in srgb, var(--violet) 45%, transparent); }
+.cloud-sync-pair-pick { display: flex; align-items: center; gap: 7px; min-width: 0; height: 32px; padding: 0 4px 0 12px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); border-radius: 999px 0 0 999px; }
+.cloud-sync-pair[aria-current="true"] .cloud-sync-pair-pick { color: var(--ink); }
+.cloud-sync-pair-pick span { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cloud-sync-pair-pick svg { color: var(--violet); }
+.cloud-sync-pair-pick em { font-size: 11.5px; font-style: normal; font-weight: 500; color: var(--ink-faint); white-space: nowrap; }
+.cloud-sync-pair-forget { display: grid; flex: none; place-items: center; width: 26px; height: 26px; margin-right: 3px; color: var(--ink-faint); border-radius: 50%; transition: color 0.2s, background 0.2s; }
+.cloud-sync-pair-forget:hover { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+
+/* The two sides, with the arrow of the chosen way between them. */
+.cloud-sync-sides, .cloud-sync-tallies { display: grid; grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr); gap: 12px; }
+.cloud-sync-side { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); transition: border-color 0.3s; }
+.cloud-sync-side-head { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.cloud-sync-side-head > div { display: grid; flex: 1; gap: 1px; min-width: 0; }
+.cloud-sync-side-head strong { overflow: hidden; font-size: 15px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.cloud-sync-side-glyph { display: grid; flex: none; place-items: center; width: 38px; height: 38px; color: var(--violet); background: var(--violet-wash); border-radius: 12px; }
+.cloud-sync-side[data-place="cloud"] .cloud-sync-side-glyph { color: var(--azure); background: color-mix(in srgb, var(--azure) 15%, transparent); }
+.cloud-sync-side-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; font-size: 12.5px; }
+.cloud-sync-switch { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; margin-left: -6px; padding: 0 6px; border-radius: 8px; transition: background 0.2s; }
+.cloud-sync-switch:hover, .cloud-sync-switch.open { background: var(--well); }
+.cloud-sync-switch svg { color: var(--ink-faint); }
+.cloud-sync-role { flex: none; align-self: flex-start; padding: 0 9px; font-size: 11.5px; font-weight: 600; line-height: 22px; color: var(--ink-soft); white-space: nowrap; background: var(--well); border-radius: 999px; }
+.cloud-sync-role:empty { display: none; }
+.cloud-sync-role.accent { color: var(--violet); background: var(--violet-wash); }
+.cloud-sync-role.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.cloud-sync-side:has(.cloud-sync-role.accent) { border-color: color-mix(in srgb, var(--violet) 38%, var(--line)); }
+.cloud-sync-side:has(.cloud-sync-role.bad) { border-color: color-mix(in srgb, var(--bad) 42%, var(--line)); }
+.cloud-sync-side-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.cloud-sync-side-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* Once a folder is chosen its card says where it is; the shortcuts under the box have done their job. */
+.cloud-sync-side.set .pick-quick { display: none; }
+
+.cloud-sync-found { display: flex; align-items: center; gap: 13px; min-width: 0; padding: 12px 14px; background: var(--well); border-radius: 16px; animation: pop-in 0.3s var(--smooth); }
+.cloud-sync-found-glyph { display: grid; flex: none; place-items: center; width: 40px; height: 40px; color: var(--violet); background: var(--violet-wash); border-radius: 12px; }
+.cloud-sync-found-glyph.fresh { color: var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); }
+.cloud-sync-found-text { display: grid; flex: 1; gap: 1px; min-width: 0; font-size: 12.5px; color: var(--ink-soft); }
+.cloud-sync-found-text strong { font-size: 14.5px; font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+.cloud-sync-found-text > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cloud-sync-found-text > .dim { direction: rtl; text-align: left; }
+.cloud-sync-found-text > .bad { color: var(--bad); white-space: normal; overflow-wrap: anywhere; }
+.cloud-sync-hint { font-size: 12.5px; color: var(--ink-faint); }
+.cloud-sync-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 12.5px; color: var(--ink-soft); }
+.cloud-sync-status > svg, .cloud-sync-status > .ring { flex: none; }
+.cloud-sync-status > .ring { width: 13px; height: 13px; color: var(--violet); }
+.cloud-sync-status > span { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.cloud-sync-status.bad { color: var(--bad); }
+.cloud-sync-chips, .cloud-sync-same { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cloud-sync-same:empty { display: none; }
+.cloud-sync-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; height: 28px; padding: 0 11px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); background: var(--well); border: 1px solid transparent; border-radius: 999px; transition: color 0.2s, border-color 0.2s, background 0.2s; }
+.cloud-sync-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cloud-sync-chip svg { color: var(--ink-faint); }
+.cloud-sync-chip:hover { color: var(--ink); background: var(--panel-solid); border-color: var(--violet); }
+.cloud-sync-chip.same { height: 30px; color: var(--violet); background: var(--violet-wash); }
+.cloud-sync-chip.same svg { color: var(--violet); }
+.cloud-sync-cloud-rows, .cloud-sync-clouds { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.cloud-sync-clouds { width: 340px; max-width: calc(100vw - 60px); }
+.cloud-sync-clouds h3 { margin-bottom: 6px; font-size: 15px; font-weight: 700; }
+.cloud-sync-cloud-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px; transition: border-color 0.2s, background 0.2s; }
+.cloud-sync-cloud-row:hover { background: var(--well); border-color: var(--violet); }
+.cloud-sync-cloud-row[aria-current="true"] { background: var(--brand-wash); border-color: color-mix(in srgb, var(--violet) 45%, transparent); }
+.cloud-sync-cloud-row svg { color: var(--azure); }
+.cloud-sync-cloud-row strong { font-weight: 650; overflow-wrap: anywhere; }
+.cloud-sync-cloud-row > span:not(.pill) { flex: 1; font-size: 12.5px; color: var(--ink-faint); }
+.cloud-sync-side .notice { padding: 22px 16px; }
+.cloud-sync-ways-out { display: grid; justify-items: center; gap: 12px; margin-top: 10px; }
+.cloud-sync-ways-out .cloud-sync-side-actions { justify-content: center; }
+.cloud-sync-ways-out .btn { margin-top: 0; }
+.cloud-sync-command { display: grid; justify-items: center; gap: 4px; font-size: 12.5px; color: var(--ink-faint); }
+.cloud-sync-command .copy-chip { margin: 0; padding: 6px 12px; font-size: 13px; color: var(--ink); background: var(--well); }
+.cloud-sync-command .copy-chip svg { opacity: 0.55; }
+
+.cloud-sync-flow { display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; gap: 6px; color: var(--violet); }
+.cloud-sync-flow i { width: 2px; background: linear-gradient(var(--line-strong), var(--line-strong)) center / 2px 100% no-repeat; opacity: 0.7; }
+.cloud-sync-flow span { display: grid; place-items: center; width: 44px; height: 44px; color: #fff; background: var(--brand); border-radius: 50%; box-shadow: 0 10px 24px -12px var(--violet); animation: pop-in 0.35s var(--spring); }
+
+/* Which way, the switch that also deletes, and what that means in a sentence. */
+.cloud-sync-way { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.cloud-sync-way-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.cloud-sync-way-bar .segmented button { height: 34px; padding: 0 16px; font-size: 13px; }
+.cloud-sync-way-bar .segmented-thumb { height: 34px; }
+.cloud-sync-exact { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 12px 0 10px; font-size: 13px; font-weight: 600; color: var(--ink-soft); border: 1px solid var(--line); border-radius: 12px; transition: color 0.2s, border-color 0.2s, background 0.2s; }
+.cloud-sync-exact:hover { border-color: var(--line-strong); }
+.cloud-sync-exact[aria-checked="true"] { color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, transparent); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+.cloud-sync-exact[aria-checked="true"] .switch { background: var(--bad); }
+.cloud-sync-meaning { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; font-size: 13.5px; color: var(--ink-soft); background: var(--well); border: 1px solid transparent; border-radius: 14px; }
+.cloud-sync-meaning svg { margin-top: 2px; color: var(--violet); }
+.cloud-sync-meaning.bad { background: color-mix(in srgb, var(--bad) 7%, transparent); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
+.cloud-sync-meaning.bad svg, .cloud-sync-meaning.bad strong { color: var(--bad); }
+.cloud-sync-meaning strong { font-weight: 650; color: var(--ink); }
+
+/* What a sync would do. */
+.cloud-sync-plan { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.cloud-sync-plan .section-head { min-height: 30px; margin-bottom: 8px; }
+.cloud-sync-stamp { font-size: 12px; color: var(--ink-faint); }
+.cloud-sync-plan-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.cloud-sync-plan-body > .skeleton { margin: 0; }
+.cloud-sync-plan-body > .notice { padding: 26px 20px; }
+.cloud-sync-idle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 13px; color: var(--ink-faint); }
+.cloud-sync-idle > svg { flex: none; }
+.cloud-sync-idle > span { flex: 1 1 220px; min-width: 0; }
+.cloud-sync-busy { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 16px; background: var(--brand-wash); border: 1px solid color-mix(in srgb, var(--violet) 30%, transparent); border-radius: 18px; }
+.cloud-sync-busy > .ring { flex: none; width: 20px; height: 20px; color: var(--violet); }
+.cloud-sync-busy > div { display: grid; flex: 1 1 220px; min-width: 0; }
+.cloud-sync-busy strong { font-weight: 650; }
+.cloud-sync-busy span { font-size: 12.5px; color: var(--ink-soft); }
+
+.cloud-sync-tally { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; }
+.cloud-sync-tally h3 { display: flex; align-items: center; gap: 7px; margin-bottom: 2px; }
+.cloud-sync-tally-row { display: flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 600; }
+.cloud-sync-tally-row > span:nth-child(2) { flex: 1; min-width: 0; }
+.cloud-sync-tally-row .num { font-size: 12.5px; font-weight: 500; color: var(--ink-faint); }
+.cloud-sync-tally-row:not(.good, .warn, .bad) { font-weight: 500; color: var(--ink-soft); }
+.cloud-sync-tally-none { font-size: 13px; color: var(--ink-faint); }
+.cloud-sync-mark { --tone: var(--ink-faint); display: grid; flex: none; place-items: center; width: 22px; height: 22px; color: var(--tone); background: color-mix(in srgb, var(--tone) 15%, transparent); border-radius: 7px; }
+.cloud-sync-mark.good { --tone: var(--good); }
+.cloud-sync-mark.warn { --tone: var(--warn); }
+.cloud-sync-mark.bad { --tone: var(--bad); }
+.cloud-sync-mark svg { stroke-width: 2.4; }
+.cloud-sync-keeps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; font-size: 13px; color: var(--ink-soft); }
+.cloud-sync-plan .callout-text > .btn { margin-top: 8px; }
+
+.cloud-sync-changes { display: grid; grid-template-columns: minmax(0, 1fr); max-height: 300px; overflow-y: auto; border: 1px solid var(--line); border-radius: 16px; }
+.cloud-sync-change { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 40px; padding: 6px 14px; font-size: 13px; }
+.cloud-sync-change + .cloud-sync-change { border-top: 1px solid var(--line); }
+.cloud-sync-change.bad { background: color-mix(in srgb, var(--bad) 5%, transparent); }
+.cloud-sync-change-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cloud-sync-change-path strong { font-weight: 600; }
+.cloud-sync-dir { color: var(--ink-faint); }
+.cloud-sync-change .pill { flex: none; }
+.cloud-sync-change-where { display: inline-flex; flex: none; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-faint); white-space: nowrap; }
+.cloud-sync-change-size { flex: none; width: 62px; font-size: 12.5px; color: var(--ink-faint); text-align: right; }
+
+/* The sync on its way, and how it ended. */
+.cloud-sync-run-holder:empty { display: none; }
+.cloud-sync-run { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 16px; background: var(--brand-wash); border: 1px solid color-mix(in srgb, var(--violet) 30%, transparent); border-radius: 18px; }
+.cloud-sync-run > .ring { flex: none; width: 20px; height: 20px; color: var(--violet); }
+.cloud-sync-run-text { display: grid; flex: 1 1 240px; gap: 3px; min-width: 0; }
+.cloud-sync-run-text strong { font-weight: 650; overflow-wrap: anywhere; }
+.cloud-sync-run-note, .cloud-sync-run-clock { font-size: 12.5px; color: var(--ink-soft); }
+.cloud-sync-run-meter { display: flex; height: 6px; margin-top: 4px; overflow: hidden; background: var(--line); border-radius: 999px; }
+.cloud-sync-run-meter i { background: var(--brand); border-radius: 999px; transition: width 0.5s var(--smooth); }
+.cloud-sync-run-actions, .cloud-sync-outcome-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.cloud-sync-outcome { --tone: var(--good); display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 14px; padding: 16px; background: color-mix(in srgb, var(--tone) 8%, var(--panel-solid)); border: 1px solid color-mix(in srgb, var(--tone) 32%, var(--line)); border-radius: 18px; animation: pop-in 0.4s var(--smooth); }
+.cloud-sync-outcome.bad { --tone: var(--bad); }
+.cloud-sync-outcome-mark { display: grid; flex: none; place-items: center; width: 36px; height: 36px; color: var(--tone); background: color-mix(in srgb, var(--tone) 17%, transparent); border-radius: 12px; }
+.cloud-sync-outcome-text { display: grid; flex: 1 1 260px; gap: 4px; min-width: 0; }
+.cloud-sync-outcome-text h3 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+.cloud-sync-outcome-text p { font-size: 13.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.cloud-sync-outcome-actions { flex: 1 1 100%; justify-content: flex-end; }
+
+/* The browser of a cloud's folders. */
+.dialog.cloud-sync-browser { display: flex; flex-direction: column; width: min(720px, 100%); height: min(620px, 100%); margin-top: -4vh; }
+.dialog.cloud-sync-browser .dialog-body { display: flex; flex: 1; flex-direction: column; gap: 14px; min-height: 0; padding: 22px 22px 18px; }
+.cloud-sync-browser-head h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+.cloud-sync-browser-head p { font-size: 13px; color: var(--ink-soft); }
+.cloud-sync-browser-bar { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cloud-sync-browser-bar .btn { flex: none; width: 34px; padding: 0; }
+.cloud-sync-browser-bar .search-input { flex: none; width: 190px; height: 34px; }
+.cloud-sync-crumbs { display: flex; flex: 1; align-items: center; gap: 2px; min-width: 0; height: 34px; padding: 0 8px; overflow-x: auto; white-space: nowrap; color: var(--ink-faint); background: var(--well); border-radius: 11px; scrollbar-width: none; }
+.cloud-sync-crumbs button { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 3px 7px; font-size: 13px; font-weight: 600; color: var(--ink-soft); border-radius: 8px; transition: color 0.2s, background 0.2s; }
+.cloud-sync-crumbs button:hover { color: var(--ink); background: var(--panel-solid); }
+.cloud-sync-crumbs button:last-child { color: var(--ink); }
+.cloud-sync-crumbs > svg { flex: none; }
+.cloud-sync-rows { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; overflow-y: auto; border: 1px solid var(--line); border-radius: 16px; transition: opacity 0.2s; }
+.dialog.cloud-sync-browser.loading .cloud-sync-rows { opacity: 0.55; }
+.cloud-sync-rows > .skeleton { margin: 8px 10px 0; }
+.cloud-sync-rows > .notice { margin: 14px; }
+.cloud-sync-row { display: flex; align-items: center; gap: 11px; min-width: 0; min-height: 40px; padding: 0 14px; font-size: 13.5px; transition: background 0.15s; }
+.cloud-sync-row + .cloud-sync-row { border-top: 1px solid var(--line); }
+.cloud-sync-row strong { flex: 1; min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.cloud-sync-row > svg:first-child { color: var(--violet); }
+.cloud-sync-row > .dim { flex: none; font-size: 12.5px; }
+button.cloud-sync-row:hover, button.cloud-sync-row:focus-visible { background: var(--brand-wash); }
+.cloud-sync-row.file { color: var(--ink-faint); }
+.cloud-sync-row.file strong { font-weight: 500; }
+.cloud-sync-row.file > svg:first-child { color: var(--ink-faint); }
+.cloud-sync-more { padding: 10px 14px; font-size: 12.5px; color: var(--ink-faint); }
+.cloud-sync-browser-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.cloud-sync-target-line { display: flex; flex: 1 1 200px; align-items: center; gap: 8px; min-width: 0; color: var(--ink-faint); }
+.cloud-sync-target { min-width: 0; overflow: hidden; font: 12.5px var(--mono); color: var(--ink-soft); direction: rtl; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.cloud-sync-browser-foot .text-input { flex: 1 1 190px; min-width: 0; min-height: 38px; }
+
+/* Narrow: the sides stand one over the other, and so does what happens on each. */
+@container cloud-sync (max-width: 640px) {
+  .cloud-sync-sides, .cloud-sync-tallies { grid-template-columns: minmax(0, 1fr); }
+  .cloud-sync-tallies > span { display: none; }
+  .cloud-sync-flow { grid-template-rows: none; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: stretch; }
+  .cloud-sync-flow i { width: auto; height: 2px; background-size: 100% 2px; }
+  .cloud-sync-flow span { width: 38px; height: 38px; transform: rotate(90deg); }
+  .cloud-sync-change-where span { display: none; }
+}

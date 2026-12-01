@@ -48,6 +48,9 @@ export function createOverview({ tools }) {
   let model = null;
   let scope = EVERYWHERE;
   let risen = false;
+  // The choice of file, and the captions it was made with: it is only made again when those change, so a press on it keeps the focus.
+  let picker = null;
+  let pickerCaptions = "";
 
   function paint() {
     const there = model.files.filter((file) => file.exists);
@@ -60,8 +63,11 @@ export function createOverview({ tools }) {
         callout({ tone: "bad", title: `${fileWords(file.name)} cannot be read, so nothing in it is counted`, text: file.problem, extra: button({ label: "See what is wrong", small: true, title: "Opens the check of the vault files, which says what is wrong and where", onclick: check }) }),
       ),
     );
-    if (there.length === 0) {
+    if (filled.length === 0) {
       places.replaceChildren();
+      pickerCaptions = "";
+    }
+    if (there.length === 0) {
       blank.replaceChildren(
         notice({
           glyph: "lock", title: "There is no vault file yet",
@@ -72,7 +78,6 @@ export function createOverview({ tools }) {
       return;
     }
     if (filled.length === 0) {
-      places.replaceChildren();
       blank.replaceChildren(
         notice({
           glyph: "alert", tone: "bad", title: broken.length === 1 ? `${fileWords(broken[0].name)} cannot be read` : `${broken.length} vault files cannot be read`,
@@ -84,12 +89,16 @@ export function createOverview({ tools }) {
     }
     if (!filled.some((file) => file.name === scope)) scope = EVERYWHERE;
     // A choice of file is only offered when the logins come from more than one.
-    const picker = segmented([[EVERYWHERE, `All · ${plural(model.logins.length, "login")}`], ...filled.map((file) => [file.name, `${placeLabel(file.name)} · ${model.logins.filter((row) => row.source === file.name).length}`])], (value) => {
-      scope = value;
-      paint();
-    });
+    const choices = [[EVERYWHERE, `All · ${plural(model.logins.length, "login")}`], ...filled.map((file) => [file.name, `${placeLabel(file.name)} · ${model.logins.filter((row) => row.source === file.name).length}`])];
+    if (JSON.stringify(choices) !== pickerCaptions) {
+      pickerCaptions = JSON.stringify(choices);
+      picker = segmented(choices, (value) => {
+        scope = value;
+        paint();
+      });
+      places.replaceChildren(...(filled.length > 1 ? [picker.element] : []));
+    }
     picker.set(scope);
-    places.replaceChildren(...(filled.length > 1 ? [picker.element] : []));
     const view = within(model, scope);
     glance.paint({ model, view, scope });
     ageing.paint({ model, view });

@@ -96,7 +96,7 @@ export function createList({ actions, read, onEscape }) {
     event.preventDefault();
     step(move, true);
   });
-  // A line under the pointer does not become the current one: the keys keep their own place.
+  // A line that was given the keys by a click or by Tab is the current one from then on.
   list.addEventListener("focusin", (event) => {
     const item = event.target instanceof Element && event.target.matches(".vault-search-head") ? event.target.closest(".vault-search-item") : null;
     if (item && item.dataset.id !== current) mark(item.dataset.id, false);

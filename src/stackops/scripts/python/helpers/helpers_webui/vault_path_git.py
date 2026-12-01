@@ -39,15 +39,16 @@ def describe_git(path: Path) -> VaultPathGit:
         repo = Repo(folder, search_parent_directories=True)
     except InvalidGitRepositoryError:
         return outside
-    if repo.working_tree_dir is None:
-        return outside
-    root = Path(repo.working_tree_dir).resolve()
-    relative = real.relative_to(root).as_posix()
-    found: VaultPathGit = {**outside, "root": str(root), "line": f"""/{_IGNORE_SIGNS.sub(r"\\\1", relative)}""", "remotes": [remote.name for remote in repo.remotes]}
-    kept, _, _ = repo.git.ls_files("--error-unmatch", "--", relative, with_extended_output=True, with_exceptions=False)
-    if kept == 0:
-        return {**found, "state": "tracked"}
-    status, said, _ = repo.git.check_ignore("-v", "--", relative, with_extended_output=True, with_exceptions=False)
+    with repo:
+        if repo.working_tree_dir is None:
+            return outside
+        root = Path(repo.working_tree_dir).resolve()
+        relative = real.relative_to(root).as_posix()
+        found: VaultPathGit = {**outside, "root": str(root), "line": f"""/{_IGNORE_SIGNS.sub(r"\\\1", relative)}""", "remotes": [remote.name for remote in repo.remotes]}
+        kept, _, _ = repo.git.ls_files("--error-unmatch", "--", relative, with_extended_output=True, with_exceptions=False)
+        if kept == 0:
+            return {**found, "state": "tracked"}
+        status, said, _ = repo.git.check_ignore("-v", "--", relative, with_extended_output=True, with_exceptions=False)
     match status:
         case 0:
             source = _IGNORE_SOURCE.match(said.partition("\t")[0])

@@ -37,11 +37,18 @@ export function queryOf(preset) {
   };
 }
 
+// How a command is told to read the one vault file called `place`: by its kind, yours or the project's, where that means one file, and by
+// the file's own path in a project whose members keep files of their own, since "the project's" then means all of them.
+function sourceOf(place, files) {
+  const kin = [...files.values()].filter((file) => file.exists && kindOf(file.name) === kindOf(place));
+  return kin.length > 1 ? { custom_path: files.get(place).path } : { secrets_source: kindOf(place) };
+}
+
 // The same query by the parameter names `search` and `load` share, as their forms hold values: text, with several joined by spaces.
-// `several` says more than one secret matches, which the command has to be told to accept.
-export function presetOf(query, several) {
+// `several` says more than one secret matches, which the command has to be told to accept. `files` are the vault files by name.
+export function presetOf(query, several, files) {
   const filled = {
-    terms: textOf(termsOf(query.text)), secrets_source: query.place ? kindOf(query.place) : "all", login_name: query.login_name, secret_name: query.secret_name,
+    terms: textOf(termsOf(query.text)), ...(query.place ? sourceOf(query.place, files) : { secrets_source: "all" }), login_name: query.login_name, secret_name: query.secret_name,
     ...Object.fromEntries(LISTS.map((name) => [name, textOf(query[name])])),
     all_matches: several ? "on" : "",
   };
@@ -49,10 +56,10 @@ export function presetOf(query, several) {
 }
 
 // What picks out one bundle for the tool that loads or replaces it. Two logins can share a name, so where that leaves more than one bundle
-// the account goes along as a search word, when it can be one.
-export function bundlePreset(bundle, bundles) {
-  const twins = bundles.filter((other) => kindOf(other.source) === kindOf(bundle.source) && other.login === bundle.login && other.name === bundle.name).length;
-  return { secrets_source: kindOf(bundle.source), login_name: bundle.login, secret_name: bundle.name, ...(twins > 1 && bundle.account && !/\s/.test(bundle.account) && { terms: bundle.account }) };
+// in its file the account goes along as a search word, when it can be one.
+export function bundlePreset(bundle, bundles, files) {
+  const twins = bundles.filter((other) => other.source === bundle.source && other.login === bundle.login && other.name === bundle.name).length;
+  return { ...sourceOf(bundle.source, files), login_name: bundle.login, secret_name: bundle.name, ...(twins > 1 && bundle.account && !/\s/.test(bundle.account) && { terms: bundle.account }) };
 }
 
 // The stretches of `text` where a term is found, whatever its case, merged where they touch.

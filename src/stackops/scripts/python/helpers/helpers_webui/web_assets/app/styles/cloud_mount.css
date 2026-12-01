@@ -7,7 +7,7 @@
 .cloud-mount-hint.busy { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); }
 .cloud-mount-hint.busy .ring { width: 13px; height: 13px; color: var(--violet); }
 .cloud-mount-hint.bad { color: var(--bad); }
-.cloud-mount-hint .copy-chip, .cloud-mount-would .copy-chip, .cloud-mount-failure-log .copy-chip { margin-left: 0; vertical-align: middle; }
+.cloud-mount-hint .copy-chip, .cloud-mount-failure-log .copy-chip { margin-left: 0; vertical-align: middle; }
 .cloud-mount-path { min-width: 0; font: 13px var(--mono); overflow-wrap: anywhere; }
 .cloud-mount-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
@@ -47,18 +47,21 @@
 .cloud-mount-card-title span { overflow: hidden; font-size: 12.5px; color: var(--ink-soft); text-overflow: ellipsis; white-space: nowrap; }
 .cloud-mount-card > header .pill { flex: none; }
 .cloud-mount-card.mounted > header .pill::before { content: ""; width: 7px; height: 7px; margin-right: 6px; background: currentColor; border-radius: 50%; }
-.cloud-mount-would { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 10px 13px; font-size: 12.5px; color: var(--ink-faint); background: var(--well); border-radius: 13px; }
-.cloud-mount-would .copy-chip { font-size: 12.5px; color: var(--ink); }
+/* Where the account is, or would be: the same row on every card, lit when the folder is there. */
+.cloud-mount-place { display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 8px 13px; color: var(--ink-faint); background: var(--well); border-radius: 13px; }
+.cloud-mount-place > svg, .cloud-mount-place > .ring { flex: none; }
+.cloud-mount-place > .ring { width: 15px; height: 15px; color: var(--violet); }
+.cloud-mount-place.idle { flex-wrap: wrap; gap: 2px 8px; font-size: 12.5px; }
+.cloud-mount-place.idle .copy-chip { margin-left: 0; font-size: 12.5px; color: var(--ink); }
+.cloud-mount-place .cloud-mount-path { font-weight: 600; color: var(--ink); }
+.cloud-mount-card.mounted .cloud-mount-live:not(.starting) .cloud-mount-place { color: var(--good); background: color-mix(in srgb, var(--good) 11%, transparent); }
 .cloud-mount-blocked { font-size: 12.5px; color: var(--warn); }
 
-.cloud-mount-live { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 13px 14px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 16px; }
-.cloud-mount-live-place { display: flex; align-items: flex-start; gap: 9px; color: var(--good); }
-.cloud-mount-live-place > svg, .cloud-mount-live-place > .ring { flex: none; margin-top: 1px; }
-.cloud-mount-live-place .cloud-mount-path { font-size: 13.5px; font-weight: 600; color: var(--ink); }
-.cloud-mount-live > p { font-size: 12.5px; color: var(--ink-soft); }
-.cloud-mount-live.starting .cloud-mount-live-place { color: var(--violet); }
+.cloud-mount-live { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.cloud-mount-live + .cloud-mount-live { padding-top: 14px; border-top: 1px solid var(--line); }
+.cloud-mount-live > p { padding: 0 2px; font-size: 12.5px; color: var(--ink-soft); }
 .cloud-mount-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.cloud-mount-live .cloud-mount-actions { margin-top: 4px; }
+.cloud-mount-live .cloud-mount-actions { margin-top: 2px; }
 
 .cloud-mount-waiting { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 13px 14px; background: var(--violet-wash); border-radius: 16px; }
 .cloud-mount-waiting > .ring { flex: none; color: var(--violet); }
@@ -115,6 +118,9 @@
 .cloud-mount-dot::after { content: ""; position: absolute; inset: 4px; background: var(--violet); border-radius: 50%; transform: scale(0); transition: transform 0.35s var(--spring); }
 [aria-checked="true"] > .cloud-mount-dot { border-color: var(--violet); }
 [aria-checked="true"] > .cloud-mount-dot::after { transform: scale(1); }
+.cloud-mount-program { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-left: 2px; }
+.cloud-mount-program .segmented { flex: none; }
+.cloud-mount-keeper:disabled { opacity: 0.5; }
 .cloud-mount-part .toggle-row { width: 100%; }
 .cloud-mount-part .toggle-row > div { display: grid; gap: 2px; min-width: 0; }
 .cloud-mount-part .toggle-row:disabled { opacity: 1; }

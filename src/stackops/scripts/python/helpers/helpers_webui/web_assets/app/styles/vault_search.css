@@ -91,7 +91,8 @@
 .vault-search-facts { gap: 7px 18px; font-size: 13px; }
 .vault-search-facts .vault-search-marks { flex-wrap: wrap; }
 .vault-search-kept { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
-.vault-search-kept .copy-chip { margin-left: 0; background: var(--well); }
+.vault-search-kept .copy-chip { margin-left: 0; text-align: left; background: var(--well); }
+.vault-search-kept .copy-chip span { white-space: normal; overflow-wrap: anywhere; }
 .vault-search-kept .copy-chip svg { flex: none; opacity: 0.55; }
 .vault-search-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 

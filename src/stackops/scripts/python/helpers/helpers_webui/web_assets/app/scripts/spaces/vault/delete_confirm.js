@@ -11,7 +11,9 @@ const LINES_SHOWN = 8;
 // `ask` is the view's "Ask an agent" button for this question.
 export function confirmRemoval({ plan, ask }) {
   const dialog = openDialog({ label: "Confirm the removal", size: "vault-delete-confirm" });
-  const what = countsText(thingsOf(plan));
+  const things = thingsOf(plan);
+  const what = countsText(things);
+  const one = things.logins + things.secrets + things.values === 1;
   const files = plan.files.map((file) => {
     const lines = linesOf(file);
     const { title } = fileWords(file.source);
@@ -29,9 +31,9 @@ export function confirmRemoval({ plan, ask }) {
     );
   });
   dialog.body.append(
-    h("header", { class: "vault-delete-confirm-head" }, glyphTile("trash", 350, 46), h("div", {}, h("h2", { text: `Remove ${what}?` }), h("p", { text: "They are removed from the vault for good. No copy is kept, and this cannot be undone." }))),
+    h("header", { class: "vault-delete-confirm-head" }, glyphTile("trash", 350, 46), h("div", {}, h("h2", { text: `Remove ${what}?` }), h("p", { text: `${one ? "It is" : "They are"} removed from the vault for good. No copy is kept, and this cannot be undone.` }))),
     h("div", { class: "vault-delete-confirm-list" }, files),
-    plan.cut_off.length > 0 && h("div", { class: "vault-delete-confirm-notes" }, plan.cut_off.map((cut) => h("p", { class: "warn" }, icon("alert", 15), h("span", {}, h("b", { text: `${cut.left} ` }), cut.why)))),
+    h("div", { class: "vault-delete-confirm-notes" }, plan.cut_off.map((cut) => h("p", { class: "warn" }, icon("alert", 15), h("span", {}, h("b", { text: `${cut.left} ` }), cut.why)))),
     h("div", { class: "dialog-actions" }, ask, button({ label: "Keep everything", onclick: () => dialog.close(false) }), button({ label: `Remove ${what}`, glyph: "trash", tone: "danger", onclick: () => dialog.close(true) })),
   );
   return dialog.closed.then((answer) => answer === true);

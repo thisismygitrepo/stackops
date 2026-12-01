@@ -68,12 +68,22 @@ export function handOver(place) {
   };
 }
 
-// The sheet's first words on how things stand, once nothing listed is left to create. Null while a listed place is free.
-export function fullWords(places) {
+// The sheet's first words when the job cannot go the way it was asked for: the place a caller asked for cannot take a file, or no listed
+// place can. Null while there is nothing to say. `place` is the file a login can be added to instead, where there is one.
+export function standingWords(places, wanted) {
+  const asked = wanted && places.find((place) => place.id === wanted.id);
+  if (asked && !canCreate(asked) && places.some(canCreate)) {
+    const there = asked.state === "vault" || asked.state === "unreadable";
+    return {
+      title: there ? `${fileTitle(asked.id)} is already there` : `${fileTitle(asked.id)} cannot be created`, place: asked.state === "vault" ? asked : null,
+      text: there ? "Creating never replaces a file, so it stays as it is. Add a login to it, or choose another place below." : `${takenWords(asked, 0)} Choose another place below.`,
+    };
+  }
   if (places.some(canCreate)) return null;
   const files = places.filter((place) => place.state === "vault" || place.state === "unreadable").length;
   return {
     title: files === 1 && places.length === 1 ? "Your vault file is already there" : files === places.length ? `All ${files} vault files for this folder are already there` : "No place for this folder can take a new vault file",
     text: "Creating never replaces a file, so what a vault holds stays as it is. To put something into one, add a login. A file somewhere else can still be created below.",
+    place: null,
   };
 }

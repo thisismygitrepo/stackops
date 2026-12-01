@@ -2,7 +2,8 @@
    put; the two sides scroll by themselves. The rows of values are the Vault editor's own (vault.css). */
 .dialog.vault-add-dialog { display: flex; flex-direction: column; width: min(1120px, 100%); height: min(900px, calc(100% + 6vh)); max-height: calc(100% + 6vh); margin-top: -6vh; }
 .dialog.vault-add-dialog .dialog-body { display: flex; flex: 1; flex-direction: column; min-height: 0; }
-.dialog.vault-add-dialog.vault-add-finished { height: auto; }
+/* With no form in it, only something to read, the window is as tall as what it says. */
+.dialog.vault-add-dialog.vault-add-short { height: auto; }
 .vault-add-main { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) 350px; min-height: 0; border-top: 1px solid var(--line); }
 .vault-add-main > .notice { grid-column: 1 / -1; align-self: center; margin: 24px; }
 .vault-add-form { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 24px; min-height: 0; padding: 20px 22px 26px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }

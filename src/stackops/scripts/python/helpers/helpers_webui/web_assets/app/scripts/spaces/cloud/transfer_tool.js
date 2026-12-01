@@ -29,6 +29,8 @@ export async function open({ activity, tools }, { preset = {} } = {}) {
   let facts = null;
   let launching = false;
   let plan = null;
+  // Why the last start did not happen, said until something is changed.
+  let failure = "";
 
   const context = { activity, tools };
   const shared = { context, facts: () => facts, known: () => facts?.machines ?? [], leave: () => sheet.close(), onMachine: pickMachine, onChange: () => paint() };
@@ -42,18 +44,19 @@ export async function open({ activity, tools }, { preset = {} } = {}) {
   const homeOf = (end) => (end.machine === HERE ? state.boot.home : (end.checked?.check.home ?? ""));
 
   // Called on every change, and the ends call it while they are still being built, so it waits for both to be there.
-  function paint() {
+  function paint(keep = false) {
     if (!facts) return;
+    if (!keep) failure = "";
     const [source, landing] = [from.read(), to.read()];
     // The copy lands in the same folder under the same name, unless the person says otherwise: what the command does when told no target.
     if (source.item && landing.machine !== null) to.follow({ folder: parentOf(fromHome(source.item.path, homeOf(source))).replace(/^(?!~).*$/, "~"), name: lastName(source.item.path) });
     plan = choices.read(from.read(), to.read());
-    const first = launching || !plan.settled ? null : plan.problems[0];
+    const first = launching || !plan.settled ? null : failure ? { text: failure } : plan.problems[0];
     problem.textContent = first?.text ?? "";
     problem.classList.toggle("cloud-transfer-calm", Boolean(first?.calm));
     go.disabled = launching || !plan.ready;
     go.className = `btn ${plan.doubtful ? "plain" : "primary"}`;
-    go.lastElementChild.textContent = plan.doubtful ? "Try it anyway" : plan.label;
+    go.lastElementChild.textContent = launching ? "Starting" : plan.doubtful ? "Try it anyway" : plan.label;
     swapper.disabled = from.machine() === null || to.machine() === null;
   }
 
@@ -83,6 +86,7 @@ export async function open({ activity, tools }, { preset = {} } = {}) {
     if (launching || !plan?.ready) return;
     launching = true;
     paint();
+    // Every change paints, and so does the look below, which must not wipe out what this start comes to.
     try {
       // What is already where the copy would land is read once more: it may have changed while this was open.
       await to.judge(true);
@@ -96,10 +100,10 @@ export async function open({ activity, tools }, { preset = {} } = {}) {
       sheet.close();
       task.done.then((summary) => (summary.exit_code === 0 ? toast(`${name} is on ${landed} now, in ${folder}.`, "info") : summary.stopped || toast(`${name} was not copied to ${landed}. The Activity panel shows why.`)));
     } catch (error) {
-      problem.textContent = error.message;
+      failure = error.message;
     } finally {
       launching = false;
-      if (facts) paint();
+      paint(true);
     }
   }
 

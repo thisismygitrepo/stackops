@@ -1,9 +1,11 @@
 import { h, icon, tildify } from "/assets/scripts/dom.js";
 import { state } from "/assets/scripts/state.js";
 import { plural } from "../../words.js";
-import { PLACE_BLURBS, kindOf, placeLabel } from "./words.js";
+import { kindOf, placeLabel } from "./words.js";
 
 const GLYPHS = { user: "home", workspace: "folder" };
+// What keeping a secret in each kind of file means for where it can be used. Who else gets a project's file is Git's to say, below.
+const BLURBS = { user: "On hand in every project.", workspace: "On hand in this project only." };
 // What Git makes of a project's vault file, which decides who ends up holding what is put in it.
 const GIT_WORDS = {
   ignored: ["good", "Git leaves this file out, so it stays on this machine."],
@@ -28,7 +30,7 @@ export function createPlaces({ onPick }) {
     const git = !source.problem && GIT_WORDS[source.git];
     const parts = [
       h("span", { class: "vault-add-place-head" }, icon(GLYPHS[kind], 16), h("strong", { text: placeLabel(source.name) }), !alone && h("i", { class: "vault-add-radio" })),
-      h("span", { class: "vault-add-place-blurb", text: PLACE_BLURBS[kind] }),
+      h("span", { class: "vault-add-place-blurb", text: BLURBS[kind] }),
       h("code", { class: "vault-add-place-path", text: shown, title: source.path }),
       h("span", { class: `vault-add-place-fact ${source.problem ? "bad" : source.exists ? "" : "fresh"}`, text: holds }),
       git && h("span", { class: `vault-add-place-fact ${git[0]}`, text: git[1] }),

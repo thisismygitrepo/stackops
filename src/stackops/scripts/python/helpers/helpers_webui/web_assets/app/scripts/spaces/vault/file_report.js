@@ -30,7 +30,7 @@ function checkedLines({ report, file, recheck, clear }) {
     ...of("pending").map((item) => h("ul", { class: "vault-file-waiting" }, line("busy", { ...item, title: "Running the full check" }))),
     ...of("failed").map((item) => h("ul", { class: "vault-file-waiting" }, line("note", { ...item, title: "The full check could not be run" }, busyButton({ label: "Try again", small: true }, () => recheck(file))))),
     good.length > 0 && h("details", { class: "vault-file-checked", open: clear }, h("summary", {}, icon("check", 14), h("span", { text: `${plural(good.length, "check")} passed` }), icon("down", 14)), h("ul", {}, good.map((item) => line("good", item)))),
-    skipped.length > 0 && h("p", { class: "vault-file-skipped" }, icon("clock", 14), `${plural(skipped.length, "more check")} ${skipped.length === 1 ? "is" : "are"} made once the file reads: ${skipped.map((item) => item.title.charAt(0).toLowerCase() + item.title.slice(1)).join(", ")}.`),
+    skipped.length > 0 && h("p", { class: "vault-file-skipped" }, icon("clock", 14), `${plural(skipped.length, "more check")} ${skipped.length === 1 ? "is" : "are"} made once the file reads.`),
   ];
 }
 
@@ -43,11 +43,13 @@ export function reportView({ file, report, failed, changes, busy, fixes, recheck
   const states = checkStates(report);
   const added = new Set((changes?.added ?? []).map((item) => item.key));
   const isFile = report.state === "file";
+  // A file the text editor can show: one that is there, can be opened, and is text.
+  const opens = isFile && !report.findings.some((finding) => finding.rule === "opens" || finding.rule === "foreign");
   const hero = h(
     "header",
     { class: "vault-file-hero", "data-tone": words.tone, tabindex: "-1" },
-    h("div", { class: "vault-file-verdict" }, mark(words.tone, 24), h("div", {}, h("span", { class: "overline", text: whose(file) }), h("h2", { text: words.title }), h("p", { text: words.body }))),
-    states.length > 0 && checkStrip(states),
+    h("div", { class: "vault-file-verdict" }, mark(words.tone, 24), h("div", {}, h("span", { class: "overline", text: whose(file) }), h("h2", { text: words.title }), h("p", { text: words.body })), opens && fixes.openButton(file)),
+    report.lines.length > 0 && checkStrip(states),
     h(
       "div",
       { class: "vault-file-facts" },
@@ -55,8 +57,6 @@ export function reportView({ file, report, failed, changes, busy, fixes, recheck
       isFile && h("span", { class: "dim", text: `${formatBytes(report.bytes)} · changed ${relativeTime(report.modified)}` }),
       h("span", { class: "dim", title: new Date(report.checked * 1000).toLocaleString(), text: `Checked at ${clock(report.checked)}` }),
       busy && h("span", { class: "vault-file-busy" }, h("i", { class: "ring" }), "Checking again"),
-      h("span", { class: "spacer" }),
-      isFile && !report.findings.some((finding) => finding.rule === "opens") && fixes.openButton(file),
     ),
   );
   if (report.verdict === "missing") {
@@ -79,7 +79,13 @@ export function reportView({ file, report, failed, changes, busy, fixes, recheck
     hero,
     changesView(changes),
     groups.map(([level, title, lead, found]) =>
-      h("section", { class: `vault-file-group ${level}` }, h("header", {}, h("h3", {}, title, h("b", { class: "num", text: String(found.length) })), h("p", { text: lead })), found.map((finding) => findingCard({ file, report, finding, fixes, added }))),
+      h(
+        "section",
+        { class: `vault-file-group ${level}` },
+        // What the vault refuses is repaired in the file's own text, whichever finding it is: one way there for the group.
+        h("header", {}, h("h3", {}, title, h("b", { class: "num", text: String(found.length) })), h("p", { text: lead }), level === "bad" && opens && fixes.openButton(file, found.length === 1 ? "Open the file to repair it" : "Open the file to repair them")),
+        found.map((finding) => findingCard({ file, report, finding, fixes, added })),
+      ),
     ),
     checkedLines({ report, file, recheck, clear: groups.every(([level]) => level === "note") }),
     report.holds && h(

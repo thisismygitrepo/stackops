@@ -1,17 +1,23 @@
 /* Remove a secret (spaces/vault/delete_tool.js). The sheet is wider than a tool's usual one: the tree to tick and the account of what goes stand side by side. */
 .sheet.vault-delete-sheet { width: min(1120px, 100%); }
-.vault-delete-body { display: grid; gap: 14px; min-width: 0; }
-.vault-delete-columns { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 22px; min-width: 0; }
+.vault-delete-body { display: grid; align-content: start; gap: 14px; min-width: 0; }
+/* With the tree on show the sheet does not scroll as a whole: the list of logins scrolls in its own place, so the search above it and the
+   account beside it stay where they are. A window too low for that scrolls the sheet after all. */
+.vault-delete-sheet .sheet-body:has(.vault-delete-columns) { grid-template-rows: auto minmax(280px, 1fr); align-content: stretch; }
+.vault-delete-body:has(.vault-delete-columns) { grid-template-rows: minmax(0, 1fr); grid-auto-flow: row; align-content: stretch; min-height: 0; }
+.vault-delete-body:has(.vault-delete-arrival:not([hidden])) { grid-template-rows: auto minmax(0, 1fr); }
+.vault-delete-columns { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr); gap: 22px; min-width: 0; min-height: 0; }
 .vault-delete-arrival { padding: 10px 14px; font-size: 13px; background: var(--brand-wash); border-radius: 12px; }
 
 /* The tree. */
-.vault-delete-tree { display: grid; gap: 12px; min-width: 0; }
+.vault-delete-tree { display: grid; grid-template-rows: auto auto minmax(0, 1fr); align-content: start; gap: 12px; min-width: 0; min-height: 0; }
+.vault-delete-tree:has(.vault-delete-chips:empty) { grid-template-rows: auto minmax(0, 1fr); }
 .vault-delete-tools { display: flex; align-items: center; gap: 10px; }
 .vault-delete-tools .search-input { flex: 1; width: auto; background: var(--panel-solid); border-color: var(--line-strong); }
 .vault-delete-chips { display: flex; flex-wrap: wrap; gap: 7px; }
 .vault-delete-chips:empty { display: none; }
 .vault-delete-chips .chip-button.bad:not([aria-pressed="true"]) b { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
-.vault-delete-files { display: grid; gap: 20px; min-width: 0; }
+.vault-delete-files { display: grid; align-content: start; gap: 20px; min-width: 0; min-height: 0; margin-right: -10px; padding: 0 10px 2px 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 .vault-delete-files > .notice { padding: 28px 20px; }
 .vault-delete-file { min-width: 0; }
 .vault-delete-file-head { display: flex; align-items: center; gap: 12px; min-height: 30px; padding: 0 14px 6px 15px; font-size: 12.5px; }
@@ -70,8 +76,8 @@
 .vault-delete-check:indeterminate { border-color: transparent; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E") center / 13px no-repeat, color-mix(in srgb, #d9365a 62%, var(--panel-solid)); }
 .vault-delete-check:disabled { cursor: not-allowed; opacity: 0.35; }
 
-/* The running account. It keeps its place beside the tree while the tree scrolls. */
-.vault-delete-summary { position: sticky; top: 0; display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 264px); padding: 16px; background: var(--well); border: 1px solid var(--line); border-radius: 18px; transition: background 0.3s, border-color 0.3s; }
+/* The running account, beside the tree. */
+.vault-delete-summary { display: flex; flex-direction: column; align-self: start; gap: 10px; max-height: 100%; min-height: 0; padding: 16px; background: var(--well); border: 1px solid var(--line); border-radius: 18px; transition: background 0.3s, border-color 0.3s; }
 .vault-delete-summary[data-state="plan"] { background: color-mix(in srgb, var(--bad) 6%, var(--panel-solid)); border-color: color-mix(in srgb, var(--bad) 32%, var(--line)); }
 .vault-delete-summary > header { display: flex; flex: none; align-items: center; gap: 8px; min-height: 30px; }
 .vault-delete-summary > header h2 { flex: 1; }
@@ -80,11 +86,11 @@
 .vault-delete-summary h2 { font-size: 12px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-faint); }
 .vault-delete-total { flex: none; font-size: 19px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.25; }
 .vault-delete-summary[data-state="empty"] .vault-delete-total { color: var(--ink-soft); }
-.vault-delete-summary-body { display: grid; flex: 0 1 auto; align-content: start; gap: 12px; min-width: 0; min-height: 0; margin-right: -8px; padding-right: 8px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.vault-delete-summary-body { display: grid; flex: 0 1 auto; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; min-width: 0; min-height: 0; margin-right: -8px; padding-right: 8px; overflow-y: auto; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 .vault-delete-hint { font-size: 13px; color: var(--ink-soft); }
-.vault-delete-from { display: grid; gap: 6px; min-width: 0; }
+.vault-delete-from { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; }
 .vault-delete-from h3 { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
-.vault-delete-going { display: grid; gap: 2px; }
+.vault-delete-going { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .vault-delete-going li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 9px; padding: 5px 0; }
 .vault-delete-going li > svg { margin-top: 3px; color: var(--bad); }
 .vault-delete-going li > div { display: grid; gap: 1px; min-width: 0; }
@@ -118,6 +124,7 @@
 .vault-delete-confirm p.warn { display: flex; align-items: flex-start; gap: 9px; font-size: 13px; }
 .vault-delete-confirm p.warn svg { flex: none; margin-top: 2px; color: var(--warn); }
 .vault-delete-confirm-notes { display: grid; gap: 8px; }
+.vault-delete-confirm-notes:empty { display: none; }
 .dialog.vault-delete-confirm .dialog-actions { margin-top: 0; }
 
 /* Afterwards. */
@@ -134,11 +141,12 @@
 
 /* A narrow window: the account moves under the tree and stays in view at the foot of the sheet. */
 @media (max-width: 1040px) {
-  .vault-delete-columns { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .vault-delete-columns { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 0; }
   .vault-delete-summary {
-    top: auto; bottom: -24px; z-index: 1; flex-flow: row wrap; align-items: center; gap: 6px 12px; max-height: 46vh; margin: 0 -28px -24px; padding: 12px 28px;
+    flex-flow: row wrap; align-items: center; align-self: end; gap: 6px 12px; max-height: 46vh; margin: 0 -28px -24px; padding: 12px 28px;
     background: var(--panel-solid); border-width: 1px 0 0; border-radius: 0; box-shadow: 0 -16px 30px -22px rgba(8, 9, 20, 0.55);
   }
+  .vault-delete-files { padding-bottom: 14px; }
   .vault-delete-summary[data-state="plan"] { background: color-mix(in srgb, var(--bad) 7%, var(--panel-solid)); }
   .vault-delete-summary > header { order: 2; }
   .vault-delete-summary > header h2 { display: none; }

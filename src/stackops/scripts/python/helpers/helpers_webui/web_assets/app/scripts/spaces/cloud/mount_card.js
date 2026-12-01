@@ -1,7 +1,7 @@
 import { h, icon } from "/assets/scripts/dom.js";
 import { button, copyText, iconButton, pathChip, pill } from "../../widgets.js";
 import { relativeTime } from "../../words.js";
-import { KEEPERS, SESSION_NAME, keptWords, kindOf, kindTile, openWords, shown } from "./mount_words.js";
+import { SESSION_NAME, keptWords, kindOf, kindTile, openWords, sessionTitle, shown } from "./mount_words.js";
 
 // A button that shows it is working while `action` runs, and cannot be pressed twice in that time.
 export function busyButton(properties, action) {
@@ -41,7 +41,7 @@ function liveBlock({ remote, mount, found, on }) {
     return h(
       "div",
       { class: "cloud-mount-live starting" },
-      h("div", { class: "cloud-mount-live-place" }, h("i", { class: "ring" }), h("span", { class: "cloud-mount-path", title: mount.place, text: shown(mount.place) })),
+      h("div", { class: "cloud-mount-place" }, h("i", { class: "ring" }), h("span", { class: "cloud-mount-path", title: mount.place, text: shown(mount.place) })),
       h("p", { text: `rclone is running, but the folder has not appeared yet. ${keptWords(mount)}.` }),
       h("div", { class: "cloud-mount-actions" }, h("span", { class: "spacer" }), busyButton({ label: "Stop it", glyph: "stop", small: true }, () => on.unmount(remote, mount))),
     );
@@ -50,7 +50,7 @@ function liveBlock({ remote, mount, found, on }) {
   return h(
     "div",
     { class: "cloud-mount-live" },
-    h("div", { class: "cloud-mount-live-place" }, icon("folder", 17), h("span", { class: "cloud-mount-path", title: mount.place, text: shown(mount.place) })),
+    h("div", { class: "cloud-mount-place" }, icon("folder", 17), h("span", { class: "cloud-mount-path", title: mount.place, text: shown(mount.place) })),
     h("p", { text: [keptWords(mount), mount.since && `mounted ${relativeTime(mount.since)}`].filter(Boolean).join(" · ") }),
     (mount.read_only || mount.inside) && h("div", { class: "cloud-mount-tags" }, mount.read_only && pill("Read-only", "accent"), mount.inside && pill(`Only its folder ${mount.inside}`)),
     h(
@@ -71,7 +71,7 @@ function waitingBlock(pending, on) {
     "div",
     { class: "cloud-mount-waiting" },
     h("i", { class: "ring" }),
-    h("div", {}, h("strong", { text: session ? `Starting ${KEEPERS[pending.how][0].toLowerCase()}` : "Mounting" }), h("span", { text: session ? "Its terminal is in the Activity panel. This card changes when the folder appears." : "Waiting for the folder to appear. This can take up to half a minute." })),
+    h("div", {}, h("strong", { text: session ? `Starting ${sessionTitle(pending.how).replace("In ", "in ")}` : "Mounting" }), h("span", { text: session ? "Its terminal is in the Activity panel. This card changes when the folder appears." : "Waiting for the folder to appear. This can take up to half a minute." })),
     pending.taskId && button({ label: "Show the terminal", glyph: "terminal", small: true, onclick: () => on.reveal(pending.taskId) }),
   );
 }
@@ -112,7 +112,7 @@ export function remoteCard({ remote, found, pending, failure, block, on }) {
     remote.mounts.map((mount) => liveBlock({ remote, mount, found, on })),
     pending && waitingBlock(pending, on),
     failure && !pending && failureBlock(remote, failure, on),
-    start && h("p", { class: "cloud-mount-would" }, h("span", { text: "Appears at" }), pathChip(remote.usual_place)),
+    start && h("div", { class: "cloud-mount-place idle" }, h("span", { text: "Appears at" }), pathChip(remote.usual_place)),
     start && block && h("p", { class: "cloud-mount-blocked", text: `${block}. See what is missing above.` }),
     start && h("div", { class: "cloud-mount-actions" }, start, button({ label: "Choose where and how", glyph: "sliders", tone: "ghost", onclick: () => on.setup(remote, null) })),
   );

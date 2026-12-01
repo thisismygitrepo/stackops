@@ -44,7 +44,7 @@ export async function judgeLanding(machine, folderTyped, name, canLook, fresh) {
   if (!found.looked) return { ...unseen, words: `${machine} did not answer this time, so what is already there is not known.` };
   if (found.kind === "file" || found.kind === "folder") {
     const size = found.kind === "file" && found.size !== null ? `, ${formatBytes(found.size)}` : "";
-    return { there: { known: true, taken: true, kind: found.kind }, tone: "warn", words: `${who.charAt(0).toUpperCase()}${who.slice(1)} already has a ${found.kind} called ${name} in ${where}${size}.` };
+    return { there: { known: true, taken: true, kind: found.kind }, tone: "warn", words: `${machine === HERE ? "This machine" : machine} already has a ${found.kind} called ${name} in ${where}${size}.` };
   }
   if (found.kind !== "missing") return { there: null, tone: "bad", words: `Something that is neither a file nor a folder is already called ${name} in ${where} on ${who}. Choose another name.` };
   const parent = await lookOn(machine, folder, fresh);

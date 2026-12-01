@@ -60,12 +60,14 @@ export function open({ activity, tools }, { preset = {} }) {
     },
   });
   const starter = createStart({ start: typeof preset.command === "string" && preset.command.trim() ? "program" : "shell", command: typeof preset.command === "string" ? preset.command : "", onChange: paint, onEnter: () => go.click() });
+  starter.element.hidden = true;
   const other = button({ label: "Another file", glyph: "folder", small: true, tone: "ghost", title: "Load from a vault file kept somewhere else", onclick: chooseFile });
 
   sheet.body.append(
     h("header", { class: "tool-head" }, emojiTile(node.icon || "🔐", node.path, 56), h("div", {}, h("span", { class: "overline", text: "Vault" }), h("h1", { text: titleOf(node) }), h("p", { text: "Tick the secrets a terminal should have. Each value is set there under its own name, for the programs you run in it." }))),
     notes,
     body,
+    starter.element,
   );
   sheet.foot.append(
     agentButton(activity, { ...PLACES.vault, title: titleOf(node), commands: [PATH], about: ABOUT, ideas: ["Which of my secrets does a program like … need?"] }),
@@ -128,6 +130,7 @@ export function open({ activity, tools }, { preset = {} }) {
     } catch (error) {
       secrets = [];
       keeper.spoil();
+      starter.element.hidden = true;
       notes.replaceChildren();
       body.replaceChildren(loadProblem(error, { retry: load, tools, path: PATH }));
       go.disabled = true;
@@ -143,6 +146,7 @@ export function open({ activity, tools }, { preset = {} }) {
     for (const key of kept) chosen.add(key);
     other.querySelector("span").textContent = custom ? "Change the other file" : "Another file";
     notes.replaceChildren(...fileNotes(sources, { tools, leave, chooseFile }));
+    starter.element.hidden = secrets.length === 0;
     if (secrets.length === 0) {
       go.disabled = true;
       count.textContent = "";
@@ -152,7 +156,7 @@ export function open({ activity, tools }, { preset = {} }) {
     if (!body.contains(list.element)) {
       body.replaceChildren(
         h("section", { class: "vault-load-pick" }, sectionHead("Choose the secrets", count, h("span", { class: "spacer" }), other), list.element),
-        h("div", { class: "vault-load-side" }, preview.element, starter.element),
+        preview.element,
       );
     }
     starter.show(listing.terminal);
