@@ -29,7 +29,7 @@ function standingCard(standing, local) {
     { class: "network-upkeep-standing" },
     h("div", { class: "network-upkeep-verdict" }, mark(verdict.tone, verdict.glyph), h("div", {}, h("h2", { text: verdict.title }), verdict.text && h("p", { text: verdict.text }))),
     keyValue([
-      ["Kept running by", MANAGERS[standing.manager]],
+      ["Kept running by", standing.installed && MANAGERS[standing.manager]],
       ["Starts", standing.installed && STARTS[standing.starts]],
       ["Defined in", standing.defined_in && pathChip(standing.defined_in)],
       ["Reads", standing.from_token ? "A token, not a settings file" : settings && h("span", { class: "network-upkeep-inline" }, pathChip(settings.path), !settings.exists && pill("Not there", "warn"))],

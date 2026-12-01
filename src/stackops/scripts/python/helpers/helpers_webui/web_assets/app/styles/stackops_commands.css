@@ -1,0 +1,179 @@
+/* StackOps itself › Every command: the tabs, the counts, the bar that narrows the list, then the list with what is picked beside it. The
+   `stackops-explore-` rules are shared with the Python API view, which loads this sheet too: the chart, and the cards of the Export tab. */
+.stackops-explore-tabs { margin: -6px 0 18px; }
+.stackops-explore-lede { max-width: 86ch; margin-bottom: 14px; font-size: 13.5px; color: var(--ink-soft); }
+/* The counts of a view, as one line of figures. */
+.stackops-explore-facts { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-bottom: 14px; padding: 10px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+.stackops-explore-facts > div { display: flex; flex-direction: row-reverse; align-items: baseline; gap: 7px; }
+.stackops-explore-facts dt { font-size: 12.5px; color: var(--ink-faint); }
+.stackops-explore-facts dd { font-size: 19px; font-weight: 720; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.stackops-explore-facts .warn dd { color: var(--warn); }
+.stackops-explore-facts .good dd { color: var(--good); }
+.stackops-commands-remarks { display: grid; gap: 10px; margin-bottom: 14px; }
+.stackops-commands-remarks:empty { display: none; }
+.stackops-commands-remarks .btn { margin-top: 8px; }
+.stackops-commands-toolbar { display: grid; gap: 12px; margin-bottom: 14px; }
+.stackops-commands-toolbar .search-input { width: min(340px, 100%); }
+.stackops-commands-levels { display: inline-flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--ink-faint); }
+.stackops-commands-chip-gap { width: 1px; height: 22px; margin: 5px 4px; background: var(--line-strong); }
+
+.stackops-commands-panes { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); align-items: start; gap: 18px; }
+.stackops-commands-list { min-width: 0; }
+.stackops-commands-rows { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
+.stackops-commands-rows > li + li { border-top: 1px solid var(--line); }
+.stackops-commands-row { display: flex; align-items: stretch; padding-left: calc(6px + var(--depth) * 20px); transition: background 0.2s; }
+.stackops-commands-row:hover { background: var(--well); }
+.stackops-commands-row.picked { background: var(--brand-wash); box-shadow: inset 3px 0 0 var(--violet); }
+.stackops-commands-fold { display: grid; flex: none; place-items: center; width: 26px; color: var(--ink-faint); }
+button.stackops-commands-fold:hover { color: var(--violet); }
+.stackops-commands-fold svg { transition: transform 0.3s var(--spring); }
+.stackops-commands-fold[aria-expanded="true"] svg { transform: rotate(90deg); }
+.stackops-commands-rows:not(.tree) .stackops-commands-fold { width: 8px; }
+.stackops-commands-link { display: flex; flex: 1; align-items: center; gap: 11px; min-width: 0; padding: 8px 14px 8px 2px; }
+.stackops-commands-text { display: grid; flex: 1; min-width: 0; }
+.stackops-commands-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.stackops-commands-name strong { overflow: hidden; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.stackops-commands-name code { flex: none; max-width: 60%; overflow: hidden; font-size: 11.5px; color: var(--ink-faint); text-overflow: ellipsis; white-space: nowrap; }
+.stackops-commands-blurb { overflow: hidden; font-size: 12.5px; color: var(--ink-soft); text-overflow: ellipsis; white-space: nowrap; }
+.stackops-commands-text em { display: flex; gap: 7px; min-width: 0; margin-top: 2px; font-size: 12px; font-style: normal; color: var(--ink-faint); }
+.stackops-commands-text em code { flex: none; color: var(--violet); }
+.stackops-commands-text em span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stackops-commands-row.held .stackops-commands-text { opacity: 0.62; }
+.stackops-commands-marks { display: flex; flex: none; align-items: center; gap: 6px; }
+.stackops-commands-marks b, .stackops-commands-inside b, .stackops-commands-sizes b { min-width: 22px; padding: 0 7px; font-size: 11.5px; font-weight: 650; line-height: 20px; text-align: center; color: var(--ink-soft); background: var(--well); border-radius: 999px; font-variant-numeric: tabular-nums; }
+
+/* What is picked, beside the list. It stays in view while the list scrolls under the window's top. */
+.stackops-commands-detail { position: sticky; top: 4px; max-height: calc(100vh - 100px); min-width: 0; overflow-y: auto; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); scrollbar-width: thin; }
+.stackops-commands-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px; animation: swap-in 0.28s var(--smooth); }
+.stackops-commands-back { display: none; }
+.stackops-commands-head { display: flex; align-items: flex-start; gap: 14px; }
+.stackops-commands-head > div { display: grid; gap: 3px; min-width: 0; }
+.stackops-commands-head h3 { font-size: 20px; font-weight: 720; letter-spacing: -0.02em; line-height: 1.2; }
+.stackops-commands-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.stackops-commands-story { max-width: 76ch; font-size: 13.5px; color: var(--ink-soft); white-space: pre-line; overflow-wrap: anywhere; }
+.stackops-commands-absent { display: flex; gap: 9px; padding: 10px 12px; font-size: 13px; color: var(--warn); background: color-mix(in srgb, var(--warn) 9%, transparent); border-radius: 12px; }
+.stackops-commands-absent svg { margin-top: 2px; }
+.stackops-commands-open { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.stackops-commands-parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.stackops-commands-card .section-head { margin-bottom: 8px; }
+.stackops-commands-line { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; color: var(--ink-faint); background: var(--well); border: 1px solid var(--line); border-radius: 14px; }
+.stackops-commands-line-text { flex: 1; min-width: 0; font-size: 12.5px; color: var(--ink); overflow-wrap: anywhere; user-select: all; }
+.stackops-commands-line-text b { font-weight: 650; color: var(--violet); }
+.stackops-commands-line-text i { font-style: normal; color: var(--warn); }
+.stackops-commands-line .btn { flex: none; }
+.stackops-commands-line-note { margin-top: 6px; font-size: 12.5px; color: var(--warn); }
+.stackops-commands-line-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.stackops-commands-short { display: inline-flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--ink-faint); }
+.stackops-commands-short .copy-chip { margin-left: -4px; }
+.stackops-commands-form { display: grid; gap: 12px; justify-items: start; margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; animation: fade-in 0.25s; }
+.stackops-commands-form > .form { width: 100%; }
+.stackops-commands-options ul { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--line); border-radius: 16px; }
+.stackops-commands-options li { display: grid; gap: 2px; padding: 10px 14px; font-size: 13px; }
+.stackops-commands-options li + li { border-top: 1px solid var(--line); }
+.stackops-commands-options li p { overflow-wrap: anywhere; }
+.stackops-commands-options li p:not(.dim) { color: var(--ink-soft); }
+.stackops-commands-options li .dim { font-size: 12px; }
+.stackops-commands-options > .dim { margin-bottom: 8px; font-size: 13px; }
+.stackops-commands-option-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.stackops-commands-option-head strong { font-weight: 650; }
+.stackops-commands-option-head em { padding: 0 7px; font-size: 10.5px; font-style: normal; font-weight: 650; line-height: 17px; color: var(--violet); background: var(--violet-wash); border-radius: 999px; }
+.stackops-commands-option-head code { margin-left: auto; font-size: 11.5px; color: var(--ink-faint); overflow-wrap: anywhere; }
+.stackops-commands-code { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12.5px; }
+.stackops-commands-code .copy-chip { margin-left: 0; }
+.stackops-commands-code .copy-chip span { white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.stackops-commands-inside { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--line); border-radius: 16px; }
+.stackops-commands-inside li + li { border-top: 1px solid var(--line); }
+.stackops-commands-inside a { display: flex; align-items: baseline; gap: 9px; padding: 8px 14px; font-size: 13px; transition: background 0.2s; }
+.stackops-commands-inside a:hover { background: var(--well); }
+.stackops-commands-inside strong { font-weight: 600; }
+.stackops-commands-inside code { overflow: hidden; font-size: 11.5px; color: var(--ink-faint); text-overflow: ellipsis; white-space: nowrap; }
+.stackops-commands-inside b { margin-left: auto; }
+.stackops-commands-sizes { display: grid; gap: 4px; }
+.stackops-commands-sizes a { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr) 40px; align-items: center; gap: 12px; padding: 7px 8px; font-size: 13px; border-radius: 12px; transition: background 0.2s; }
+.stackops-commands-sizes a:hover { background: var(--well); }
+.stackops-commands-size-name { display: flex; gap: 8px; min-width: 0; }
+.stackops-commands-size-name strong { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.stackops-commands-size-bar { height: 8px; overflow: hidden; background: var(--well); border-radius: 999px; }
+.stackops-commands-size-bar i { display: block; width: calc(var(--share) * 100%); min-width: 4px; height: 100%; background: var(--brand); border-radius: 999px; transform-origin: left; animation: grow 0.8s var(--smooth) backwards; }
+
+/* The chart of a graph, in the page: the plot with its bar on one side, what is pointed at on the other. */
+.stackops-explore-chart { display: grid; grid-template-columns: minmax(0, 1fr) 280px; align-items: start; gap: 18px; }
+.stackops-explore-chart-main { min-width: 0; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
+.stackops-explore-chart-main .table-bar { margin-bottom: 8px; }
+.stackops-explore-chart-main .field { display: flex; align-items: center; gap: 9px; }
+.stackops-explore-chart-main .field-label { font-size: 12.5px; font-weight: 500; color: var(--ink-faint); }
+.stackops-explore-chart-main .combo { width: 190px; height: 36px; }
+.stackops-explore-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--ink-soft); }
+.stackops-explore-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.stackops-explore-legend i { width: 9px; height: 9px; border-radius: 3px; }
+.stackops-explore-plot-holder { min-height: 560px; }
+.stackops-explore-plot { height: 560px; }
+.stackops-explore-plot-holder .skeleton { height: 560px; }
+.stackops-explore-chart-side { display: grid; justify-items: start; gap: 8px; padding: 18px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
+.stackops-explore-chart-side h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.stackops-explore-chart-side p { font-size: 13px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.stackops-explore-chart-side code { font-size: 12px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.stackops-explore-chart-side .btn { margin-top: 6px; }
+.stackops-explore-glyph { font-size: 26px; line-height: 1; }
+
+/* The cards of the Export tab: one export each, with its choices, its buttons and how the last try went. */
+.stackops-explore-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); align-items: start; gap: 16px; }
+.stackops-explore-column { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.stackops-explore-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
+.stackops-explore-card.called { animation: stackops-explore-called 1.4s var(--smooth); }
+.stackops-explore-card.off > :not(header, .stackops-explore-notes) { opacity: 0.5; }
+.stackops-explore-card > header { display: flex; align-items: flex-start; gap: 13px; }
+.stackops-explore-card > header > div { display: grid; gap: 2px; min-width: 0; }
+.stackops-explore-card h3 { font-size: 16.5px; font-weight: 700; letter-spacing: -0.015em; }
+.stackops-explore-card > header p { font-size: 13px; color: var(--ink-soft); }
+.stackops-explore-card > header .link { justify-self: start; font-size: 12.5px; font-weight: 600; }
+.stackops-explore-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.stackops-explore-fields:empty, .stackops-explore-notes:empty, .stackops-explore-outcome-slot:empty { display: none; }
+.stackops-explore-notes { display: grid; gap: 4px; font-size: 12.5px; color: var(--ink-faint); }
+.stackops-explore-notes .bad { color: var(--bad); }
+.stackops-explore-notes .copy-chip { display: flex; margin: 4px 0 2px; color: var(--ink); }
+.stackops-explore-notes .copy-chip span { white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.stackops-explore-notes .copy-chip svg { opacity: 0.6; }
+.stackops-explore-notes .warn { color: var(--warn); }
+.stackops-explore-size { font-size: 13px; color: var(--ink-soft); }
+.stackops-explore-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stackops-explore-target { display: grid; gap: 6px; min-width: 0; }
+.stackops-explore-standing { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; font-size: 12.5px; color: var(--ink-faint); overflow-wrap: anywhere; }
+.stackops-explore-standing svg, .stackops-explore-standing .ring { flex: none; }
+.stackops-explore-standing .ring { width: 12px; height: 12px; }
+.stackops-explore-standing.good svg { color: var(--good); }
+.stackops-explore-standing.warn { color: var(--warn); }
+.stackops-explore-standing.bad { color: var(--bad); }
+.stackops-explore-standing .link { font-weight: 600; }
+.stackops-explore-outcome { --tone: var(--violet); display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; font-size: 13px; background: color-mix(in srgb, var(--tone) 8%, var(--panel-solid)); border: 1px solid color-mix(in srgb, var(--tone) 30%, var(--line)); border-radius: 14px; animation: fade-in 0.25s; }
+.stackops-explore-outcome.good { --tone: var(--good); }
+.stackops-explore-outcome.bad { --tone: var(--bad); }
+.stackops-explore-outcome > svg { margin-top: 2px; color: var(--tone); }
+.stackops-explore-outcome > div { display: grid; gap: 3px; min-width: 0; }
+.stackops-explore-outcome p { color: var(--ink-soft); overflow-wrap: anywhere; }
+.stackops-explore-outcome .copy-chip { margin-left: 0; }
+.stackops-explore-outcome .copy-chip span { white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.stackops-explore-next { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+@keyframes stackops-explore-called { 0%, 60% { border-color: var(--violet); box-shadow: var(--ring), var(--shadow); } }
+
+/* The few words on this view's card of the page's overview. */
+.tool-card[href$="/devops/self/commands"] .stackops-glance { font-size: 12px; font-style: normal; font-weight: 600; color: var(--ink-faint); }
+
+@media (max-width: 1180px) {
+  .stackops-explore-chart { grid-template-columns: minmax(0, 1fr); }
+  .stackops-explore-plot-holder { min-height: 440px; }
+  .stackops-explore-plot, .stackops-explore-plot-holder .skeleton { height: 440px; }
+}
+/* A window too narrow for two columns shows one thing at a time: the list, or what is picked in it with the way back above it. */
+@media (max-width: 1080px) {
+  .stackops-commands-panes { grid-template-columns: minmax(0, 1fr); }
+  .stackops-commands-detail { position: static; max-height: none; }
+  .stackops-commands:not(.has-pick) .stackops-commands-detail { display: none; }
+  .stackops-commands.has-pick :is(.stackops-commands-list, .stackops-commands-toolbar, .stackops-explore-facts, .stackops-commands-remarks) { display: none; }
+  .stackops-commands-back { display: block; }
+}
+@media (max-width: 640px) {
+  .stackops-commands-marks .pill { display: none; }
+  .stackops-commands-name code { display: none; }
+  .stackops-commands-option-head code { flex-basis: 100%; margin-left: 0; }
+}

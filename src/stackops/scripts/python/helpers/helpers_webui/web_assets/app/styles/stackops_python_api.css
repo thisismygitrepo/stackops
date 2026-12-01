@@ -1,0 +1,112 @@
+/* StackOps itself › Python API: the tabs, the counts, the bar that narrows the list, then the list module by module with what is picked,
+   or the rules the list is chosen by, beside it. The chart and the cards of the Export tab are styled in stackops_commands.css, which this
+   view loads as well. */
+.stackops-api-problem { margin-bottom: 14px; }
+.stackops-api-problem .btn { margin-top: 8px; }
+.stackops-api-remarks { display: grid; gap: 10px; margin-bottom: 14px; }
+.stackops-api-remarks:empty { display: none; }
+.stackops-api-remarks .aside { margin-top: 6px; }
+.stackops-api-toolbar { display: grid; gap: 12px; margin-bottom: 14px; }
+.stackops-api-toolbar .search-input { width: min(340px, 100%); }
+.stackops-api-chips .mono span { font-family: var(--mono); font-size: 12px; }
+.stackops-api-chip-gap { width: 1px; height: 22px; margin: 5px 4px; background: var(--line-strong); }
+.stackops-api.loading .stackops-api-list { opacity: 0.6; }
+
+.stackops-api-panes { display: grid; grid-template-columns: minmax(0, 12fr) minmax(0, 11fr); align-items: start; gap: 18px; }
+.stackops-api-list { min-width: 0; transition: opacity 0.2s; }
+.stackops-api-rows { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
+.stackops-api-rows > li + li { border-top: 1px solid var(--line); }
+.stackops-api-row { display: flex; align-items: stretch; padding-left: calc(6px + var(--depth, 0) * 22px); transition: background 0.2s; }
+.stackops-api-row:hover { background: var(--well); }
+.stackops-api-row.picked { background: var(--brand-wash); box-shadow: inset 3px 0 0 var(--violet); }
+.stackops-api-row.module { background: color-mix(in srgb, var(--well) 60%, transparent); }
+.stackops-api-row.module.picked { background: var(--brand-wash); }
+.stackops-api-fold { display: grid; flex: none; place-items: center; width: 26px; color: var(--ink-faint); }
+button.stackops-api-fold:hover { color: var(--violet); }
+.stackops-api-fold svg { transition: transform 0.3s var(--spring); }
+.stackops-api-fold[aria-expanded="true"] svg { transform: rotate(90deg); }
+.stackops-api-link { display: flex; flex: 1; align-items: center; gap: 11px; min-width: 0; padding: 7px 14px 7px 2px; }
+.stackops-api-mark { display: grid; flex: none; place-items: center; width: var(--size); height: var(--size); font: 700 calc(var(--size) * 0.46) var(--mono); color: hsl(var(--hue) 62% 46%); background: hsl(var(--hue) 80% 55% / 0.16); border-radius: calc(var(--size) * 0.3); box-shadow: inset 0 0 0 1px hsl(var(--hue) 70% 55% / 0.22); }
+.stackops-api-text { display: grid; flex: 1; min-width: 0; }
+.stackops-api-name { overflow: hidden; font-size: 12.5px; font-weight: 600; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
+.stackops-api-row.held .stackops-api-name { font-weight: 500; color: var(--ink-soft); }
+.stackops-api-title { display: flex; align-items: baseline; min-width: 0; }
+.stackops-api-title strong { flex: none; max-width: 100%; overflow: hidden; font: 650 13px var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.stackops-api-title code { overflow: hidden; font-size: 11.5px; color: var(--ink-faint); text-overflow: ellipsis; white-space: nowrap; }
+.stackops-api-blurb { display: flex; gap: 8px; min-width: 0; overflow: hidden; font-size: 12.5px; color: var(--ink-soft); text-overflow: ellipsis; white-space: nowrap; }
+.stackops-api-blurb code { flex: 0 1 auto; overflow: hidden; font-size: 11.5px; color: var(--ink-faint); text-overflow: ellipsis; }
+.stackops-api-blurb span { overflow: hidden; text-overflow: ellipsis; }
+.stackops-api-text em { display: flex; gap: 5px; min-width: 0; font-size: 12px; font-style: normal; color: var(--ink-faint); }
+.stackops-api-text em code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stackops-api-marks { display: flex; flex: none; align-items: center; gap: 6px; }
+.stackops-api-marks b { min-width: 22px; padding: 0 7px; font-size: 11.5px; font-weight: 650; line-height: 20px; text-align: center; white-space: nowrap; color: var(--ink-soft); background: var(--well); border-radius: 999px; font-variant-numeric: tabular-nums; }
+.stackops-api-more { display: flex; justify-content: center; margin-top: 14px; }
+
+/* Beside the list: what is picked, or the rules while nothing is. It stays in view while the list scrolls. */
+.stackops-api-detail { position: sticky; top: 4px; max-height: calc(100vh - 100px); min-width: 0; overflow-y: auto; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); scrollbar-width: thin; }
+.stackops-api-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px; animation: swap-in 0.28s var(--smooth); }
+.stackops-api-card .section-head { margin-bottom: 8px; }
+.stackops-api-back { display: none; }
+.stackops-api-head { display: flex; align-items: flex-start; gap: 14px; }
+.stackops-api-head > div { display: grid; gap: 3px; min-width: 0; }
+.stackops-api-head .overline { overflow-wrap: anywhere; text-transform: none; letter-spacing: 0; font: 600 12px var(--mono); }
+.stackops-api-head h3 { font-size: 20px; font-weight: 720; letter-spacing: -0.02em; line-height: 1.2; overflow-wrap: anywhere; }
+.stackops-api-head.plain p { font-size: 13px; }
+.stackops-api-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.stackops-api-line { display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 14px; color: var(--ink-faint); background: var(--well); border: 1px solid var(--line); border-radius: 14px; }
+.stackops-api-line code { flex: 1; min-width: 0; font-size: 12.5px; color: var(--ink); overflow-wrap: anywhere; user-select: all; }
+.stackops-api-line .btn { flex: none; }
+.stackops-api-line + .dim { margin-top: 6px; font-size: 12.5px; }
+.stackops-api-signature { padding: 12px 14px; overflow-x: auto; font: 12.5px/1.5 var(--mono); color: var(--ink-soft); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--well); border-radius: 14px; }
+.stackops-api-story { max-width: 78ch; font-size: 13.5px; color: var(--ink-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+.stackops-api-places { font-size: 13px; }
+.stackops-api-places dd { display: grid; justify-items: start; gap: 2px; }
+.stackops-api-places .copy-chip { margin-left: 0; }
+.stackops-api-places .copy-chip span { white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.stackops-api-places + .dim { margin-top: 8px; font-size: 12.5px; }
+.stackops-api-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.stackops-api-inside { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--line); border-radius: 16px; }
+.stackops-api-inside li + li { border-top: 1px solid var(--line); }
+.stackops-api-inside a { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 7px 12px; font-size: 13px; transition: background 0.2s; }
+.stackops-api-inside a:hover { background: var(--well); }
+.stackops-api-inside strong { flex: none; max-width: 60%; overflow: hidden; font: 600 12.5px var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.stackops-api-inside a > span:last-child:not(.stackops-api-mark) { overflow: hidden; font-size: 12.5px; color: var(--ink-faint); text-overflow: ellipsis; white-space: nowrap; }
+
+/* The rules, and what they say of one name. */
+.stackops-api-rules { display: grid; gap: 7px; padding-left: 20px; font-size: 13px; color: var(--ink-soft); list-style: decimal; }
+.stackops-api-rules li { padding-left: 4px; overflow-wrap: anywhere; }
+.stackops-api-rules code, .stackops-api-steps code, .stackops-api-fix code { padding: 1px 5px; font-size: 12px; color: var(--ink); background: var(--well); border-radius: 6px; overflow-wrap: anywhere; }
+.stackops-api-check { display: flex; gap: 8px; }
+.stackops-api-check .text-input { flex: 1; min-width: 0; font-family: var(--mono); font-size: 12.5px; }
+.stackops-api-why { display: grid; gap: 10px; }
+.stackops-api-why:not(:empty) { margin-top: 12px; }
+.stackops-api-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stackops-api-verdict code { font-size: 12.5px; overflow-wrap: anywhere; }
+.stackops-api-steps { display: grid; gap: 7px; font-size: 13px; }
+.stackops-api-steps li { display: flex; gap: 9px; color: var(--ink-soft); }
+.stackops-api-steps li span { min-width: 0; overflow-wrap: anywhere; }
+.stackops-api-steps svg { flex: none; margin-top: 3px; }
+.stackops-api-steps .ok svg { color: var(--good); }
+.stackops-api-steps .no svg { color: var(--warn); }
+.stackops-api-steps .no { color: var(--ink); }
+.stackops-api-fix { padding: 10px 12px; font-size: 13px; color: var(--ink-soft); background: var(--well); border-radius: 12px; overflow-wrap: anywhere; }
+.stackops-api-fix strong { color: var(--ink); }
+.stackops-api-trouble { font-size: 13px; color: var(--bad); }
+
+/* The few words on this view's card of the page's overview. */
+.tool-card[href$="/devops/self/python-api"] .stackops-glance { font-size: 12px; font-style: normal; font-weight: 600; color: var(--ink-faint); }
+.tool-card[href$="/devops/self/python-api"] .stackops-glance.warn { color: var(--warn); }
+
+/* A window too narrow for two columns shows one thing at a time: the list under the box that says how it is chosen, or what is picked with the way back above it. */
+@media (max-width: 1080px) {
+  .stackops-api-panes { grid-template-columns: minmax(0, 1fr); }
+  .stackops-api-detail { position: static; max-height: none; }
+  .stackops-api:not(.has-pick) .stackops-api-detail { order: -1; }
+  .stackops-api.has-pick :is(.stackops-api-list, .stackops-api-toolbar, .stackops-explore-facts, .stackops-api-remarks) { display: none; }
+  .stackops-api-back { display: block; }
+}
+@media (max-width: 640px) {
+  .stackops-api-title code { display: none; }
+  .stackops-api-marks .pill { display: none; }
+  .stackops-api-check { flex-wrap: wrap; }
+}

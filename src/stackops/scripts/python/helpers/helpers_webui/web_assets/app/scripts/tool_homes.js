@@ -1,7 +1,8 @@
 import { state } from "/assets/scripts/state.js";
 
 // Where a tool lives once a page shows it. The Toolbox lists only the tools no page shows, so nothing is offered twice, and search sends a
-// person to the page. So far this covers the DevOps collection; a tool that is not listed here stays in the Toolbox.
+// person to the page. So far this covers the DevOps collection; a tool that is not listed here stays in the Toolbox. What is left of DevOps
+// there is what StackOps' own developers use (exploring the CLI and the Python API, docs, builds, releases), which belongs to no page.
 // Each entry is one address with the tools shown there, listed by their full paths:
 //   `does`  the page does what the command does (the Apps page installs, the Projects page lists), so opening the tool goes to the address;
 //   `opens` the page offers the tool itself, as a view built for it (features.js) or as the command's own form behind a card or a button,
@@ -9,22 +10,18 @@ import { state } from "/assets/scripts/state.js";
 // `groups` are the collections whose own Toolbox address leads here once all their tools are on pages.
 // A tool that is added to the CLI later is in no entry, so it shows up in the Toolbox until it is given a place.
 const SHOWN = [
-  {
-    at: "#/apps", groups: ["devops software"],
-    does: ["devops software install", "devops software uninstall", "devops software explore", "devops software check", "devops software list"],
-    opens: ["devops software report", "devops software update-attrs"],
-  },
+  { at: "#/apps", groups: ["devops software"], does: ["devops software install", "devops software uninstall", "devops software explore", "devops software check", "devops software list"] },
+  { at: "#/apps/activity", opens: ["devops software report", "devops software update-attrs"] },
   {
     at: "#/data", groups: ["devops data"], does: ["devops data list"],
     opens: ["devops data sync", "devops data register", "devops data subset", "devops data validate", "devops data encrypt", "devops data decrypt"],
   },
+  { at: "#/projects", groups: ["devops repos"], does: ["devops repos list"], opens: ["devops repos sync", "devops repos register", "devops repos action"] },
   {
-    at: "#/projects", groups: ["devops repos", "devops repos version"], does: ["devops repos list"],
-    opens: [
-      "devops repos sync", "devops repos register", "devops repos action", "devops repos guard", "devops repos version declare", "devops repos version list",
-      "devops repos version status", "devops repos version checkout",
-    ],
+    at: "#/projects/versions", groups: ["devops repos version"],
+    opens: ["devops repos version list", "devops repos version declare", "devops repos version status", "devops repos version checkout"],
   },
+  { at: "#/projects/guard", opens: ["devops repos guard"] },
   {
     at: "#/dotfiles", groups: ["devops config dotfiles"], does: ["devops config dotfiles status"],
     opens: ["devops config dotfiles sync", "devops config dotfiles collect", "devops config dotfiles register", "devops config dotfiles export", "devops config dotfiles import"],
@@ -80,10 +77,10 @@ const SHOWN = [
     at: "#/network", groups: ["devops network", "devops network device"], does: ["devops network show-address"],
     opens: [
       "devops network share-terminal", "devops network share-server", "devops network send", "devops network receive", "devops network share-temp-file",
-      "devops network vscode-share", "devops network device connect-wifi", "devops network device bind-wsl-port", "devops network device open-wsl-port",
-      "devops network device link-wsl-windows",
+      "devops network vscode-share", "devops network device connect-wifi",
     ],
   },
+  { at: "#/network/wsl", opens: ["devops network device bind-wsl-port", "devops network device open-wsl-port", "devops network device link-wsl-windows"] },
   {
     at: "#/network/ssh", groups: ["devops network ssh"], does: ["devops network ssh debug"],
     opens: ["devops network ssh install-server", "devops network ssh add-key", "devops network ssh map-port", "devops network ssh change-port"],
@@ -91,13 +88,15 @@ const SHOWN = [
   { at: "#/network/warp", opens: ["devops network cloudflare connect-warp", "devops network cloudflare switch-public-ip", "devops network cloudflare add-ip-exclusion-to-warp"] },
   {
     at: "#/network/tunnels", groups: ["devops network cloudflare"],
-    opens: [
-      "devops network cloudflare tunnel-status", "devops network cloudflare run-tunnel", "devops network cloudflare reinstall-tunnel-service",
-      "devops network cloudflare update-connectors", "devops network cloudflare sync-routes",
-    ],
+    opens: ["devops network cloudflare tunnel-status", "devops network cloudflare run-tunnel", "devops network cloudflare reinstall-tunnel-service"],
   },
+  { at: "#/network/tunnel-connectors", opens: ["devops network cloudflare update-connectors"] },
+  { at: "#/network/tunnel-routes", opens: ["devops network cloudflare sync-routes"] },
   { at: "#/machine", does: ["devops self status"] },
   { at: "#/machine/update", opens: ["devops self update"] },
+  // Where this copy of StackOps comes from, and getting its source: parts of the same page.
+  { at: "#/machine/update/install", opens: ["devops self install"] },
+  { at: "#/machine/update/source", opens: ["devops self clone"] },
 ];
 
 const HOMES = new Map(SHOWN.flatMap(({ at, does = [], opens = [] }) => [...does.map((path) => [path, { hash: at, lands: true }]), ...opens.map((path) => [path, { hash: at, lands: false }])]));

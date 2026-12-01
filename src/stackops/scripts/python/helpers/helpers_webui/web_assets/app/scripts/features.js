@@ -5,6 +5,9 @@ import { TERMINAL_LOOKS_FEATURES } from "./feature_lists/terminal_looks.js";
 import { NETWORK_TOOLS_FEATURES } from "./feature_lists/network_tools.js";
 import { TUNNELS_UPKEEP_FEATURES } from "./feature_lists/tunnels_upkeep.js";
 import { STACKOPS_INSTALL_FEATURES } from "./feature_lists/stackops_install.js";
+import { STACKOPS_EXPLORE_FEATURES } from "./feature_lists/stackops_explore.js";
+import { STACKOPS_GUIDE_FEATURES } from "./feature_lists/stackops_guide.js";
+import { STACKOPS_MAINTAIN_FEATURES } from "./feature_lists/stackops_maintain.js";
 import { SETTINGS_FEATURES } from "./feature_lists/settings.js";
 import { DOTFILES_FEATURES } from "./feature_lists/dotfiles.js";
 import { NETWORK_FEATURES } from "./feature_lists/network.js";
@@ -46,6 +49,9 @@ const FEATURES = [
   ...NETWORK_TOOLS_FEATURES,
   ...TUNNELS_UPKEEP_FEATURES,
   ...STACKOPS_INSTALL_FEATURES,
+  ...STACKOPS_EXPLORE_FEATURES,
+  ...STACKOPS_GUIDE_FEATURES,
+  ...STACKOPS_MAINTAIN_FEATURES,
 ];
 
 export function createGuides(context) {
@@ -55,7 +61,9 @@ export function createGuides(context) {
 }
 
 // A Toolbox collection that has a page of its own in place of its tool cards: what fetches that page, or nothing for a collection without one.
-export const collectionLoader = (path) => CLOUD_COLLECTIONS[path];
+// The page's module exports `createPart(context)`, which returns `{ element, show(rest) }`: `rest` is the part of the address past the collection's own.
+const COLLECTIONS = { ...CLOUD_COLLECTIONS, "devops self": () => import("./spaces/stackops/page.js") };
+export const collectionLoader = (path) => COLLECTIONS[path];
 
 // The pages of their own that belong to one space, by the word in their address.
 export const partLoaders = (space) => Object.fromEntries(FEATURES.filter((feature) => feature.space === space).map((feature) => [feature.part, feature.load]));

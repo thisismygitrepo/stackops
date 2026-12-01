@@ -22,7 +22,10 @@ def _string_key_mapping(value: object, description: str) -> dict[str, object]:
 
 
 def _load_configuration(text: str, description: str) -> dict[str, object]:
-    loaded: object = yaml.safe_load(text)
+    try:
+        loaded: object = yaml.safe_load(text)
+    except yaml.YAMLError as error:
+        raise ValueError(f"{description} is not valid YAML: {error}") from error
     configuration = _string_key_mapping(loaded, description)
     if "ingress" not in configuration:
         raise ValueError(f"{description} has no ingress routes.")

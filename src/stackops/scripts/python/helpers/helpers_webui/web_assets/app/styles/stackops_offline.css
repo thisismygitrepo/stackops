@@ -1,0 +1,104 @@
+/* Offline installer, a view of the StackOps itself page (scripts/spaces/stackops/offline.js and offline/): the download and the build of
+   an installer, what a run left behind, and the installers already in the folder. Loaded with the view, the first time it is opened. */
+.stackops-offline { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.stackops-offline > .view-head { margin-bottom: 0; }
+.stackops-offline-body { display: grid; grid-template-columns: minmax(0, 1fr); }
+.stackops-offline-body > .skeleton { margin-bottom: 12px; }
+.stackops-offline-job { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 22px 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); animation: swap-in 0.3s var(--smooth); }
+.stackops-offline-job > div:empty { display: none; }
+.stackops-offline-step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.stackops-offline-step > .section-head { margin-bottom: 0; }
+.stackops-offline-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.stackops-offline-actions .btn { max-width: 100%; }
+.stackops-offline-actions .btn span { overflow: hidden; text-overflow: ellipsis; }
+
+/* The systems an installer can be downloaded for. One that is not published is greyed, and says so in the tile. */
+.stackops-offline-targets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 10px; }
+.stackops-offline-targets.stackops-offline-wide { grid-template-columns: minmax(0, 1fr); }
+.stackops-offline-targets > .skeleton { height: 70px; margin: 0; }
+.stackops-offline-target { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 14px; background: var(--well); border: 1.5px solid transparent; border-radius: 16px; transition: border-color 0.2s, background 0.2s, transform 0.25s var(--spring); }
+.stackops-offline-target:hover:not(:disabled) { border-color: var(--line-strong); transform: translateY(-1px); }
+.stackops-offline-target[aria-checked="true"] { background: var(--brand-wash); border-color: var(--violet); }
+.stackops-offline-target:disabled { opacity: 1; }
+.stackops-offline-target:disabled > .tile, .stackops-offline-target:disabled > .stackops-offline-target-text { opacity: 0.45; }
+.stackops-offline-target-text { display: grid; flex: 1; min-width: 0; }
+.stackops-offline-target-text strong { font-weight: 650; }
+.stackops-offline-target-text span { font-size: 12.5px; color: var(--ink-soft); }
+.stackops-offline-target-marks { display: grid; flex: none; justify-items: end; gap: 4px; }
+
+/* Where it is written: the shared path box, and under it the full place and what is there now. */
+.stackops-offline-place { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.stackops-offline-place-line, .stackops-offline-note, .stackops-offline-next { display: flex; align-items: flex-start; gap: 8px; max-width: 96ch; font-size: 13px; color: var(--ink-soft); }
+.stackops-offline-place-line > svg, .stackops-offline-note > svg, .stackops-offline-next > svg { flex: none; margin-top: 2.5px; color: var(--ink-faint); }
+.stackops-offline-place-line > span, .stackops-offline-note > span, .stackops-offline-next > span { min-width: 0; overflow-wrap: anywhere; }
+.stackops-offline-place-line code { font-size: 12.5px; color: var(--ink); }
+.stackops-offline-place-line.warn > svg, .stackops-offline-note.warn > svg { color: var(--warn); }
+.stackops-offline-place-line.bad, .stackops-offline-place-line.bad > svg, .stackops-offline-note.bad > svg { color: var(--bad); }
+.stackops-offline-next { color: var(--ink); }
+.stackops-offline-next > svg { color: var(--violet); }
+.stackops-offline-remarks { display: grid; gap: 8px; }
+.stackops-offline-remarks:empty { display: none; }
+
+/* What goes into a build. Each part has its colour, which the bar under them repeats. */
+.stackops-offline-parts, .stackops-offline-extras { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.stackops-offline-job .toggle-row { align-items: flex-start; width: 100%; }
+.stackops-offline-job .toggle-row > div { display: grid; flex: 1; gap: 3px; min-width: 0; }
+.stackops-offline-job .toggle-row > .switch, .stackops-offline-job .toggle-row > .pill { flex: none; margin-top: 1px; }
+.stackops-offline-job div.toggle-row:hover { border-color: transparent; }
+.stackops-offline-job .toggle-row.stackops-offline-off:disabled { opacity: 1; }
+.stackops-offline-job .toggle-row.stackops-offline-off:hover { border-color: transparent; }
+.stackops-offline-job .toggle-row.stackops-offline-off .field-label, .stackops-offline-job .toggle-row.stackops-offline-off > .switch { opacity: 0.45; }
+.stackops-offline-swatch { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.stackops-offline-swatch.programs, .stackops-offline-bar .programs { background: var(--violet); }
+.stackops-offline-swatch.settings, .stackops-offline-bar .settings { background: var(--azure); }
+.stackops-offline-swatch.runtime, .stackops-offline-bar .runtime { background: var(--mint); }
+.stackops-offline-part-weight { margin-left: auto; padding-left: 12px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-soft); }
+.stackops-offline-part-weight.out { font-weight: 500; color: var(--ink-faint); text-decoration: line-through; }
+.stackops-offline-sum { display: grid; gap: 7px; padding: 4px 2px 0; font-size: 13px; }
+.stackops-offline-bar { display: flex; gap: 2px; height: 10px; overflow: hidden; border-radius: 999px; }
+.stackops-offline-bar i { flex: 0 0 auto; width: calc(var(--share) * 100% - 2px); min-width: 4px; transition: width 0.4s var(--smooth); }
+.stackops-offline-extras > .btn { justify-self: start; }
+
+/* What a run came to, over its form. */
+.stackops-offline-outcome { --tone: var(--violet); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 18px; background: color-mix(in srgb, var(--tone) 7%, var(--panel-solid)); border: 1px solid color-mix(in srgb, var(--tone) 34%, var(--line)); border-radius: 18px; animation: pop-in 0.3s var(--smooth); }
+.stackops-offline-outcome.good { --tone: var(--good); }
+.stackops-offline-outcome.warn { --tone: var(--warn); }
+.stackops-offline-outcome.bad { --tone: var(--bad); }
+.stackops-offline-outcome > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.stackops-offline-outcome > header strong { font-size: 15.5px; font-weight: 700; }
+.stackops-offline-outcome-glyph { display: grid; flex: none; place-items: center; width: 32px; height: 32px; color: var(--tone); background: color-mix(in srgb, var(--tone) 16%, transparent); border-radius: 10px; }
+.stackops-offline-outcome .copy-chip, .stackops-offline-shelf-facts .copy-chip { margin-left: 0; }
+.stackops-offline-fact { display: grid; gap: 1px; }
+span.stackops-offline-fact { display: inline-flex; align-items: center; gap: 7px; color: var(--warn); }
+
+/* The installers already in the folder. A row opens to the same facts a finished run shows. */
+.stackops-offline-shelf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.stackops-offline-shelf > .section-head { margin-bottom: 0; }
+.stackops-offline-shelf-where { font: 12.5px var(--mono); color: var(--ink-soft); overflow-wrap: anywhere; }
+.stackops-offline-shelf-list { display: grid; gap: 8px; }
+.stackops-offline-shelf-empty { padding: 18px; font-size: 13.5px; color: var(--ink-soft); text-align: center; border: 1px dashed var(--line-strong); border-radius: 16px; }
+.stackops-offline-shelf-item { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+.stackops-offline-shelf-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border-radius: 16px; }
+.stackops-offline-shelf-row > svg { flex: none; color: var(--ink-faint); transition: transform 0.35s var(--spring); }
+.stackops-offline-shelf-row[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.stackops-offline-shelf-text { display: grid; flex: 1; min-width: 0; }
+.stackops-offline-shelf-text strong { font-weight: 650; }
+.stackops-offline-shelf-text span { font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.stackops-offline-shelf-marks { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+.stackops-offline-shelf-facts { display: grid; gap: 12px; padding: 4px 16px 16px 64px; }
+
+@media (max-width: 720px) {
+  .stackops-offline-job { padding: 18px 16px; border-radius: 20px; }
+  .stackops-offline-shelf-row { position: relative; flex-wrap: wrap; padding-right: 42px; }
+  .stackops-offline-shelf-row > svg { position: absolute; top: 22px; right: 14px; }
+  .stackops-offline-shelf-marks { justify-content: flex-start; width: 100%; padding-left: 50px; }
+  .stackops-offline-shelf-facts { padding-left: 16px; }
+  .stackops-offline-part-weight { margin-left: 0; padding-left: 0; }
+  .stackops-offline-job .field-label { flex-wrap: wrap; }
+}
+
+/* The line on this view's card on the page's overview (page.js draws it from the view's `glance`). */
+.tool-card[href$="/devops/self/offline"] .stackops-glance { font-size: 12px; font-style: normal; font-weight: 600; color: var(--ink-faint); }
+.tool-card[href$="/devops/self/offline"] .stackops-glance.good { color: var(--good); }
+.tool-card[href$="/devops/self/offline"] .stackops-glance.warn { color: var(--warn); }
+.tool-card[href$="/devops/self/offline"] .stackops-glance.bad { color: var(--bad); }

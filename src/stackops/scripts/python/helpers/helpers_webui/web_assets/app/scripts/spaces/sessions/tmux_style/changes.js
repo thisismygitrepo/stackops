@@ -31,12 +31,17 @@ export function createChanges({ activity, read, reload, wantsReload, onChange })
     onChange();
   }
 
-  // Runs one of the commands, and throws what it said when it did not print its line.
+  // What a command said went wrong, in the page's words: without the command's own "Error:" and with the home folder written short.
+  const failureOf = (said) => new Error(short(said.replace(/^\s*error:\s*/i, "").replaceAll(`${app.boot.home}/`, "~/")));
+
+  // Runs one of the commands, and throws what it said when it failed or did not print its line. An older StackOps ends these commands
+  // with success whatever happened, so the line is what counts either way.
   async function command(job, runArguments) {
-    const answer = await capture([...GROUP_TOKENS, JOBS[job], ...runArguments, "--location", read().location]);
+    const answer = await capture([...GROUP_TOKENS, JOBS[job], ...runArguments, "--location", read().location]).catch((error) => {
+      throw failureOf(error.message);
+    });
     if (PROOF[job].test(answer.text)) return answer;
-    const said = (answer.notes || answer.text).split("\n").filter((line) => line.trim() !== "").at(-1) ?? "The command ended without saying that it was done.";
-    throw new Error(short(said.replace(/^\s*error:\s*/i, "").replaceAll(`${app.boot.home}/`, "~/")));
+    throw failureOf((answer.notes || answer.text).split("\n").filter((line) => line.trim() !== "").at(-1) ?? "The command ended without saying that it was done.");
   }
 
   // The words a receipt ends with: whether the tmux that is running has read the change.

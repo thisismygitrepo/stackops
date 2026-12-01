@@ -35,15 +35,10 @@ export function createPortCard({ activity, tools, onChanged }) {
   const plan = h("div", { class: "network-sshport-plan" });
   const outcome = h("div");
   const go = button({ label: "Change the port", glyph: "sliders", tone: "primary", onclick: submit });
-  const form = h(
-    "div",
-    { class: "network-sshport-form" },
-    h("div", { class: "network-sshport-move" }, field("Move it to port", box), picks),
-    verdict,
-    plan,
-    h("div", { class: "network-card-actions" }, button({ label: "All options", glyph: "sliders", title: "The command's own form", onclick: () => tools.open(PATHS.changePort, { plain: true }) }), go),
-  );
-  const element = card({ class: "network-sshport" }, cardHead("The port SSH listens on", state), now, outcome, form);
+  const form = h("div", { class: "network-sshport-form" }, h("div", { class: "network-sshport-move" }, field("Move it to port", box), picks), verdict, plan);
+  // The command's own form stays within reach on every system, also where the card itself has nothing to offer.
+  const actions = h("div", { class: "network-card-actions" }, button({ label: "All options", glyph: "sliders", title: "The command's own form", onclick: () => tools.open(PATHS.changePort, { plain: true }) }), go);
+  const element = card({ class: "network-sshport" }, cardHead("The port SSH listens on", state), now, outcome, form, actions);
 
   const current = () => reading?.ports ?? [];
   const typed = () => portOf(box.value);
@@ -72,6 +67,7 @@ export function createPortCard({ activity, tools, onChanged }) {
   function paintForm() {
     const usable = reading.supported && reading.installed;
     form.hidden = !usable;
+    go.hidden = !usable;
     if (!usable) return;
     const port = typed();
     const busy = starting || run?.phase === "running";
@@ -191,6 +187,7 @@ export function createPortCard({ activity, tools, onChanged }) {
       reading = null;
       state.replaceChildren();
       form.hidden = true;
+      go.hidden = true;
       fill(now, reason(`The port could not be read: ${error.message.replace(/[.\s]*$/, "")}. If StackOps was just updated, restart the web UI and open this page again.`));
     },
     setReach(next) {

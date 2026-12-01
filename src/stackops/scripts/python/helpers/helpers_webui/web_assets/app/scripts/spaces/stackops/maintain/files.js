@@ -1,0 +1,116 @@
+import { h, icon } from "/assets/scripts/dom.js";
+import { button, emojiTile, notice, pathChip, pill, skeleton } from "../../../widgets.js";
+import { formatBytes, plural } from "../../../words.js";
+import { runStrip } from "./run.js";
+import { GRAPH_ADDRESS, GRAPH_TOOL, INSTALL_FROM, sectionTitle, since } from "./words.js";
+
+// The four tools that write files into the source folder, in the words of someone who has not met their commands. `made` is what a
+// finished run calls its files, and `from` what they are built from.
+const WORDS = {
+  "cli-graph": {
+    emoji: "🧩", title: "Command snapshot", verb: "Rebuild",
+    blurb: "Every command of StackOps with its options and help text, in one file. This web UI, the search and the docs read it instead of loading the whole command line.",
+  },
+  charts: { emoji: "🌞", title: "Command chart", verb: "Redraw", blurb: "The sunburst chart of the command tree that the documentation shows. It is drawn from the command snapshot." },
+  "skill-refs": { emoji: "📚", title: "Skill reference maps", verb: "Rebuild", blurb: "Two short maps of the command line for the StackOps skill that coding agents load. Building them writes the command snapshot afresh first." },
+  graph: { emoji: "🔗", title: "Architecture graph", verb: "Build", blurb: "One page that draws which parts of StackOps import which. Git ignores it, so it stays on this machine." },
+};
+const GIT_WORDS = { clean: ["As committed", ""], new: ["New to git", "accent"], ignored: ["Git ignores it", ""], missing: ["Not there", "warn"] };
+
+function sourceLine(tool) {
+  const changed = tool.source_changed_at === null ? [] : [", last changed ", since(tool.source_changed_at)];
+  if (tool.source === "snapshot") return tool.sources === 0 ? ["Drawn from the command snapshot, which is not there yet."] : ["Drawn from the command snapshot", ...changed, "."];
+  const count = `${plural(tool.sources, "file")} of StackOps's own Python code`;
+  return [tool.source === "code" ? `Built from ${count}` : `Built from the entry points in pyproject.toml and ${count}`, ...changed, "."];
+}
+
+function standingPill(tool) {
+  if (tool.standing === "missing") return pill("Not built yet", "warn");
+  if (tool.standing === "current") return pill("Nothing changed since", "good");
+  return pill(tool.source === "snapshot" ? "The snapshot is newer" : `${plural(tool.newer_sources, "code file")} changed since`, "warn");
+}
+
+function fileRow(folder, file) {
+  const [word, tone] = file.git === "changed" ? [file.added === null ? "Changed, not committed" : `Changed: +${file.added} −${file.removed}`, "accent"] : (GIT_WORDS[file.git] ?? ["", ""]);
+  return h(
+    "li",
+    {},
+    pathChip(`${folder}/${file.path}`),
+    h("span", { class: "stackops-maintain-file-facts" }, file.exists ? ["written ", since(file.written_at), ` · ${formatBytes(file.size)}`] : "not written yet", word && file.exists && pill(word, tone)),
+  );
+}
+
+// What a finished run did to its files, from git's view of them before and after.
+function tell(before, after) {
+  const was = new Map(before.map((file) => [file.path, file]));
+  const parts = after.map((file) => {
+    const old = was.get(file.path);
+    const name = file.path.split("/").at(-1);
+    if (!file.exists) return `The file ${name} was not written.`;
+    if (!old?.exists) return `The file ${name} is new.`;
+    if (file.written_at === old.written_at) return `The file ${name} was left as it was.`;
+    if (file.size === old.size && file.added === old.added && file.removed === old.removed) return `The file ${name} was written again and is the same size as before.`;
+    return file.added === null ? `The file ${name} was written again and differs from before.` : `The file ${name} was written again and now differs from the last commit by +${file.added} −${file.removed} lines.`;
+  });
+  return parts.join(" ");
+}
+
+// Generated files: for each of the four tools, the files it writes, when they were written, whether what they are built from changed since
+// (a hint taken from the files' times, not a comparison), and git's view of them. One button each, as a task to watch.
+export function createFiles({ tools, runner, refresh, read }) {
+  const body = h("div", { class: "stackops-maintain-tools" }, skeleton(4, "card"));
+  const element = h(
+    "section",
+    { class: "stackops-maintain-section", id: "stackops-maintain-files" },
+    sectionTitle("Generated files", "Files in the folder that StackOps builds from its own code. Each says whether that code changed after it was written, which is a hint and not a comparison."),
+    body,
+  );
+
+  // The files a tool can change: its own and the ones of another tool it writes on the way.
+  const touched = (data, tool) => data.files.tools.flatMap((other) => other.files).filter((file) => tool.files.some((own) => own.path === file.path) || tool.rewrites.includes(file.path));
+
+  function run(tool) {
+    const words = WORDS[tool.id];
+    runner.start({
+      key: `files/${tool.id}`, title: `${words.verb} the ${words.title.toLowerCase()}`, emoji: words.emoji, arguments: tool.arguments, interactive: false,
+      running: `${words.verb === "Redraw" ? "Drawing" : "Building"} the ${words.title.toLowerCase()}`,
+      before: touched(read(), tool), after: async () => touched(await refresh(), tool), tell,
+    });
+  }
+
+  function card(state, tool, snapshotMissing) {
+    const words = WORDS[tool.id];
+    const reason = tool.blocked
+      ? ["This tool only writes into the folder it runs from, and this web UI runs another copy of StackOps. ", h("a", { class: "link", href: INSTALL_FROM, text: "Install StackOps from the source folder" }), ", restart the web UI, and it works."]
+      : tool.id === "charts" && snapshotMissing && ["The chart is drawn from the command snapshot, and there is none yet. Build that first."];
+    const go = button({ label: tool.standing === "missing" ? `Build the ${words.title.toLowerCase()}` : `${words.verb} it`, glyph: "refresh", tone: tool.standing === "current" ? "plain" : "primary", small: true, onclick: () => run(tool) });
+    go.disabled = runner.busy() || Boolean(reason);
+    const built = tool.files.some((file) => file.exists);
+    return h(
+      "article",
+      { class: `stackops-maintain-tool ${tool.standing}${reason ? " off" : ""}`, id: `stackops-maintain-${tool.id}` },
+      h("header", {}, emojiTile(words.emoji, tool.id, 40), h("div", {}, h("h4", { text: words.title }), h("p", { text: words.blurb })), standingPill(tool)),
+      h("ul", { class: "stackops-maintain-outputs" }, tool.files.map((file) => fileRow(state.folder, file))),
+      h("p", { class: "stackops-maintain-source" }, sourceLine(tool)),
+      reason && h("p", { class: "stackops-maintain-off-reason" }, icon("alert", 15), h("span", {}, reason)),
+      runStrip(runner, `files/${tool.id}`),
+      h(
+        "footer",
+        {},
+        go,
+        tool.id === "graph" && built && h("a", { class: "btn small", href: GRAPH_ADDRESS, target: "_blank", rel: "noopener", title: "Opens the built page in a new tab of this browser" }, icon("external", 14), h("span", { text: "Open it" })),
+        tool.id === "graph" && button({ label: "All options", glyph: "sliders", small: true, tone: "ghost", title: "The command's own form, with its switch that opens the page on the machine that runs StackOps", onclick: () => tools.open(GRAPH_TOOL.join(" "), { plain: true }) }),
+      ),
+    );
+  }
+
+  function paint() {
+    const { state, files, failures } = read();
+    if (failures.files) return body.replaceChildren(notice({ glyph: "alert", tone: "bad", title: "The generated files could not be read", body: failures.files, action: button({ label: "Try again", glyph: "refresh", small: true, onclick: refresh }) }));
+    if (!state || !files) return body.replaceChildren(...skeleton(4, "card"));
+    const snapshotMissing = files.tools.find((tool) => tool.id === "cli-graph").standing === "missing";
+    body.replaceChildren(...files.tools.map((tool) => card(state, tool, snapshotMissing)));
+  }
+
+  return { element, paint };
+}

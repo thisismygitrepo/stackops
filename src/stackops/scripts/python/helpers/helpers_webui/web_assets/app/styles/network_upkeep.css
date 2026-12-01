@@ -69,6 +69,7 @@
 .network-upkeep-here:empty { display: none; }
 .network-upkeep-here .network-reason .btn { flex: none; }
 .network-upkeep-machines .network-toolbar .segmented { flex: none; }
+.network-upkeep-machines .network-toolbar .search-input { flex: 1 1 220px; }
 .network-upkeep-order li { align-items: center; }
 .network-upkeep-order li > div { flex: 1; }
 .network-upkeep-moves { display: flex; flex: none; gap: 2px; }

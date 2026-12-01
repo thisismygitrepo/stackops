@@ -14,7 +14,7 @@ export function unsupportedWords(system) {
 }
 
 // How sure the number is. The server tells its port exactly, but only to an administrator; without those rights the settings file is read.
-export function sourceWords({ source, file, unread, problem }) {
+export function sourceWords({ source, file, unread, problem, ports }) {
   if (problem === "missing") return [`There is no settings file at ${file}, so the port could not be read. The command needs that file too.`];
   if (problem === "unreadable") return [`Only an administrator can read ${file} on this machine, so the port is not known here. The command reads it with your password.`];
   const words = {
@@ -22,7 +22,11 @@ export function sourceWords({ source, file, unread, problem }) {
     file: `As written in ${file}. The server itself only answers an administrator.`,
     standard: `${file} names no port, so the server uses the standard one.`,
   };
-  return [words[source], unread.length > 0 && `${unread.length === 1 ? "One settings file" : `${unread.length} settings files`} in the same folder can only be read by an administrator, so another port could be set there.`].filter(Boolean);
+  return [
+    words[source],
+    unread.length > 0 && `${unread.length === 1 ? "One settings file" : `${unread.length} settings files`} in the same folder can only be read by an administrator, so another port could be set there.`,
+    ports.length > 1 && "The command only moves a server that listens on one port. With several it stops and asks you to settle on one in the settings first.",
+  ].filter(Boolean);
 }
 
 export function commandSteps({ root, wsl, selinux, file }, port) {

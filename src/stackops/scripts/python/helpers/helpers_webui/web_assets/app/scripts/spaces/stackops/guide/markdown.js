@@ -1,0 +1,188 @@
+import { h, icon } from "/assets/scripts/dom.js";
+import { copyText } from "../../../widgets.js";
+import { attributesOf, inline, textOf } from "./markdown_inline.js";
+
+// Markdown laid out as page elements, for the readme. It covers what a readme is written with: headings, paragraphs, lists, tables, code,
+// quotes, rules, and the HTML blocks used to centre a title or fold a section away. The app has no Markdown library, and one made for the
+// web would hand the page HTML to trust; this builds each element itself (markdown_inline.js says how the text inside a line is read).
+const FENCE = /^ {0,3}(`{3,}|~{3,})\s*([^\s`]*)[^`]*$/;
+const HEADING = /^ {0,3}(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/;
+const RULE = /^ {0,3}([-*_])(?:\s*\1){2,}\s*$/;
+const ITEM = /^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/;
+const DIVIDER = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/;
+const QUOTE = /^ {0,3}>\s?/;
+const HOLDERS = { div: "div", section: "div", center: "div", p: "div", details: "details", blockquote: "blockquote" };
+const OPENER = /^\s*<(div|section|center|p|details|blockquote)(\s[^>]*)?>\s*$/i;
+const CLOSER = /^\s*<\/(div|section|center|p|details|blockquote)\s*>\s*$/i;
+const ONE_LINE = /^\s*<(h[1-6]|summary|p|div)(\s[^>]*)?>(.*)<\/\1\s*>\s*$/i;
+const insetOf = (line) => /^\s*/.exec(line)[0].length;
+
+function codeBlock(code, language) {
+  const copy = h("button", { class: "stackops-guide-md-copy", type: "button", title: "Copy these lines", "aria-label": "Copy these lines" }, icon("copy", 14));
+  copy.addEventListener("click", async () => {
+    if (!(await copyText(code, "Select the lines and copy them by hand."))) return;
+    copy.replaceChildren(icon("check", 14));
+    setTimeout(() => copy.replaceChildren(icon("copy", 14)), 1200);
+  });
+  return h("div", { class: "stackops-guide-md-code" }, h("header", {}, h("span", { text: language || "text" }), copy), h("pre", {}, h("code", { text: code })));
+}
+
+// A heading keeps its level in a class and sits two levels down as an element, under the page's title and the view's. Its name in the
+// address of a link (`#install`) is kept beside it, so a link inside the text can find it.
+function headingOf(level, content, context) {
+  const words = textOf(content);
+  const base = words.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "part";
+  let slug = base;
+  for (let copy = 1; context.slugs.has(slug); copy += 1) slug = `${base}-${copy}`;
+  context.slugs.add(slug);
+  const element = h(`h${Math.min(6, level + 2)}`, { class: `stackops-guide-md-h${level}`, "data-slug": slug }, content);
+  context.headings.push({ level, text: words, slug, element });
+  return element;
+}
+
+// The line that closes the block opened at `start`, counting the same block opened again inside it and passing over code.
+function closerOf(lines, start, name) {
+  let depth = 0;
+  let fence = null;
+  for (let index = start; index < lines.length; index += 1) {
+    const mark = FENCE.exec(lines[index]);
+    if (fence) {
+      if (mark && mark[1][0] === fence[0] && mark[1].length >= fence.length && !mark[2]) fence = null;
+    } else if (mark) fence = mark[1];
+    else if (OPENER.exec(lines[index])?.[1].toLowerCase() === name) depth += 1;
+    else if (CLOSER.exec(lines[index])?.[1].toLowerCase() === name && (depth -= 1) === 0) return index;
+  }
+  return lines.length;
+}
+
+function tableAt(lines, start, context) {
+  const split = (row) => row.trim().replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/).map((cell) => cell.trim().replaceAll("\\|", "|"));
+  const sides = split(lines[start + 1]).map((cell) => (cell.startsWith(":") && cell.endsWith(":") ? "centre" : cell.endsWith(":") ? "right" : null));
+  let end = start + 2;
+  while (end < lines.length && lines[end].trim() !== "" && lines[end].includes("|")) end += 1;
+  const row = (tag, text) => h("tr", {}, split(text).map((cell, column) => h(tag, { class: sides[column] }, inline(cell, context))));
+  return { end, element: h("div", { class: "stackops-guide-md-table" }, h("table", {}, h("thead", {}, row("th", lines[start])), h("tbody", {}, lines.slice(start + 2, end).map((text) => row("td", text))))) };
+}
+
+function listAt(lines, start, context) {
+  const first = ITEM.exec(lines[start]);
+  const inset = first[1].length;
+  const numbered = /\d/.test(first[2]);
+  const sibling = (line) => {
+    const item = ITEM.exec(line);
+    return item && item[1].length >= inset && item[1].length < inset + 2 && /\d/.test(item[2]) === numbered ? item : null;
+  };
+  const items = [];
+  let index = start;
+  for (; index < lines.length; index += 1) {
+    const line = lines[index];
+    const item = sibling(line);
+    if (item) items.push({ inset: item[1].length + item[2].length + 1, lines: [item[3]], loose: false });
+    else if (line.trim() === "") {
+      // A blank line stays in the list only when what follows it still belongs there.
+      const next = lines.slice(index + 1).find((candidate) => candidate.trim() !== "");
+      if (next === undefined || !(insetOf(next) >= inset + 2 || sibling(next))) break;
+      items.at(-1).lines.push("");
+      items.at(-1).loose = true;
+    } else if (insetOf(line) >= inset + 2) items.at(-1).lines.push(line.slice(Math.min(insetOf(line), items.at(-1).inset)));
+    else break;
+  }
+  const number = Number.parseInt(first[2], 10);
+  const element = h(
+    numbered ? "ol" : "ul",
+    { start: numbered && number !== 1 ? String(number) : null },
+    items.map((item) => {
+      const task = /^\[([ xX])\]\s+/.exec(item.lines[0]);
+      const inside = blocksOf(task ? [item.lines[0].slice(task[0].length), ...item.lines.slice(1)] : item.lines, context);
+      // An item of one paragraph is that paragraph's words, without the space a paragraph brings.
+      const content = inside[0]?.tagName === "P" && !item.loose ? [...inside[0].childNodes, ...inside.slice(1)] : inside;
+      return h("li", { class: task ? "task" : null }, task && h("i", { class: `stackops-guide-md-box${task[1] === " " ? "" : " done"}` }, task[1] !== " " && icon("check", 11)), content);
+    }),
+  );
+  return { end: index, element };
+}
+
+function blocksOf(lines, context) {
+  const out = [];
+  let words = [];
+  const flush = () => {
+    if (words.length) out.push(h("p", {}, inline(words.join("\n"), context)));
+    words = [];
+  };
+  let index = 0;
+  while (index < lines.length) {
+    const line = lines[index];
+    let found;
+    if ((found = FENCE.exec(line))) {
+      flush();
+      const closes = (candidate) => new RegExp(`^ {0,3}\\${found[1][0]}{${found[1].length},}\\s*$`).test(candidate);
+      let end = index + 1;
+      while (end < lines.length && !closes(lines[end])) end += 1;
+      out.push(codeBlock(lines.slice(index + 1, end).join("\n"), found[2]));
+      index = end + 1;
+    } else if (line.trim() === "") {
+      flush();
+      index += 1;
+    } else if (/^\s*<!--/.test(line)) {
+      // A remark for whoever edits the file, which a reader is not shown. It ends on the line that closes it.
+      flush();
+      let end = index;
+      while (end < lines.length - 1 && !lines[end].includes("-->")) end += 1;
+      words = [lines[end].slice(lines[end].indexOf("-->") + 3)].filter((rest) => lines[end].includes("-->") && rest.trim() !== "");
+      index = end + 1;
+    } else if ((found = OPENER.exec(line))) {
+      flush();
+      const name = found[1].toLowerCase();
+      const end = closerOf(lines, index, name);
+      const centred = name === "center" || attributesOf(found[2]).align === "center";
+      out.push(h(HOLDERS[name], { class: centred ? "stackops-guide-md-centred" : null }, blocksOf(lines.slice(index + 1, end), context)));
+      index = end + 1;
+    } else if ((found = ONE_LINE.exec(line))) {
+      flush();
+      const name = found[1].toLowerCase();
+      const content = inline(found[3], context);
+      out.push(name === "summary" ? h("summary", {}, content) : /^h\d$/.test(name) ? headingOf(Number(name[1]), content, context) : h("p", {}, content));
+      index += 1;
+    } else if (CLOSER.test(line)) {
+      flush();
+      index += 1;
+    } else if ((found = HEADING.exec(line))) {
+      flush();
+      out.push(headingOf(found[1].length, inline(found[2], context), context));
+      index += 1;
+    } else if (RULE.test(line)) {
+      flush();
+      out.push(h("hr"));
+      index += 1;
+    } else if (line.includes("|") && index + 1 < lines.length && lines[index + 1].includes("|") && DIVIDER.test(lines[index + 1])) {
+      flush();
+      const table = tableAt(lines, index, context);
+      out.push(table.element);
+      index = table.end;
+    } else if (QUOTE.test(line)) {
+      flush();
+      let end = index;
+      while (end < lines.length && QUOTE.test(lines[end])) end += 1;
+      out.push(h("blockquote", {}, blocksOf(lines.slice(index, end).map((quoted) => quoted.replace(QUOTE, "")), context)));
+      index = end;
+    } else if (ITEM.test(line)) {
+      flush();
+      const list = listAt(lines, index, context);
+      out.push(list.element);
+      index = list.end;
+    } else {
+      words.push(line.replace(/^\s+/, ""));
+      index += 1;
+    }
+  }
+  flush();
+  return out;
+}
+
+// `context` holds `link(address)` and `picture(source)`, which say what a link and a picture in the text may lead to (markdown_inline.js).
+// Comes back with the laid-out text, its headings in order and the links it holds.
+export function renderMarkdown(text, context) {
+  const tracker = { ...context, links: [], headings: [], slugs: new Set() };
+  const element = h("article", { class: "stackops-guide-md" }, blocksOf(text.replace(/\r\n?/g, "\n").split("\n"), tracker));
+  return { element, headings: tracker.headings, links: tracker.links };
+}

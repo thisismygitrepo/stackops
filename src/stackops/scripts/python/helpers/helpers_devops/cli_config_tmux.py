@@ -137,14 +137,9 @@ def _set_tmux_conf_assignment(path: Path, name: str, value: str, *, raw: bool) -
     assignment = f"{name}={formatted}"
     lines = _read_local_lines(path)
     target_re = re.compile(rf"^\s*{re.escape(name)}=")
-    next_lines: list[str] = []
-    replaced = False
-    for line in lines:
-        if target_re.match(line) and not replaced:
-            next_lines.append(assignment)
-            replaced = True
-        else:
-            next_lines.append(line)
+    matches = [index for index, line in enumerate(lines) if target_re.match(line)]
+    replaced = len(matches) > 0
+    next_lines: list[str] = [assignment if replaced and index == matches[-1] else line for index, line in enumerate(lines)]
     if not replaced:
         if next_lines and next_lines[-1].strip():
             next_lines.append("")

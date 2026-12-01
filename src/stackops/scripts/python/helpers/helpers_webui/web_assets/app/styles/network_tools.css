@@ -9,6 +9,10 @@
 .network-sshport-verdict.bad, .network-wsl-verdict.bad { color: var(--bad); }
 .network-sshport-verdict.good > svg, .network-sshport-verdict.warn > svg, .network-sshport-verdict.bad > svg, .network-wsl-verdict.good > svg, .network-wsl-verdict.warn > svg, .network-wsl-verdict.bad > svg { color: currentColor; }
 
+/* A command to copy is shown whole in these views: a long one wraps where a narrow window would cut it off. */
+.network-wsl-tool .network-notes, .network-warpout .network-notes, .network-warpswitch .network-notes { grid-template-columns: minmax(0, 1fr); }
+.network-wsl-tool .network-reason .copy-chip span, .network-warpout .network-reason .copy-chip span, .network-sshport-hand .copy-chip span { text-align: left; white-space: normal; overflow-wrap: anywhere; }
+
 /* SSH access: the port */
 .network-sshport { margin-top: 18px; }
 .network-sshport-now { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }

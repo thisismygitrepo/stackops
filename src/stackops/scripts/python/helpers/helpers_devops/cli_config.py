@@ -19,7 +19,9 @@ def terminal(ctx: typer.Context) -> None:
     """🐚 <t> Configure your terminal profile."""
     from stackops.scripts.python.helpers.helpers_devops import cli_config_terminal
 
-    apply_alias_markers(cli_config_terminal.get_app())(ctx.args, prog_name=ctx.command_path, standalone_mode=False)
+    nested_result: object = apply_alias_markers(cli_config_terminal.get_app())(ctx.args, prog_name=ctx.command_path, standalone_mode=False)
+    if isinstance(nested_result, int):
+        raise typer.Exit(code=nested_result)
 
 
 def copy_assets(which: Annotated[Literal["scripts", "s", "settings", "t", "all", "a"], typer.Argument(..., help="Which assets to copy")]) -> None:

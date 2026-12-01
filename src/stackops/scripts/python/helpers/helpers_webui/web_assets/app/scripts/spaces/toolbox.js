@@ -6,7 +6,7 @@ import { rise } from "../motion.js";
 import { toolCard } from "../space_kit.js";
 import { homeOf, inToolbox, movedTo, strayPaths, toolboxHash, toolsLeft } from "../tool_homes.js";
 import { emojiTile, notice, searchInput, sectionHead } from "../widgets.js";
-import { friendlyText, plural, titleOf, trailOf } from "../words.js";
+import { blurbOf, plural, titleOf, trailOf } from "../words.js";
 
 const hashOf = toolboxHash;
 
@@ -47,7 +47,7 @@ export function createToolboxSpace(context) {
       { class: "group-card lit", href: hashOf(node) },
       emojiTile(node.icon || "🗂️", node.path, 48),
       h("strong", { text: titleOf(node) }),
-      h("span", { text: friendlyText(node.summary) }),
+      h("span", { text: blurbOf(node) }),
       h("em", {}, plural(toolsLeft(node), "tool"), icon("arrow", 13)),
     );
 
@@ -124,6 +124,14 @@ export function createToolboxSpace(context) {
         rest = route.slice(length);
       }
     }
+    // A collection that lies inside one with a page of its own belongs to that page too, which is told the rest of the address.
+    if (node && node.kind !== "command" && !collectionLoader(node.path)) {
+      const host = lineage(node).slice(0, -1).reverse().find((item) => collectionLoader(item.path));
+      if (host) {
+        rest = route.slice(host.path.split(" ").length);
+        node = host;
+      }
+    }
     // What a page shows is not here any more. Its address goes on to that page, in place of this one in the history. A tool the page offers
     // as a view or a form of its own then opens there, once the page is on screen.
     const moved = node && movedTo(node);
@@ -151,7 +159,7 @@ export function createToolboxSpace(context) {
     );
     crumbs.hidden = chain.length === 0;
     title.textContent = current.kind === "root" ? "Toolbox" : titleOf(current);
-    lede.textContent = current.kind === "root" ? `The ${plural(toolsLeft(current), "tool")} that have no page of their own, grouped so you can browse.` : friendlyText(current.summary);
+    lede.textContent = current.kind === "root" ? `The ${plural(toolsLeft(current), "tool")} that have no page of their own, grouped so you can browse.` : blurbOf(current);
     asked += 1;
     if (current.kind !== "root" && collectionLoader(current.path)) showPage(current, rest);
     else showCards();

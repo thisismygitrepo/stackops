@@ -1,0 +1,197 @@
+/* Release and build, the view at #/tools/devops/self/maintain (scripts/spaces/stackops/maintain.js). */
+.stackops-maintain .view-title h2 { font-size: 28px; font-weight: 750; letter-spacing: -0.03em; line-height: 1.15; }
+.stackops-maintain code { padding: 1px 5px; font-size: 0.92em; background: var(--well); border-radius: 5px; overflow-wrap: anywhere; }
+.stackops-maintain.loading .view-actions .btn:last-child svg { animation: spin 0.9s linear infinite; }
+.stackops-maintain-waiting .skeleton.card { height: 200px; margin-bottom: 18px; border-radius: 28px; }
+.stackops-maintain-bench { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; }
+.stackops-maintain-lines { display: grid; justify-items: start; gap: 2px; min-width: 0; }
+.stackops-maintain-lines small { font-size: 12.5px; }
+
+/* No source folder: the way to get one, and the three parts named and switched off. */
+.stackops-maintain-absent { display: grid; gap: 18px; }
+.stackops-maintain-absent > .notice { background: var(--panel); }
+.stackops-maintain-idle { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.stackops-maintain-idle-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 6px 12px; padding: 16px 18px; background: var(--panel); border: 1px dashed var(--line-strong); border-radius: 20px; }
+.stackops-maintain-idle-card > * { opacity: 0.55; }
+.stackops-maintain-idle-card > .pill { grid-column: 2; justify-self: start; opacity: 1; }
+.stackops-maintain-idle-mark { font-size: 22px; line-height: 1.2; filter: grayscale(1); }
+.stackops-maintain-idle-card strong { font-weight: 700; }
+.stackops-maintain-idle-card p { font-size: 13px; color: var(--ink-soft); }
+
+/* The top: the three versions a release moves through, and how the folder stands in git. */
+.stackops-maintain-hero {
+  --tone: var(--line); position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px 34px; padding: 26px 30px; overflow: hidden;
+  background: var(--panel); border: 1px solid color-mix(in srgb, var(--tone) 55%, var(--line)); border-radius: 28px; box-shadow: var(--shadow);
+}
+.stackops-maintain-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(560px 240px at 0% 0%, rgba(106, 92, 255, 0.15), transparent 70%), radial-gradient(460px 240px at 100% 100%, rgba(30, 167, 253, 0.11), transparent 70%); }
+.stackops-maintain-hero > * { position: relative; }
+.stackops-maintain-hero[data-tone="good"] { --tone: var(--good); }
+.stackops-maintain-hero[data-tone="accent"] { --tone: var(--violet); }
+.stackops-maintain-hero[data-tone="warn"] { --tone: var(--warn); }
+.stackops-maintain-hero-main { display: grid; align-content: start; justify-items: start; gap: 10px; min-width: 0; }
+.stackops-maintain-hero-top, .stackops-maintain-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stackops-maintain-hero-main h3 { font-size: 20px; font-weight: 750; letter-spacing: -0.025em; line-height: 1.25; }
+.stackops-maintain-hero-main > p { max-width: 62ch; color: var(--ink-soft); }
+.stackops-maintain-track { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 4px 0; }
+.stackops-maintain-track > svg { color: var(--ink-faint); }
+.stackops-maintain-stop { display: grid; gap: 1px; min-width: 112px; padding: 10px 14px; background: var(--well); border: 1px solid transparent; border-radius: 16px; }
+.stackops-maintain-stop strong { display: flex; align-items: center; min-height: 40px; font-size: 30px; font-weight: 780; letter-spacing: -0.04em; line-height: 1.15; }
+.stackops-maintain-stop small { font-size: 12px; color: var(--ink-soft); }
+.stackops-maintain-stop.warn { background: color-mix(in srgb, var(--warn) 9%, transparent); border-color: color-mix(in srgb, var(--warn) 30%, transparent); }
+.stackops-maintain-stop.next { background: var(--brand-wash); border-color: color-mix(in srgb, var(--violet) 30%, transparent); }
+.stackops-maintain-stop.next strong { color: transparent; background: linear-gradient(110deg, #6a5cff, #1ea7fd 55%, #12c99b); -webkit-background-clip: text; background-clip: text; }
+.stackops-maintain-hero-side { display: grid; align-content: start; gap: 12px; min-width: 0; }
+.stackops-maintain-hero-side .facts dd { display: grid; justify-items: start; }
+.stackops-maintain-hero-side .copy-chip { margin-left: 0; padding-left: 0; text-align: left; }
+.stackops-maintain-hero-side .copy-chip span, .stackops-maintain-outputs .copy-chip span { white-space: normal; overflow-wrap: anywhere; }
+.stackops-maintain-tallies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stackops-maintain-tally { --tone: var(--ink-faint); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 8px; padding: 10px 12px; color: var(--ink-soft); background: var(--well); border: 1px solid transparent; border-radius: 14px; }
+.stackops-maintain-tally.warn { --tone: var(--warn); }
+.stackops-maintain-tally.accent { --tone: var(--violet); }
+.stackops-maintain-tally.warn, .stackops-maintain-tally.accent { background: color-mix(in srgb, var(--tone) 9%, transparent); border-color: color-mix(in srgb, var(--tone) 28%, transparent); }
+.stackops-maintain-tally svg { color: var(--tone); }
+.stackops-maintain-tally strong { font-size: 22px; font-weight: 750; letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); }
+.stackops-maintain-tally span { grid-column: 1 / -1; font-size: 12px; }
+.stackops-maintain-fetched { margin-top: -4px; font-size: 12px; color: var(--ink-faint); }
+
+/* The three parts under it. One that an address asked for is marked for a moment when it is brought up. */
+.stackops-maintain-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; scroll-margin-top: 18px; }
+.stackops-maintain-section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.stackops-maintain-section-head > div { flex: 1; min-width: 240px; }
+.stackops-maintain-section-head h3 { font-size: 21px; font-weight: 750; letter-spacing: -0.025em; }
+.stackops-maintain-section-head p { max-width: 78ch; font-size: 13.5px; color: var(--ink-soft); }
+.stackops-maintain-flash { animation: stackops-maintain-flash 1.4s var(--smooth); border-radius: 24px; }
+@keyframes stackops-maintain-flash { 0%, 55% { box-shadow: 0 0 0 6px var(--violet-wash); } }
+.stackops-maintain-card { display: grid; align-content: start; gap: 10px; min-width: 0; padding: 18px 20px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
+.stackops-maintain-card h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -0.015em; }
+.stackops-maintain-card > p { font-size: 13.5px; color: var(--ink-soft); }
+.stackops-maintain-card > .btn { justify-self: start; }
+.stackops-maintain-note { font-size: 12.5px !important; color: var(--ink-faint) !important; }
+
+/* What a task of the view is doing, or how it went and what it changed. */
+.stackops-maintain-strip { display: flex; align-items: center; gap: 12px; padding: 11px 14px; background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 16px; animation: swap-in 0.32s var(--smooth); }
+.stackops-maintain-strip > svg, .stackops-maintain-strip > .ring { flex: none; color: var(--ink-soft); }
+.stackops-maintain-strip.working { border-color: color-mix(in srgb, var(--violet) 45%, transparent); }
+.stackops-maintain-strip.working > .ring { color: var(--violet); }
+.stackops-maintain-strip.good { border-color: color-mix(in srgb, var(--good) 50%, transparent); }
+.stackops-maintain-strip.good > svg { color: var(--good); }
+.stackops-maintain-strip.bad { border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+.stackops-maintain-strip.bad > svg { color: var(--bad); }
+.stackops-maintain-strip-text { display: grid; flex: 1; gap: 1px; min-width: 0; }
+.stackops-maintain-strip-text strong { font-weight: 650; }
+.stackops-maintain-strip-text p { font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.stackops-maintain-strip > .btn, .stackops-maintain-strip > .icon-btn { flex: none; }
+
+/* Release: the steps on one side, the bump and the publish step on the other. */
+.stackops-maintain-release-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.stackops-maintain-release-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 14px; }
+.stackops-maintain-acts { display: grid; gap: 14px; }
+.stackops-maintain-act > .btn, .stackops-maintain-publish > .btn { height: 42px; padding: 0 20px; font-size: 14.5px; border-radius: 14px; }
+.stackops-maintain-publish { border-color: color-mix(in srgb, var(--bad) 34%, var(--line)); background: color-mix(in srgb, var(--bad) 4%, var(--panel)); }
+.stackops-maintain-publish.blocked { border-style: dashed; background: var(--panel); }
+.stackops-maintain-blockers { display: grid; gap: 6px; padding: 11px 13px; font-size: 13px; background: color-mix(in srgb, var(--warn) 9%, var(--panel-solid)); border: 1px solid color-mix(in srgb, var(--warn) 34%, var(--line)); border-radius: 14px; }
+.stackops-maintain-blockers strong { font-weight: 700; }
+.stackops-maintain-blockers ul { display: grid; gap: 5px; }
+.stackops-maintain-blockers li, .stackops-maintain-caution, .stackops-maintain-after, .stackops-maintain-off-reason { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--ink-soft); }
+.stackops-maintain-blockers li svg, .stackops-maintain-off-reason svg { flex: none; margin-top: 2px; color: var(--warn); }
+.stackops-maintain-caution svg, .stackops-maintain-after svg { flex: none; margin-top: 2px; color: var(--ink-faint); }
+.stackops-maintain-reason { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; background: color-mix(in srgb, var(--warn) 9%, var(--panel-solid)); border: 1px solid color-mix(in srgb, var(--warn) 34%, var(--line)); border-radius: 16px; }
+.stackops-maintain-reason > svg { flex: none; margin-top: 2px; color: var(--warn); }
+.stackops-maintain-reason > div { display: grid; gap: 3px; min-width: 0; }
+.stackops-maintain-reason strong { font-weight: 700; }
+.stackops-maintain-reason p { max-width: 86ch; font-size: 13.5px; color: var(--ink-soft); }
+.stackops-maintain-steps { position: relative; display: grid; gap: 4px; }
+.stackops-maintain-steps > li { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 5px 0; }
+.stackops-maintain-steps > li:not(:last-child)::before { content: ""; position: absolute; top: 35px; bottom: -7px; left: 13px; width: 2px; background: var(--line-strong); border-radius: 2px; }
+.stackops-maintain-steps > li > i { display: grid; flex: none; place-items: center; width: 28px; height: 28px; font-size: 12.5px; font-style: normal; font-weight: 700; color: var(--violet); background: color-mix(in srgb, var(--violet) 16%, var(--panel-solid)); border-radius: 50%; }
+.stackops-maintain-steps > li > div { display: grid; flex: 1; gap: 3px; min-width: 0; padding-top: 3px; }
+.stackops-maintain-steps strong { font-weight: 650; }
+.stackops-maintain-steps p { font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.stackops-maintain-files { margin-top: 4px; }
+.stackops-maintain-files summary { padding: 7px 11px; font-size: 12.5px; }
+.stackops-maintain-files ul { display: grid; gap: 4px; margin: 0 11px 11px; }
+.stackops-maintain-files li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; font-size: 12px; }
+.stackops-maintain-files li small { flex: none; }
+
+/* Generated files: one card for each tool. */
+.stackops-maintain-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.stackops-maintain-tools > .skeleton.card { height: 190px; border-radius: 22px; }
+.stackops-maintain-tools > .notice { grid-column: 1 / -1; }
+.stackops-maintain-tool { display: grid; align-content: start; gap: 10px; min-width: 0; padding: 16px 18px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); scroll-margin-top: 18px; }
+.stackops-maintain-tool > header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 4px 12px; }
+.stackops-maintain-tool h4 { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -0.015em; }
+.stackops-maintain-tool header p { font-size: 13px; color: var(--ink-soft); }
+.stackops-maintain-tool.off > header, .stackops-maintain-tool.off > ul, .stackops-maintain-tool.off > .stackops-maintain-source { opacity: 0.55; }
+.stackops-maintain-outputs { display: grid; gap: 6px; padding: 9px 12px; background: var(--well); border-radius: 13px; }
+.stackops-maintain-outputs li { display: grid; gap: 2px; min-width: 0; }
+.stackops-maintain-outputs .copy-chip { justify-self: start; margin-left: 0; padding-left: 0; text-align: left; color: var(--ink); }
+.stackops-maintain-file-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12.5px; color: var(--ink-soft); }
+.stackops-maintain-file-facts .pill { height: 19px; padding: 0 7px; font-size: 11px; }
+.stackops-maintain-source { font-size: 12.5px; color: var(--ink-faint); }
+.stackops-maintain-tool > footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Docker images: the image and its build on one side, publishing on the other. */
+.stackops-maintain-asking { gap: 7px; }
+.stackops-maintain-asking .ring { width: 11px; height: 11px; border-width: 1.5px; }
+.stackops-maintain-images-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.stackops-maintain-images-above { display: grid; gap: 12px; }
+.stackops-maintain-images-above:empty { display: none; }
+.stackops-maintain-images-waiting { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.stackops-maintain-images-waiting .skeleton.card { height: 230px; border-radius: 22px; }
+.stackops-maintain-image-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 14px; }
+.stackops-maintain-image-grid.off .facts, .stackops-maintain-image-grid.off .stackops-maintain-note { opacity: 0.55; }
+.stackops-maintain-variant { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.stackops-maintain-card .facts dd { display: grid; justify-items: start; }
+.stackops-maintain-card .copy-chip { margin-left: 0; padding-left: 0; text-align: left; }
+.stackops-maintain-card .copy-chip span { white-space: normal; overflow-wrap: anywhere; }
+.stackops-maintain-signin { display: grid; gap: 12px; }
+.stackops-maintain-signin-result { display: grid; justify-items: start; gap: 8px; }
+.stackops-maintain-signin-line { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.stackops-maintain-signin-line svg { flex: none; margin-top: 2px; color: var(--ink-faint); }
+.stackops-maintain-signin-line.good svg { color: var(--good); }
+.stackops-maintain-signin-line.warn svg { color: var(--warn); }
+.stackops-maintain-signin-line.bad svg { color: var(--bad); }
+
+/* The last stop before a release is pushed. */
+.dialog.stackops-maintain-confirm { display: flex; flex-direction: column; width: min(620px, 100%); max-height: 86vh; margin-top: -5vh; }
+.dialog.stackops-maintain-confirm .dialog-body { display: flex; flex-direction: column; gap: 16px; min-height: 0; padding: 26px; }
+.dialog.stackops-maintain-confirm .dialog-actions { margin-top: 0; }
+.stackops-maintain-confirm-head { display: flex; align-items: flex-start; gap: 14px; }
+.stackops-maintain-confirm-head h2 { font-size: 21px; font-weight: 750; letter-spacing: -0.025em; }
+.stackops-maintain-confirm-head p { margin-top: 2px; color: var(--ink-soft); }
+.stackops-maintain-confirm-parts { display: grid; flex: 0 1 auto; gap: 10px; min-height: 80px; overflow-y: auto; }
+.stackops-maintain-confirm-parts section { display: grid; gap: 8px; padding: 13px 15px; font-size: 13.5px; border: 1px solid var(--line); border-radius: 16px; }
+.stackops-maintain-confirm-parts h3 { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; overflow-wrap: anywhere; }
+.stackops-maintain-confirm-parts h3 svg { color: var(--ink-faint); }
+.stackops-maintain-confirm-parts ol { display: grid; gap: 5px; padding-left: 20px; color: var(--ink-soft); list-style: decimal; }
+.stackops-maintain-confirm-parts p { color: var(--ink-soft); }
+.stackops-maintain-names { display: grid; gap: 1px; padding: 8px 10px; font: 12px var(--mono); color: var(--ink-soft); background: var(--well); border-radius: 10px; }
+.stackops-maintain-names li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stackops-maintain-ack { display: flex; align-items: center; gap: 11px; padding: 11px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer; background: color-mix(in srgb, var(--bad) 11%, transparent); border-radius: 13px; }
+.stackops-maintain-ack input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--bad); cursor: pointer; }
+
+@media (max-width: 1060px) {
+  .stackops-maintain-hero, .stackops-maintain-release-grid, .stackops-maintain-image-grid, .stackops-maintain-images-waiting { grid-template-columns: minmax(0, 1fr); }
+  .stackops-maintain-idle { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .stackops-maintain-tools { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .stackops-maintain-hero { padding: 20px 18px; }
+  .stackops-maintain-stop { min-width: 0; flex: 1 1 96px; }
+  .stackops-maintain-stop strong { font-size: 24px; }
+  .stackops-maintain-track > svg { display: none; }
+  .stackops-maintain-card, .stackops-maintain-tool { padding: 15px 15px 16px; }
+  .stackops-maintain-strip { flex-wrap: wrap; }
+  .stackops-maintain-strip-text { flex-basis: calc(100% - 40px); }
+  .stackops-maintain-tool > header { grid-template-columns: auto minmax(0, 1fr); }
+  .stackops-maintain-tool > header > .pill { grid-column: 1 / -1; justify-self: start; }
+}
+@media (max-width: 520px) {
+  .stackops-maintain-tallies { grid-template-columns: minmax(0, 1fr); }
+  .stackops-maintain-tally { grid-template-columns: auto auto minmax(0, 1fr); }
+  .stackops-maintain-tally span { grid-column: auto; }
+  .stackops-maintain .facts { grid-template-columns: minmax(0, 1fr); gap: 2px 0; }
+  .stackops-maintain .facts dd { margin-bottom: 9px; }
+}

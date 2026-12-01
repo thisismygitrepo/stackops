@@ -75,8 +75,8 @@ def run_host_command(
 
 def require_success(result: subprocess.CompletedProcess[str], description: str) -> str:
     if result.returncode == 0:
-        return result.stdout
-    detail = result.stderr.strip() or result.stdout.strip() or f"exit status {result.returncode}"
+        return result.stdout or ""
+    detail = (result.stderr or "").strip() or (result.stdout or "").strip() or f"exit status {result.returncode}"
     raise RuntimeError(f"{description} failed: {detail}")
 
 

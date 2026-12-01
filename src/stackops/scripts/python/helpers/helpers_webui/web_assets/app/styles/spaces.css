@@ -195,3 +195,11 @@
 .home-health a { display: flex; align-items: center; gap: 9px; padding: 6px 7px 6px 14px; font-size: 13px; font-weight: 600; color: var(--ink-soft); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; transition: border-color 0.2s, color 0.2s; }
 .home-health a:hover { color: var(--ink); border-color: var(--line-strong); }
 .fold[open] > summary .btn svg { transform: none; }
+
+/* The page of a Toolbox collection (spaces/stackops): a view's title sits under the collection's own, and each card of its overview can say in a line how its subject stands. */
+.view-title h2 { font-size: 28px; font-weight: 750; letter-spacing: -0.03em; line-height: 1.15; }
+.stackops-glance { display: inline-flex; justify-self: start; align-items: center; gap: 6px; margin-top: 3px; font-size: 12px; font-style: normal; font-weight: 650; color: var(--ink-faint); }
+.stackops-glance::before { content: ""; width: 7px; height: 7px; background: currentColor; border-radius: 50%; opacity: 0.7; }
+.stackops-glance.good { color: var(--good); }
+.stackops-glance.warn { color: var(--warn); }
+.stackops-glance.bad { color: var(--bad); }

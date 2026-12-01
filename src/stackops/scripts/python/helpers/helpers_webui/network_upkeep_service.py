@@ -102,8 +102,8 @@ def read_launchd_unit() -> ServiceUnit:
     # launchd is the parent of what it keeps running. A cloudflared left behind by a closed terminal has the same parent, so this only
     # counts while the service is installed.
     since: float | None = None
-    for process in psutil.process_iter(["name", "ppid", "create_time"]):
-        if path is not None and process.info["name"] in SERVICE_PROCESS_NAMES and process.info["ppid"] == 1:
+    for process in psutil.process_iter(["name", "ppid", "create_time"]) if path is not None else ():
+        if process.info["name"] in SERVICE_PROCESS_NAMES and process.info["ppid"] == 1:
             since = cast(float, process.info["create_time"])
     return {
         "installed": path is not None, "running": since is not None, "starts": "hand" if path is None else "machine" if path == daemon else "login",
