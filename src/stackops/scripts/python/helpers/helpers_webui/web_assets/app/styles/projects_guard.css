@@ -59,9 +59,6 @@
 .projects-lock { display: grid; gap: 8px; min-width: 0; }
 .projects-lock-typed { display: flex; align-items: center; gap: 6px; }
 .projects-lock-typed .text-input { flex: 1; min-width: 0; }
-.projects-job { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.projects-job-log pre { max-height: 300px; white-space: pre; }
-.projects-job-log summary { color: var(--ink-soft); }
 
 @media (max-width: 900px) {
   .projects-guard-grid { grid-template-columns: minmax(0, 1fr); }

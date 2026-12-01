@@ -1,8 +1,7 @@
 import { h } from "/assets/scripts/dom.js";
 import { button, field, textBox } from "../../../widgets.js";
 import { outcomeCard, runCard, startWatched } from "../../security/tools_run.js";
-import { reasonIn } from "../job.js";
-import { PATHS, countRepositories, shownPath } from "../words.js";
+import { PATHS, countRepositories, reasonIn, shownPath } from "../words.js";
 
 // Saving a version: a name, a note, and one button. The command reads every repository in the workspace and asks each Git host which branches
 // it has, so it runs as a task this card watches. It changes nothing in the repositories. `onSaved(name)` reads the list again and answers with

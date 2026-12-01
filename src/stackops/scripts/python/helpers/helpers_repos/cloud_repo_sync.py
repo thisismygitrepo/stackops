@@ -44,6 +44,7 @@ def main(
         ),
     ] = "ask",
     pwd: Annotated[str | None, typer.Option(..., "--password", "-p", help="Password for encryption/decryption of the remote repository.")] = None,
+    password_file: Annotated[Path | None, typer.Option("--password-file", "-F", help="Read password from a file, or - for stdin.")] = None,
     gitignore: Annotated[
         Literal["include", "respect"] | None,
         typer.Option("--gitignore", "-I", help="Include or respect Git-ignored files; omit to keep the saved archive setting."),
@@ -68,10 +69,15 @@ def main(
     from stackops.scripts.python.helpers.helpers_repos.cloud_repo_sync_conflicts import resolve_conflict_action
     from stackops.scripts.python.helpers.helpers_repos.guard_transport import GuardOperation, run_guard_repository
     from stackops.scripts.python.helpers.helpers_repos.spec_store import load_repository_syncs
+    from stackops.utils.cli_utils.secret_input import read_secret_input
     from stackops.utils.cloud.default_remote import DefaultRcloneRemoteConfigError, read_default_rclone_remote
     from stackops.utils.io import GpgCommandError
     from stackops.utils.source_of_truth import DOTFILES_STACKOPS_CONFIG_PATH
 
+    if password_file is not None:
+        if pwd is not None:
+            raise typer.BadParameter("--password cannot be combined with --password-file.")
+        pwd = read_secret_input(value=None, file=password_file, env=None, prompt="Guard archive password")
     operation: GuardOperation
     match mode:
         case "m" | "merge":

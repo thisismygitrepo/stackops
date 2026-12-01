@@ -1,11 +1,15 @@
 import { h, toast } from "/assets/scripts/dom.js";
+import { api } from "/assets/scripts/state.js";
 import { consoleText } from "../../../console_session.js";
 import { confirmAction } from "../../../overlays.js";
 import { button } from "../../../widgets.js";
 import { outcomeCard } from "../../security/tools_run.js";
-import { failureWords, jobCard, startJob } from "../job.js";
-import { PATHS, shownPath } from "../words.js";
+import { removeSecret } from "../lock.js";
+import { PATHS, failureWords, passwordRefused, shownPath } from "../words.js";
 import { OUTCOMES } from "./words.js";
+
+// The console draws what arrives a moment after it arrives, so what a finished run printed is read this long after its end is known.
+const CONSOLE_SETTLE_MILLISECONDS = 80;
 
 // What the button says for the plan as it stands, and whether the run it starts overwrites one side.
 export function actionOf({ target, choices }) {
@@ -24,50 +28,42 @@ function question({ target, choices, cloud, locked }) {
   return null;
 }
 
-// Runs the plan. With this machine's GPG key it is the command as a task in the Activity panel, where it can ask what to do at a conflict.
-// With a typed password it runs on the server and is watched here, so the password is in no command line (`job.js`).
+// Runs the plan: the command as a task in the Activity panel, where it can ask what to do at a conflict. A typed password is not among the
+// task's arguments: the run reads it from a private file (`lock.toArguments()`), which is taken away once the run is over.
 // `onDone()` is told when the run is over, however it ended.
 export async function runGuard({ context, target, choices, lock, holder, onDone }) {
   const { activity } = context;
   const cloud = choices.cloud || target.cloud;
-  const locked = lock.method() === "password";
-  const asked = question({ target, choices, cloud, locked });
+  const asked = question({ target, choices, cloud, locked: lock.method() === "password" });
   if (asked && !(await confirmAction(asked))) return;
   const title = `${target.state === "Missing" ? "Bring back" : "Sync"} ${target.name}`;
   const dismiss = button({ label: "Dismiss", small: true, tone: "ghost", onclick: () => holder.replaceChildren() });
-  const good = (word) => outcomeCard({ tone: "good", title: OUTCOMES[word] ?? "The sync finished", body: `${shownPath(target.path)} and its copy in ${cloud}.`, actions: [dismiss] });
-  if (locked) {
-    let job = null;
-    const card = jobCard({ title, note: "Packing, encrypting and copying take a while for a large repository", onStop: () => job?.stop().catch((error) => toast(error.message)) });
-    holder.replaceChildren(card.element);
-    try {
-      job = await startJob({ job: "guard", repo: target.path, cloud: choices.cloud, mode: choices.mode, on_conflict: choices.onConflict, message: choices.message, gitignore: choices.gitignore, create_remote: choices.create, password: lock.password() }, card.write);
-      const end = await job.ended;
-      card.end();
-      if (end.exit_code === 0) lock.clear();
-      else card.fold.open = true;
-      holder.prepend(end.exit_code === 0 ? good(end.result) : outcomeCard({ tone: "bad", title: end.stopped ? "The sync was stopped" : "The sync did not finish", body: end.stopped ? "What it had done by then stays done. Look again to see where both sides stand." : failureWords(end.output), actions: [dismiss] }));
-      if (end.exit_code !== 0 && /rejected by GPG/.test(end.output)) lock.select();
-    } catch (error) {
-      card.end();
-      holder.replaceChildren(outcomeCard({ tone: "bad", title: "The sync did not start", body: error.message, actions: [dismiss] }));
-    }
-    return onDone();
-  }
   const runArguments = [
     ...PATHS.guard.split(" "), target.path, "--mode", choices.mode, ...(choices.mode === "merge" ? ["--on-conflict", choices.onConflict] : []), ...(choices.cloud ? ["--cloud", choices.cloud] : []),
     ...(choices.message ? [`--message=${choices.message}`] : []), ...(choices.gitignore ? ["--gitignore", choices.gitignore] : []), ...(choices.create ? ["--create-remote"] : []),
   ];
-  const task = await activity.start({ title, emoji: "🔐", arguments: runArguments, interactive: true, reveal: true }).catch((error) => toast(error.message));
-  if (!task) return;
-  holder.replaceChildren(h("div", { class: "sec-run", role: "status" }, h("i", { class: "ring" }), h("div", { class: "sec-run-text" }, h("strong", { text: title }), h("span", { class: "sec-run-note", text: "It is running in the Activity panel, where it asks if it needs an answer." })), h("div", { class: "sec-run-actions" }, button({ label: "Show the console", glyph: "terminal", small: true, tone: "ghost", onclick: () => activity.reveal(task.id) }))));
+  let key = { arguments: [], secret: null };
+  let task = null;
+  try {
+    key = await lock.toArguments();
+    task = await activity.start({ title, emoji: "🔐", arguments: [...runArguments, ...key.arguments], interactive: true, reveal: true });
+  } catch (error) {
+    removeSecret(key.secret);
+    return holder.replaceChildren(outcomeCard({ tone: "bad", title: "The sync did not start", body: error.message, actions: [dismiss] }));
+  }
+  const show = () => button({ label: "Show the console", glyph: "terminal", small: true, tone: "ghost", onclick: () => activity.reveal(task.id) });
+  const stop = button({ label: "Stop", glyph: "stop", small: true, onclick: () => api.stopRun(task.id).catch((error) => toast(error.message)) });
+  holder.replaceChildren(h("div", { class: "sec-run", role: "status" }, h("i", { class: "ring" }), h("div", { class: "sec-run-text" }, h("strong", { text: title }), h("span", { class: "sec-run-note", text: "It is running in the Activity panel, where it asks if it needs an answer." })), h("div", { class: "sec-run-actions" }, show(), stop)));
   const summary = await task.done;
+  removeSecret(key.secret);
+  await new Promise((resolve) => setTimeout(resolve, CONSOLE_SETTLE_MILLISECONDS));
   const said = consoleText(task.terminal);
-  const show = button({ label: "Show the console", glyph: "terminal", small: true, tone: "ghost", onclick: () => activity.reveal(task.id) });
+  if (summary.exit_code === 0) lock.clear();
   holder.replaceChildren(
     summary.exit_code === 0
-      ? good(said.match(/Guard repository ([\w-]+):/)?.[1])
-      : outcomeCard({ tone: "bad", title: summary.stopped ? "The sync was stopped" : "The sync did not finish", body: summary.stopped ? "What it had done by then stays done. Look again to see where both sides stand." : failureWords(said), actions: [show, dismiss] }),
+      ? outcomeCard({ tone: "good", title: OUTCOMES[said.match(/Guard repository ([\w-]+):/)?.[1]] ?? "The sync finished", body: `${shownPath(target.path)} and its copy in ${cloud}.`, actions: [dismiss] })
+      : outcomeCard({ tone: "bad", title: summary.stopped ? "The sync was stopped" : "The sync did not finish", body: summary.stopped ? "What it had done by then stays done. Look again to see where both sides stand." : failureWords(said), actions: [show(), dismiss] }),
   );
+  if (summary.exit_code !== 0 && !summary.stopped && passwordRefused(said)) lock.select();
   onDone();
 }

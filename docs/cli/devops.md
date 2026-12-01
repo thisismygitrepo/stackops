@@ -220,7 +220,7 @@ flowchart TB
     encrypted -->|"8. Upload with rclone; replace cloud archive"| remote
 ```
 
-- **Encryption:** by default, GPG encrypts to your own key; restoring requires its private key. Supplying `--password` selects symmetric encryption with that password.
+- **Encryption:** by default, GPG encrypts to your own key; restoring requires its private key. Supplying `--password` selects symmetric encryption with that password; `--password-file`, `-F` (a file, or `-` for stdin) does the same and keeps the password off the command line.
 - **Archive contents:** repository files and `.git` history are encrypted together. `--gitignore`, `-I` takes `include` or `respect` for Git-ignored files; when omitted, a registered repository keeps its saved setting and an unregistered one excludes them.
 - **Settings:** without `--cloud`, guard uses the storage profile saved for the repository in the repository specification (`--specs-path`, `-s`), otherwise the default rclone remote from the StackOps config.
 - **Mode:** `--mode`, `-M` selects `merge` (the default), `overwrite-local` to replace the local repository with the cloud copy, or `overwrite-remote` to replace the cloud archive with the local repository. Overwrite modes never merge.
@@ -240,7 +240,7 @@ Capture and restore named repository states in the workspace's `versions.json`:
 | `status VERSION` | Compare a declared version with the current repositories |
 | `checkout VERSION` | Restore an existing repository collection to the declared commits and branches; `--dry-run` previews without fetching or changing repositories |
 
-All four accept `--directory`, `-d` to select the workspace; the default is the current directory. `declare --recursive`, `-r` includes nested repositories. `declare`, `status`, and `checkout` accept `--specs-path`, `-s` for the repository registry that holds sync settings; `list`, `status`, and `checkout` accept `--json`, `-j`. Checkout refuses dirty current repositories and versions captured with dirty repositories; it fetches a missing commit from the recorded remotes or guard archive (`--password`, `-p` for password-encrypted archives) but does not clone missing repositories.
+All four accept `--directory`, `-d` to select the workspace; the default is the current directory. `declare --recursive`, `-r` includes nested repositories. `declare`, `status`, and `checkout` accept `--specs-path`, `-s` for the repository registry that holds sync settings; `list`, `status`, and `checkout` accept `--json`, `-j`. Checkout refuses dirty current repositories and versions captured with dirty repositories; it fetches a missing commit from the recorded remotes or guard archive (`--password`, `-p` for password-encrypted archives, or `--password-file`, `-F` to read it from a file or stdin) but does not clone missing repositories.
 
 ```bash
 devops repos version declare baseline --message "Before dependency updates" --directory ./workspace

@@ -36,12 +36,8 @@ export function createPlan({ state, onChange }) {
     ...(copy?.phase === "done" && !copy.look.problem && !copy.look.found ? { "overwrite-local": "The cloud holds no copy to take." } : {}),
   });
   const modes = h("div", { class: "projects-guard-choices", role: "group" });
-  const lock = createLock({ ownKey: state.own_key, onChange: () => (conflict.refresh(), paint(), onChange()) });
-  // With a password the run has no console to ask in, so asking is not offered and stopping takes its place as the default.
-  const conflict = dropdown({
-    label: "If both changed the same lines", glyph: "lanes", onPick: () => onChange(),
-    options: () => (lock.method() === "password" ? CONFLICTS.slice(1).map((option, index) => (index === 0 ? { ...option, text: `Default: ${option.text.toLowerCase()}` } : option)) : CONFLICTS),
-  });
+  const lock = createLock({ ownKey: state.own_key, onChange });
+  const conflict = dropdown({ label: "If both changed the same lines", glyph: "lanes", options: () => CONFLICTS, onPick: () => onChange() });
   const cloud = dropdown({
     label: "Cloud", glyph: "globe", onPick: () => onChange(),
     options: () => {
@@ -53,7 +49,6 @@ export function createPlan({ state, onChange }) {
   const ignored = dropdown({ label: "Files Git ignores", glyph: "eyeOff", options: () => IGNORED, onPick: () => onChange() });
   const note = textBox("", { placeholder: "Default: sync", "aria-label": "Note on the commit of uncommitted work", oninput: () => onChange() });
   const conflictField = field("If both changed the same lines", conflict.element);
-  const noConsole = h("p", { class: "projects-guard-reason" }, icon("info", 14), h("span", { text: "With a password the sync runs on the page and has no console to ask in, so it stops at a conflict unless one of the two sides is chosen here." }));
   const restoring = h("p", { class: "projects-guard-reason" }, icon("info", 14), h("span", { text: "Nothing is at this path on this machine. A sync brings the repository back from its encrypted copy." }));
   const more = h("details", { class: "fold projects-guard-more" }, h("summary", {}, icon("chevron", 14), "More"), h("div", { class: "fields" }, field("Note on the commit", note, "Work that is not committed yet is committed before a sync, under this note."), field("Files Git ignores", ignored.element)));
 
@@ -75,12 +70,11 @@ export function createPlan({ state, onChange }) {
     restoring.hidden = target?.state !== "Missing";
     // Lines can only clash when there are two sides to merge.
     conflictField.hidden = mode !== "merge" || target?.state === "Missing" || create;
-    noConsole.hidden = conflictField.hidden || lock.method() !== "password";
   }
 
   paint();
   return {
-    element: h("section", { class: "projects-guard-card projects-guard-plan" }, h("header", {}, h("h2", { text: "What to do" })), restoring, modes, conflictField, noConsole, field("Cloud", cloud.element), lock.element, more),
+    element: h("section", { class: "projects-guard-card projects-guard-plan" }, h("header", {}, h("h2", { text: "What to do" })), restoring, modes, conflictField, field("Cloud", cloud.element), lock.element, more),
     lock,
     update(next) {
       const moved = next.target?.path !== target?.path;

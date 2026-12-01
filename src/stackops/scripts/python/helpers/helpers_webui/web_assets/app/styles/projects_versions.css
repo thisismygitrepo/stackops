@@ -77,8 +77,6 @@
 /* The sheet that goes back to a version. */
 .projects-versions-preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .projects-versions-preview:empty { display: none; }
-.projects-versions-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.projects-versions-result:empty { display: none; }
 .projects-versions-lead { font-size: 15px; font-weight: 600; }
 .projects-versions-moves { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--line); border-radius: 14px; }
 .projects-versions-move { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(0, 1.2fr) 16px minmax(0, 1.2fr) auto; gap: 4px 10px; align-items: center; padding: 10px 12px; font-size: 13px; }

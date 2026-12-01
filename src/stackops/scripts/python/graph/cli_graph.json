@@ -4210,6 +4210,7 @@
                         "    dry_run: Annotated[bool, typer.Option(\"--dry-run\", \"-n\", help=\"Preview checkout without changing repositories.\")] = False,",
                         "    specs_path: Annotated[str | None, typer.Option(\"--specs-path\", \"-s\", help=\"Repository registry containing current sync settings.\")] = None,",
                         "    password: Annotated[str | None, typer.Option(\"--password\", \"-p\", help=\"Password for encrypted guard archives.\")] = None,",
+                        "    password_file: Annotated[Path | None, typer.Option(\"--password-file\", \"-F\", help=\"Read password from a file, or - for stdin.\")] = None,",
                         "    json_output: Annotated[bool, typer.Option(\"--json\", \"-j\", help=\"Print checkout results and recovery references as JSON.\")] = False,",
                         ") -> None:"
                       ],
@@ -4319,6 +4320,28 @@
                           }
                         },
                         {
+                          "name": "password_file",
+                          "kind": "positional_or_keyword",
+                          "type": "Path | None",
+                          "default": null,
+                          "required": false,
+                          "annotation_raw": "Annotated[Path | None, typer.Option('--password-file', '-F', help='Read password from a file, or - for stdin.')]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--password-file",
+                              "-F"
+                            ],
+                            "long_flags": [
+                              "--password-file"
+                            ],
+                            "short_flags": [
+                              "-F"
+                            ],
+                            "help": "Read password from a file, or - for stdin."
+                          }
+                        },
+                        {
                           "name": "json_output",
                           "kind": "positional_or_keyword",
                           "type": "bool",
@@ -4397,6 +4420,7 @@
                     "        ),",
                     "    ] = \"ask\",",
                     "    pwd: Annotated[str | None, typer.Option(..., \"--password\", \"-p\", help=\"Password for encryption/decryption of the remote repository.\")] = None,",
+                    "    password_file: Annotated[Path | None, typer.Option(\"--password-file\", \"-F\", help=\"Read password from a file, or - for stdin.\")] = None,",
                     "    gitignore: Annotated[",
                     "        Literal[\"include\", \"respect\"] | None,",
                     "        typer.Option(\"--gitignore\", \"-I\", help=\"Include or respect Git-ignored files; omit to keep the saved archive setting.\"),",
@@ -4541,6 +4565,28 @@
                         ],
                         "help": "Password for encryption/decryption of the remote repository.",
                         "default": "..."
+                      }
+                    },
+                    {
+                      "name": "password_file",
+                      "kind": "positional_or_keyword",
+                      "type": "Path | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[Path | None, typer.Option('--password-file', '-F', help='Read password from a file, or - for stdin.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--password-file",
+                          "-F"
+                        ],
+                        "long_flags": [
+                          "--password-file"
+                        ],
+                        "short_flags": [
+                          "-F"
+                        ],
+                        "help": "Read password from a file, or - for stdin."
                       }
                     },
                     {

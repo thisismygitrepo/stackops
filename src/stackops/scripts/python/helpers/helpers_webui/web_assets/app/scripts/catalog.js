@@ -307,6 +307,8 @@ export const CONFIRMED_RUNS = [
   "devops config terminal config-shell", "devops config copy-assets", "devops self update --dev", "devops self update --sync-configs",
   "devops config init-script --run", "devops config setup layouts --overwrite", "devops config export-example --overwrite",
   "cloud sync --delete", "cloud sync --bisync",
+  // A run that read its password from a private file, which is gone by the time the run has ended.
+  "devops repos guard --password-file", "devops repos version checkout --password-file",
 ];
 
 // Runs that are a chat with a coding agent, written the way the entries above are. One changes files while it runs and ends only when the person

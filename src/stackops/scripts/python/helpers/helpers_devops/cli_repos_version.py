@@ -176,6 +176,7 @@ def checkout(
     dry_run: Annotated[bool, typer.Option("--dry-run", "-n", help="Preview checkout without changing repositories.")] = False,
     specs_path: Annotated[str | None, typer.Option("--specs-path", "-s", help="Repository registry containing current sync settings.")] = None,
     password: Annotated[str | None, typer.Option("--password", "-p", help="Password for encrypted guard archives.")] = None,
+    password_file: Annotated[Path | None, typer.Option("--password-file", "-F", help="Read password from a file, or - for stdin.")] = None,
     json_output: Annotated[bool, typer.Option("--json", "-j", help="Print checkout results and recovery references as JSON.")] = False,
 ) -> None:
     from stackops.scripts.python.helpers.helpers_repos.version_capture import VersionOperationError
@@ -183,7 +184,12 @@ def checkout(
     from stackops.scripts.python.helpers.helpers_repos.version_constants import VERSIONS_FILE_NAME
     from stackops.scripts.python.helpers.helpers_repos.version_paths import resolve_workspace
     from stackops.scripts.python.helpers.helpers_repos.version_store import find_declared_version, load_versions_file
+    from stackops.utils.cli_utils.secret_input import read_secret_input
 
+    if password_file is not None:
+        if password is not None:
+            raise typer.BadParameter("--password cannot be combined with --password-file.")
+        password = read_secret_input(value=None, file=password_file, env=None, prompt="Guard archive password")
     try:
         repos_root = resolve_workspace(directory=directory)
         path = repos_root.joinpath(VERSIONS_FILE_NAME)
