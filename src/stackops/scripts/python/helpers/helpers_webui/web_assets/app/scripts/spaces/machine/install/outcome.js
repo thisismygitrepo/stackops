@@ -1,0 +1,62 @@
+import { formatClock, h, icon } from "/assets/scripts/dom.js";
+import { button, iconButton, pathChip } from "../../../widgets.js";
+import { banner, bannerText } from "../update/run.js";
+import { restartSteps } from "../update/steps.js";
+import { home } from "../update/words.js";
+import { RESTART_AFTER_INSTALL, checkoutLine } from "./words.js";
+
+// The words of a run by what it was: a switch between the package and the source folder, or getting the source.
+const WORDS = {
+  switch: { working: (run) => (run.target === "package" ? "Installing the released package" : "Installing from the source folder"), stopped: "The install was stopped", failed: "The install stopped with a problem" },
+  source: { working: (run) => (run.install ? "Getting the source and installing from it" : "Getting the source"), stopped: "Getting the source was stopped", failed: "Getting the source stopped with a problem" },
+};
+
+// How the install changed, from this machine as it was read before and after. `expect` is what the run set out to install. Nothing is
+// claimed when the machine could not be read afterwards, or reports something else: a server that cannot see uv's tools reads the copy it
+// runs from, which no install changes.
+function installedLines(run) {
+  const { before, after, expect } = run;
+  if (!after || after.source !== expect.source || after.origin !== expect.origin) return [];
+  if (before.tool && after.source === before.source && after.origin === before.origin) {
+    return [h("p", { text: after.source === "index" ? `StackOps was already the released package. It was installed again, and is at ${after.version}.` : `StackOps already ran from ${home(after.origin)}. The tool was built again from it.` })];
+  }
+  const was = !before.tool ? "" : before.source === "index" ? " Before, it was the released package." : before.source === "checkout" ? ` Before, it ran from ${home(before.origin)}.` : "";
+  return [h("p", { text: after.source === "index" ? `StackOps is now the released package, version ${after.version}.${was}` : `StackOps now runs from ${home(after.origin)}.${was}` })];
+}
+
+// How the folder stands after the run, from what the server read there. Nothing when it holds no readable checkout.
+function folderLines(run) {
+  const folder = run.folderAfter;
+  const checkout = folder?.kind === "checkout" && folder.checkout.problem === "" ? folder.checkout : null;
+  if (!checkout) return [];
+  return [h("p", { text: `${checkoutLine(checkout)}.${checkout.head ? ` Last commit "${checkout.head.title}".` : ""}${folder.usual ? " Update StackOps installs from this folder from now on." : ""}` })];
+}
+
+// What a switch or a download is doing, and once it has ended, what it changed and what is left to do. A run that installed ends with the
+// restart, as an update does. One that only got the source ends with where the source is and a way to install from it.
+export function installBanner({ run, state, onReveal, onDismiss, onInstallFrom }) {
+  const words = WORDS[run.kind];
+  const reveal = (label) => button({ label, glyph: "terminal", small: true, onclick: onReveal });
+  if (run.phase === "running") {
+    return banner("working", h("span", { class: "task-mark" }, h("i", { class: "ring" })), bannerText(words.working(run), h("p", { text: "It runs in the Activity panel. If it asks for a password or a passphrase, type it there." })), reveal("Show progress"));
+  }
+  const dismiss = iconButton("close", "Dismiss", onDismiss);
+  const finished = h("small", { class: "dim", text: `Finished at ${formatClock(run.finishedAt)}` });
+  if (run.exitCode !== 0) {
+    const body = run.stopped ? "Whatever had finished by then stays done. The page shows where things stand now." : "The steps after the one that failed did not run. The console shows which step it was and what it said.";
+    return banner(run.stopped ? "" : "bad", h("span", { class: `task-mark ${run.stopped ? "stopped" : "failed"}` }, icon(run.stopped ? "stop" : "alert", 22)), bannerText(run.stopped ? words.stopped : words.failed, h("p", { text: body }), ...folderLines(run), finished), reveal("Show what happened"), dismiss);
+  }
+  const done = h("span", { class: "task-mark done" }, icon("check", 22));
+  if (run.kind === "switch" || run.install) {
+    const title = run.kind === "source" ? "Installed from the folder. Now restart the web UI" : run.target === "package" ? "The released package is installed. Now restart the web UI" : "Installed from the source folder. Now restart the web UI";
+    return banner("good", done, bannerText(title, ...installedLines(run), ...folderLines(run), h("p", { text: RESTART_AFTER_INSTALL }), restartSteps(state), finished), reveal("Show what happened"), dismiss);
+  }
+  const path = run.folder.path;
+  const runsFromIt = state.installed?.source === "checkout" && state.installed.origin === path;
+  return banner(
+    "good", done,
+    bannerText(run.folder.kind === "checkout" ? "The folder is updated" : "The source is downloaded", h("div", {}, pathChip(path)), ...folderLines(run), !runsFromIt && h("p", { text: "StackOps is installed as it was before. Nothing about it changed, so the web UI does not need a restart." }), finished),
+    !runsFromIt && button({ label: "Install from it", glyph: "sync", small: true, title: "Opens Get the source for this folder, with the install switched on", onclick: () => onInstallFrom(home(path)) }),
+    reveal("Show what happened"), dismiss,
+  );
+}

@@ -6,11 +6,16 @@ export const PATHS = {
   addKey: "devops network ssh add-key",
   debug: "devops network ssh debug",
   mapPort: "devops network ssh map-port",
+  changePort: "devops network ssh change-port",
   wifi: "devops network device connect-wifi",
   warp: "devops network cloudflare connect-warp",
   switchAddress: "devops network cloudflare switch-public-ip",
+  exclude: "devops network cloudflare add-ip-exclusion-to-warp",
   tunnelStatus: "devops network cloudflare tunnel-status",
   runTunnel: "devops network cloudflare run-tunnel",
+  reinstallService: "devops network cloudflare reinstall-tunnel-service",
+  updateConnectors: "devops network cloudflare update-connectors",
+  syncRoutes: "devops network cloudflare sync-routes",
   address: "devops network show-address",
 };
 

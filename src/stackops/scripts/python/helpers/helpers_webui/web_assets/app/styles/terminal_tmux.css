@@ -1,0 +1,87 @@
+/* Sessions › tmux style (spaces/sessions/tmux_style.js): the place picker, what is in place, and the five jobs as cards. */
+.sessions-tmux.loading .sessions-tmux-again svg { animation: spin 0.9s linear infinite; }
+.sessions-tmux > div > .notice { margin-bottom: 14px; }
+
+.sessions-tmux-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 24px; font-size: 13px; }
+.sessions-tmux-bar-label { font-weight: 650; }
+.sessions-tmux-bar .combo { flex: 0 1 280px; min-width: 200px; }
+
+.sessions-tmux-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.sessions-tmux-rows .skeleton.row { height: 66px; margin: 0; }
+.sessions-tmux-row { display: flex; align-items: center; gap: 13px; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+.sessions-tmux-row-text { display: grid; flex: 1; justify-items: start; gap: 2px; min-width: 0; }
+.sessions-tmux-row-text strong { font-weight: 650; }
+.sessions-tmux-row-text > span { font-size: 13px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.sessions-tmux-row-text .copy-chip { text-align: left; }
+.sessions-tmux-row-text .copy-chip span { white-space: normal; overflow-wrap: anywhere; }
+.sessions-tmux-row-text .btn { margin-top: 6px; }
+.sessions-tmux-row-text .sessions-tmux-dots { margin-top: 5px; }
+.sessions-tmux-row > .pill { flex: none; }
+
+/* One dot for each colour. The ring keeps a near-black dot in view on the dark look and a near-white one on the light look. */
+.sessions-tmux-dots { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.sessions-tmux-dots i { width: 14px; height: 14px; border: 1px solid var(--line-strong); border-radius: 50%; }
+
+.sessions-tmux-jobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.sessions-tmux-job { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; min-width: 0; padding: 18px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 22px; outline: none; }
+.sessions-tmux-job.wide { grid-column: 1 / -1; }
+.sessions-tmux-job > header { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.sessions-tmux-job > header .btn { flex: none; }
+.sessions-tmux-job-title { display: grid; flex: 1; min-width: 0; }
+.sessions-tmux-job-title h3 { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; }
+.sessions-tmux-job-title p { font-size: 13px; color: var(--ink-soft); }
+.sessions-tmux-job-body { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+/* A job that cannot work as things stand: the card steps back, and its reason stays in full ink. */
+.sessions-tmux-job.off { background: transparent; border-style: dashed; border-color: var(--line-strong); }
+.sessions-tmux-job.off .tile { filter: grayscale(1); opacity: 0.55; }
+.sessions-tmux-job.off h3 { color: var(--ink-soft); }
+/* The card the address named, marked once as the page lands on it. */
+.sessions-tmux-job.spot { animation: sessions-tmux-spot 1.6s var(--smooth); }
+@keyframes sessions-tmux-spot { 0%, 45% { border-color: var(--violet); box-shadow: var(--ring); } }
+.sessions-tmux-why { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--warn); overflow-wrap: anywhere; }
+.sessions-tmux-why svg { margin-top: 2px; }
+.sessions-tmux-guide { font-size: 13px; }
+.sessions-tmux-guide svg { margin-left: 4px; vertical-align: -1px; }
+.sessions-tmux-done { font-size: 13px; font-weight: 600; color: var(--good); }
+
+.sessions-tmux-said { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; font-size: 13px; background: var(--well); border-left: 3px solid var(--good); border-radius: 12px; animation: pop-in 0.3s var(--smooth); }
+.sessions-tmux-said > svg { margin-top: 2px; color: var(--good); }
+.sessions-tmux-said.warn { border-left-color: var(--warn); }
+.sessions-tmux-said.warn > svg { color: var(--warn); }
+.sessions-tmux-said.bad { border-left-color: var(--bad); }
+.sessions-tmux-said.bad > svg { color: var(--bad); }
+.sessions-tmux-said.working { color: var(--ink-soft); border-left-color: var(--violet); }
+.sessions-tmux-said .ring { flex: none; width: 14px; height: 14px; margin-top: 3px; color: var(--violet); }
+.sessions-tmux-said p { min-width: 0; overflow-wrap: anywhere; }
+.sessions-tmux-said code { font-size: 12px; }
+.sessions-tmux-said .copy-chip { margin-left: 0; padding: 0 4px; text-align: left; vertical-align: baseline; }
+.sessions-tmux-said .copy-chip span { white-space: normal; overflow-wrap: anywhere; }
+
+.sessions-tmux-presets { display: grid; flex: 1; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 10px; min-width: 0; }
+.sessions-tmux-preset { display: grid; justify-items: start; gap: 9px; min-width: 0; padding: 14px; text-align: left; background: var(--well); border: 1px solid transparent; border-radius: 16px; transition: border-color 0.2s, transform 0.25s var(--spring), box-shadow 0.25s; }
+.sessions-tmux-preset:hover:not(:disabled, .current) { border-color: var(--violet); transform: translateY(-1px); }
+.sessions-tmux-preset.current { cursor: default; background: var(--brand-wash); border-color: color-mix(in srgb, var(--violet) 45%, transparent); }
+.sessions-tmux-preset.suggested { border-color: var(--violet); box-shadow: var(--ring); }
+.sessions-tmux-preset strong { font-weight: 650; }
+.sessions-tmux-preset .sessions-tmux-dots i { width: 18px; height: 18px; }
+.sessions-tmux-preset-tail { display: flex; align-items: center; min-height: 22px; font-size: 12.5px; font-weight: 600; color: var(--violet); }
+
+.sessions-tmux-option { display: grid; flex: 1 1 100%; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.sessions-tmux-option .combo-input, .sessions-tmux-option-value .text-input { font: 13px var(--mono); }
+.sessions-tmux-option :is(.combo-input, .text-input)::placeholder { font-family: var(--sans); }
+.sessions-tmux-option-value { display: flex; gap: 8px; }
+.sessions-tmux-option-value .text-input { flex: 1; width: auto; min-width: 0; }
+.sessions-tmux-option-value .btn { flex: none; height: 40px; }
+.sessions-tmux-option-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12.5px; color: var(--ink-faint); }
+.sessions-tmux-option-note.warn { color: var(--warn); }
+.sessions-tmux-exact, .sessions-tmux-after { flex: 1 1 100%; font-size: 13px; text-align: left; }
+.sessions-tmux-exact strong, .sessions-tmux-after strong { font-weight: 650; }
+
+@media (max-width: 860px) {
+  .sessions-tmux-jobs { grid-template-columns: minmax(0, 1fr); }
+  .sessions-tmux-row { align-items: flex-start; flex-wrap: wrap; }
+  .sessions-tmux-row-text { flex-basis: calc(100% - 60px); }
+  .sessions-tmux-row > .pill { margin-left: 53px; }
+  .sessions-tmux-job > header { flex-wrap: wrap; }
+  .sessions-tmux-job-title { flex-basis: calc(100% - 60px); }
+}

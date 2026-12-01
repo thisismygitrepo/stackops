@@ -3,6 +3,7 @@ import { state } from "/assets/scripts/state.js";
 import { agentButton } from "./agent_ask.js";
 import { QUICK_TASKS, SPACES } from "./catalog.js";
 import { software } from "./data.js";
+import { collectionHash, openTool } from "./tool_homes.js";
 import { closeAll, openDialog } from "./overlays.js";
 import { avatar, emojiTile, glyphTile, highlight } from "./widgets.js";
 import { blurbOf, fullTitleOf, plainText, trailOf } from "./words.js";
@@ -11,8 +12,9 @@ const GROUP_LIMIT = 7;
 const GROUP_ORDER = ["Recent", "Suggested", "Pages", "Apps", "Tools", "Collections"];
 // Written by the tool sheet: the last few command paths opened, newest first.
 const RECENT_KEY = "stackops-webui-recent";
-// Tools that have a guided page of their own: search lands there instead of on the bare tool.
-const GUIDED_TOOLS = { "utils machine clean-drive": "#/machine/cleanup", "devops security status": "#/security", "devops security history": "#/security/scans", "devops self status": "#/machine" };
+// A tool that has a guided page of its own: search lands there instead of on the bare tool. The DevOps tools that a page stands in for are in
+// tool_homes.js, which `openTool` follows.
+const GUIDED_TOOLS = { "utils machine clean-drive": "#/machine/cleanup" };
 
 export function createSpotlight({ activity, tools }) {
   const fixed = [
@@ -26,7 +28,8 @@ export function createSpotlight({ activity, tools }) {
         hint: [trailOf(node), blurbOf(node)].filter(Boolean).join(" — "),
         words: node.path,
         lead: () => emojiTile(node.icon || (node.kind === "command" ? "✨" : "🗂️"), node.path, 34),
-        go: () => (GUIDED_TOOLS[node.path] ? (location.hash = GUIDED_TOOLS[node.path]) : node.kind === "command" ? tools.open(node.path) : (location.hash = `#/tools/${node.path.split(" ").map(encodeURIComponent).join("/")}`)),
+        // A collection whose tools are all on a page leads to that page, and the others to their place in the Toolbox.
+        go: () => (GUIDED_TOOLS[node.path] ? (location.hash = GUIDED_TOOLS[node.path]) : node.kind === "command" ? openTool(tools, node.path) : (location.hash = collectionHash(node))),
       })),
   ];
   const suggested = QUICK_TASKS.map((task) => ({

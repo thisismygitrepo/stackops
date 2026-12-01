@@ -1,4 +1,10 @@
 import { CLOUD_COLLECTIONS, CLOUD_FEATURES } from "./feature_lists/cloud.js";
+import { APPS_FEATURES } from "./feature_lists/apps.js";
+import { PROJECTS_FEATURES } from "./feature_lists/projects.js";
+import { TERMINAL_LOOKS_FEATURES } from "./feature_lists/terminal_looks.js";
+import { NETWORK_TOOLS_FEATURES } from "./feature_lists/network_tools.js";
+import { TUNNELS_UPKEEP_FEATURES } from "./feature_lists/tunnels_upkeep.js";
+import { STACKOPS_INSTALL_FEATURES } from "./feature_lists/stackops_install.js";
 import { SETTINGS_FEATURES } from "./feature_lists/settings.js";
 import { DOTFILES_FEATURES } from "./feature_lists/dotfiles.js";
 import { NETWORK_FEATURES } from "./feature_lists/network.js";
@@ -34,6 +40,12 @@ const FEATURES = [
   ...SECURITY_FEATURES,
   ...VAULT_FEATURES,
   ...CLOUD_FEATURES,
+  ...APPS_FEATURES,
+  ...PROJECTS_FEATURES,
+  ...TERMINAL_LOOKS_FEATURES,
+  ...NETWORK_TOOLS_FEATURES,
+  ...TUNNELS_UPKEEP_FEATURES,
+  ...STACKOPS_INSTALL_FEATURES,
 ];
 
 export function createGuides(context) {

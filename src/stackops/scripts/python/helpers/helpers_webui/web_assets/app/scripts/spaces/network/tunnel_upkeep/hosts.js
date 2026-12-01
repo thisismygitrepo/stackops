@@ -1,0 +1,48 @@
+import { request } from "/assets/scripts/state.js";
+import { createCombo } from "../../../combo.js";
+import { API } from "../words.js";
+
+const SUGGESTION_LIMIT = 40;
+let asked = null;
+
+// The machines the SSH settings name, read once for both upkeep pages: the list can be long and rarely changes while the app is open.
+// It is the list the Forward a port page reads. `fresh` reads it again.
+export function readHosts(fresh = false) {
+  if (fresh || !asked) {
+    const pending = request("GET", `${API}/forwards/hosts`).then(({ hosts }) => hosts);
+    asked = pending;
+    pending.catch(() => asked === pending && (asked = null));
+  }
+  return asked;
+}
+
+// A box that picks one machine from the SSH settings: typing narrows the list. `hosts()` gives the list as it stands when the box is opened.
+export function hostBox({ label, value, hosts, onChange }) {
+  return createCombo({
+    value, label, glyph: "server", placeholder: "Pick a machine", emptyText: "No machine in your SSH settings matches",
+    suggest: async (typed) => {
+      const wanted = typed.trim().toLowerCase();
+      return hosts().filter((host) => `${host.name} ${host.address}`.toLowerCase().includes(wanted)).slice(0, SUGGESTION_LIMIT).map((host) => ({ value: host.name, hint: host.address }));
+    },
+    onInput: (typed) => onChange(typed.trim()),
+    onPick: (option) => onChange(option.value),
+  });
+}
+
+// A box for something that is named on another machine, where nothing can be browsed: the usual places are offered, anything else can be
+// typed, and while it is empty it says which default the command uses.
+export function placeBox({ label, value, places, glyph, onChange }) {
+  return createCombo({
+    value, label, glyph, placeholder: `Default: ${places[0][0]}`, emptyText: "Used as you typed it",
+    suggest: async (typed) => places.filter(([place]) => place.includes(typed.trim())).map(([place, hint]) => ({ value: place, hint })),
+    onInput: (typed) => onChange(typed.trim()),
+    onPick: (option) => onChange(option.value),
+  });
+}
+
+// A dropdown: one of a few known values, each shown by its words.
+export function dropdown({ label, value, options, onPick }) {
+  const combo = createCombo({ label, readOnly: true, suggest: async () => options.map(([id, text]) => ({ value: text, id })), onPick: (option) => onPick(option.id) });
+  combo.setValue(options.find(([id]) => id === value)?.[1] ?? "");
+  return combo;
+}

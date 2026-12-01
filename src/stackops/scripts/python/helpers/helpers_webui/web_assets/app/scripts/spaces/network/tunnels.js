@@ -2,7 +2,8 @@ import { h, icon, toast } from "/assets/scripts/dom.js";
 import { request } from "/assets/scripts/state.js";
 import { agentButton } from "../../agent_ask.js";
 import { query, staleKeeper } from "../../data.js";
-import { button, copyChip, notice, pill, searchInput, skeleton } from "../../widgets.js";
+import { toolGrid } from "../../space_kit.js";
+import { button, copyChip, notice, pill, searchInput, sectionHead, skeleton } from "../../widgets.js";
 import { plural } from "../../words.js";
 import { failNotice, fill, partHead, reason } from "./kit.js";
 import { tunnelCard } from "./tunnels/card.js";
@@ -13,6 +14,8 @@ import { API, HASHES, PATHS, go } from "./words.js";
 const SETTLE_MILLISECONDS = 4000;
 const FILTERS = [["all", "All", () => true], ["connected", "Connected", isConnected], ["idle", "Not connected", (tunnel) => !isConnected(tunnel)], ["here", "On this machine", isHere]];
 const FILTER_FROM = 4;
+// Upkeep that reaches past this page's own buttons: the service that keeps a tunnel running, and the other machines that carry one.
+const UPKEEP_TOOLS = [PATHS.reinstallService, PATHS.updateConnectors, PATHS.syncRoutes];
 let page = null;
 let arrival = {};
 
@@ -197,7 +200,7 @@ function createTunnelsPage({ activity, tools }, preset) {
     partHead({
       title: "Cloudflare tunnels", lede: "A tunnel publishes something that runs on this machine under a public address, without opening a port. Here is which tunnels exist, where each is connected, what it publishes, and a way to run one.",
       actions: [
-        agentButton(activity, { title: "Cloudflare tunnels", commands: [PATHS.tunnelStatus, PATHS.runTunnel] }),
+        agentButton(activity, { title: "Cloudflare tunnels", commands: [PATHS.tunnelStatus, PATHS.runTunnel, ...UPKEEP_TOOLS] }),
         button({ label: "Refresh", glyph: "refresh", onclick: () => load() }),
         button({ label: "Status options", glyph: "sliders", title: "The status command's own form, which can also check other machines over SSH", onclick: () => tools.open(PATHS.tunnelStatus, { plain: true }) }),
         button({ label: "Run options", glyph: "sliders", title: "The run command's own form", onclick: () => tools.open(PATHS.runTunnel, { plain: true }) }),
@@ -205,6 +208,7 @@ function createTunnelsPage({ activity, tools }, preset) {
     }),
     failure,
     body,
+    h("section", { class: "block" }, sectionHead("Look after the tunnels"), toolGrid(tools, UPKEEP_TOOLS)),
   );
   const keeper = staleKeeper(element, load);
   return {

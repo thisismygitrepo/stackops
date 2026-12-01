@@ -1,0 +1,80 @@
+import { on, request } from "/assets/scripts/state.js";
+import { query } from "../../../data.js";
+import { API, PATHS } from "../words.js";
+import { handleOf } from "./model.js";
+
+const FRESH_MILLISECONDS = 30000;
+
+// One reading of the tunnels, shared by the tunnels page and the upkeep views built on it (tunnel_upkeep/), so that going from one to the
+// other asks neither this machine nor Cloudflare a second time. `local` is what this machine holds and `account` Cloudflare's list of the
+// account's tunnels, which arrives after it; `problem` is the error of a reading that did not arrive. `health` holds each tunnel's health
+// by its handle, once someone asked for it: null while it is on its way.
+export const reading = { local: null, account: null, accountProblem: "", accountPending: false, problem: null, health: new Map(), readAt: 0 };
+const watchers = new Set();
+let ticket = 0;
+let stale = true;
+let pending = Promise.resolve();
+
+// A run that ended may have changed any of it, so the next view to ask reads again.
+on("data-stale", () => (stale = true));
+
+const tell = () => watchers.forEach((heard) => heard());
+
+// Hears each step of a reading as it arrives. Returns the way to stop listening, for a view that goes away.
+export function watch(heard) {
+  watchers.add(heard);
+  return () => watchers.delete(heard);
+}
+
+// In steps: what this machine holds, at once; then Cloudflare's list, which needs the network. Never rejects: a failure is in `problem`.
+export function refresh() {
+  const mine = (ticket += 1);
+  stale = false;
+  pending = (async () => {
+    try {
+      const answer = await request("GET", `${API}/tunnels`);
+      if (mine !== ticket) return;
+      Object.assign(reading, { local: answer, problem: null, readAt: Date.now() });
+    } catch (error) {
+      if (mine !== ticket) return;
+      stale = true;
+      reading.problem = error;
+      tell();
+      return;
+    }
+    reading.accountPending = reading.local.installed && reading.local.signed_in;
+    tell();
+    if (!reading.accountPending) return;
+    try {
+      const answer = await request("GET", `${API}/tunnels/account`);
+      if (mine !== ticket) return;
+      Object.assign(reading, { account: answer.tunnels, accountProblem: "" });
+    } catch (error) {
+      if (mine !== ticket) return;
+      reading.accountProblem = error.message;
+    }
+    reading.accountPending = false;
+    tell();
+  })();
+  return pending;
+}
+
+// Reads only when there is nothing recent to show: no reading yet, one that failed, one from before a run ended, or one older than half a minute.
+export const ensure = () => (stale || reading.local === null || Date.now() - reading.readAt > FRESH_MILLISECONDS ? refresh() : pending);
+
+// One tunnel's health through the CLI's own status command, asked for when someone presses for it: each asks Cloudflare and runs checks here.
+export async function checkHealth(tunnel) {
+  const { local, health } = reading;
+  const handle = handleOf(tunnel);
+  health.set(handle, null);
+  tell();
+  const config = local.service_config.exists ? local.service_config : local.config;
+  const hostnames = tunnel.routes.filter((route) => route.hostname && !route.hostname.includes("*")).map((route) => route.hostname);
+  const check = [...PATHS.tunnelStatus.split(" "), "--json", "--cloudflared", local.binary, ...(local.service_known && config.exists ? ["--config", config.path, ...hostnames.flatMap((hostname) => ["--hostname", hostname])] : ["--no-local"]), "--", handle];
+  try {
+    health.set(handle, (await query(check, true)).json ?? { error: "The command gave no answer to read." });
+  } catch (error) {
+    health.set(handle, { error: error.message });
+  }
+  tell();
+}

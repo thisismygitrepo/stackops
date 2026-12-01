@@ -5,35 +5,25 @@ import { query, staleKeeper } from "../../data.js";
 import { confirmAction } from "../../overlays.js";
 import { button, copyChip, skeleton } from "../../widgets.js";
 import { card, cardHead, failNotice, fill, mark, partHead, reason } from "./kit.js";
+import { createExclusionsCard } from "./warp/exclusions.js";
+import { TOOLS_API } from "./warp/kit.js";
+import { STANDINGS, WARP_SITE, outcomeWords } from "./warp/standings.js";
+import { createSwitchCard } from "./warp/switch.js";
 import { API, HASHES, PATHS, go } from "./words.js";
 
 const RECHECK_MILLISECONDS = 2500;
 const RECHECK_LIMIT = 12;
-const WARP_SITE = "https://one.one.one.one/";
 let page = null;
+// Which part of the page whoever opened it meant, and what they filled in for it: "switch" for another address, "exclude" for the list.
+let wanted = "";
+let arrival = {};
 
-// What each state `warp-cli` reports means for someone who has never run it, and what the button does from there.
-const STANDINGS = {
-  connected: () => ({ tone: "good", glyph: "shield", title: "WARP is on", body: "This machine's traffic goes through Cloudflare, and the internet sees Cloudflare's address in place of your own.", action: "" }),
-  connecting: () => ({ tone: "warn", glyph: "sync", title: "WARP is connecting", body: "It is on its way. This page looks again every few seconds.", action: "" }),
-  disconnected: () => ({ tone: "", glyph: "power", title: "WARP is off", body: "This machine reaches the internet directly, under its own address.", action: "Connect" }),
-  registration_missing: () => ({ tone: "warn", glyph: "info", title: "This machine is not registered with WARP yet", body: "Connecting registers it with Cloudflare first. That happens once and takes a few seconds.", action: "Register and connect" }),
-  daemon_down: ({ system }) => ({ tone: "bad", glyph: "alert", title: "The WARP service is not running", body: system === "Linux" ? "Connecting starts the service first, which asks for your password." : "Open the Cloudflare WARP app once so that its service starts. After that this button can connect it.", action: "Connect" }),
-  unable: () => ({ tone: "bad", glyph: "alert", title: "WARP cannot connect right now", body: "WARP gave this reason:", action: "Try to connect" }),
-  unreadable: () => ({ tone: "bad", glyph: "alert", title: "WARP did not answer", body: "Its command is installed but its status could not be read:", action: "Try to connect" }),
-  not_installed: ({ installable, system }) => ({
-    tone: "", glyph: "download", title: "WARP is not installed on this machine",
-    body: installable
-      ? `Connecting installs it first, ${system === "macOS" ? "with Homebrew" : "from Cloudflare's own package repository"}, and then connects. WARP is Cloudflare's free VPN-like client: it sends this machine's traffic through Cloudflare.`
-      : `StackOps has no way to install WARP on ${system}. Install it from Cloudflare, then come back to this page.`,
-    action: installable ? "Install and connect" : "",
-  }),
-};
-
-const sameAddress = (left, right) => left?.ip === right?.ip;
-
-// Connect WARP is a page: the point of it is the address before and after, and the after is only known once the run has ended.
-export function open() {
+// WARP is one page for three commands: `connect-warp`, `switch-public-ip` and `add-ip-exclusion-to-warp`. The point of the first two is
+// the address before and after, which is only known once the run has ended, and the third changes what the first two route.
+export function open(_context, { preset } = {}, section = "") {
+  wanted = section;
+  if (page) page.adopt(section, preset ?? {});
+  else arrival = preset ?? {};
   go(HASHES.warp);
 }
 
@@ -57,6 +47,9 @@ function createWarpPage({ activity, tools }) {
   const addresses = h("div", { class: "network-warp-addresses" }, skeleton(1, "card"));
   const outcome = h("div");
   const updateToggle = h("button", { class: "toggle-row", type: "button", role: "switch", "aria-checked": "false", onclick: () => setUpdate(!update) }, h("span", {}, h("strong", { text: "Update WARP first" }), h("span", { class: "field-hint", text: " Fetches the newest WARP before connecting. Default: off." })), h("i", { class: "switch" }));
+  const switcher = createSwitchCard({ tools, launch });
+  const exclusions = createExclusionsCard({ tools, launch });
+  const cards = { switch: switcher, exclude: exclusions };
 
   function setUpdate(next) {
     update = next;
@@ -88,8 +81,8 @@ function createWarpPage({ activity, tools }) {
         h(
           "div",
           { class: "network-hero-actions" },
-          words.action && button({ label: busy ? "Connecting…" : words.action, glyph: overview.standing === "not_installed" ? "download" : "power", tone: "primary", onclick: connect }),
-          overview.standing === "connected" && button({ label: "Get another address", glyph: "sync", title: "Opens the tool that makes WARP reconnect until the address changes", onclick: () => tools.open(PATHS.switchAddress) }),
+          words.action && button({ label: busy && run?.kind === "connect" ? "Connecting…" : words.action, glyph: overview.standing === "not_installed" ? "download" : "power", tone: "primary", onclick: connect }),
+          overview.standing === "connected" && button({ label: "Get another address", glyph: "sync", title: "Goes to the part of this page that makes WARP reconnect until the address changes", onclick: () => switcher.focus() }),
           overview.standing === "not_installed" && !overview.installable && h("a", { class: "btn", href: WARP_SITE, target: "_blank", rel: "noopener noreferrer" }, icon("external", 16), h("span", { text: "Cloudflare's WARP page" })),
         ),
       ),
@@ -104,24 +97,10 @@ function createWarpPage({ activity, tools }) {
     );
     outcome.replaceChildren(
       ...(run?.phase === "done"
-        ? [
-            h(
-              "p",
-              { class: `network-warp-outcome ${run.exitCode === 0 ? "good" : "bad"}` },
-              icon(run.exitCode === 0 ? "check" : "alert", 16),
-              h("span", {
-                text:
-                  run.exitCode !== 0
-                    ? "WARP did not connect. The Activity panel has what the command said."
-                    : address && run.before && !sameAddress(run.before, address)
-                      ? `Connected. The internet now sees ${address.ip} where it saw ${run.before.ip}.`
-                      : "Connected. The address the internet sees is the same as before, which is what happens when WARP was already on.",
-              }),
-              button({ label: "Show the run", small: true, tone: "ghost", onclick: () => activity.reveal(run.id) }),
-            ),
-          ]
+        ? [h("p", { class: `network-warp-outcome ${run.exitCode === 0 ? "good" : "bad"}` }, icon(run.exitCode === 0 ? "check" : "alert", 16), h("span", { text: outcomeWords(run, address) }), button({ label: "Show the run", small: true, tone: "ghost", onclick: () => activity.reveal(run.id) }))]
         : []),
     );
+    switcher.paint({ standing: overview.standing, address: address?.ip ?? null, busy });
   }
 
   async function load(fresh = false) {
@@ -134,6 +113,11 @@ function createWarpPage({ activity, tools }) {
       addressProblem = found?.public_error ?? "";
       paint();
     });
+    // The list of what WARP keeps out comes apart from the rest: a server from before that card existed has no answer for it.
+    request("GET", `${TOOLS_API}/warp/exclusions`).then(
+      (list) => mine === ticket && exclusions.paint({ list, busy: starting || run?.phase === "running" }),
+      (error) => mine === ticket && exclusions.fail(error),
+    );
     try {
       const answer = await request("GET", `${API}/warp`);
       if (mine !== ticket) return;
@@ -157,41 +141,69 @@ function createWarpPage({ activity, tools }) {
     } else if (overview?.standing !== "connecting") rechecks = 0;
   }
 
-  async function connect() {
-    if (starting || run?.phase === "running" || overview === null) return;
-    if (overview.standing === "not_installed" && !(await confirmAction({ title: "Install WARP and connect?", body: `This installs Cloudflare WARP on this machine${state.boot.platform === "macOS" ? " with Homebrew" : ", which asks for your password"}, registers it with Cloudflare and connects it. From then on this machine's traffic goes through Cloudflare until WARP is switched off.`, confirm: "Install and connect" }))) return;
+  // Starts one of the page's three commands as a task to watch, and reads everything again when it ends. Resolves to the run's exit
+  // code, or to null when nothing ran. One at a time: each of them reconnects WARP.
+  async function launch({ kind, title, emoji, arguments: runArguments, interactive, tries }) {
+    if (starting || run?.phase === "running" || overview === null) return null;
     starting = true;
     paint();
+    exclusions.busy(true);
     try {
-      // Interactive: starting the service on Linux asks for a password in the console.
-      const task = await activity.start({ title: "Connect WARP", emoji: "🔌", arguments: [...PATHS.warp.split(" "), ...(update ? ["--update"] : [])], interactive: true, reveal: true });
-      run = { phase: "running", id: task.id, before: address ?? null, beforeStanding: STANDINGS[overview.standing](overview).title };
+      const task = await activity.start({ title, emoji, arguments: runArguments, interactive, reveal: true });
+      run = { kind, tries, phase: "running", id: task.id, before: address ?? null, beforeStanding: STANDINGS[overview.standing](overview).title };
       starting = false;
       paint();
       const ended = await task.done;
       run = { ...run, phase: "done", exitCode: ended.exit_code };
       address = undefined;
       await load(true);
+      return ended.exit_code;
     } catch (error) {
       toast(error.message);
+      return null;
     } finally {
       starting = false;
+      exclusions.busy(false);
       paint();
     }
   }
 
-  const body = h("div", { class: "network-stack" }, hero, outcome, addresses, card({ class: "network-warp-options" }, cardHead("Before it connects"), updateToggle));
+  async function connect() {
+    if (starting || run?.phase === "running" || overview === null) return;
+    if (overview.standing === "not_installed" && !(await confirmAction({ title: "Install WARP and connect?", body: `This installs Cloudflare WARP on this machine${state.boot.platform === "macOS" ? " with Homebrew" : ", which asks for your password"}, registers it with Cloudflare and connects it. From then on this machine's traffic goes through Cloudflare until WARP is switched off.`, confirm: "Install and connect" }))) return;
+    // Interactive: starting the service on Linux asks for a password in the console.
+    launch({ kind: "connect", title: "Connect WARP", emoji: "🔌", arguments: [...PATHS.warp.split(" "), ...(update ? ["--update"] : [])], interactive: true });
+  }
+
+  const body = h("div", { class: "network-stack" }, hero, outcome, addresses, card({ class: "network-warp-options" }, cardHead("Before it connects"), updateToggle), switcher.element, exclusions.element);
   const element = h(
     "div",
     { class: "network-part network-warp", hidden: true },
     partHead({
-      title: "Cloudflare WARP", lede: "WARP sends this machine's traffic through Cloudflare, which changes the address the internet sees. Here is whether it is on, and one button to connect it.",
-      actions: [agentButton(activity, { title: "Cloudflare WARP", commands: [PATHS.warp, PATHS.switchAddress] }), button({ label: "Check again", glyph: "refresh", onclick: () => load(true) }), button({ label: "All options", glyph: "sliders", title: "The command's own form, with every option it has", onclick: () => tools.open(PATHS.warp, { plain: true }) })],
+      title: "Cloudflare WARP", lede: "WARP sends this machine's traffic through Cloudflare, which changes the address the internet sees. Here is whether it is on, how to get another address, and what is kept out of it.",
+      actions: [
+        agentButton(activity, { title: "Cloudflare WARP", commands: [PATHS.warp, PATHS.switchAddress, PATHS.exclude] }),
+        button({ label: "Check again", glyph: "refresh", onclick: () => load(true) }),
+        button({ label: "All options", glyph: "sliders", title: "The command's own form, with every option it has", onclick: () => tools.open(PATHS.warp, { plain: true }) }),
+      ],
     }),
     failure,
     body,
   );
   // The refresh signal that follows the run is sat out: the run's own ending reads everything again, once.
   const keeper = staleKeeper(element, () => load(), false);
-  return { element, show: () => keeper.load() };
+  const adopt = (section, preset) => cards[section]?.adopt(preset);
+  adopt(wanted, arrival);
+  return {
+    element,
+    adopt,
+    show(rest) {
+      const section = rest[0] ?? wanted;
+      wanted = "";
+      // What loads above a card pushes it down, so it is brought into view at once and again when the page has loaded.
+      const loading = keeper.load();
+      if (cards[section]) requestAnimationFrame(() => cards[section].focus());
+      if (cards[section]) loading.then(() => cards[section].focus());
+    },
+  };
 }

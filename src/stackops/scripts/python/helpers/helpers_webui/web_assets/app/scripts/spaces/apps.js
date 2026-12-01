@@ -3,6 +3,7 @@ import { agentButton } from "../agent_ask.js";
 import { filePlace, PLACES } from "../agent_places.js";
 import { createCombo } from "../combo.js";
 import { software, staleKeeper } from "../data.js";
+import { partLoaders } from "../features.js";
 import { replay, rise } from "../motion.js";
 import { confirmAction } from "../overlays.js";
 import { editButton } from "../space_kit.js";
@@ -11,6 +12,7 @@ import { plainText, plural } from "../words.js";
 import { openAppDetail } from "./app_detail.js";
 import { createAppFilters } from "./app_filters.js";
 import { createAppUpdates } from "./app_updates.js";
+import { lazySection } from "./apps/lazy_section.js";
 
 const SUGGESTION_LIMIT = 8;
 // Not strictly complete: the installer splits its argument on commas, so a link containing one is not offered.
@@ -19,14 +21,20 @@ const MY_CATALOG = { title: "my app catalog", kind: "software" };
 const LEDES = {
   browse: "Find something, select it, install it. Pick as many as you like.",
   updates: "The apps on this machine that come from a GitHub repository: the version you have, and the latest one released.",
+  activity: "When each app's project last had a commit on GitHub. One that nobody has touched for years may be finished, or abandoned.",
 };
+// The page's three sections, one way each to look at the same catalog, and their addresses.
+const SECTIONS = [["browse", "Browse"], ["updates", "Updates"], ["activity", "Project activity"]];
+const HASHES = { browse: "#/apps", updates: "#/apps/updates", activity: "#/apps/activity" };
 
-export function createAppsSpace({ activity }) {
+export function createAppsSpace(context) {
+  const { activity } = context;
   const picked = new Set();
   let catalog = null;
   let term = "";
   let found = [];
   let update = false;
+  let section = "browse";
 
   const grid = h("div", { class: "app-grid" }, skeleton(12, "card"));
   const filters = createAppFilters({ onChange: () => paintGrid() });
@@ -114,7 +122,8 @@ export function createAppsSpace({ activity }) {
 
   function paintTray() {
     const names = [...picked];
-    tray.hidden = names.length === 0;
+    // The selection is made on Browse and from an app's sheet, which Project activity opens too. Updates has its own buttons.
+    tray.hidden = names.length === 0 || section === "updates";
     // The switch belongs to one selection: left on, it would quietly reinstall the installed apps of the next one.
     if (names.length === 0) setUpdate(false);
     trayFaces.replaceChildren(...names.slice(0, 5).map((name) => avatar(name, 30)), ...(names.length > 5 ? [h("span", { class: "tray-more", text: `+${names.length - 5}` })] : []));
@@ -188,6 +197,17 @@ export function createAppsSpace({ activity }) {
     if (arriving) rise(grid);
   }
 
+  // For Project activity: an app's sheet over that section. The apps are read first when Browse has not been shown yet.
+  async function openApp(name) {
+    await keeper.ensure();
+    const app = catalog?.apps.find((candidate) => candidate.name === name);
+    if (app) openDetail(app);
+    else toast(catalog ? `${name} cannot be installed on this system.` : "The app catalog didn't load. Browse says why.");
+  }
+
+  // Project activity is fetched on its first visit (features.js lists it).
+  const projectActivity = lazySection(async () => (await partLoaders("apps").activity()).createPart({ ...context, openApp }));
+
   function openRoute(route) {
     const app = route[0] && catalog?.apps.find((candidate) => candidate.name === route[0]);
     if (!app) return;
@@ -195,28 +215,34 @@ export function createAppsSpace({ activity }) {
     openDetail(app);
   }
 
-  // The address is #/apps for browsing and #/apps/updates for versions; #/apps/<name> opens that app over the browsing section.
-  const picker = segmented([["browse", "Browse"], ["updates", "Updates"]], (id) => (location.hash = id === "browse" ? "#/apps" : "#/apps/updates"));
+  // The address is #/apps for browsing, #/apps/updates for versions and #/apps/activity for how long ago each project was worked on;
+  // #/apps/<name> opens that app over the browsing section.
+  const picker = segmented(SECTIONS, (id) => (location.hash = HASHES[id]));
   const lede = h("p");
   const searchRow = h("div", { class: "store-search" }, combo.element, filters.search);
-  const browse = h("div", {}, filters.element, h("div", { class: "result-row" }, summary, selectAll, bundleButton), grid, tray);
+  const browse = h("div", {}, filters.element, h("div", { class: "result-row" }, summary, selectAll, bundleButton), grid);
   const element = h(
     "section",
     { class: "view apps", hidden: true },
     h("header", { class: "store-hero" }, h("div", { class: "store-top" }, h("h1", { text: "Apps" }), h("div", { class: "view-actions" }, agentButton(activity, PLACES.apps), editButton(activity, MY_CATALOG, { label: "Edit my catalog" }))), lede, h("div", { class: "section-bar" }, picker.element), searchRow),
     browse,
     updates.element,
+    projectActivity.element,
+    tray,
   );
   const keeper = staleKeeper(browse, load);
   return {
     element,
     async show(route) {
-      const section = route[0] === "updates" ? "updates" : "browse";
+      section = Object.hasOwn(HASHES, route[0] ?? "") && route[0] !== "browse" ? route[0] : "browse";
       picker.set(section);
       lede.textContent = LEDES[section];
       searchRow.hidden = browse.hidden = section !== "browse";
       updates.element.hidden = section !== "updates";
+      projectActivity.element.hidden = section !== "activity";
+      paintTray();
       if (section === "updates") return updates.show();
+      if (section === "activity") return projectActivity.show(route.slice(1));
       await keeper.ensure();
       openRoute(route);
     },

@@ -1,5 +1,5 @@
 import { h, icon } from "/assets/scripts/dom.js";
-import { request } from "/assets/scripts/state.js";
+import { request, state } from "/assets/scripts/state.js";
 import { agentButton } from "../agent_ask.js";
 import { PLACES } from "../agent_places.js";
 import { staleKeeper } from "../data.js";
@@ -22,6 +22,11 @@ const SHARE_STANDS = {
   link: { kinds: [] },
   workspace: { kinds: ["workspace", "tunnel"], tool: "code", noun: "shared right now" },
 };
+
+// The three WSL tools share one page (network/wsl.js). Its card is for a Windows machine with WSL on it: it shows on Windows and inside
+// WSL, where the server says which of the two this is, and is left out everywhere else.
+const WSL_CARD = { href: "#/network/wsl", emoji: "🪟", name: "devops network device bind-wsl-port", title: "Windows and WSL", blurb: "Reach a WSL port from Windows, open the firewall for it, and link the two home folders." };
+const WSL_SIDES = { wsl: ({ distribution }) => (distribution ? `Inside WSL, ${distribution}` : "Inside WSL"), windows: () => "On the Windows side" };
 
 // Views that swap in place: the overview at #/network, and the ones features.js lists for this page (SSH access, port forwards, Wi-Fi,
 // WARP and Cloudflare tunnels), each at an address of its own under it.
@@ -82,6 +87,16 @@ export function createNetworkSpace(context) {
       return element;
     }),
   );
+  const wslCard = linkCard(WSL_CARD);
+  const wslStand = wslCard.querySelector(".tool-card-text").appendChild(h("em", { class: "network-glance" }));
+  wslCard.hidden = state.boot.platform !== "Windows";
+  if (state.boot.platform !== "macOS") cards.append(wslCard);
+  const wslSide = staleKeeper(wslCard, async () => {
+    const answer = await request("GET", `${API}/tools/wsl`).catch(() => null);
+    if (answer === null) return wslSide.spoil();
+    wslCard.hidden = !WSL_SIDES[answer.side];
+    wslStand.textContent = WSL_SIDES[answer.side]?.(answer) ?? "";
+  });
   const glance = staleKeeper(cards, async () => {
     const answer = await request("GET", `${API}/glance`).catch(() => null);
     if (answer === null) return glance.spoil();
@@ -131,6 +146,7 @@ export function createNetworkSpace(context) {
     access.ensure();
     glance.ensure();
     shares.ensure();
+    if (state.boot.platform !== "macOS") wslSide.ensure();
   };
   const element = h("section", { class: "view", hidden: true }, overview);
   return { element, show: createParts({ element, built: { "": { element: overview, show } }, loaders: partLoaders("network"), context }) };

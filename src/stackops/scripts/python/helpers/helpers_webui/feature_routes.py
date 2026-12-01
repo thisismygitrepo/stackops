@@ -23,6 +23,12 @@ from stackops.scripts.python.helpers.helpers_webui.terminal_multiplexer_routes i
 from stackops.scripts.python.helpers.helpers_webui.terminal_shell_profile_routes import terminal_shell_profile_routes
 from stackops.scripts.python.helpers.helpers_webui.terminal_starship_routes import terminal_starship_routes
 from stackops.scripts.python.helpers.helpers_webui.terminal_wezterm_routes import terminal_wezterm_routes
+from stackops.scripts.python.helpers.helpers_webui.software_activity_routes import software_activity_routes
+from stackops.scripts.python.helpers.helpers_webui.projects_routes import projects_routes
+from stackops.scripts.python.helpers.helpers_webui.terminal_looks_routes import terminal_looks_routes
+from stackops.scripts.python.helpers.helpers_webui.network_tools_routes import network_tools_routes
+from stackops.scripts.python.helpers.helpers_webui.network_upkeep_routes import network_upkeep_routes
+from stackops.scripts.python.helpers.helpers_webui.machine_install_routes import machine_install_routes
 
 
 # What the app view's purpose-built views read and change beyond what their commands print (`web_assets/app/scripts/features.js` lists the views).
@@ -52,4 +58,10 @@ def feature_routes() -> list[Route]:
         *cloud_mount_routes(),
         *cloud_sync_routes(),
         *cloud_transfer_routes(),
+        *software_activity_routes(),
+        *projects_routes(),
+        *terminal_looks_routes(),
+        *network_tools_routes(),
+        *network_upkeep_routes(),
+        *machine_install_routes(),
     ]

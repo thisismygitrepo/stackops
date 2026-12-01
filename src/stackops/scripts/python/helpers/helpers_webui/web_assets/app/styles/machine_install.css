@@ -1,0 +1,89 @@
+/* How StackOps itself is installed, on Update StackOps (scripts/spaces/machine/install/): the card that says where it comes from, the sheet
+   that gets the source, and the question before an install. Loaded with the page, the first time it is opened (install/part.js). */
+
+/* The two ways it can be installed, side by side, with the one in use marked. */
+.machine-install-lanes-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.machine-install-lanes-body > .skeleton.card { height: 190px; }
+.machine-install-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 14px; }
+.machine-install-lane { display: grid; grid-template-rows: auto 1fr auto; gap: 12px; min-width: 0; padding: 16px 18px; background: var(--well); border: 1px solid transparent; border-radius: 18px; }
+.machine-install-lane.in-use { background: color-mix(in srgb, var(--good) 7%, var(--panel-solid)); border-color: color-mix(in srgb, var(--good) 42%, var(--line)); }
+.machine-install-lane > header { display: flex; align-items: flex-start; gap: 12px; }
+.machine-install-lane > header > div { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.machine-install-lane h3 { font-size: 15.5px; font-weight: 700; letter-spacing: -0.015em; }
+.machine-install-lane > header p { font-size: 13px; color: var(--ink-soft); }
+.machine-install-lane > header .pill { flex: none; }
+.machine-install-lane-facts { display: grid; align-content: start; justify-items: start; gap: 5px; min-width: 0; font-size: 13px; }
+.machine-install-lane-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.machine-install-lane-actions:empty, .machine-install-lane-facts:empty { display: none; }
+.machine-install-between { display: grid; align-self: center; place-items: center; width: 36px; height: 36px; color: var(--ink-faint); background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 50%; }
+.machine-install-line { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink-soft); overflow-wrap: anywhere; }
+.machine-install-line .ring { flex: none; width: 12px; height: 12px; border-width: 1.5px; }
+.machine-install-remark { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--ink-soft); }
+.machine-install-remark > svg { flex: none; margin-top: 2px; color: var(--ink-faint); }
+.machine-install-remark.warn > svg { color: var(--warn); }
+.machine-install-remark > span { min-width: 0; overflow-wrap: anywhere; }
+.machine-install-remark strong { font-weight: 650; color: var(--ink); }
+.machine-install-flash { animation: machine-install-flash 0.8s ease-out 2; }
+@keyframes machine-install-flash { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--violet) 60%, transparent); } to { box-shadow: 0 0 0 16px transparent; } }
+
+/* Steps in the order they run, joined by a line, each with the exact command under its words. */
+.machine-install-steps, .machine-update-confirm-parts ol.machine-install-steps { position: relative; display: grid; gap: 4px; padding-left: 0; color: inherit; list-style: none; }
+.machine-install-steps > li { --tone: var(--violet); position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 6px 0; animation: fade-in 0.3s; }
+.machine-install-steps > li:not(:last-child)::before { content: ""; position: absolute; top: 36px; bottom: -8px; left: 13px; width: 2px; background: var(--line-strong); border-radius: 2px; }
+.machine-install-steps > li.warn { --tone: var(--warn); }
+.machine-install-steps > li.you { --tone: var(--mint); }
+.machine-install-steps > li > i { display: grid; flex: none; place-items: center; width: 28px; height: 28px; font-size: 12.5px; font-style: normal; font-weight: 700; color: var(--tone); background: color-mix(in srgb, var(--tone) 16%, var(--panel-solid)); border-radius: 50%; }
+.machine-install-steps > li > div { display: grid; justify-items: start; gap: 2px; min-width: 0; padding-top: 3px; }
+.machine-install-steps strong { font-weight: 650; }
+.machine-install-steps > li.warn > div > strong { color: var(--tone); }
+.machine-install-steps p { font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.machine-install-steps > li > div > .copy-chip { margin: 3px 0 0; padding: 3px 9px; color: var(--ink-soft); text-align: left; background: var(--well); }
+.machine-install-steps > li > div > .copy-chip span { white-space: normal; overflow-wrap: anywhere; }
+.machine-install-steps > li > div > .copy-chip svg { flex: none; opacity: 0.5; }
+
+/* The sheet that gets the source. */
+.machine-install-content, .machine-install-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.machine-install-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.machine-install-section > h3 { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+.machine-install-from { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 8px; transition: opacity 0.2s; }
+.machine-install-section.off .machine-install-from { opacity: 0.4; }
+.machine-install-address { display: grid; justify-items: start; gap: 3px; max-width: 100%; min-width: 0; }
+.machine-install-address .copy-chip { margin-left: 0; padding: 3px 9px; color: var(--ink); background: var(--well); }
+.machine-install-address .copy-chip svg { opacity: 0.5; }
+.machine-install-folder { display: flex; align-items: flex-start; gap: 13px; padding: 13px 15px; background: var(--well); border: 1px solid transparent; border-radius: 16px; animation: pop-in 0.3s var(--smooth); }
+.machine-install-folder.bad { background: color-mix(in srgb, var(--bad) 8%, transparent); border-color: color-mix(in srgb, var(--bad) 34%, transparent); }
+.machine-install-folder-glyph { display: grid; flex: none; place-items: center; width: 40px; height: 40px; color: var(--violet); background: var(--violet-wash); border-radius: 12px; }
+.machine-install-folder.bad .machine-install-folder-glyph { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.machine-install-folder-text { display: grid; gap: 3px; min-width: 0; font-size: 12.5px; color: var(--ink-soft); }
+.machine-install-folder-text strong { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14.5px; font-weight: 650; color: var(--ink); }
+.machine-install-folder-text p { overflow-wrap: anywhere; }
+.machine-install-folder-ways { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+.machine-install-folder-ways:empty { display: none; }
+.machine-install-options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.machine-install-option { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+.machine-install-option .toggle-row { width: 100%; }
+.machine-install-option .toggle-row > div { display: grid; gap: 3px; min-width: 0; }
+.machine-install-option-facts { display: grid; justify-items: start; gap: 7px; padding: 0 14px; }
+.machine-install-option-facts:empty { display: none; }
+.machine-install-option-facts .copy-chip { margin-left: 23px; padding: 3px 9px; color: var(--ink); text-align: left; background: var(--well); }
+.machine-install-option-facts .copy-chip span { white-space: normal; overflow-wrap: anywhere; }
+.machine-install-dry { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.machine-install-dry .skeleton.row { height: 44px; margin: 0; }
+.machine-install-dry .notice { padding: 22px 18px; }
+.machine-install-dry-note, .machine-install-foot-note { font-size: 12.5px; color: var(--ink-faint); }
+
+/* The question before an install: the same dialog the update asks in, with the steps and what to know before saying yes. */
+.dialog.machine-install-confirm { width: min(640px, 100%); }
+.machine-install-confirm .machine-install-remark { padding: 11px 13px; font-size: 13px; color: var(--ink); background: color-mix(in srgb, var(--warn) 9%, transparent); border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); border-radius: 13px; }
+.machine-install-confirm .machine-update-restart { color: var(--ink-soft); }
+
+@media (max-width: 860px) {
+  .machine-install-pair { grid-template-columns: minmax(0, 1fr); }
+  .machine-install-between { justify-self: center; transform: rotate(90deg); }
+}
+@media (max-width: 520px) {
+  .machine-install-lane { padding: 14px; }
+  .machine-install-lane > header { flex-wrap: wrap; }
+  .machine-install-folder { padding: 12px; }
+  .machine-install-folder-glyph { display: none; }
+}

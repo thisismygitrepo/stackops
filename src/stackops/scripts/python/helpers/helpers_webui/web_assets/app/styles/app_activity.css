@@ -1,0 +1,111 @@
+/* Apps › Project activity (spaces/apps/activity.js). Loaded with the view on its first visit.
+   The steps of "how long ago" wear one hue from light to dark, so their order shows in the colour: the longer a project has been quiet, the
+   more its step stands out from the page. That turns round in the dark, where the step that stands out is the lightest. Both sets were
+   checked as one-hue ramps against the panel colour of their mode. An app with no date is hatched, not coloured: it has no place in the order. */
+.apps-activity {
+  --band-month: #a8a9ef; --band-half: #8a88e8; --band-year: #6f65df; --band-two: #5543c3; --band-older: #3a2594;
+  --band-none: repeating-linear-gradient(135deg, var(--ink-faint) 0 2px, transparent 2px 5px);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  .apps-activity { --band-month: #4d44a4; --band-half: #6459d2; --band-year: #7d77eb; --band-two: #9d9cf7; --band-older: #c6c8ff; }
+}
+.apps-activity [data-band="month"] { --tone: var(--band-month); }
+.apps-activity [data-band="half"] { --tone: var(--band-half); }
+.apps-activity [data-band="year"] { --tone: var(--band-year); }
+.apps-activity [data-band="two"] { --tone: var(--band-two); }
+.apps-activity [data-band="older"] { --tone: var(--band-older); }
+.apps-activity [data-band="none"] { --tone: var(--band-none); }
+.apps-activity-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+
+/* Saved dates: one line for each catalog. */
+.apps-activity-dates .section-head { flex-wrap: wrap; row-gap: 4px; }
+.apps-activity-dates .section-head .dim { font-size: 12.5px; }
+/* The two lines share their columns, so what one says stands under what the other says, whatever buttons each has. The first column is
+   the tile and the line's own padding beside it: a column of a set width does not grow by that padding. */
+.apps-activity-catalogs { display: grid; grid-template-columns: 52px minmax(200px, 1.3fr) minmax(170px, 1fr) auto; gap: 8px 14px; }
+.apps-activity-catalog {
+  display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; row-gap: 6px; padding: 12px 14px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 16px;
+}
+.apps-activity-catalog-text, .apps-activity-reading { display: grid; justify-items: start; min-width: 0; }
+.apps-activity-catalog-text strong { font-size: 14.5px; letter-spacing: -0.01em; }
+.apps-activity-reading strong { font-size: 13.5px; }
+.apps-activity-catalog-text .dim, .apps-activity-reading .dim { font-size: 12.5px; }
+.apps-activity-catalog-text > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-width: 0; max-width: 100%; }
+.apps-activity-catalog-text .copy-chip { min-width: 0; margin-left: 0; }
+.apps-activity-act { display: flex; grid-column: 4; align-items: center; justify-self: end; gap: 12px; }
+.apps-activity-act .link { font-size: 12.5px; font-weight: 600; }
+.apps-activity-note { display: flex; flex-wrap: wrap; grid-column: 2 / -1; align-items: center; gap: 6px 10px; font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.apps-activity-note:empty { display: none; }
+.apps-activity-note .link { font-weight: 600; }
+.apps-activity-note .ring { width: 13px; height: 13px; color: var(--violet); }
+/* A catalog whose dates cannot be refreshed from here is greyed, and its line says why. */
+.apps-activity-catalog.blocked > .tile { filter: grayscale(1); opacity: 0.65; }
+.apps-activity-catalog.blocked .apps-activity-catalog-text strong { color: var(--ink-soft); }
+.apps-activity-flash { animation: apps-activity-flash 1.6s var(--smooth); }
+@keyframes apps-activity-flash { 0%, 50% { background: var(--violet-wash); border-color: var(--violet); } }
+
+/* The list: what it is about, the bar, the order, the rows. */
+.apps-activity-panel { margin-top: 0; }
+.apps-activity-panel .panel-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.apps-activity-scope, .apps-activity-order { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.apps-activity-scope .segmented, .apps-activity-order .segmented { flex: none; }
+.apps-activity .segmented button { white-space: nowrap; }
+.apps-activity-scope .search-input { flex: 0 1 300px; }
+.apps-activity-order .link { font-size: 12.5px; font-weight: 600; }
+.apps-activity-chart { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+/* A thin bar with a taller place to press: each part draws its 10px of bar in the middle of a 26px button. A 2px gap keeps neighbours apart. */
+.apps-activity-bar { display: flex; gap: 2px; height: 26px; }
+.apps-activity-bar.empty { background: linear-gradient(var(--well), var(--well)) center / 100% 10px no-repeat; border-radius: 999px; }
+.apps-activity-part { position: relative; flex: 1 1 0; min-width: 8px; height: 100%; transition: opacity 0.2s; }
+.apps-activity-part::before { content: ""; position: absolute; inset: 8px 0; background: var(--tone); border-radius: 3px; transition: inset 0.25s var(--spring); }
+.apps-activity-part:nth-child(1 of :not([hidden]))::before { border-top-left-radius: 999px; border-bottom-left-radius: 999px; }
+.apps-activity-part:nth-last-child(1 of :not([hidden]))::before { border-top-right-radius: 999px; border-bottom-right-radius: 999px; }
+.apps-activity-part:hover::before, .apps-activity-part[aria-pressed="true"]::before { inset: 5px 0; }
+.apps-activity-part.faded { opacity: 0.3; }
+.apps-activity-part.faded:hover { opacity: 0.7; }
+.apps-activity-swatch { flex: none; width: 10px; height: 10px; background: var(--tone); border-radius: 3px; }
+.chip-button[aria-pressed="true"] .apps-activity-swatch { box-shadow: 0 0 0 1.5px #fff; }
+.apps-activity-legend .chip-button.zero { color: var(--ink-faint); }
+.apps-activity-rule { align-self: stretch; width: 1px; margin: 5px 3px; background: var(--line-strong); }
+
+.apps-activity-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.apps-activity-row, .session-row.apps-activity-row { display: grid; grid-template-columns: 36px minmax(170px, 1.5fr) minmax(90px, 1fr) 132px 124px 16px; align-items: center; gap: 4px 14px; }
+.apps-activity-heads { padding: 2px 15px 0; font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-faint); }
+.apps-activity-heads .dim { font-weight: 500; letter-spacing: 0; text-transform: none; }
+.apps-activity-row.opens { cursor: pointer; }
+.apps-activity-name { display: grid; justify-items: start; min-width: 0; }
+.apps-activity-name strong { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 7px; max-width: 100%; font-size: 14px; letter-spacing: -0.01em; }
+.apps-activity-name strong > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.apps-activity-name .pill { height: 19px; padding: 0 7px; font-size: 10.5px; }
+.apps-activity-meter { display: block; height: 6px; overflow: hidden; background: var(--well); border-radius: 999px; }
+.apps-activity-meter i { display: block; min-width: 3px; height: 100%; background: var(--tone); border-radius: 999px; }
+.apps-activity-meter[data-band="none"] { background: var(--band-none); opacity: 0.45; }
+.apps-activity-when { display: grid; min-width: 0; }
+.apps-activity-when strong { font-size: 13px; font-weight: 650; }
+.apps-activity-when .dim, .apps-activity-read { font-size: 12.5px; }
+.apps-activity-go { display: grid; place-items: center; color: var(--ink-faint); transition: color 0.2s, transform 0.3s var(--spring); }
+.apps-activity-row.opens:hover .apps-activity-go { color: var(--violet); transform: translateX(2px); }
+
+/* A narrow window: a catalog's line stacks, and a row puts its bar under the name. The column names go, since the columns do. */
+@media (max-width: 900px) {
+  .apps-activity-catalogs { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  .apps-activity-catalog { grid-template-columns: 38px minmax(0, 1fr); grid-column: auto; align-content: start; column-gap: 14px; }
+  .apps-activity-reading, .apps-activity-act, .apps-activity-note { grid-column: 2; }
+  .apps-activity-act { justify-self: start; }
+  .apps-activity-scope .search-input { flex: 1 1 100%; }
+  .apps-activity-heads, .apps-activity-rule { display: none; }
+  .apps-activity-row, .session-row.apps-activity-row { grid-template-columns: 36px minmax(0, 1fr) auto 16px; grid-template-areas: "face name name go" "face meter meter go" "face when read go"; }
+  .apps-activity-row > .avatar { grid-area: face; align-self: start; }
+  .apps-activity-name { grid-area: name; }
+  .apps-activity-meter { grid-area: meter; margin: 3px 0; }
+  .apps-activity-when { display: flex; flex-wrap: wrap; grid-area: when; align-items: baseline; gap: 0 8px; }
+  .apps-activity-read { grid-area: read; text-align: right; }
+  .apps-activity-go { grid-area: go; }
+}
+/* On a phone there is no room for when each date was read beside the date. The line of its catalog above says it. */
+@media (max-width: 520px) {
+  .apps-activity-row, .session-row.apps-activity-row { grid-template-areas: "face name name go" "face meter meter go" "face when when go"; }
+  .apps-activity-read { display: none; }
+}

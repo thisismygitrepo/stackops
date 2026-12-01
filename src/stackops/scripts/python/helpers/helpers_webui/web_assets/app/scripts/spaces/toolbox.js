@@ -4,13 +4,25 @@ import { agentButton } from "../agent_ask.js";
 import { collectionLoader } from "../features.js";
 import { rise } from "../motion.js";
 import { toolCard } from "../space_kit.js";
+import { homeOf, inToolbox, movedTo, strayPaths, toolboxHash, toolsLeft } from "../tool_homes.js";
 import { emojiTile, notice, searchInput, sectionHead } from "../widgets.js";
 import { friendlyText, plural, titleOf, trailOf } from "../words.js";
 
-const hashOf = (node) => (node.path === "" ? "#/tools" : `#/tools/${node.path.split(" ").map(encodeURIComponent).join("/")}`);
+const hashOf = toolboxHash;
 
+// A collection left with a single collection inside it and no tool of its own is passed through: its card, its address and its place in the
+// breadcrumb are that inner collection's, so nobody opens a folder to find one folder.
+function landing(node) {
+  const inside = node.children.filter(inToolbox);
+  return node.kind !== "root" && inside.length === 1 && inside[0].kind !== "command" ? landing(inside[0]) : node;
+}
+
+// The tools that no page shows (tool_homes.js says which those are), grouped the way the CLI groups them. A tool or a collection that a page
+// shows is not listed, and its address here leads to that page.
 export function createToolboxSpace(context) {
   const { activity, tools } = context;
+  const stray = strayPaths();
+  if (stray.length) console.warn(`tool_homes.js names commands the CLI does not have: ${stray.join(", ")}`);
   const crumbs = h("nav", { class: "crumbs", "aria-label": "Breadcrumb" });
   const title = h("h1");
   const lede = h("p");
@@ -36,11 +48,11 @@ export function createToolboxSpace(context) {
       emojiTile(node.icon || "🗂️", node.path, 48),
       h("strong", { text: titleOf(node) }),
       h("span", { text: friendlyText(node.summary) }),
-      h("em", {}, plural(node.leaves, "tool"), icon("arrow", 13)),
+      h("em", {}, plural(toolsLeft(node), "tool"), icon("arrow", 13)),
     );
 
   function everyTool(node) {
-    return node.kind === "command" ? [node] : node.children.flatMap(everyTool);
+    return node.kind === "command" ? [node].filter(inToolbox) : node.children.flatMap(everyTool);
   }
 
   // A design choice: filtered results do not rise and are not cut short. Rising restarted on every keystroke and left the results blank while
@@ -55,8 +67,9 @@ export function createToolboxSpace(context) {
       );
       return;
     }
-    const groups = current.children.filter((child) => child.kind !== "command");
-    const commands = current.children.filter((child) => child.kind === "command");
+    const inside = current.children.filter(inToolbox);
+    const groups = inside.filter((child) => child.kind !== "command").map(landing);
+    const commands = inside.filter((child) => child.kind === "command");
     content.replaceChildren(
       ...[
         groups.length > 0 && h("section", { class: "block" }, sectionHead(current.kind === "root" ? "Collections" : "Inside"), rise(h("div", { class: "group-grid" }, groups.map(groupCard)))),
@@ -111,16 +124,25 @@ export function createToolboxSpace(context) {
         rest = route.slice(length);
       }
     }
+    // What a page shows is not here any more. Its address goes on to that page, in place of this one in the history. A tool the page offers
+    // as a view or a form of its own then opens there, once the page is on screen.
+    const moved = node && movedTo(node);
+    if (moved) {
+      if (node.kind === "command" && !homeOf(node.path).lands) window.addEventListener("hashchange", () => tools.open(node.path), { once: true });
+      location.replace(moved);
+      return;
+    }
     const previous = current;
     if (node?.kind === "command") {
       history.replaceState(null, "", hashOf(state.parents.get(node.path)));
-      current = state.parents.get(node.path);
+      current = landing(state.parents.get(node.path));
       tools.open(node.path);
-    } else current = node ?? state.boot.tree;
+    } else current = landing(node ?? state.boot.tree);
     if (current !== previous) element.closest(".stage")?.scrollTo(0, 0);
     term = "";
     filter.input.value = "";
-    const chain = current.kind === "root" ? [] : lineage(current);
+    // A collection that is passed through has no page of its own here, so it is no step on the way back either.
+    const chain = current.kind === "root" ? [] : lineage(current).filter((item) => landing(item) === item);
     crumbs.replaceChildren(
       ...[{ label: "Toolbox", href: "#/tools" }, ...chain.map((item) => ({ label: titleOf(item), href: hashOf(item) }))].flatMap((item, index, all) => [
         index > 0 && icon("chevron", 12),
@@ -129,7 +151,7 @@ export function createToolboxSpace(context) {
     );
     crumbs.hidden = chain.length === 0;
     title.textContent = current.kind === "root" ? "Toolbox" : titleOf(current);
-    lede.textContent = current.kind === "root" ? `Everything StackOps can do — ${plural(current.leaves, "tool")}, grouped so you can browse.` : friendlyText(current.summary);
+    lede.textContent = current.kind === "root" ? `The ${plural(toolsLeft(current), "tool")} that have no page of their own, grouped so you can browse.` : friendlyText(current.summary);
     asked += 1;
     if (current.kind !== "root" && collectionLoader(current.path)) showPage(current, rest);
     else showCards();
@@ -137,7 +159,7 @@ export function createToolboxSpace(context) {
 
   // The collection on show, or every one of them at the top: the agent starts from the commands the person is looking at.
   const ask = agentButton(activity, () =>
-    current.kind === "root" ? { title: "Toolbox", about: "Every StackOps command, grouped into collections by what it works on.", commands: current.children.map((child) => child.path) } : { commands: [current.path] },
+    current.kind === "root" ? { title: "Toolbox", about: "The StackOps commands that no page of the web UI shows, grouped into collections by what they work on.", commands: current.children.filter(inToolbox).map((child) => child.path) } : { commands: [current.path] },
   );
   const element = h("section", { class: "view toolbox", hidden: true }, crumbs, h("header", { class: "view-head" }, h("div", { class: "view-title" }, title, lede), h("div", { class: "view-actions" }, ask, filter.element)), content, pageHolder);
   return { element, show };

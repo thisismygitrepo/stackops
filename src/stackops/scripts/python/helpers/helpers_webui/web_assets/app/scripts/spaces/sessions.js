@@ -1,4 +1,5 @@
 import { h, toast } from "/assets/scripts/dom.js";
+import { state } from "/assets/scripts/state.js";
 import { agentButton } from "../agent_ask.js";
 import { filePlace, PLACES } from "../agent_places.js";
 import { query } from "../data.js";
@@ -14,6 +15,10 @@ import { createRunningPanel } from "./sessions_running.js";
 const PREVIEW_TABS = 8;
 const MY_LAYOUTS = { title: "your layouts", kind: "layouts" };
 const TERMINAL_TOOLS = ["devops config setup multiplexer", "devops config terminal config-shell", "devops config terminal starship-theme", "devops config terminal wezterm-theme", "devops config terminal ghostty-theme"];
+// Looks that only some systems have: tmux styling is refused on Windows itself, and Windows Terminal is nowhere else.
+const TMUX_STYLE = "devops config terminal tmux-style status";
+const POWERSHELL_PROMPT = "devops config terminal pwsh-theme";
+const WINDOWS_TERMINAL = "devops config terminal windows-terminal-theme";
 
 // Views that swap in place: the overview at #/sessions, and the ones features.js lists for this page.
 export function createSessionsSpace(context) {
@@ -89,7 +94,7 @@ export function createSessionsSpace(context) {
     }),
     layouts.element,
     running.element,
-    h("section", { class: "block" }, sectionHead("Terminal setup"), toolGrid(tools, TERMINAL_TOOLS)),
+    h("section", { class: "block" }, sectionHead("Terminal setup"), toolGrid(tools, [...TERMINAL_TOOLS, ...(state.boot.platform === "Windows" ? [POWERSHELL_PROMPT, WINDOWS_TERMINAL] : [TMUX_STYLE, POWERSHELL_PROMPT])])),
   );
   const element = h("section", { class: "view", hidden: true }, overview);
   const showOverview = () => {

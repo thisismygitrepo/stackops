@@ -1,0 +1,114 @@
+/* The Network page's smaller tools: the SSH port card, the two WARP cards and the Windows and WSL page. It is loaded by those views on
+   their first use. One block per view; the cards themselves are network.css's. */
+
+/* A line that says how a typed value stands, used by all three views. */
+.network-sshport-verdict, .network-wsl-verdict, .network-warpbox-note { display: flex; align-items: flex-start; gap: 7px; font-size: 13px; color: var(--ink-soft); }
+.network-sshport-verdict > svg, .network-wsl-verdict > svg, .network-warpbox-note > svg { margin-top: 3px; color: var(--ink-faint); }
+.network-sshport-verdict.good, .network-wsl-verdict.good { color: var(--good); }
+.network-sshport-verdict.warn, .network-wsl-verdict.warn { color: var(--warn); }
+.network-sshport-verdict.bad, .network-wsl-verdict.bad { color: var(--bad); }
+.network-sshport-verdict.good > svg, .network-sshport-verdict.warn > svg, .network-sshport-verdict.bad > svg, .network-wsl-verdict.good > svg, .network-wsl-verdict.warn > svg, .network-wsl-verdict.bad > svg { color: currentColor; }
+
+/* SSH access: the port */
+.network-sshport { margin-top: 18px; }
+.network-sshport-now { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+.network-sshport-number { display: grid; flex: none; gap: 2px; min-width: 132px; padding: 12px 18px; background: var(--well); border-radius: 16px; }
+.network-sshport-number strong { font: 750 30px/1.1 var(--mono); letter-spacing: -0.02em; }
+.network-sshport-facts { display: grid; flex: 1 1 320px; gap: 4px; min-width: 0; font-size: 13.5px; color: var(--ink-soft); }
+.network-sshport-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-top: 16px; border-top: 1px solid var(--line); }
+.network-sshport-move { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
+.network-sshport-move .field { flex: 0 0 170px; }
+.network-sshport-move .text-input { font: 650 15px var(--mono); }
+.network-sshport-move .chip-row { padding-bottom: 5px; }
+.network-sshport-plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 14px; }
+.network-sshport-plan > div { display: grid; align-content: start; gap: 12px; padding: 16px; background: var(--well); border-radius: 16px; }
+.network-sshport-plan h3 { font-size: 13.5px; font-weight: 700; }
+.network-sshport-hand { display: grid; gap: 12px; }
+.network-sshport-hand li { display: grid; justify-items: start; gap: 2px; min-width: 0; padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--warn) 55%, transparent); }
+.network-sshport-hand strong { font-weight: 650; }
+.network-sshport-hand span { font-size: 13px; color: var(--ink-soft); }
+.network-sshport-hand .copy-chip { margin: 2px 0 0; color: var(--ink); background: var(--panel-solid); }
+.network-sshport-hand .link { font-size: 13px; font-weight: 650; }
+
+/* Cloudflare WARP: the box for addresses that both cards use */
+.network-warpbox { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.network-warpbox-input { min-height: 0; font: 13px/1.5 var(--mono); }
+.network-warpbox-words { display: grid; gap: 4px; }
+.network-warpbox-words:empty { display: none; }
+.network-warpbox-words li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; color: var(--ink-soft); }
+.network-warpbox-words li > svg { color: var(--ink-faint); }
+.network-warpbox-words li.good > svg { color: var(--good); }
+.network-warpbox-words li.bad, .network-warpbox-words li.bad > svg, .network-warpbox-note, .network-warpbox-note > svg { color: var(--bad); }
+.network-warpbox-words code { font-size: 12.5px; font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+
+/* Cloudflare WARP: get another address */
+.network-warpswitch-steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px; background: var(--well); border-radius: 16px; }
+.network-warpswitch-steps ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.network-warpswitch-steps li { display: grid; align-content: start; gap: 2px; padding: 10px 12px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 14px; }
+.network-warpswitch-steps li i { display: grid; place-items: center; width: 28px; height: 28px; margin-bottom: 4px; color: var(--violet); background: var(--violet-wash); border-radius: 9px; }
+.network-warpswitch-steps strong { font-size: 13px; font-weight: 650; }
+.network-warpswitch-steps li span { font-size: 12px; color: var(--ink-faint); }
+.network-warpswitch-loop { display: inline-flex; justify-self: center; align-items: center; gap: 6px; font-size: 12px; font-weight: 650; color: var(--ink-faint); }
+.network-warpswitch-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); align-items: start; gap: 12px; }
+.network-warpswitch-fields .segmented { justify-self: start; }
+.network-warpswitch-wrong { color: var(--bad); }
+.network-warpswitch-sentence { font-size: 13.5px; color: var(--ink-soft); }
+
+/* Cloudflare WARP: what is kept out */
+.network-warpout-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 6px 10px; }
+.network-warpout-list > li:not(.network-warpout-row) { grid-column: 1 / -1; }
+.network-warpout-row { display: grid; grid-template: "address count" auto "kind size" auto / minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 8px 12px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 12px; }
+.network-warpout-row .copy-chip { grid-area: address; justify-self: start; margin-left: -8px; font-size: 13px; font-weight: 650; color: var(--ink); }
+.network-warpout-kind { grid-area: kind; font-size: 12px; color: var(--ink-faint); }
+.network-warpout-count { grid-area: count; font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.network-warpout-size { grid-area: size; justify-self: end; width: 84px; height: 5px; overflow: hidden; background: var(--well); border-radius: 999px; }
+.network-warpout-size::before { content: ""; display: block; width: max(3px, calc(var(--share) * 100%)); height: 100%; background: var(--brand); border-radius: 999px; }
+
+/* Windows and WSL */
+.network-wsl-sides { display: flex; align-items: stretch; gap: 10px; }
+.network-wsl-side { position: relative; display: grid; flex: 1 1 0; align-content: start; justify-items: start; gap: 2px; min-width: 0; padding: 14px 16px; color: var(--ink-soft); background: var(--well); border: 1px solid transparent; border-radius: 16px; }
+.network-wsl-side > svg { margin-bottom: 4px; color: var(--ink-faint); }
+.network-wsl-side strong { font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+.network-wsl-side span { font-size: 12.5px; }
+.network-wsl-side.here { background: var(--brand-wash); border-color: color-mix(in srgb, var(--violet) 45%, transparent); }
+.network-wsl-side.here > svg { color: var(--violet); }
+.network-wsl-side em { position: absolute; top: 12px; right: 12px; padding: 0 8px; font-size: 11px; font-style: normal; font-weight: 650; line-height: 20px; color: #fff; background: var(--brand); border-radius: 999px; }
+.network-wsl-between { display: grid; align-self: center; color: var(--ink-faint); }
+.network-wsl-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.network-wsl-held { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.network-wsl-sub { font-size: 13px; font-weight: 700; }
+.network-wsl-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.network-wsl-none { padding: 10px 12px; font-size: 13px; color: var(--ink-faint); border: 1px dashed var(--line-strong); border-radius: 12px; }
+.network-wsl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 12px; }
+.network-wsl-row.stale { border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+.network-wsl-row > svg { color: var(--ink-faint); }
+.network-wsl-row strong { font-weight: 650; }
+.network-wsl-row .copy-chip { margin-left: 0; }
+.network-wsl-entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 4px; }
+.network-wsl-entry .field { max-width: 360px; }
+.network-wsl-entry .text-input { font-family: var(--mono); }
+.network-wsl-parts:empty { display: none; }
+.network-wsl-map .network-fwd-node { flex: 1 1 0; }
+.network-wsl-map .network-fwd-wire { flex: 0 1 70px; }
+.network-wsl-link { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; background: var(--well); border-radius: 14px; }
+.network-wsl-link:empty { display: none; }
+.network-wsl-link .network-mark { width: 38px; height: 38px; border-radius: 13px; }
+.network-wsl-link-text { display: grid; gap: 2px; min-width: 0; }
+.network-wsl-link-text strong { font-weight: 650; }
+.network-wsl-link-text > span { font-size: 13px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.network-wsl-link-way { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 12.5px; color: var(--ink-faint); }
+.network-wsl-link-way .copy-chip { margin-left: 0; color: var(--ink); background: var(--panel-solid); }
+.network-wsl-tool .field .combo { max-width: 360px; }
+
+@media (max-width: 980px) {
+  .network-sshport-plan { grid-template-columns: minmax(0, 1fr); }
+  .network-warpswitch-steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .network-warpswitch-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .network-warpswitch-fields > :last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  .network-wsl-sides { flex-direction: column; }
+  .network-wsl-between { justify-self: center; transform: rotate(90deg); }
+  .network-warpswitch-fields { grid-template-columns: minmax(0, 1fr); }
+  .network-warpout-list { grid-template-columns: minmax(0, 1fr); }
+}

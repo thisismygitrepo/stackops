@@ -1,0 +1,157 @@
+import { state } from "/assets/scripts/state.js";
+
+// Where a tool lives once a page shows it. The Toolbox lists only the tools no page shows, so nothing is offered twice, and search sends a
+// person to the page. So far this covers the DevOps collection; a tool that is not listed here stays in the Toolbox.
+// Each entry is one address with the tools shown there, listed by their full paths:
+//   `does`  the page does what the command does (the Apps page installs, the Projects page lists), so opening the tool goes to the address;
+//   `opens` the page offers the tool itself, as a view built for it (features.js) or as the command's own form behind a card or a button,
+//           so opening the tool opens that.
+// `groups` are the collections whose own Toolbox address leads here once all their tools are on pages.
+// A tool that is added to the CLI later is in no entry, so it shows up in the Toolbox until it is given a place.
+const SHOWN = [
+  {
+    at: "#/apps", groups: ["devops software"],
+    does: ["devops software install", "devops software uninstall", "devops software explore", "devops software check", "devops software list"],
+    opens: ["devops software report", "devops software update-attrs"],
+  },
+  {
+    at: "#/data", groups: ["devops data"], does: ["devops data list"],
+    opens: ["devops data sync", "devops data register", "devops data subset", "devops data validate", "devops data encrypt", "devops data decrypt"],
+  },
+  {
+    at: "#/projects", groups: ["devops repos", "devops repos version"], does: ["devops repos list"],
+    opens: [
+      "devops repos sync", "devops repos register", "devops repos action", "devops repos guard", "devops repos version declare", "devops repos version list",
+      "devops repos version status", "devops repos version checkout",
+    ],
+  },
+  {
+    at: "#/dotfiles", groups: ["devops config dotfiles"], does: ["devops config dotfiles status"],
+    opens: ["devops config dotfiles sync", "devops config dotfiles collect", "devops config dotfiles register", "devops config dotfiles export", "devops config dotfiles import"],
+  },
+  // Where a list is kept, creating it, checking it and editing it: Home's Settings files does all four for every list, on one card each.
+  { at: "#/home/files/software", does: ["devops software path", "devops software init", "devops software validate", "devops software edit"] },
+  { at: "#/home/files/data", does: ["devops data path", "devops data init", "devops data edit"] },
+  { at: "#/home/files/repos", does: ["devops repos path", "devops repos init", "devops repos validate", "devops repos edit"] },
+  { at: "#/home/files/dotfiles", does: ["devops config dotfiles path", "devops config dotfiles init", "devops config dotfiles validate"] },
+  { at: "#/home/files", opens: ["devops config edit", "devops config path", "devops config init", "devops config validate", "devops config export-example"] },
+  {
+    at: "#/home/setup", groups: ["devops config setup"],
+    opens: ["devops config setup cloud", "devops config setup agent", "devops config setup data", "devops config setup dotfiles", "devops config setup layouts", "devops config setup secrets"],
+  },
+  { at: "#/home/scripts", opens: ["devops config init-script"] },
+  { at: "#/home/assets", opens: ["devops config copy-assets"] },
+  { at: "#/", groups: ["devops config"], opens: ["devops config interactive"] },
+  {
+    at: "#/sessions", groups: ["devops config terminal"],
+    opens: [
+      "devops config setup multiplexer", "devops config terminal config-shell", "devops config terminal starship-theme", "devops config terminal wezterm-theme",
+      "devops config terminal ghostty-theme", "devops config terminal pwsh-theme", "devops config terminal windows-terminal-theme",
+    ],
+  },
+  {
+    at: "#/sessions/tmux-style", groups: ["devops config terminal tmux-style"],
+    opens: [
+      "devops config terminal tmux-style status", "devops config terminal tmux-style install-oh-my-tmux", "devops config terminal tmux-style apply-stackops-local",
+      "devops config terminal tmux-style preset", "devops config terminal tmux-style set-option", "devops config terminal tmux-style reload",
+    ],
+  },
+  {
+    at: "#/vault", groups: ["devops vault"],
+    opens: [
+      "devops vault search", "devops vault load", "devops vault stats", "devops vault subset", "devops vault add", "devops vault rotate", "devops vault delete",
+      "devops vault path", "devops vault init", "devops vault validate",
+    ],
+  },
+  {
+    at: "#/vault/bitwarden", groups: ["devops vault bitwarden"],
+    opens: [
+      "devops vault bitwarden search", "devops vault bitwarden load", "devops vault bitwarden login-and-unlock", "devops vault bitwarden export-session",
+      "devops vault bitwarden sync", "devops vault bitwarden clean-cache",
+    ],
+  },
+  { at: "#/scripts", groups: ["devops scripts"], does: ["devops scripts run", "devops scripts list", "devops scripts path", "devops scripts edit"] },
+  {
+    at: "#/security", groups: ["devops security"], does: ["devops security scan", "devops security status", "devops security list"],
+    opens: ["devops security upload", "devops security download", "devops security install", "devops security export"],
+  },
+  { at: "#/security/scans", does: ["devops security report", "devops security history"] },
+  {
+    at: "#/network", groups: ["devops network", "devops network device"], does: ["devops network show-address"],
+    opens: [
+      "devops network share-terminal", "devops network share-server", "devops network send", "devops network receive", "devops network share-temp-file",
+      "devops network vscode-share", "devops network device connect-wifi", "devops network device bind-wsl-port", "devops network device open-wsl-port",
+      "devops network device link-wsl-windows",
+    ],
+  },
+  {
+    at: "#/network/ssh", groups: ["devops network ssh"], does: ["devops network ssh debug"],
+    opens: ["devops network ssh install-server", "devops network ssh add-key", "devops network ssh map-port", "devops network ssh change-port"],
+  },
+  { at: "#/network/warp", opens: ["devops network cloudflare connect-warp", "devops network cloudflare switch-public-ip", "devops network cloudflare add-ip-exclusion-to-warp"] },
+  {
+    at: "#/network/tunnels", groups: ["devops network cloudflare"],
+    opens: [
+      "devops network cloudflare tunnel-status", "devops network cloudflare run-tunnel", "devops network cloudflare reinstall-tunnel-service",
+      "devops network cloudflare update-connectors", "devops network cloudflare sync-routes",
+    ],
+  },
+  { at: "#/machine", does: ["devops self status"] },
+  { at: "#/machine/update", opens: ["devops self update"] },
+];
+
+const HOMES = new Map(SHOWN.flatMap(({ at, does = [], opens = [] }) => [...does.map((path) => [path, { hash: at, lands: true }]), ...opens.map((path) => [path, { hash: at, lands: false }])]));
+const GROUP_HOMES = new Map(SHOWN.flatMap(({ at, groups = [] }) => groups.map((path) => [path, at])));
+
+// Where a tool is shown, or nothing for a tool that is only in the Toolbox. `lands` is true when opening the tool means going to `hash`.
+export const homeOf = (path) => HOMES.get(path);
+
+// Whether the Toolbox still lists it: a tool that no page shows, or a collection that still holds one.
+const kept = new Map();
+export function inToolbox(node) {
+  if (node.kind === "command") return !HOMES.has(node.path);
+  if (!kept.has(node.path)) kept.set(node.path, node.children.some(inToolbox));
+  return kept.get(node.path);
+}
+
+// How many tools of a collection the Toolbox still lists.
+export const toolsLeft = (node) => (node.kind === "command" ? Number(inToolbox(node)) : node.children.reduce((total, child) => total + toolsLeft(child), 0));
+
+// Where the Toolbox address of a tool or a collection leads once it is shown on a page; nothing while the Toolbox still lists it.
+export function movedTo(node) {
+  if (inToolbox(node)) return undefined;
+  return node.kind === "command" ? HOMES.get(node.path).hash : (GROUP_HOMES.get(node.path) ?? firstHome(node));
+}
+
+// A collection without an address of its own named above goes where its first tool does.
+function firstHome(node) {
+  for (const child of node.children) {
+    const hash = child.kind === "command" ? HOMES.get(child.path)?.hash : firstHome(child);
+    if (hash) return hash;
+  }
+  return undefined;
+}
+
+// Goes to an address. When the address is already the one shown it does not change, so the page is told to show itself again.
+export function goTo(hash) {
+  if (location.hash === hash) window.dispatchEvent(new HashChangeEvent("hashchange"));
+  else location.hash = hash;
+}
+
+// Opens a tool where it lives: on its page when the page does the tool's job, and as the tool itself otherwise.
+export function openTool(tools, path, options) {
+  const home = HOMES.get(path);
+  if (home?.lands) goTo(home.hash);
+  else tools.open(path, options);
+}
+
+// A collection's Toolbox address, as the Toolbox and search both write it.
+export const toolboxHash = (node) => (node.path === "" ? "#/tools" : `#/tools/${node.path.split(" ").map(encodeURIComponent).join("/")}`);
+
+// Where a collection is found: its Toolbox address while the Toolbox lists it, and the page that shows its tools once it does not.
+export const collectionHash = (node) => movedTo(node) ?? toolboxHash(node);
+
+// Every listed path has to name a command, or a renamed command would quietly come back to the Toolbox and leave its entry here dead.
+export function strayPaths() {
+  return [...HOMES.keys(), ...GROUP_HOMES.keys()].filter((path) => !state.nodes.has(path));
+}

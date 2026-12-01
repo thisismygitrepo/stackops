@@ -6,7 +6,11 @@ import { developerEffects, restartSteps } from "./steps.js";
 import { RESTART_LEDE, dirtyCount, home, shortId } from "./words.js";
 
 // What a finished run is compared against to say what it changed.
-export const snapshot = (state) => ({ version: state.installed?.version ?? state.started_version, head: state.checkout?.head?.sha ?? "" });
+// `source` and `origin` say where the copy came from and `tool` that it is one of uv's tools, for a run that changes that (install/outcome.js).
+export const snapshot = (state) => ({
+  version: state.installed?.version ?? state.started_version, head: state.checkout?.head?.sha ?? "", source: state.installed?.source ?? "", origin: state.installed?.origin ?? "",
+  tool: Boolean(state.installed?.uv_tool),
+});
 
 // The last stop before an update that deletes settings or publishes commits: what exactly goes, by name and by number, as it stands at this
 // moment. Resolves to true only on an explicit yes. Committing and pushing also takes a tick, since it cannot be taken back from here.
@@ -60,26 +64,26 @@ function changeLine(run, state) {
   return state.route === "checkout" ? "No new commits came in. The tool was still built again from the source folder. " : `StackOps was already at ${run.after.version}. uv and the packages StackOps uses were still brought up to date. `;
 }
 
-const banner = (tone, mark, ...content) => h("section", { class: `machine-update-banner ${tone}` }, mark, ...content);
-const text = (title, ...body) => h("div", { class: "machine-update-banner-text" }, h("h2", { text: title }), ...body);
+export const banner = (tone, mark, ...content) => h("section", { class: `machine-update-banner ${tone}` }, mark, ...content);
+export const bannerText = (title, ...body) => h("div", { class: "machine-update-banner-text" }, h("h2", { text: title }), ...body);
 
 // What an update is doing, and once it has ended, what it changed and what is left to do. With no run of this page's own, it still speaks up
 // when the server reports that StackOps was installed again after this web UI started.
 export function runBanner({ run, state, onReveal, onDismiss }) {
   if (!run) {
     if (!state.restart_needed) return null;
-    return banner("warn", h("span", { class: "task-mark stopped" }, icon("power", 22)), text("StackOps was installed again after this web UI started", h("p", { text: RESTART_LEDE }), restartSteps(state)));
+    return banner("warn", h("span", { class: "task-mark stopped" }, icon("power", 22)), bannerText("StackOps was installed again after this web UI started", h("p", { text: RESTART_LEDE }), restartSteps(state)));
   }
   const reveal = (label) => button({ label, glyph: "terminal", small: true, onclick: onReveal });
   if (run.phase === "running") {
-    return banner("working", h("span", { class: "task-mark" }, h("i", { class: "ring" })), text("Updating StackOps", h("p", { text: "It runs in the Activity panel. If it asks for a password, type it there." })), reveal("Show progress"));
+    return banner("working", h("span", { class: "task-mark" }, h("i", { class: "ring" })), bannerText("Updating StackOps", h("p", { text: "It runs in the Activity panel. If it asks for a password, type it there." })), reveal("Show progress"));
   }
   const dismiss = iconButton("close", "Dismiss", onDismiss);
   const finished = h("small", { class: "dim", text: `Finished at ${formatClock(run.finishedAt)}` });
   if (run.exitCode === 0) {
-    return banner("good", h("span", { class: "task-mark done" }, icon("check", 22)), text("Updated. Now restart the web UI", h("p", { text: `${changeLine(run, state)}${RESTART_LEDE}` }), restartSteps(state), finished), reveal("Show what happened"), dismiss);
+    return banner("good", h("span", { class: "task-mark done" }, icon("check", 22)), bannerText("Updated. Now restart the web UI", h("p", { text: `${changeLine(run, state)}${RESTART_LEDE}` }), restartSteps(state), finished), reveal("Show what happened"), dismiss);
   }
   const title = run.stopped ? "The update was stopped" : "The update stopped with a problem";
   const body = run.stopped ? "Whatever had finished by then stays done. The page shows where things stand now." : "The steps after the one that failed did not run. The console shows which step it was and what it said.";
-  return banner(run.stopped ? "" : "bad", h("span", { class: `task-mark ${run.stopped ? "stopped" : "failed"}` }, icon(run.stopped ? "stop" : "alert", 22)), text(title, h("p", { text: body }), finished), reveal("Show what happened"), dismiss);
+  return banner(run.stopped ? "" : "bad", h("span", { class: `task-mark ${run.stopped ? "stopped" : "failed"}` }, icon(run.stopped ? "stop" : "alert", 22)), bannerText(title, h("p", { text: body }), finished), reveal("Show what happened"), dismiss);
 }

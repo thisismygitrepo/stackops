@@ -52,11 +52,16 @@ def read_vault(base_directory: str, reveal: str) -> VaultView | VaultProblem:
 def _source_view(name: str, path: Path, reveal: VaultReveal) -> VaultSourceView:
     if not path.is_file():
         return {"name": name, "path": str(path), "exists": False, "version": "", "problem": "", "logins": []}
-    version = hashlib.sha256(path.read_bytes()).hexdigest()
+    try:
+        version = hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError as error:
+        return {"name": name, "path": str(path), "exists": True, "version": "", "problem": f"""This account could not open the file. The machine said: {error.strerror or error}.""", "logins": []}
     try:
         entries = load_secrets_file(path)["entries"]
     except SecretsSchemaError as error:
         return {"name": name, "path": str(path), "exists": True, "version": version, "problem": str(error), "logins": []}
+    except UnicodeDecodeError:
+        return {"name": name, "path": str(path), "exists": True, "version": version, "problem": "The file is not text, so it cannot be a vault file.", "logins": []}
     logins: list[dict[str, object]] = [
         {
             **login,

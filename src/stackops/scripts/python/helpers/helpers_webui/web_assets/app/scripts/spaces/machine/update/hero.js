@@ -21,7 +21,8 @@ export function createHero({ onUpdate }) {
     reason,
   );
 
-  function paint({ state, verdict, blocker, caution: remark, options, busy }) {
+  // `busy` says a task of the page is running, which switches the button off, and `updating` that the task is the update itself.
+  function paint({ state, verdict, blocker, caution: remark, options, busy, updating }) {
     const version = state.installed?.version ?? state.started_version;
     element.dataset.tone = blocker ? "warn" : verdict.tone;
     overline.textContent = state.installed ? "Installed on this machine" : "Running on this machine";
@@ -33,7 +34,7 @@ export function createHero({ onUpdate }) {
     caution.replaceChildren(icon("alert", 15), h("span", { text: remark }));
     go.disabled = Boolean(blocker) || busy;
     go.className = `btn ${verdict.available && !blocker ? "primary" : "plain"}`;
-    go.querySelector("span").textContent = busy ? "Updating" : verdict.target ? `Update to ${verdict.target}` : verdict.settled ? "Update anyway" : "Update StackOps";
+    go.querySelector("span").textContent = updating ? "Updating" : verdict.target ? `Update to ${verdict.target}` : verdict.settled ? "Update anyway" : "Update StackOps";
     // What the choices further down add to the one click, said next to the button so it is not missed up here.
     const extras = [options.developer && "commits and pushes your changes first", options.settings && "replaces your app settings"].filter(Boolean);
     note.hidden = Boolean(blocker);

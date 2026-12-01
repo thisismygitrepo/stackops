@@ -1,0 +1,45 @@
+/* The PowerShell prompt sheet (spaces/sessions/pwsh_theme.js). Small on purpose: what is in use, the picker in a terminal, and a pick by name. */
+/* Each grid holds its column to the sheet's width: left to size itself, a column grows to fit a command or a path, which has no place to break. */
+.sessions-pwsh-standing, .sessions-pwsh-ways { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.sessions-pwsh-standing { gap: 8px; }
+.sessions-pwsh-standing .skeleton.row { margin: 0; }
+.sessions-pwsh-standing .notice { padding: 28px 22px; }
+.sessions-pwsh-ways:empty { display: none; }
+.sessions-pwsh-state { padding: 16px 18px; background: var(--well); border-radius: 16px; }
+.sessions-pwsh-state .facts { align-items: center; }
+.sessions-pwsh-state .copy-chip { text-align: left; }
+.sessions-pwsh-state .copy-chip span { white-space: normal; overflow-wrap: anywhere; }
+.sessions-pwsh-fact { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; min-width: 0; }
+.sessions-pwsh-fact strong { font-weight: 650; overflow-wrap: anywhere; }
+.sessions-pwsh-fact small { flex: 1 1 100%; font-size: 12.5px; color: var(--ink-faint); overflow-wrap: anywhere; }
+/* The shared remark sizes its text column to its widest line, so a long path would push the words past the edge. */
+.sessions-pwsh-standing .callout-text { grid-template-columns: minmax(0, 1fr); }
+.sessions-pwsh-get { display: grid; justify-items: start; margin-top: 8px; }
+.sessions-pwsh-standing .notice .sessions-pwsh-get { justify-items: center; }
+.sessions-pwsh-get .btn { margin-top: 0; }
+.sessions-pwsh-get .skeleton { width: 168px; height: 38px; border-radius: 12px; }
+
+.sessions-pwsh-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; }
+.sessions-pwsh-section .section-head { margin-bottom: 0; }
+.sessions-pwsh-section > p { font-size: 13.5px; color: var(--ink-soft); }
+.sessions-pwsh-section .link svg { margin-left: 4px; vertical-align: -1px; }
+/* The command is the thing to take away from the sheet, so it is shown whole and its copy mark is always in view. */
+.sessions-pwsh-command { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 14px; }
+.sessions-pwsh-command > span { font-size: 11.5px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint); }
+.sessions-pwsh-command .copy-chip { justify-self: start; font-size: 12.5px; color: var(--ink); text-align: left; }
+.sessions-pwsh-command .copy-chip span { white-space: normal; overflow-wrap: anywhere; }
+.sessions-pwsh-command .copy-chip svg { opacity: 0.55; }
+.sessions-pwsh-run { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sessions-pwsh-section > .sessions-pwsh-hint { font-size: 12.5px; color: var(--ink-faint); }
+/* Why a control is greyed out, in plain sight beside it. */
+.sessions-pwsh-section > .sessions-pwsh-reason { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--warn); overflow-wrap: anywhere; }
+.sessions-pwsh-reason svg { margin-top: 2px; }
+.sessions-pwsh-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.sessions-pwsh-pick .combo { flex: 1 1 220px; min-width: 0; }
+.sessions-pwsh-pick .count { flex: 1 1 100%; }
+.sessions-pwsh-pick .skeleton { flex: 1; height: 40px; margin: 0; }
+.sessions-pwsh-pick .notice { flex: 1; padding: 22px 18px; }
+.sessions-pwsh-section > .sessions-pwsh-outcome { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; font-size: 13px; color: var(--ink); background: var(--well); border-left: 3px solid var(--good); border-radius: 12px; animation: pop-in 0.3s var(--smooth); overflow-wrap: anywhere; }
+.sessions-pwsh-outcome svg { margin-top: 2px; color: var(--good); }
+.sessions-pwsh-section > .sessions-pwsh-outcome.bad { border-left-color: var(--bad); }
+.sessions-pwsh-outcome.bad svg { color: var(--bad); }

@@ -1,5 +1,5 @@
 import { formatClock, h, icon } from "/assets/scripts/dom.js";
-import { copyChip, keyValue, pathChip, pill } from "../../../widgets.js";
+import { button, copyChip, keyValue, pathChip, pill } from "../../../widgets.js";
 import { plural, relativeTime } from "../../../words.js";
 import { dirtyCount, incomingCount, remoteName, shortId } from "./words.js";
 
@@ -63,15 +63,18 @@ function checkoutFacts(state) {
 }
 
 // Two cards: how StackOps is installed here, and for an install from a source folder, how that folder stands. Everything here is read from this
-// machine. The page places them: the folder beside what is new, and the install beside it where there is no folder.
-export function createFacts() {
+// machine. The page places them: the folder beside what is new, and the install beside it where there is no folder. There the card that
+// switches where StackOps comes from is far down the page, so the install's card has a button that goes to it (`onChange`).
+export function createFacts({ onChange }) {
   const installBody = h("div");
   const folderBody = h("div", { class: "machine-update-checkout" });
-  const install = h("section", { class: "machine-update-card machine-update-install" }, h("header", { class: "machine-update-card-head" }, h("h2", { text: "How it is installed" })), installBody);
+  const change = button({ label: "Change", glyph: "sync", small: true, tone: "ghost", title: "Switch between the released package and a source folder, further down this page", onclick: onChange });
+  const install = h("section", { class: "machine-update-card machine-update-install" }, h("header", { class: "machine-update-card-head" }, h("h2", { text: "How it is installed" }), h("span", { class: "spacer" }), change), installBody);
   const folder = h("section", { class: "machine-update-card machine-update-folder" }, h("header", { class: "machine-update-card-head" }, h("h2", { text: "The source folder" })), folderBody);
 
   function paint({ state, latest }) {
     installBody.replaceChildren(installFacts(state));
+    change.hidden = state.route === "checkout";
     folder.hidden = state.route !== "checkout";
     if (state.route !== "checkout") return;
     if (state.checkout.problem !== "") {
