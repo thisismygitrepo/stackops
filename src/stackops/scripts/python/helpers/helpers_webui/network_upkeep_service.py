@@ -124,13 +124,12 @@ def read_credentials_standing(settings: Path) -> CredentialsStanding:
 
 
 # Why `reinstall-tunnel-service` cannot work here, in the order it would fail. The command updates cloudflared, removes the service,
-# deletes the service's settings file and installs the service again from the settings in the home folder (`cli_cloudflare.py`).
+# and installs it again from the settings in the home folder (`cli_cloudflare.py`). In between, on Linux it deletes the service's own
+# settings file, which the install writes again, and on macOS it copies the home settings over that file, since the install there does not.
 def reinstall_blocker(system: str, home_settings: TunnelConfig, credentials: CredentialsStanding) -> str:
     shown = f"""~/{CLOUDFLARED_USER_FOLDER}/{REINSTALL_HOME_SETTINGS}"""
     if system == "Windows":
         return "The reinstall is a shell script written for Linux. Windows cannot run it."
-    if system == "Darwin":
-        return f"""The reinstall deletes {CLOUDFLARED_SERVICE_CONFIG}, and on a Mac cloudflared does not write that file again from your home settings, as it does on Linux. A service that reads it would come back with nothing to run."""
     if shutil.which("sudo") is None:
         return "This machine has no sudo, and every step that touches the service needs it."
     if not home_settings["exists"]:

@@ -102,6 +102,10 @@ def install_oh_my_tmux(
     """Install Oh My Tmux through the shared StackOps installer."""
     _reject_native_windows()
     from stackops.utils.installer_utils.installer_cli import main_installer_cli
+    # The installer links ~/.tmux.conf to the framework. A file of the person's own in that place is kept under another name first.
+    own_config = _paths("home").config_path
+    if own_config.is_file() and not own_config.is_symlink():
+        typer.echo(f"Backed up {own_config} to {_backup_path(own_config)}")
     main_installer_cli(which="oh-my-tmux", group=False, interactive=False, update=update, version=None)
     if apply_stackops_local_config:
         _write_stackops_local(_paths("home"), overwrite=overwrite)

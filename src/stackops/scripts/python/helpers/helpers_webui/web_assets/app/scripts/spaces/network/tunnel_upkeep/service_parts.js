@@ -83,16 +83,30 @@ function interruptLines(standing, tunnel) {
   ].filter(Boolean);
 }
 
-// Where the command cannot work because of the system, cloudflared's own two commands do the same job. They are shown to copy, not run.
+// Where the command cannot work because of the system, which is Windows, cloudflared's own two commands do the same job. They are shown
+// to copy, not run.
 function byHand(standing) {
-  if (standing.system === "Linux") return null;
-  const lead = standing.system === "macOS" ? "sudo " : "";
+  if (standing.system !== "Windows") return null;
   return h(
     "section",
     { class: "network-upkeep-section" },
     sectionHead("By hand instead"),
-    h("p", { class: "network-reason" }, icon("info", 14), h("span", { text: `cloudflared's own commands set its service up again on ${standing.system}. In ${standing.system === "macOS" ? "a terminal" : "an administrator's terminal"}, one after the other:` }), copyChip(`${lead}cloudflared service uninstall`), copyChip(`${lead}cloudflared service install`)),
+    h("p", { class: "network-reason" }, icon("info", 14), h("span", { text: "cloudflared's own commands set its service up again on Windows. In an administrator's terminal, one after the other:" }), copyChip("cloudflared service uninstall"), copyChip("cloudflared service install")),
   );
+}
+
+// The two steps that differ by system. Linux's installer writes the service's settings itself and refuses while a copy is there. On a Mac
+// the installer writes none, so the command copies the home settings into place.
+function settingsSteps(standing) {
+  if (standing.system === "macOS")
+    return [
+      { title: "Replaces the service's settings", detail: `${HOME_SETTINGS} is copied over ${DEFAULTS.settings}, the file the service on a Mac reads. A route that is only in the old file goes with it.` },
+      { title: "Installs the service again", detail: "cloudflared sets the service to start with the machine, and starts it." },
+    ];
+  return [
+    { title: "Deletes the service's settings", detail: `${DEFAULTS.settings} goes. A route that is only in that file goes with it.` },
+    { title: "Installs the service again", detail: `From ${HOME_SETTINGS}. On Linux cloudflared copies that file to ${DEFAULTS.settings}, sets the service to start with the machine, and starts it.` },
+  ];
 }
 
 // The sheet's content: how the service stands, why a reinstall cannot work here when it cannot, what it does in order, what it changes
@@ -108,8 +122,7 @@ export function serviceBody({ standing, local, tunnel }) {
       stepList([
         { title: "Updates cloudflared", detail: `Installs the newest release as ${DEFAULTS.cloudflared}, the copy the service runs.` },
         { title: "Removes the service", detail: standing.running ? "This is where its tunnel goes down on this machine." : "There is nothing to remove when none is installed, and the step is passed over." },
-        { title: "Deletes the service's settings", detail: `${DEFAULTS.settings} goes. A route that is only in that file goes with it.` },
-        { title: "Installs the service again", detail: `From ${HOME_SETTINGS}. On Linux cloudflared copies that file to ${DEFAULTS.settings}, sets the service to start with the machine, and starts it.` },
+        ...settingsSteps(standing),
       ]),
     ),
     // What follows describes a run, so it is left out where there cannot be one.

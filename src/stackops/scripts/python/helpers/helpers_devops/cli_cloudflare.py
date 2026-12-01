@@ -98,12 +98,21 @@ def reinstall_tunnel_service(
 ) -> None:
     if not yes:
         require_interactive("Tunnel service reinstallation confirmation; pass --yes")
-    code = """
+    import platform
+
+    # On Linux `service install` copies the home settings to /etc/cloudflared itself and refuses while a copy is there, so the old one goes
+    # first. On macOS it only writes the launch daemon, which then reads /etc/cloudflared/config.yml, so the home settings are put there by hand.
+    settings_step = (
+        "sudo mkdir -p /etc/cloudflared && sudo cp $stackops_tunnel_home/.cloudflared/config.yml /etc/cloudflared/config.yml"
+        if platform.system() == "Darwin"
+        else "sudo rm /etc/cloudflared/config.yml || true"
+    )
+    code = f"""
 devops software install --update cloudflared
 stackops_tunnel_home=$HOME
 cloudflared_path="$stackops_tunnel_home/.local/bin/cloudflared"
 sudo $cloudflared_path service uninstall
-sudo rm /etc/cloudflared/config.yml || true
+{settings_step}
 sudo $cloudflared_path --config $stackops_tunnel_home/.cloudflared/config.yml service install
 """
 

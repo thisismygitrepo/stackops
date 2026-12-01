@@ -23,7 +23,7 @@
       "Private names and common CLI command wiring names are excluded.",
       "If a module defines __all__, it narrows include-all member selection to exported names."
     ],
-    "module_count": 90
+    "module_count": 120
   },
   "root": {
     "kind": "root",
@@ -2908,6 +2908,44 @@
                       },
                       {
                         "kind": "module",
+                        "name": "tmux_launch_table",
+                        "qualified_name": "stackops.cluster.sessions_managers.tmux.tmux_utils.tmux_launch_table",
+                        "fullPath": "stackops.cluster.sessions_managers.tmux.tmux_utils.tmux_launch_table",
+                        "help": "stackops.cluster.sessions_managers.tmux.tmux_utils.tmux_launch_table",
+                        "doc": "",
+                        "source": {
+                          "file": "src/stackops/cluster/sessions_managers/tmux/tmux_utils/tmux_launch_table.py",
+                          "module": "stackops.cluster.sessions_managers.tmux.tmux_utils.tmux_launch_table",
+                          "docs_pages": [
+                            "docs/api/cluster/layouts.md"
+                          ]
+                        },
+                        "children": [
+                          {
+                            "kind": "function",
+                            "name": "print_tmux_launch_table",
+                            "qualified_name": "stackops.cluster.sessions_managers.tmux.tmux_utils.tmux_launch_table.print_tmux_launch_table",
+                            "fullPath": "stackops.cluster.sessions_managers.tmux.tmux_utils.tmux_launch_table.print_tmux_launch_table",
+                            "help": "print_tmux_launch_table",
+                            "doc": "",
+                            "signature": {
+                              "text": "def print_tmux_launch_table(session_name: str, tabs: list[TabConfig]) -> None"
+                            },
+                            "source": {
+                              "file": "src/stackops/cluster/sessions_managers/tmux/tmux_utils/tmux_launch_table.py",
+                              "module": "stackops.cluster.sessions_managers.tmux.tmux_utils.tmux_launch_table",
+                              "object": "print_tmux_launch_table",
+                              "line": 25,
+                              "docs_pages": [
+                                "docs/api/cluster/layouts.md"
+                              ]
+                            },
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "module",
                         "name": "tmux_layout",
                         "qualified_name": "stackops.cluster.sessions_managers.tmux.tmux_utils.tmux_layout",
                         "fullPath": "stackops.cluster.sessions_managers.tmux.tmux_utils.tmux_layout",
@@ -3897,6 +3935,107 @@
               },
               {
                 "kind": "module",
+                "name": "monitoring_types",
+                "qualified_name": "stackops.cluster.sessions_managers.monitoring_types",
+                "fullPath": "stackops.cluster.sessions_managers.monitoring_types",
+                "help": "stackops.cluster.sessions_managers.monitoring_types",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/cluster/sessions_managers/monitoring_types.py",
+                  "module": "stackops.cluster.sessions_managers.monitoring_types",
+                  "docs_pages": [
+                    "docs/api/cluster/sessions.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "class",
+                    "name": "ActiveSessionInfo",
+                    "qualified_name": "stackops.cluster.sessions_managers.monitoring_types.ActiveSessionInfo",
+                    "fullPath": "stackops.cluster.sessions_managers.monitoring_types.ActiveSessionInfo",
+                    "help": "ActiveSessionInfo",
+                    "doc": "",
+                    "signature": {
+                      "text": "class ActiveSessionInfo(TypedDict)"
+                    },
+                    "source": {
+                      "file": "src/stackops/cluster/sessions_managers/monitoring_types.py",
+                      "module": "stackops.cluster.sessions_managers.monitoring_types",
+                      "object": "ActiveSessionInfo",
+                      "line": 39,
+                      "docs_pages": [
+                        "docs/api/cluster/sessions.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "class",
+                    "name": "CommandStatus",
+                    "qualified_name": "stackops.cluster.sessions_managers.monitoring_types.CommandStatus",
+                    "fullPath": "stackops.cluster.sessions_managers.monitoring_types.CommandStatus",
+                    "help": "CommandStatus",
+                    "doc": "",
+                    "signature": {
+                      "text": "class CommandStatus(TypedDict)"
+                    },
+                    "source": {
+                      "file": "src/stackops/cluster/sessions_managers/monitoring_types.py",
+                      "module": "stackops.cluster.sessions_managers.monitoring_types",
+                      "object": "CommandStatus",
+                      "line": 16,
+                      "docs_pages": [
+                        "docs/api/cluster/sessions.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "class",
+                    "name": "ProcessInfo",
+                    "qualified_name": "stackops.cluster.sessions_managers.monitoring_types.ProcessInfo",
+                    "fullPath": "stackops.cluster.sessions_managers.monitoring_types.ProcessInfo",
+                    "help": "ProcessInfo",
+                    "doc": "",
+                    "signature": {
+                      "text": "class ProcessInfo(TypedDict)"
+                    },
+                    "source": {
+                      "file": "src/stackops/cluster/sessions_managers/monitoring_types.py",
+                      "module": "stackops.cluster.sessions_managers.monitoring_types",
+                      "object": "ProcessInfo",
+                      "line": 4,
+                      "docs_pages": [
+                        "docs/api/cluster/sessions.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "class",
+                    "name": "StartResult",
+                    "qualified_name": "stackops.cluster.sessions_managers.monitoring_types.StartResult",
+                    "fullPath": "stackops.cluster.sessions_managers.monitoring_types.StartResult",
+                    "help": "StartResult",
+                    "doc": "",
+                    "signature": {
+                      "text": "class StartResult(TypedDict)"
+                    },
+                    "source": {
+                      "file": "src/stackops/cluster/sessions_managers/monitoring_types.py",
+                      "module": "stackops.cluster.sessions_managers.monitoring_types",
+                      "object": "StartResult",
+                      "line": 33,
+                      "docs_pages": [
+                        "docs/api/cluster/sessions.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
                 "name": "session_conflict",
                 "qualified_name": "stackops.cluster.sessions_managers.session_conflict",
                 "fullPath": "stackops.cluster.sessions_managers.session_conflict",
@@ -4150,6 +4289,65 @@
               },
               {
                 "kind": "module",
+                "name": "session_launch_table",
+                "qualified_name": "stackops.cluster.sessions_managers.session_launch_table",
+                "fullPath": "stackops.cluster.sessions_managers.session_launch_table",
+                "help": "stackops.cluster.sessions_managers.session_launch_table",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/cluster/sessions_managers/session_launch_table.py",
+                  "module": "stackops.cluster.sessions_managers.session_launch_table",
+                  "docs_pages": [
+                    "docs/api/cluster/sessions.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "class",
+                    "name": "LaunchedPaneRow",
+                    "qualified_name": "stackops.cluster.sessions_managers.session_launch_table.LaunchedPaneRow",
+                    "fullPath": "stackops.cluster.sessions_managers.session_launch_table.LaunchedPaneRow",
+                    "help": "LaunchedPaneRow",
+                    "doc": "",
+                    "signature": {
+                      "text": "class LaunchedPaneRow"
+                    },
+                    "source": {
+                      "file": "src/stackops/cluster/sessions_managers/session_launch_table.py",
+                      "module": "stackops.cluster.sessions_managers.session_launch_table",
+                      "object": "LaunchedPaneRow",
+                      "line": 18,
+                      "docs_pages": [
+                        "docs/api/cluster/sessions.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "print_launch_table",
+                    "qualified_name": "stackops.cluster.sessions_managers.session_launch_table.print_launch_table",
+                    "fullPath": "stackops.cluster.sessions_managers.session_launch_table.print_launch_table",
+                    "help": "print_launch_table",
+                    "doc": "",
+                    "signature": {
+                      "text": "def print_launch_table(backend: SessionMultiplexer, session_name: str, rows: Sequence[LaunchedPaneRow], verb: LaunchVerb) -> None"
+                    },
+                    "source": {
+                      "file": "src/stackops/cluster/sessions_managers/session_launch_table.py",
+                      "module": "stackops.cluster.sessions_managers.session_launch_table",
+                      "object": "print_launch_table",
+                      "line": 52,
+                      "docs_pages": [
+                        "docs/api/cluster/sessions.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
                 "name": "status_reporting",
                 "qualified_name": "stackops.cluster.sessions_managers.status_reporting",
                 "fullPath": "stackops.cluster.sessions_managers.status_reporting",
@@ -4199,6 +4397,7 @@
               "file": "src/stackops/cluster/scheduler.py",
               "module": "stackops.cluster.scheduler",
               "docs_pages": [
+                "docs/api/index.md",
                 "docs/api/utils/index.md",
                 "docs/api/utils/scheduling-and-cache.md"
               ]
@@ -4220,6 +4419,7 @@
                   "object": "Cache",
                   "line": 194,
                   "docs_pages": [
+                    "docs/api/index.md",
                     "docs/api/utils/index.md",
                     "docs/api/utils/scheduling-and-cache.md"
                   ]
@@ -4241,6 +4441,7 @@
                       "object": "as_decorator",
                       "line": 259,
                       "docs_pages": [
+                        "docs/api/index.md",
                         "docs/api/utils/index.md",
                         "docs/api/utils/scheduling-and-cache.md"
                       ]
@@ -4265,6 +4466,7 @@
                   "object": "CacheMemory",
                   "line": 156,
                   "docs_pages": [
+                    "docs/api/index.md",
                     "docs/api/utils/index.md",
                     "docs/api/utils/scheduling-and-cache.md"
                   ]
@@ -4286,6 +4488,7 @@
                       "object": "as_decorator",
                       "line": 187,
                       "docs_pages": [
+                        "docs/api/index.md",
                         "docs/api/utils/index.md",
                         "docs/api/utils/scheduling-and-cache.md"
                       ]
@@ -4310,6 +4513,7 @@
                   "object": "LoggerTemplate",
                   "line": 10,
                   "docs_pages": [
+                    "docs/api/index.md",
                     "docs/api/utils/index.md",
                     "docs/api/utils/scheduling-and-cache.md"
                   ]
@@ -4331,6 +4535,7 @@
                       "object": "critical",
                       "line": 23,
                       "docs_pages": [
+                        "docs/api/index.md",
                         "docs/api/utils/index.md",
                         "docs/api/utils/scheduling-and-cache.md"
                       ]
@@ -4353,6 +4558,7 @@
                       "object": "debug",
                       "line": 15,
                       "docs_pages": [
+                        "docs/api/index.md",
                         "docs/api/utils/index.md",
                         "docs/api/utils/scheduling-and-cache.md"
                       ]
@@ -4375,6 +4581,7 @@
                       "object": "error",
                       "line": 21,
                       "docs_pages": [
+                        "docs/api/index.md",
                         "docs/api/utils/index.md",
                         "docs/api/utils/scheduling-and-cache.md"
                       ]
@@ -4397,6 +4604,7 @@
                       "object": "info",
                       "line": 17,
                       "docs_pages": [
+                        "docs/api/index.md",
                         "docs/api/utils/index.md",
                         "docs/api/utils/scheduling-and-cache.md"
                       ]
@@ -4419,6 +4627,7 @@
                       "object": "success",
                       "line": 13,
                       "docs_pages": [
+                        "docs/api/index.md",
                         "docs/api/utils/index.md",
                         "docs/api/utils/scheduling-and-cache.md"
                       ]
@@ -4441,6 +4650,7 @@
                       "object": "trace",
                       "line": 11,
                       "docs_pages": [
+                        "docs/api/index.md",
                         "docs/api/utils/index.md",
                         "docs/api/utils/scheduling-and-cache.md"
                       ]
@@ -4463,6 +4673,7 @@
                       "object": "warning",
                       "line": 19,
                       "docs_pages": [
+                        "docs/api/index.md",
                         "docs/api/utils/index.md",
                         "docs/api/utils/scheduling-and-cache.md"
                       ]
@@ -4487,6 +4698,7 @@
                   "object": "Scheduler",
                   "line": 27,
                   "docs_pages": [
+                    "docs/api/index.md",
                     "docs/api/utils/index.md",
                     "docs/api/utils/scheduling-and-cache.md"
                   ]
@@ -4508,6 +4720,7 @@
                       "object": "default_exception_handler",
                       "line": 135,
                       "docs_pages": [
+                        "docs/api/index.md",
                         "docs/api/utils/index.md",
                         "docs/api/utils/scheduling-and-cache.md"
                       ]
@@ -4530,6 +4743,7 @@
                       "object": "get_records_df",
                       "line": 78,
                       "docs_pages": [
+                        "docs/api/index.md",
                         "docs/api/utils/index.md",
                         "docs/api/utils/scheduling-and-cache.md"
                       ]
@@ -4552,6 +4766,7 @@
                       "object": "record_session_end",
                       "line": 82,
                       "docs_pages": [
+                        "docs/api/index.md",
                         "docs/api/utils/index.md",
                         "docs/api/utils/scheduling-and-cache.md"
                       ]
@@ -4574,6 +4789,7 @@
                       "object": "run",
                       "line": 52,
                       "docs_pages": [
+                        "docs/api/index.md",
                         "docs/api/utils/index.md",
                         "docs/api/utils/scheduling-and-cache.md"
                       ]
@@ -4598,6 +4814,7 @@
                   "object": "to_pickle",
                   "line": 144,
                   "docs_pages": [
+                    "docs/api/index.md",
                     "docs/api/utils/index.md",
                     "docs/api/utils/scheduling-and-cache.md"
                   ]
@@ -4616,6 +4833,7 @@
                   "object": "T2",
                   "line": 143,
                   "docs_pages": [
+                    "docs/api/index.md",
                     "docs/api/utils/index.md",
                     "docs/api/utils/scheduling-and-cache.md"
                   ]
@@ -5626,6 +5844,74 @@
                         ]
                       }
                     ]
+                  },
+                  {
+                    "kind": "package",
+                    "name": "helpers_utils",
+                    "qualified_name": "stackops.scripts.python.helpers.helpers_utils",
+                    "fullPath": "stackops.scripts.python.helpers.helpers_utils",
+                    "help": "stackops.scripts.python.helpers.helpers_utils",
+                    "children": [
+                      {
+                        "kind": "module",
+                        "name": "python_env",
+                        "qualified_name": "stackops.scripts.python.helpers.helpers_utils.python_env",
+                        "fullPath": "stackops.scripts.python.helpers.helpers_utils.python_env",
+                        "help": "stackops.scripts.python.helpers.helpers_utils.python_env",
+                        "doc": "",
+                        "source": {
+                          "file": "src/stackops/scripts/python/helpers/helpers_utils/python_env.py",
+                          "module": "stackops.scripts.python.helpers.helpers_utils.python_env",
+                          "docs_pages": [
+                            "docs/api/utils/environment-and-projects.md"
+                          ]
+                        },
+                        "children": [
+                          {
+                            "kind": "function",
+                            "name": "build_virtualenv_activation_line",
+                            "qualified_name": "stackops.scripts.python.helpers.helpers_utils.python_env.build_virtualenv_activation_line",
+                            "fullPath": "stackops.scripts.python.helpers.helpers_utils.python_env.build_virtualenv_activation_line",
+                            "help": "build_virtualenv_activation_line",
+                            "doc": "",
+                            "signature": {
+                              "text": "def build_virtualenv_activation_line(virtualenv_root: str | Path) -> str"
+                            },
+                            "source": {
+                              "file": "src/stackops/scripts/python/helpers/helpers_utils/python_env.py",
+                              "module": "stackops.scripts.python.helpers.helpers_utils.python_env",
+                              "object": "build_virtualenv_activation_line",
+                              "line": 16,
+                              "docs_pages": [
+                                "docs/api/utils/environment-and-projects.md"
+                              ]
+                            },
+                            "children": []
+                          },
+                          {
+                            "kind": "function",
+                            "name": "find_virtualenv_root",
+                            "qualified_name": "stackops.scripts.python.helpers.helpers_utils.python_env.find_virtualenv_root",
+                            "fullPath": "stackops.scripts.python.helpers.helpers_utils.python_env.find_virtualenv_root",
+                            "help": "find_virtualenv_root",
+                            "doc": "",
+                            "signature": {
+                              "text": "def find_virtualenv_root(init_path: Path) -> Path | None"
+                            },
+                            "source": {
+                              "file": "src/stackops/scripts/python/helpers/helpers_utils/python_env.py",
+                              "module": "stackops.scripts.python.helpers.helpers_utils.python_env",
+                              "object": "find_virtualenv_root",
+                              "line": 4,
+                              "docs_pages": [
+                                "docs/api/utils/environment-and-projects.md"
+                              ]
+                            },
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }
@@ -5639,15 +5925,379 @@
         "qualified_name": "stackops.secrets",
         "fullPath": "stackops.secrets",
         "help": "stackops.secrets",
-        "doc": "",
-        "source": {
-          "file": "src/stackops/secrets/__init__.py",
-          "module": "stackops.secrets",
-          "docs_pages": [
-            "docs/api/utils/environment-and-projects.md"
-          ]
-        },
-        "children": []
+        "children": [
+          {
+            "kind": "module",
+            "name": "loader",
+            "qualified_name": "stackops.secrets.loader",
+            "fullPath": "stackops.secrets.loader",
+            "help": "stackops.secrets.loader",
+            "doc": "",
+            "source": {
+              "file": "src/stackops/secrets/loader.py",
+              "module": "stackops.secrets.loader",
+              "docs_pages": [
+                "docs/api/utils/environment-and-projects.md"
+              ]
+            },
+            "children": [
+              {
+                "kind": "class",
+                "name": "SecretsSchemaError",
+                "qualified_name": "stackops.secrets.loader.SecretsSchemaError",
+                "fullPath": "stackops.secrets.loader.SecretsSchemaError",
+                "help": "SecretsSchemaError",
+                "doc": "",
+                "signature": {
+                  "text": "class SecretsSchemaError(ValueError)"
+                },
+                "source": {
+                  "file": "src/stackops/secrets/loader.py",
+                  "module": "stackops.secrets.loader",
+                  "object": "SecretsSchemaError",
+                  "line": 8,
+                  "docs_pages": [
+                    "docs/api/utils/environment-and-projects.md"
+                  ]
+                },
+                "children": []
+              },
+              {
+                "kind": "function",
+                "name": "load_secrets_file",
+                "qualified_name": "stackops.secrets.loader.load_secrets_file",
+                "fullPath": "stackops.secrets.loader.load_secrets_file",
+                "help": "load_secrets_file",
+                "doc": "",
+                "signature": {
+                  "text": "def load_secrets_file(secrets_path: Path) -> SecretsFile"
+                },
+                "source": {
+                  "file": "src/stackops/secrets/loader.py",
+                  "module": "stackops.secrets.loader",
+                  "object": "load_secrets_file",
+                  "line": 12,
+                  "docs_pages": [
+                    "docs/api/utils/environment-and-projects.md"
+                  ]
+                },
+                "children": []
+              },
+              {
+                "kind": "function",
+                "name": "parse_secret_login",
+                "qualified_name": "stackops.secrets.loader.parse_secret_login",
+                "fullPath": "stackops.secrets.loader.parse_secret_login",
+                "help": "parse_secret_login",
+                "doc": "",
+                "signature": {
+                  "text": "def parse_secret_login(entry: object, *, entry_index: int) -> Login"
+                },
+                "source": {
+                  "file": "src/stackops/secrets/loader.py",
+                  "module": "stackops.secrets.loader",
+                  "object": "parse_secret_login",
+                  "line": 47,
+                  "docs_pages": [
+                    "docs/api/utils/environment-and-projects.md"
+                  ]
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "kind": "module",
+            "name": "models",
+            "qualified_name": "stackops.secrets.models",
+            "fullPath": "stackops.secrets.models",
+            "help": "stackops.secrets.models",
+            "doc": "",
+            "source": {
+              "file": "src/stackops/secrets/models.py",
+              "module": "stackops.secrets.models",
+              "docs_pages": [
+                "docs/api/utils/environment-and-projects.md"
+              ]
+            },
+            "children": [
+              {
+                "kind": "class",
+                "name": "Login",
+                "qualified_name": "stackops.secrets.models.Login",
+                "fullPath": "stackops.secrets.models.Login",
+                "help": "Login",
+                "doc": "",
+                "signature": {
+                  "text": "class Login(TypedDict)"
+                },
+                "source": {
+                  "file": "src/stackops/secrets/models.py",
+                  "module": "stackops.secrets.models",
+                  "object": "Login",
+                  "line": 26,
+                  "docs_pages": [
+                    "docs/api/utils/environment-and-projects.md"
+                  ]
+                },
+                "children": []
+              },
+              {
+                "kind": "class",
+                "name": "SecretRecord",
+                "qualified_name": "stackops.secrets.models.SecretRecord",
+                "fullPath": "stackops.secrets.models.SecretRecord",
+                "help": "SecretRecord",
+                "doc": "",
+                "signature": {
+                  "text": "class SecretRecord(TypedDict)"
+                },
+                "source": {
+                  "file": "src/stackops/secrets/models.py",
+                  "module": "stackops.secrets.models",
+                  "object": "SecretRecord",
+                  "line": 16,
+                  "docs_pages": [
+                    "docs/api/utils/environment-and-projects.md"
+                  ]
+                },
+                "children": []
+              },
+              {
+                "kind": "class",
+                "name": "SecretRotation",
+                "qualified_name": "stackops.secrets.models.SecretRotation",
+                "fullPath": "stackops.secrets.models.SecretRotation",
+                "help": "SecretRotation",
+                "doc": "",
+                "signature": {
+                  "text": "class SecretRotation(TypedDict)"
+                },
+                "source": {
+                  "file": "src/stackops/secrets/models.py",
+                  "module": "stackops.secrets.models",
+                  "object": "SecretRotation",
+                  "line": 10,
+                  "docs_pages": [
+                    "docs/api/utils/environment-and-projects.md"
+                  ]
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "kind": "module",
+            "name": "search",
+            "qualified_name": "stackops.secrets.search",
+            "fullPath": "stackops.secrets.search",
+            "help": "Search StackOps secrets with exact selectors only.",
+            "doc": "Search StackOps secrets with exact selectors only.",
+            "source": {
+              "file": "src/stackops/secrets/search.py",
+              "module": "stackops.secrets.search",
+              "docs_pages": [
+                "docs/api/utils/environment-and-projects.md"
+              ]
+            },
+            "children": [
+              {
+                "kind": "class",
+                "name": "SecretsFileError",
+                "qualified_name": "stackops.secrets.search.SecretsFileError",
+                "fullPath": "stackops.secrets.search.SecretsFileError",
+                "help": "Raised when the secrets file does not match the strict schema.",
+                "doc": "Raised when the secrets file does not match the strict schema.",
+                "signature": {
+                  "text": "class SecretsFileError(StackOpsSecretsError, ValueError)"
+                },
+                "source": {
+                  "file": "src/stackops/secrets/search.py",
+                  "module": "stackops.secrets.search",
+                  "object": "SecretsFileError",
+                  "line": 17,
+                  "docs_pages": [
+                    "docs/api/utils/environment-and-projects.md"
+                  ]
+                },
+                "children": []
+              },
+              {
+                "kind": "class",
+                "name": "StackOpsSecretsError",
+                "qualified_name": "stackops.secrets.search.StackOpsSecretsError",
+                "fullPath": "stackops.secrets.search.StackOpsSecretsError",
+                "help": "Base exception for the Python secrets API.",
+                "doc": "Base exception for the Python secrets API.",
+                "signature": {
+                  "text": "class StackOpsSecretsError(Exception)"
+                },
+                "source": {
+                  "file": "src/stackops/secrets/search.py",
+                  "module": "stackops.secrets.search",
+                  "object": "StackOpsSecretsError",
+                  "line": 13,
+                  "docs_pages": [
+                    "docs/api/utils/environment-and-projects.md"
+                  ]
+                },
+                "children": []
+              },
+              {
+                "kind": "function",
+                "name": "render_secret_value",
+                "qualified_name": "stackops.secrets.search.render_secret_value",
+                "fullPath": "stackops.secrets.search.render_secret_value",
+                "help": "render_secret_value",
+                "doc": "",
+                "signature": {
+                  "text": "def render_secret_value(value: object) -> str"
+                },
+                "source": {
+                  "file": "src/stackops/secrets/search.py",
+                  "module": "stackops.secrets.search",
+                  "object": "render_secret_value",
+                  "line": 21,
+                  "docs_pages": [
+                    "docs/api/utils/environment-and-projects.md"
+                  ]
+                },
+                "children": []
+              },
+              {
+                "kind": "function",
+                "name": "search_logins",
+                "qualified_name": "stackops.secrets.search.search_logins",
+                "fullPath": "stackops.secrets.search.search_logins",
+                "help": "Return schema-shaped logins whose secret bundles match exact selectors.",
+                "doc": "Return schema-shaped logins whose secret bundles match exact selectors.",
+                "signature": {
+                  "text": "def search_logins(*, path: str | Path | None=None, login_name: str | None=None, account_name: str | None=None, secret_name: str | None=None, tags: tuple[str, ...]=(), login_tags: tuple[str, ...]=(), secret_tags: tuple[str, ...]=(), scopes: tuple[str, ...]=(), keys: tuple[str, ...]=()) -> list[Login]"
+                },
+                "source": {
+                  "file": "src/stackops/secrets/search.py",
+                  "module": "stackops.secrets.search",
+                  "object": "search_logins",
+                  "line": 27,
+                  "docs_pages": [
+                    "docs/api/utils/environment-and-projects.md"
+                  ]
+                },
+                "children": []
+              },
+              {
+                "kind": "constant",
+                "name": "DEFAULT_LOCAL_SECRETS_PATH",
+                "qualified_name": "stackops.secrets.search.DEFAULT_LOCAL_SECRETS_PATH",
+                "fullPath": "stackops.secrets.search.DEFAULT_LOCAL_SECRETS_PATH",
+                "help": "Path('.stackops') / 'secrets' / 'secrets.json'",
+                "source": {
+                  "file": "src/stackops/secrets/search.py",
+                  "module": "stackops.secrets.search",
+                  "object": "DEFAULT_LOCAL_SECRETS_PATH",
+                  "line": 10,
+                  "docs_pages": [
+                    "docs/api/utils/environment-and-projects.md"
+                  ]
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "kind": "module",
+            "name": "writer",
+            "qualified_name": "stackops.secrets.writer",
+            "fullPath": "stackops.secrets.writer",
+            "help": "stackops.secrets.writer",
+            "doc": "",
+            "source": {
+              "file": "src/stackops/secrets/writer.py",
+              "module": "stackops.secrets.writer",
+              "docs_pages": [
+                "docs/api/utils/environment-and-projects.md"
+              ]
+            },
+            "children": [
+              {
+                "kind": "function",
+                "name": "create_secrets_file",
+                "qualified_name": "stackops.secrets.writer.create_secrets_file",
+                "fullPath": "stackops.secrets.writer.create_secrets_file",
+                "help": "create_secrets_file",
+                "doc": "",
+                "signature": {
+                  "text": "def create_secrets_file(secrets_path: Path, secrets_file: SecretsFile) -> None"
+                },
+                "source": {
+                  "file": "src/stackops/secrets/writer.py",
+                  "module": "stackops.secrets.writer",
+                  "object": "create_secrets_file",
+                  "line": 35,
+                  "docs_pages": [
+                    "docs/api/utils/environment-and-projects.md"
+                  ]
+                },
+                "children": []
+              },
+              {
+                "kind": "function",
+                "name": "replace_secrets_file",
+                "qualified_name": "stackops.secrets.writer.replace_secrets_file",
+                "fullPath": "stackops.secrets.writer.replace_secrets_file",
+                "help": "replace_secrets_file",
+                "doc": "",
+                "signature": {
+                  "text": "def replace_secrets_file(secrets_path: Path, secrets_file: SecretsFile) -> None"
+                },
+                "source": {
+                  "file": "src/stackops/secrets/writer.py",
+                  "module": "stackops.secrets.writer",
+                  "object": "replace_secrets_file",
+                  "line": 48,
+                  "docs_pages": [
+                    "docs/api/utils/environment-and-projects.md"
+                  ]
+                },
+                "children": []
+              },
+              {
+                "kind": "constant",
+                "name": "PRIVATE_SECRETS_DIRECTORY_MODE",
+                "qualified_name": "stackops.secrets.writer.PRIVATE_SECRETS_DIRECTORY_MODE",
+                "fullPath": "stackops.secrets.writer.PRIVATE_SECRETS_DIRECTORY_MODE",
+                "help": "448",
+                "source": {
+                  "file": "src/stackops/secrets/writer.py",
+                  "module": "stackops.secrets.writer",
+                  "object": "PRIVATE_SECRETS_DIRECTORY_MODE",
+                  "line": 11,
+                  "docs_pages": [
+                    "docs/api/utils/environment-and-projects.md"
+                  ]
+                },
+                "children": []
+              },
+              {
+                "kind": "constant",
+                "name": "PRIVATE_SECRETS_FILE_MODE",
+                "qualified_name": "stackops.secrets.writer.PRIVATE_SECRETS_FILE_MODE",
+                "fullPath": "stackops.secrets.writer.PRIVATE_SECRETS_FILE_MODE",
+                "help": "384",
+                "source": {
+                  "file": "src/stackops/secrets/writer.py",
+                  "module": "stackops.secrets.writer",
+                  "object": "PRIVATE_SECRETS_FILE_MODE",
+                  "line": 10,
+                  "docs_pages": [
+                    "docs/api/utils/environment-and-projects.md"
+                  ]
+                },
+                "children": []
+              }
+            ]
+          }
+        ]
       },
       {
         "kind": "package",
@@ -5655,14 +6305,6 @@
         "qualified_name": "stackops.utils",
         "fullPath": "stackops.utils",
         "help": "stackops.utils",
-        "doc": "",
-        "source": {
-          "file": "src/stackops/utils/__init__.py",
-          "module": "stackops.utils",
-          "docs_pages": [
-            "docs/api/index.md"
-          ]
-        },
         "children": [
           {
             "kind": "package",
@@ -5671,6 +6313,86 @@
             "fullPath": "stackops.utils.cli_utils",
             "help": "stackops.utils.cli_utils",
             "children": [
+              {
+                "kind": "module",
+                "name": "interaction",
+                "qualified_name": "stackops.utils.cli_utils.interaction",
+                "fullPath": "stackops.utils.cli_utils.interaction",
+                "help": "stackops.utils.cli_utils.interaction",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/utils/cli_utils/interaction.py",
+                  "module": "stackops.utils.cli_utils.interaction",
+                  "docs_pages": [
+                    "docs/api/utils/interactive-helpers.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "function",
+                    "name": "configure_interaction",
+                    "qualified_name": "stackops.utils.cli_utils.interaction.configure_interaction",
+                    "fullPath": "stackops.utils.cli_utils.interaction.configure_interaction",
+                    "help": "configure_interaction",
+                    "doc": "",
+                    "signature": {
+                      "text": "def configure_interaction(ctx: typer.Context, non_interactive: Annotated[bool, typer.Option('--non-interactive', '-N', envvar='STACKOPS_NON_INTERACTIVE', help='Never prompt or open a picker/editor, including in a terminal. Also enabled automatically without a terminal.')]=False) -> None"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/cli_utils/interaction.py",
+                      "module": "stackops.utils.cli_utils.interaction",
+                      "object": "configure_interaction",
+                      "line": 27,
+                      "docs_pages": [
+                        "docs/api/utils/interactive-helpers.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "is_interactive",
+                    "qualified_name": "stackops.utils.cli_utils.interaction.is_interactive",
+                    "fullPath": "stackops.utils.cli_utils.interaction.is_interactive",
+                    "help": "is_interactive",
+                    "doc": "",
+                    "signature": {
+                      "text": "def is_interactive() -> bool"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/cli_utils/interaction.py",
+                      "module": "stackops.utils.cli_utils.interaction",
+                      "object": "is_interactive",
+                      "line": 10,
+                      "docs_pages": [
+                        "docs/api/utils/interactive-helpers.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "require_interactive",
+                    "qualified_name": "stackops.utils.cli_utils.interaction.require_interactive",
+                    "fullPath": "stackops.utils.cli_utils.interaction.require_interactive",
+                    "help": "require_interactive",
+                    "doc": "",
+                    "signature": {
+                      "text": "def require_interactive(action: str) -> None"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/cli_utils/interaction.py",
+                      "module": "stackops.utils.cli_utils.interaction",
+                      "object": "require_interactive",
+                      "line": 15,
+                      "docs_pages": [
+                        "docs/api/utils/interactive-helpers.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
               {
                 "kind": "module",
                 "name": "terminal",
@@ -6319,6 +7041,65 @@
               },
               {
                 "kind": "module",
+                "name": "default_remote",
+                "qualified_name": "stackops.utils.cloud.default_remote",
+                "fullPath": "stackops.utils.cloud.default_remote",
+                "help": "stackops.utils.cloud.default_remote",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/utils/cloud/default_remote.py",
+                  "module": "stackops.utils.cloud.default_remote",
+                  "docs_pages": [
+                    "docs/api/utils/environment-and-projects.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "class",
+                    "name": "DefaultRcloneRemoteConfigError",
+                    "qualified_name": "stackops.utils.cloud.default_remote.DefaultRcloneRemoteConfigError",
+                    "fullPath": "stackops.utils.cloud.default_remote.DefaultRcloneRemoteConfigError",
+                    "help": "DefaultRcloneRemoteConfigError",
+                    "doc": "",
+                    "signature": {
+                      "text": "class DefaultRcloneRemoteConfigError(ValueError)"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/cloud/default_remote.py",
+                      "module": "stackops.utils.cloud.default_remote",
+                      "object": "DefaultRcloneRemoteConfigError",
+                      "line": 4,
+                      "docs_pages": [
+                        "docs/api/utils/environment-and-projects.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "read_default_rclone_remote",
+                    "qualified_name": "stackops.utils.cloud.default_remote.read_default_rclone_remote",
+                    "fullPath": "stackops.utils.cloud.default_remote.read_default_rclone_remote",
+                    "help": "read_default_rclone_remote",
+                    "doc": "",
+                    "signature": {
+                      "text": "def read_default_rclone_remote() -> str"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/cloud/default_remote.py",
+                      "module": "stackops.utils.cloud.default_remote",
+                      "object": "read_default_rclone_remote",
+                      "line": 16,
+                      "docs_pages": [
+                        "docs/api/utils/environment-and-projects.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
                 "name": "defaults",
                 "qualified_name": "stackops.utils.cloud.defaults",
                 "fullPath": "stackops.utils.cloud.defaults",
@@ -6953,6 +7734,243 @@
               },
               {
                 "kind": "module",
+                "name": "ascii_art",
+                "qualified_name": "stackops.utils.files.ascii_art",
+                "fullPath": "stackops.utils.files.ascii_art",
+                "help": "Ascii art",
+                "doc": "Ascii art",
+                "source": {
+                  "file": "src/stackops/utils/files/ascii_art.py",
+                  "module": "stackops.utils.files.ascii_art",
+                  "docs_pages": [
+                    "docs/api/utils/paths-files-config.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "class",
+                    "name": "ArtLib",
+                    "qualified_name": "stackops.utils.files.ascii_art.ArtLib",
+                    "fullPath": "stackops.utils.files.ascii_art.ArtLib",
+                    "help": "ArtLib",
+                    "doc": "",
+                    "signature": {
+                      "text": "class ArtLib"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/files/ascii_art.py",
+                      "module": "stackops.utils.files.ascii_art",
+                      "object": "ArtLib",
+                      "line": 19,
+                      "docs_pages": [
+                        "docs/api/utils/paths-files-config.md"
+                      ]
+                    },
+                    "children": [
+                      {
+                        "kind": "method",
+                        "name": "cowsay",
+                        "qualified_name": "stackops.utils.files.ascii_art.ArtLib.cowsay",
+                        "fullPath": "stackops.utils.files.ascii_art.ArtLib.cowsay",
+                        "help": "cowsay",
+                        "doc": "",
+                        "signature": {
+                          "text": "def cowsay(text: str)"
+                        },
+                        "source": {
+                          "file": "src/stackops/utils/files/ascii_art.py",
+                          "module": "stackops.utils.files.ascii_art",
+                          "object": "cowsay",
+                          "line": 21,
+                          "docs_pages": [
+                            "docs/api/utils/paths-files-config.md"
+                          ]
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "class",
+                    "name": "BoxStyles",
+                    "qualified_name": "stackops.utils.files.ascii_art.BoxStyles",
+                    "fullPath": "stackops.utils.files.ascii_art.BoxStyles",
+                    "help": "BoxStyles",
+                    "doc": "",
+                    "signature": {
+                      "text": "class BoxStyles"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/files/ascii_art.py",
+                      "module": "stackops.utils.files.ascii_art",
+                      "object": "BoxStyles",
+                      "line": 27,
+                      "docs_pages": [
+                        "docs/api/utils/paths-files-config.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "class",
+                    "name": "CowStyles",
+                    "qualified_name": "stackops.utils.files.ascii_art.CowStyles",
+                    "fullPath": "stackops.utils.files.ascii_art.CowStyles",
+                    "help": "CowStyles",
+                    "doc": "",
+                    "signature": {
+                      "text": "class CowStyles"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/files/ascii_art.py",
+                      "module": "stackops.utils.files.ascii_art",
+                      "object": "CowStyles",
+                      "line": 33,
+                      "docs_pages": [
+                        "docs/api/utils/paths-files-config.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "character_color",
+                    "qualified_name": "stackops.utils.files.ascii_art.character_color",
+                    "fullPath": "stackops.utils.files.ascii_art.character_color",
+                    "help": "character_color",
+                    "doc": "",
+                    "signature": {
+                      "text": "def character_color(logo: str)"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/files/ascii_art.py",
+                      "module": "stackops.utils.files.ascii_art",
+                      "object": "character_color",
+                      "line": 97,
+                      "docs_pages": [
+                        "docs/api/utils/paths-files-config.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "character_or_box_color",
+                    "qualified_name": "stackops.utils.files.ascii_art.character_or_box_color",
+                    "fullPath": "stackops.utils.files.ascii_art.character_or_box_color",
+                    "help": "character_or_box_color",
+                    "doc": "",
+                    "signature": {
+                      "text": "def character_or_box_color(logo: str)"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/files/ascii_art.py",
+                      "module": "stackops.utils.files.ascii_art",
+                      "object": "character_or_box_color",
+                      "line": 105,
+                      "docs_pages": [
+                        "docs/api/utils/paths-files-config.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "font_box_color",
+                    "qualified_name": "stackops.utils.files.ascii_art.font_box_color",
+                    "fullPath": "stackops.utils.files.ascii_art.font_box_color",
+                    "help": "font_box_color",
+                    "doc": "",
+                    "signature": {
+                      "text": "def font_box_color(logo: str)"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/files/ascii_art.py",
+                      "module": "stackops.utils.files.ascii_art",
+                      "object": "font_box_color",
+                      "line": 87,
+                      "docs_pages": [
+                        "docs/api/utils/paths-files-config.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "get_art",
+                    "qualified_name": "stackops.utils.files.ascii_art.get_art",
+                    "fullPath": "stackops.utils.files.ascii_art.get_art",
+                    "help": "takes in a comment and does the following wrangling:",
+                    "doc": "takes in a comment and does the following wrangling:\n* text => figlet font => boxes => lolcatjs\n* text => cowsay => lolcatjs",
+                    "signature": {
+                      "text": "def get_art(comment: str | None=None, artlib: BOX_OR_CHAR | None=None, style: str | None=None, super_style: str='scene', prefix: str=' ', file: str | None=None, verbose: bool=True)"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/files/ascii_art.py",
+                      "module": "stackops.utils.files.ascii_art",
+                      "object": "get_art",
+                      "line": 52,
+                      "docs_pages": [
+                        "docs/api/utils/paths-files-config.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "constant",
+                    "name": "BOX_OR_CHAR",
+                    "qualified_name": "stackops.utils.files.ascii_art.BOX_OR_CHAR",
+                    "fullPath": "stackops.utils.files.ascii_art.BOX_OR_CHAR",
+                    "help": "Literal['boxes', 'cowsay']",
+                    "source": {
+                      "file": "src/stackops/utils/files/ascii_art.py",
+                      "module": "stackops.utils.files.ascii_art",
+                      "object": "BOX_OR_CHAR",
+                      "line": 16,
+                      "docs_pages": [
+                        "docs/api/utils/paths-files-config.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "constant",
+                    "name": "FIGJS_FONTS",
+                    "qualified_name": "stackops.utils.files.ascii_art.FIGJS_FONTS",
+                    "fullPath": "stackops.utils.files.ascii_art.FIGJS_FONTS",
+                    "help": "['3D Diagonal', '3D-ASCII', '4Max', '5 Line Oblique', 'Acrobatic', 'ANSI Regular', 'ANSI Shad...",
+                    "source": {
+                      "file": "src/stackops/utils/files/ascii_art.py",
+                      "module": "stackops.utils.files.ascii_art",
+                      "object": "FIGJS_FONTS",
+                      "line": 41,
+                      "docs_pages": [
+                        "docs/api/utils/paths-files-config.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "constant",
+                    "name": "FIGLET_FONTS",
+                    "qualified_name": "stackops.utils.files.ascii_art.FIGLET_FONTS",
+                    "fullPath": "stackops.utils.files.ascii_art.FIGLET_FONTS",
+                    "help": "['Banner', 'Big', 'Standard']",
+                    "source": {
+                      "file": "src/stackops/utils/files/ascii_art.py",
+                      "module": "stackops.utils.files.ascii_art",
+                      "object": "FIGLET_FONTS",
+                      "line": 39,
+                      "docs_pages": [
+                        "docs/api/utils/paths-files-config.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
                 "name": "compression",
                 "qualified_name": "stackops.utils.files.compression",
                 "fullPath": "stackops.utils.files.compression",
@@ -7138,82 +8156,6 @@
               },
               {
                 "kind": "module",
-                "name": "f",
-                "qualified_name": "stackops.utils.files.f",
-                "fullPath": "stackops.utils.files.f",
-                "help": "stackops.utils.files.f",
-                "doc": "",
-                "source": {
-                  "file": "src/stackops/utils/files/f.py",
-                  "module": "stackops.utils.files.f",
-                  "docs_pages": [
-                    "docs/api/utils/paths-files-config.md"
-                  ]
-                },
-                "children": [
-                  {
-                    "kind": "class",
-                    "name": "T1Enum",
-                    "qualified_name": "stackops.utils.files.f.T1Enum",
-                    "fullPath": "stackops.utils.files.f.T1Enum",
-                    "help": "T1Enum",
-                    "doc": "",
-                    "signature": {
-                      "text": "class T1Enum(Enum)"
-                    },
-                    "source": {
-                      "file": "src/stackops/utils/files/f.py",
-                      "module": "stackops.utils.files.f",
-                      "object": "T1Enum",
-                      "line": 6,
-                      "docs_pages": [
-                        "docs/api/utils/paths-files-config.md"
-                      ]
-                    },
-                    "children": []
-                  },
-                  {
-                    "kind": "function",
-                    "name": "func",
-                    "qualified_name": "stackops.utils.files.f.func",
-                    "fullPath": "stackops.utils.files.f.func",
-                    "help": "func",
-                    "doc": "",
-                    "signature": {
-                      "text": "def func(arg1: T1) -> T1"
-                    },
-                    "source": {
-                      "file": "src/stackops/utils/files/f.py",
-                      "module": "stackops.utils.files.f",
-                      "object": "func",
-                      "line": 18,
-                      "docs_pages": [
-                        "docs/api/utils/paths-files-config.md"
-                      ]
-                    },
-                    "children": []
-                  },
-                  {
-                    "kind": "constant",
-                    "name": "T1",
-                    "qualified_name": "stackops.utils.files.f.T1",
-                    "fullPath": "stackops.utils.files.f.T1",
-                    "help": "Literal['r', 'w', 'a', 'x', 'rb', 'wb', 'ab', 'xb']",
-                    "source": {
-                      "file": "src/stackops/utils/files/f.py",
-                      "module": "stackops.utils.files.f",
-                      "object": "T1",
-                      "line": 4,
-                      "docs_pages": [
-                        "docs/api/utils/paths-files-config.md"
-                      ]
-                    },
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "kind": "module",
                 "name": "headers",
                 "qualified_name": "stackops.utils.files.headers",
                 "fullPath": "stackops.utils.files.headers",
@@ -7320,6 +8262,7 @@
                   "file": "src/stackops/utils/files/read.py",
                   "module": "stackops.utils.files.read",
                   "docs_pages": [
+                    "docs/api/utils/index.md",
                     "docs/api/utils/paths-files-config.md"
                   ]
                 },
@@ -7340,6 +8283,7 @@
                       "object": "read_csv",
                       "line": 152,
                       "docs_pages": [
+                        "docs/api/utils/index.md",
                         "docs/api/utils/paths-files-config.md"
                       ]
                     },
@@ -7361,6 +8305,7 @@
                       "object": "read_dbms",
                       "line": 162,
                       "docs_pages": [
+                        "docs/api/utils/index.md",
                         "docs/api/utils/paths-files-config.md"
                       ]
                     },
@@ -7382,6 +8327,7 @@
                       "object": "read_file",
                       "line": 10,
                       "docs_pages": [
+                        "docs/api/utils/index.md",
                         "docs/api/utils/paths-files-config.md"
                       ]
                     },
@@ -7403,6 +8349,7 @@
                       "object": "read_image",
                       "line": 173,
                       "docs_pages": [
+                        "docs/api/utils/index.md",
                         "docs/api/utils/paths-files-config.md"
                       ]
                     },
@@ -7424,6 +8371,7 @@
                       "object": "read_ini",
                       "line": 107,
                       "docs_pages": [
+                        "docs/api/utils/index.md",
                         "docs/api/utils/paths-files-config.md"
                       ]
                     },
@@ -7445,6 +8393,7 @@
                       "object": "read_json",
                       "line": 77,
                       "docs_pages": [
+                        "docs/api/utils/index.md",
                         "docs/api/utils/paths-files-config.md"
                       ]
                     },
@@ -7466,6 +8415,7 @@
                       "object": "read_jsonl",
                       "line": 87,
                       "docs_pages": [
+                        "docs/api/utils/index.md",
                         "docs/api/utils/paths-files-config.md"
                       ]
                     },
@@ -7487,6 +8437,7 @@
                       "object": "read_npy",
                       "line": 121,
                       "docs_pages": [
+                        "docs/api/utils/index.md",
                         "docs/api/utils/paths-files-config.md"
                       ]
                     },
@@ -7508,6 +8459,7 @@
                       "object": "read_npz",
                       "line": 157,
                       "docs_pages": [
+                        "docs/api/utils/index.md",
                         "docs/api/utils/paths-files-config.md"
                       ]
                     },
@@ -7529,6 +8481,7 @@
                       "object": "read_parquet",
                       "line": 147,
                       "docs_pages": [
+                        "docs/api/utils/index.md",
                         "docs/api/utils/paths-files-config.md"
                       ]
                     },
@@ -7550,6 +8503,7 @@
                       "object": "read_pickle",
                       "line": 127,
                       "docs_pages": [
+                        "docs/api/utils/index.md",
                         "docs/api/utils/paths-files-config.md"
                       ]
                     },
@@ -7571,6 +8525,7 @@
                       "object": "read_pkl",
                       "line": 136,
                       "docs_pages": [
+                        "docs/api/utils/index.md",
                         "docs/api/utils/paths-files-config.md"
                       ]
                     },
@@ -7592,6 +8547,7 @@
                       "object": "read_py",
                       "line": 139,
                       "docs_pages": [
+                        "docs/api/utils/index.md",
                         "docs/api/utils/paths-files-config.md"
                       ]
                     },
@@ -7613,6 +8569,7 @@
                       "object": "read_toml",
                       "line": 116,
                       "docs_pages": [
+                        "docs/api/utils/index.md",
                         "docs/api/utils/paths-files-config.md"
                       ]
                     },
@@ -7634,6 +8591,7 @@
                       "object": "read_txt",
                       "line": 144,
                       "docs_pages": [
+                        "docs/api/utils/index.md",
                         "docs/api/utils/paths-files-config.md"
                       ]
                     },
@@ -7655,6 +8613,7 @@
                       "object": "read_yaml",
                       "line": 100,
                       "docs_pages": [
+                        "docs/api/utils/index.md",
                         "docs/api/utils/paths-files-config.md"
                       ]
                     },
@@ -7676,6 +8635,7 @@
                       "object": "remove_c_style_comments",
                       "line": 73,
                       "docs_pages": [
+                        "docs/api/utils/index.md",
                         "docs/api/utils/paths-files-config.md"
                       ]
                     },
@@ -7693,6 +8653,7 @@
                       "object": "READERS",
                       "line": 181,
                       "docs_pages": [
+                        "docs/api/utils/index.md",
                         "docs/api/utils/paths-files-config.md"
                       ]
                     },
@@ -8376,6 +9337,246 @@
               },
               {
                 "kind": "module",
+                "name": "installer_bulk_models",
+                "qualified_name": "stackops.utils.installer_utils.installer_bulk_models",
+                "fullPath": "stackops.utils.installer_utils.installer_bulk_models",
+                "help": "stackops.utils.installer_utils.installer_bulk_models",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/utils/installer_utils/installer_bulk_models.py",
+                  "module": "stackops.utils.installer_utils.installer_bulk_models",
+                  "docs_pages": [
+                    "docs/api/jobs/installer.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "class",
+                    "name": "BulkInstallJob",
+                    "qualified_name": "stackops.utils.installer_utils.installer_bulk_models.BulkInstallJob",
+                    "fullPath": "stackops.utils.installer_utils.installer_bulk_models.BulkInstallJob",
+                    "help": "BulkInstallJob",
+                    "doc": "",
+                    "signature": {
+                      "text": "class BulkInstallJob"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_bulk_models.py",
+                      "module": "stackops.utils.installer_utils.installer_bulk_models",
+                      "object": "BulkInstallJob",
+                      "line": 13,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "class",
+                    "name": "BulkInstallOutcome",
+                    "qualified_name": "stackops.utils.installer_utils.installer_bulk_models.BulkInstallOutcome",
+                    "fullPath": "stackops.utils.installer_utils.installer_bulk_models.BulkInstallOutcome",
+                    "help": "BulkInstallOutcome",
+                    "doc": "",
+                    "signature": {
+                      "text": "class BulkInstallOutcome"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_bulk_models.py",
+                      "module": "stackops.utils.installer_utils.installer_bulk_models",
+                      "object": "BulkInstallOutcome",
+                      "line": 19,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "class",
+                    "name": "FinishedInstall",
+                    "qualified_name": "stackops.utils.installer_utils.installer_bulk_models.FinishedInstall",
+                    "fullPath": "stackops.utils.installer_utils.installer_bulk_models.FinishedInstall",
+                    "help": "FinishedInstall",
+                    "doc": "",
+                    "signature": {
+                      "text": "class FinishedInstall"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_bulk_models.py",
+                      "module": "stackops.utils.installer_utils.installer_bulk_models",
+                      "object": "FinishedInstall",
+                      "line": 53,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "class",
+                    "name": "PlannedInstall",
+                    "qualified_name": "stackops.utils.installer_utils.installer_bulk_models.PlannedInstall",
+                    "fullPath": "stackops.utils.installer_utils.installer_bulk_models.PlannedInstall",
+                    "help": "PlannedInstall",
+                    "doc": "",
+                    "signature": {
+                      "text": "class PlannedInstall"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_bulk_models.py",
+                      "module": "stackops.utils.installer_utils.installer_bulk_models",
+                      "object": "PlannedInstall",
+                      "line": 24,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "class",
+                    "name": "RunningInstall",
+                    "qualified_name": "stackops.utils.installer_utils.installer_bulk_models.RunningInstall",
+                    "fullPath": "stackops.utils.installer_utils.installer_bulk_models.RunningInstall",
+                    "help": "RunningInstall",
+                    "doc": "",
+                    "signature": {
+                      "text": "class RunningInstall"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_bulk_models.py",
+                      "module": "stackops.utils.installer_utils.installer_bulk_models",
+                      "object": "RunningInstall",
+                      "line": 36,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "class",
+                    "name": "StepProgress",
+                    "qualified_name": "stackops.utils.installer_utils.installer_bulk_models.StepProgress",
+                    "fullPath": "stackops.utils.installer_utils.installer_bulk_models.StepProgress",
+                    "help": "StepProgress",
+                    "doc": "",
+                    "signature": {
+                      "text": "class StepProgress"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_bulk_models.py",
+                      "module": "stackops.utils.installer_utils.installer_bulk_models",
+                      "object": "StepProgress",
+                      "line": 45,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
+                "name": "installer_bulk_plan",
+                "qualified_name": "stackops.utils.installer_utils.installer_bulk_plan",
+                "fullPath": "stackops.utils.installer_utils.installer_bulk_plan",
+                "help": "stackops.utils.installer_utils.installer_bulk_plan",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/utils/installer_utils/installer_bulk_plan.py",
+                  "module": "stackops.utils.installer_utils.installer_bulk_plan",
+                  "docs_pages": [
+                    "docs/api/jobs/installer.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "function",
+                    "name": "cache_sudo_credentials",
+                    "qualified_name": "stackops.utils.installer_utils.installer_bulk_plan.cache_sudo_credentials",
+                    "fullPath": "stackops.utils.installer_utils.installer_bulk_plan.cache_sudo_credentials",
+                    "help": "cache_sudo_credentials",
+                    "doc": "",
+                    "signature": {
+                      "text": "def cache_sudo_credentials(planned_installs: list[PlannedInstall], console: Console) -> bool"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_bulk_plan.py",
+                      "module": "stackops.utils.installer_utils.installer_bulk_plan",
+                      "object": "cache_sudo_credentials",
+                      "line": 75,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "holds_system_installer_lock",
+                    "qualified_name": "stackops.utils.installer_utils.installer_bulk_plan.holds_system_installer_lock",
+                    "fullPath": "stackops.utils.installer_utils.installer_bulk_plan.holds_system_installer_lock",
+                    "help": "holds_system_installer_lock",
+                    "doc": "",
+                    "signature": {
+                      "text": "def holds_system_installer_lock(install_target: InstallTarget) -> bool"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_bulk_plan.py",
+                      "module": "stackops.utils.installer_utils.installer_bulk_plan",
+                      "object": "holds_system_installer_lock",
+                      "line": 34,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "plan_bulk_installs",
+                    "qualified_name": "stackops.utils.installer_utils.installer_bulk_plan.plan_bulk_installs",
+                    "fullPath": "stackops.utils.installer_utils.installer_bulk_plan.plan_bulk_installs",
+                    "help": "plan_bulk_installs",
+                    "doc": "",
+                    "signature": {
+                      "text": "def plan_bulk_installs(installers_data: list[InstallerData], install_request: InstallRequest) -> list[PlannedInstall]"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_bulk_plan.py",
+                      "module": "stackops.utils.installer_utils.installer_bulk_plan",
+                      "object": "plan_bulk_installs",
+                      "line": 44,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "constant",
+                    "name": "SYSTEM_PACKAGE_FILE_SUFFIXES",
+                    "qualified_name": "stackops.utils.installer_utils.installer_bulk_plan.SYSTEM_PACKAGE_FILE_SUFFIXES",
+                    "fullPath": "stackops.utils.installer_utils.installer_bulk_plan.SYSTEM_PACKAGE_FILE_SUFFIXES",
+                    "help": "(*LINUX_PACKAGE_FILE_SUFFIXES, '.msi', '.dmg')",
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_bulk_plan.py",
+                      "module": "stackops.utils.installer_utils.installer_bulk_plan",
+                      "object": "SYSTEM_PACKAGE_FILE_SUFFIXES",
+                      "line": 31,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
                 "name": "installer_bulk_runner",
                 "qualified_name": "stackops.utils.installer_utils.installer_bulk_runner",
                 "fullPath": "stackops.utils.installer_utils.installer_bulk_runner",
@@ -8404,6 +9605,162 @@
                       "module": "stackops.utils.installer_utils.installer_bulk_runner",
                       "object": "install_bulk",
                       "line": 176,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
+                "name": "installer_catalog",
+                "qualified_name": "stackops.utils.installer_utils.installer_catalog",
+                "fullPath": "stackops.utils.installer_utils.installer_catalog",
+                "help": "stackops.utils.installer_utils.installer_catalog",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/utils/installer_utils/installer_catalog.py",
+                  "module": "stackops.utils.installer_utils.installer_catalog",
+                  "docs_pages": [
+                    "docs/api/jobs/installer.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "class",
+                    "name": "InstallerDataFileError",
+                    "qualified_name": "stackops.utils.installer_utils.installer_catalog.InstallerDataFileError",
+                    "fullPath": "stackops.utils.installer_utils.installer_catalog.InstallerDataFileError",
+                    "help": "InstallerDataFileError",
+                    "doc": "",
+                    "signature": {
+                      "text": "class InstallerDataFileError(ValueError)"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_catalog.py",
+                      "module": "stackops.utils.installer_utils.installer_catalog",
+                      "object": "InstallerDataFileError",
+                      "line": 35,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "installer_data_file_text",
+                    "qualified_name": "stackops.utils.installer_utils.installer_catalog.installer_data_file_text",
+                    "fullPath": "stackops.utils.installer_utils.installer_catalog.installer_data_file_text",
+                    "help": "installer_data_file_text",
+                    "doc": "",
+                    "signature": {
+                      "text": "def installer_data_file_text(path: Path, catalog: InstallerDataFiles) -> str"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_catalog.py",
+                      "module": "stackops.utils.installer_utils.installer_catalog",
+                      "object": "installer_data_file_text",
+                      "line": 181,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "load_installer_data_file",
+                    "qualified_name": "stackops.utils.installer_utils.installer_catalog.load_installer_data_file",
+                    "fullPath": "stackops.utils.installer_utils.installer_catalog.load_installer_data_file",
+                    "help": "load_installer_data_file",
+                    "doc": "",
+                    "signature": {
+                      "text": "def load_installer_data_file(path: Path) -> InstallerDataFiles"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_catalog.py",
+                      "module": "stackops.utils.installer_utils.installer_catalog",
+                      "object": "load_installer_data_file",
+                      "line": 148,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "normalize_installer_data",
+                    "qualified_name": "stackops.utils.installer_utils.installer_catalog.normalize_installer_data",
+                    "fullPath": "stackops.utils.installer_utils.installer_catalog.normalize_installer_data",
+                    "help": "normalize_installer_data",
+                    "doc": "",
+                    "signature": {
+                      "text": "def normalize_installer_data(value: object, context: str) -> InstallerData"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_catalog.py",
+                      "module": "stackops.utils.installer_utils.installer_catalog",
+                      "object": "normalize_installer_data",
+                      "line": 119,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "read_installer_data",
+                    "qualified_name": "stackops.utils.installer_utils.installer_catalog.read_installer_data",
+                    "fullPath": "stackops.utils.installer_utils.installer_catalog.read_installer_data",
+                    "help": "read_installer_data",
+                    "doc": "",
+                    "signature": {
+                      "text": "def read_installer_data(source: InstallerDataSource, user_path: Path | None) -> list[InstallerData]"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_catalog.py",
+                      "module": "stackops.utils.installer_utils.installer_catalog",
+                      "object": "read_installer_data",
+                      "line": 190,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "constant",
+                    "name": "LIBRARY_INSTALLER_DATA_PATH",
+                    "qualified_name": "stackops.utils.installer_utils.installer_catalog.LIBRARY_INSTALLER_DATA_PATH",
+                    "fullPath": "stackops.utils.installer_utils.installer_catalog.LIBRARY_INSTALLER_DATA_PATH",
+                    "help": "get_path_reference_path(module=installer_schema_assets, path_reference=installer_schema_asset...",
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_catalog.py",
+                      "module": "stackops.utils.installer_utils.installer_catalog",
+                      "object": "LIBRARY_INSTALLER_DATA_PATH",
+                      "line": 26,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "constant",
+                    "name": "USER_INSTALLER_DATA_PATH",
+                    "qualified_name": "stackops.utils.installer_utils.installer_catalog.USER_INSTALLER_DATA_PATH",
+                    "fullPath": "stackops.utils.installer_utils.installer_catalog.USER_INSTALLER_DATA_PATH",
+                    "help": "DOTFILES_USER_INSTALLER_DATA_PATH",
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_catalog.py",
+                      "module": "stackops.utils.installer_utils.installer_catalog",
+                      "object": "USER_INSTALLER_DATA_PATH",
+                      "line": 30,
                       "docs_pages": [
                         "docs/api/jobs/installer.md"
                       ]
@@ -9802,6 +11159,128 @@
               },
               {
                 "kind": "module",
+                "name": "installer_removal",
+                "qualified_name": "stackops.utils.installer_utils.installer_removal",
+                "fullPath": "stackops.utils.installer_utils.installer_removal",
+                "help": "stackops.utils.installer_utils.installer_removal",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/utils/installer_utils/installer_removal.py",
+                  "module": "stackops.utils.installer_utils.installer_removal",
+                  "docs_pages": [
+                    "docs/api/jobs/installer.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "class",
+                    "name": "BinaryKept",
+                    "qualified_name": "stackops.utils.installer_utils.installer_removal.BinaryKept",
+                    "fullPath": "stackops.utils.installer_utils.installer_removal.BinaryKept",
+                    "help": "BinaryKept",
+                    "doc": "",
+                    "signature": {
+                      "text": "class BinaryKept"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_removal.py",
+                      "module": "stackops.utils.installer_utils.installer_removal",
+                      "object": "BinaryKept",
+                      "line": 28,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "class",
+                    "name": "BinaryRemoved",
+                    "qualified_name": "stackops.utils.installer_utils.installer_removal.BinaryRemoved",
+                    "fullPath": "stackops.utils.installer_utils.installer_removal.BinaryRemoved",
+                    "help": "BinaryRemoved",
+                    "doc": "",
+                    "signature": {
+                      "text": "class BinaryRemoved"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_removal.py",
+                      "module": "stackops.utils.installer_utils.installer_removal",
+                      "object": "BinaryRemoved",
+                      "line": 22,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "class",
+                    "name": "InstalledBinary",
+                    "qualified_name": "stackops.utils.installer_utils.installer_removal.InstalledBinary",
+                    "fullPath": "stackops.utils.installer_utils.installer_removal.InstalledBinary",
+                    "help": "InstalledBinary",
+                    "doc": "",
+                    "signature": {
+                      "text": "class InstalledBinary"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_removal.py",
+                      "module": "stackops.utils.installer_utils.installer_removal",
+                      "object": "InstalledBinary",
+                      "line": 15,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "locate_installed_binary",
+                    "qualified_name": "stackops.utils.installer_utils.installer_removal.locate_installed_binary",
+                    "fullPath": "stackops.utils.installer_utils.installer_removal.locate_installed_binary",
+                    "help": "locate_installed_binary",
+                    "doc": "",
+                    "signature": {
+                      "text": "def locate_installed_binary(exe_name: str, installer_data: InstallerData) -> InstalledBinary | None"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_removal.py",
+                      "module": "stackops.utils.installer_utils.installer_removal",
+                      "object": "locate_installed_binary",
+                      "line": 38,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "remove_installed_binary",
+                    "qualified_name": "stackops.utils.installer_utils.installer_removal.remove_installed_binary",
+                    "fullPath": "stackops.utils.installer_utils.installer_removal.remove_installed_binary",
+                    "help": "remove_installed_binary",
+                    "doc": "",
+                    "signature": {
+                      "text": "def remove_installed_binary(exe_name: str, installer_data: InstallerData, show_output: bool) -> BinaryRemoved | BinaryKept"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_removal.py",
+                      "module": "stackops.utils.installer_utils.installer_removal",
+                      "object": "remove_installed_binary",
+                      "line": 64,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
                 "name": "installer_runner",
                 "qualified_name": "stackops.utils.installer_utils.installer_runner",
                 "fullPath": "stackops.utils.installer_utils.installer_runner",
@@ -9903,6 +11382,103 @@
               },
               {
                 "kind": "module",
+                "name": "installer_scripts",
+                "qualified_name": "stackops.utils.installer_utils.installer_scripts",
+                "fullPath": "stackops.utils.installer_utils.installer_scripts",
+                "help": "stackops.utils.installer_utils.installer_scripts",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/utils/installer_utils/installer_scripts.py",
+                  "module": "stackops.utils.installer_utils.installer_scripts",
+                  "docs_pages": [
+                    "docs/api/jobs/installer.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "function",
+                    "name": "get_user_installer_scripts_root",
+                    "qualified_name": "stackops.utils.installer_utils.installer_scripts.get_user_installer_scripts_root",
+                    "fullPath": "stackops.utils.installer_utils.installer_scripts.get_user_installer_scripts_root",
+                    "help": "get_user_installer_scripts_root",
+                    "doc": "",
+                    "signature": {
+                      "text": "def get_user_installer_scripts_root(user_catalog_path: Path) -> Path"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_scripts.py",
+                      "module": "stackops.utils.installer_utils.installer_scripts",
+                      "object": "get_user_installer_scripts_root",
+                      "line": 12,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "resolve_installer_script",
+                    "qualified_name": "stackops.utils.installer_utils.installer_scripts.resolve_installer_script",
+                    "fullPath": "stackops.utils.installer_utils.installer_scripts.resolve_installer_script",
+                    "help": "resolve_installer_script",
+                    "doc": "",
+                    "signature": {
+                      "text": "def resolve_installer_script(script_name: str, user_scripts_root: Path | None) -> Path"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_scripts.py",
+                      "module": "stackops.utils.installer_utils.installer_scripts",
+                      "object": "resolve_installer_script",
+                      "line": 16,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "validate_installer_script_references",
+                    "qualified_name": "stackops.utils.installer_utils.installer_scripts.validate_installer_script_references",
+                    "fullPath": "stackops.utils.installer_utils.installer_scripts.validate_installer_script_references",
+                    "help": "validate_installer_script_references",
+                    "doc": "",
+                    "signature": {
+                      "text": "def validate_installer_script_references(installers: list[InstallerData], user_scripts_root: Path) -> None"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_scripts.py",
+                      "module": "stackops.utils.installer_utils.installer_scripts",
+                      "object": "validate_installer_script_references",
+                      "line": 26,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "constant",
+                    "name": "LIBRARY_INSTALLER_SCRIPTS_ROOT",
+                    "qualified_name": "stackops.utils.installer_utils.installer_scripts.LIBRARY_INSTALLER_SCRIPTS_ROOT",
+                    "fullPath": "stackops.utils.installer_utils.installer_scripts.LIBRARY_INSTALLER_SCRIPTS_ROOT",
+                    "help": "LIBRARY_ROOT.joinpath('jobs', 'installer')",
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_scripts.py",
+                      "module": "stackops.utils.installer_utils.installer_scripts",
+                      "object": "LIBRARY_INSTALLER_SCRIPTS_ROOT",
+                      "line": 9,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
                 "name": "installer_summary",
                 "qualified_name": "stackops.utils.installer_utils.installer_summary",
                 "fullPath": "stackops.utils.installer_utils.installer_summary",
@@ -9973,6 +11549,529 @@
                       "module": "stackops.utils.installer_utils.installer_summary",
                       "object": "render_installation_summary",
                       "line": 108,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
+                "name": "installer_uninstall_command",
+                "qualified_name": "stackops.utils.installer_utils.installer_uninstall_command",
+                "fullPath": "stackops.utils.installer_utils.installer_uninstall_command",
+                "help": "stackops.utils.installer_utils.installer_uninstall_command",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/utils/installer_utils/installer_uninstall_command.py",
+                  "module": "stackops.utils.installer_utils.installer_uninstall_command",
+                  "docs_pages": [
+                    "docs/api/jobs/installer.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "function",
+                    "name": "derive_uninstall_command",
+                    "qualified_name": "stackops.utils.installer_utils.installer_uninstall_command.derive_uninstall_command",
+                    "fullPath": "stackops.utils.installer_utils.installer_uninstall_command.derive_uninstall_command",
+                    "help": "derive_uninstall_command",
+                    "doc": "",
+                    "signature": {
+                      "text": "def derive_uninstall_command(install_command: str) -> str | None"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/installer_uninstall_command.py",
+                      "module": "stackops.utils.installer_utils.installer_uninstall_command",
+                      "object": "derive_uninstall_command",
+                      "line": 17,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
+                "name": "linux_package_file",
+                "qualified_name": "stackops.utils.installer_utils.linux_package_file",
+                "fullPath": "stackops.utils.installer_utils.linux_package_file",
+                "help": "stackops.utils.installer_utils.linux_package_file",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/utils/installer_utils/linux_package_file.py",
+                  "module": "stackops.utils.installer_utils.linux_package_file",
+                  "docs_pages": [
+                    "docs/api/jobs/installer.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "class",
+                    "name": "IncompatibleLinuxPackageError",
+                    "qualified_name": "stackops.utils.installer_utils.linux_package_file.IncompatibleLinuxPackageError",
+                    "fullPath": "stackops.utils.installer_utils.linux_package_file.IncompatibleLinuxPackageError",
+                    "help": "IncompatibleLinuxPackageError",
+                    "doc": "",
+                    "signature": {
+                      "text": "class IncompatibleLinuxPackageError(ValueError)"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/linux_package_file.py",
+                      "module": "stackops.utils.installer_utils.linux_package_file",
+                      "object": "IncompatibleLinuxPackageError",
+                      "line": 13,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "build_linux_package_file_install_command",
+                    "qualified_name": "stackops.utils.installer_utils.linux_package_file.build_linux_package_file_install_command",
+                    "fullPath": "stackops.utils.installer_utils.linux_package_file.build_linux_package_file_install_command",
+                    "help": "build_linux_package_file_install_command",
+                    "doc": "",
+                    "signature": {
+                      "text": "def build_linux_package_file_install_command(package_manager: LinuxPackageManager, package_path: Path, privilege_prefix: Sequence[str]) -> tuple[str, ...]"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/linux_package_file.py",
+                      "module": "stackops.utils.installer_utils.linux_package_file",
+                      "object": "build_linux_package_file_install_command",
+                      "line": 18,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "get_linux_package_file_suffix",
+                    "qualified_name": "stackops.utils.installer_utils.linux_package_file.get_linux_package_file_suffix",
+                    "fullPath": "stackops.utils.installer_utils.linux_package_file.get_linux_package_file_suffix",
+                    "help": "get_linux_package_file_suffix",
+                    "doc": "",
+                    "signature": {
+                      "text": "def get_linux_package_file_suffix(package_path: Path) -> str"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/linux_package_file.py",
+                      "module": "stackops.utils.installer_utils.linux_package_file",
+                      "object": "get_linux_package_file_suffix",
+                      "line": 45,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "install_linux_package_file",
+                    "qualified_name": "stackops.utils.installer_utils.linux_package_file.install_linux_package_file",
+                    "fullPath": "stackops.utils.installer_utils.linux_package_file.install_linux_package_file",
+                    "help": "install_linux_package_file",
+                    "doc": "",
+                    "signature": {
+                      "text": "def install_linux_package_file(package_path: Path) -> None"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/linux_package_file.py",
+                      "module": "stackops.utils.installer_utils.linux_package_file",
+                      "object": "install_linux_package_file",
+                      "line": 57,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "is_linux_package_file",
+                    "qualified_name": "stackops.utils.installer_utils.linux_package_file.is_linux_package_file",
+                    "fullPath": "stackops.utils.installer_utils.linux_package_file.is_linux_package_file",
+                    "help": "is_linux_package_file",
+                    "doc": "",
+                    "signature": {
+                      "text": "def is_linux_package_file(package_path: Path) -> bool"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/linux_package_file.py",
+                      "module": "stackops.utils.installer_utils.linux_package_file",
+                      "object": "is_linux_package_file",
+                      "line": 53,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "constant",
+                    "name": "LINUX_PACKAGE_FILE_SUFFIXES",
+                    "qualified_name": "stackops.utils.installer_utils.linux_package_file.LINUX_PACKAGE_FILE_SUFFIXES",
+                    "fullPath": "stackops.utils.installer_utils.linux_package_file.LINUX_PACKAGE_FILE_SUFFIXES",
+                    "help": "('.apk', '.deb', '.rpm', '.pkg.tar.zst')",
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/linux_package_file.py",
+                      "module": "stackops.utils.installer_utils.linux_package_file",
+                      "object": "LINUX_PACKAGE_FILE_SUFFIXES",
+                      "line": 10,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
+                "name": "linux_package_manager",
+                "qualified_name": "stackops.utils.installer_utils.linux_package_manager",
+                "fullPath": "stackops.utils.installer_utils.linux_package_manager",
+                "help": "stackops.utils.installer_utils.linux_package_manager",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/utils/installer_utils/linux_package_manager.py",
+                  "module": "stackops.utils.installer_utils.linux_package_manager",
+                  "docs_pages": [
+                    "docs/api/jobs/installer.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "class",
+                    "name": "LinuxDistribution",
+                    "qualified_name": "stackops.utils.installer_utils.linux_package_manager.LinuxDistribution",
+                    "fullPath": "stackops.utils.installer_utils.linux_package_manager.LinuxDistribution",
+                    "help": "LinuxDistribution",
+                    "doc": "",
+                    "signature": {
+                      "text": "class LinuxDistribution"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/linux_package_manager.py",
+                      "module": "stackops.utils.installer_utils.linux_package_manager",
+                      "object": "LinuxDistribution",
+                      "line": 38,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": [
+                      {
+                        "kind": "method",
+                        "name": "package_manager",
+                        "qualified_name": "stackops.utils.installer_utils.linux_package_manager.LinuxDistribution.package_manager",
+                        "fullPath": "stackops.utils.installer_utils.linux_package_manager.LinuxDistribution.package_manager",
+                        "help": "package_manager",
+                        "doc": "",
+                        "signature": {
+                          "text": "def package_manager(self) -> LinuxPackageManager"
+                        },
+                        "source": {
+                          "file": "src/stackops/utils/installer_utils/linux_package_manager.py",
+                          "module": "stackops.utils.installer_utils.linux_package_manager",
+                          "object": "package_manager",
+                          "line": 42,
+                          "docs_pages": [
+                            "docs/api/jobs/installer.md"
+                          ]
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "class",
+                    "name": "UnsupportedLinuxDistributionError",
+                    "qualified_name": "stackops.utils.installer_utils.linux_package_manager.UnsupportedLinuxDistributionError",
+                    "fullPath": "stackops.utils.installer_utils.linux_package_manager.UnsupportedLinuxDistributionError",
+                    "help": "UnsupportedLinuxDistributionError",
+                    "doc": "",
+                    "signature": {
+                      "text": "class UnsupportedLinuxDistributionError(ValueError)"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/linux_package_manager.py",
+                      "module": "stackops.utils.installer_utils.linux_package_manager",
+                      "object": "UnsupportedLinuxDistributionError",
+                      "line": 76,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "class",
+                    "name": "UnsupportedLinuxDistributionVersionError",
+                    "qualified_name": "stackops.utils.installer_utils.linux_package_manager.UnsupportedLinuxDistributionVersionError",
+                    "fullPath": "stackops.utils.installer_utils.linux_package_manager.UnsupportedLinuxDistributionVersionError",
+                    "help": "UnsupportedLinuxDistributionVersionError",
+                    "doc": "",
+                    "signature": {
+                      "text": "class UnsupportedLinuxDistributionVersionError(ValueError)"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/linux_package_manager.py",
+                      "module": "stackops.utils.installer_utils.linux_package_manager",
+                      "object": "UnsupportedLinuxDistributionVersionError",
+                      "line": 107,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "class",
+                    "name": "UnsupportedLinuxVariantError",
+                    "qualified_name": "stackops.utils.installer_utils.linux_package_manager.UnsupportedLinuxVariantError",
+                    "fullPath": "stackops.utils.installer_utils.linux_package_manager.UnsupportedLinuxVariantError",
+                    "help": "UnsupportedLinuxVariantError",
+                    "doc": "",
+                    "signature": {
+                      "text": "class UnsupportedLinuxVariantError(ValueError)"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/linux_package_manager.py",
+                      "module": "stackops.utils.installer_utils.linux_package_manager",
+                      "object": "UnsupportedLinuxVariantError",
+                      "line": 99,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "class",
+                    "name": "UnsupportedOperatingSystemError",
+                    "qualified_name": "stackops.utils.installer_utils.linux_package_manager.UnsupportedOperatingSystemError",
+                    "fullPath": "stackops.utils.installer_utils.linux_package_manager.UnsupportedOperatingSystemError",
+                    "help": "UnsupportedOperatingSystemError",
+                    "doc": "",
+                    "signature": {
+                      "text": "class UnsupportedOperatingSystemError(RuntimeError)"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/linux_package_manager.py",
+                      "module": "stackops.utils.installer_utils.linux_package_manager",
+                      "object": "UnsupportedOperatingSystemError",
+                      "line": 91,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "build_distribution_refresh_command",
+                    "qualified_name": "stackops.utils.installer_utils.linux_package_manager.build_distribution_refresh_command",
+                    "fullPath": "stackops.utils.installer_utils.linux_package_manager.build_distribution_refresh_command",
+                    "help": "build_distribution_refresh_command",
+                    "doc": "",
+                    "signature": {
+                      "text": "def build_distribution_refresh_command(distribution: LinuxDistribution, privilege_prefix: tuple[str, ...]) -> tuple[str, ...]"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/linux_package_manager.py",
+                      "module": "stackops.utils.installer_utils.linux_package_manager",
+                      "object": "build_distribution_refresh_command",
+                      "line": 140,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "build_metadata_refresh_command",
+                    "qualified_name": "stackops.utils.installer_utils.linux_package_manager.build_metadata_refresh_command",
+                    "fullPath": "stackops.utils.installer_utils.linux_package_manager.build_metadata_refresh_command",
+                    "help": "build_metadata_refresh_command",
+                    "doc": "",
+                    "signature": {
+                      "text": "def build_metadata_refresh_command(package_manager: LinuxPackageManager) -> tuple[str, ...]"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/linux_package_manager.py",
+                      "module": "stackops.utils.installer_utils.linux_package_manager",
+                      "object": "build_metadata_refresh_command",
+                      "line": 146,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "build_package_install_command",
+                    "qualified_name": "stackops.utils.installer_utils.linux_package_manager.build_package_install_command",
+                    "fullPath": "stackops.utils.installer_utils.linux_package_manager.build_package_install_command",
+                    "help": "build_package_install_command",
+                    "doc": "",
+                    "signature": {
+                      "text": "def build_package_install_command(package_manager: LinuxPackageManager, packages: Sequence[str]) -> tuple[str, ...]"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/linux_package_manager.py",
+                      "module": "stackops.utils.installer_utils.linux_package_manager",
+                      "object": "build_package_install_command",
+                      "line": 159,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "classify_linux_distribution",
+                    "qualified_name": "stackops.utils.installer_utils.linux_package_manager.classify_linux_distribution",
+                    "fullPath": "stackops.utils.installer_utils.linux_package_manager.classify_linux_distribution",
+                    "help": "classify_linux_distribution",
+                    "doc": "",
+                    "signature": {
+                      "text": "def classify_linux_distribution(os_release: Mapping[str, str]) -> LinuxDistribution"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/linux_package_manager.py",
+                      "module": "stackops.utils.installer_utils.linux_package_manager",
+                      "object": "classify_linux_distribution",
+                      "line": 116,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "detect_current_linux_distribution",
+                    "qualified_name": "stackops.utils.installer_utils.linux_package_manager.detect_current_linux_distribution",
+                    "fullPath": "stackops.utils.installer_utils.linux_package_manager.detect_current_linux_distribution",
+                    "help": "detect_current_linux_distribution",
+                    "doc": "",
+                    "signature": {
+                      "text": "def detect_current_linux_distribution() -> LinuxDistribution"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/linux_package_manager.py",
+                      "module": "stackops.utils.installer_utils.linux_package_manager",
+                      "object": "detect_current_linux_distribution",
+                      "line": 133,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "get_openssh_server_package",
+                    "qualified_name": "stackops.utils.installer_utils.linux_package_manager.get_openssh_server_package",
+                    "fullPath": "stackops.utils.installer_utils.linux_package_manager.get_openssh_server_package",
+                    "help": "get_openssh_server_package",
+                    "doc": "",
+                    "signature": {
+                      "text": "def get_openssh_server_package(package_manager: LinuxPackageManager) -> str"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/linux_package_manager.py",
+                      "module": "stackops.utils.installer_utils.linux_package_manager",
+                      "object": "get_openssh_server_package",
+                      "line": 175,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "get_openssh_service_name",
+                    "qualified_name": "stackops.utils.installer_utils.linux_package_manager.get_openssh_service_name",
+                    "fullPath": "stackops.utils.installer_utils.linux_package_manager.get_openssh_service_name",
+                    "help": "get_openssh_service_name",
+                    "doc": "",
+                    "signature": {
+                      "text": "def get_openssh_service_name(package_manager: LinuxPackageManager) -> Literal['ssh', 'sshd']"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/linux_package_manager.py",
+                      "module": "stackops.utils.installer_utils.linux_package_manager",
+                      "object": "get_openssh_service_name",
+                      "line": 184,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "constant",
+                    "name": "LINUX_PACKAGE_MANAGERS",
+                    "qualified_name": "stackops.utils.installer_utils.linux_package_manager.LINUX_PACKAGE_MANAGERS",
+                    "fullPath": "stackops.utils.installer_utils.linux_package_manager.LINUX_PACKAGE_MANAGERS",
+                    "help": "('apk', 'apt', 'dnf', 'pacman')",
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/linux_package_manager.py",
+                      "module": "stackops.utils.installer_utils.linux_package_manager",
+                      "object": "LINUX_PACKAGE_MANAGERS",
+                      "line": 34,
+                      "docs_pages": [
+                        "docs/api/jobs/installer.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
+                "name": "package_manager_installation",
+                "qualified_name": "stackops.utils.installer_utils.package_manager_installation",
+                "fullPath": "stackops.utils.installer_utils.package_manager_installation",
+                "help": "stackops.utils.installer_utils.package_manager_installation",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/utils/installer_utils/package_manager_installation.py",
+                  "module": "stackops.utils.installer_utils.package_manager_installation",
+                  "docs_pages": [
+                    "docs/api/jobs/installer.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "function",
+                    "name": "install_with_package_manager",
+                    "qualified_name": "stackops.utils.installer_utils.package_manager_installation.install_with_package_manager",
+                    "fullPath": "stackops.utils.installer_utils.package_manager_installation.install_with_package_manager",
+                    "help": "install_with_package_manager",
+                    "doc": "",
+                    "signature": {
+                      "text": "def install_with_package_manager(command: str, requested_version: str | None) -> Literal['installed', 'no_applicable_update']"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/installer_utils/package_manager_installation.py",
+                      "module": "stackops.utils.installer_utils.package_manager_installation",
+                      "object": "install_with_package_manager",
+                      "line": 51,
                       "docs_pages": [
                         "docs/api/jobs/installer.md"
                       ]
@@ -10713,6 +12812,65 @@
               },
               {
                 "kind": "module",
+                "name": "textual_options_form_types",
+                "qualified_name": "stackops.utils.options_utils.textual_options_form_types",
+                "fullPath": "stackops.utils.options_utils.textual_options_form_types",
+                "help": "stackops.utils.options_utils.textual_options_form_types",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/utils/options_utils/textual_options_form_types.py",
+                  "module": "stackops.utils.options_utils.textual_options_form_types",
+                  "docs_pages": [
+                    "docs/api/utils/interactive-helpers.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "class",
+                    "name": "TextualSelectOptionSpec",
+                    "qualified_name": "stackops.utils.options_utils.textual_options_form_types.TextualSelectOptionSpec",
+                    "fullPath": "stackops.utils.options_utils.textual_options_form_types.TextualSelectOptionSpec",
+                    "help": "TextualSelectOptionSpec",
+                    "doc": "",
+                    "signature": {
+                      "text": "class TextualSelectOptionSpec(TypedDict)"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/options_utils/textual_options_form_types.py",
+                      "module": "stackops.utils.options_utils.textual_options_form_types",
+                      "object": "TextualSelectOptionSpec",
+                      "line": 6,
+                      "docs_pages": [
+                        "docs/api/utils/interactive-helpers.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "class",
+                    "name": "TextualTextOptionSpec",
+                    "qualified_name": "stackops.utils.options_utils.textual_options_form_types.TextualTextOptionSpec",
+                    "fullPath": "stackops.utils.options_utils.textual_options_form_types.TextualTextOptionSpec",
+                    "help": "TextualTextOptionSpec",
+                    "doc": "",
+                    "signature": {
+                      "text": "class TextualTextOptionSpec(TypedDict)"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/options_utils/textual_options_form_types.py",
+                      "module": "stackops.utils.options_utils.textual_options_form_types",
+                      "object": "TextualTextOptionSpec",
+                      "line": 12,
+                      "docs_pages": [
+                        "docs/api/utils/interactive-helpers.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
                 "name": "tv_options",
                 "qualified_name": "stackops.utils.options_utils.tv_options",
                 "fullPath": "stackops.utils.options_utils.tv_options",
@@ -10800,6 +12958,44 @@
             "fullPath": "stackops.utils.repos",
             "help": "stackops.utils.repos",
             "children": [
+              {
+                "kind": "module",
+                "name": "project",
+                "qualified_name": "stackops.utils.repos.project",
+                "fullPath": "stackops.utils.repos.project",
+                "help": "stackops.utils.repos.project",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/utils/repos/project.py",
+                  "module": "stackops.utils.repos.project",
+                  "docs_pages": [
+                    "docs/api/utils/environment-and-projects.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "function",
+                    "name": "resolve_project_root",
+                    "qualified_name": "stackops.utils.repos.project.resolve_project_root",
+                    "fullPath": "stackops.utils.repos.project.resolve_project_root",
+                    "help": "resolve_project_root",
+                    "doc": "",
+                    "signature": {
+                      "text": "def resolve_project_root(*, current_dir: Path) -> Path | None"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/repos/project.py",
+                      "module": "stackops.utils.repos.project",
+                      "object": "resolve_project_root",
+                      "line": 7,
+                      "docs_pages": [
+                        "docs/api/utils/environment-and-projects.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
               {
                 "kind": "module",
                 "name": "stackops_paths",
@@ -11091,6 +13287,57 @@
                           "module": "stackops.utils.schemas.config.config_types",
                           "object": "StackOpsConfigValues",
                           "line": 10,
+                          "docs_pages": [
+                            "docs/api/utils/environment-and-projects.md"
+                          ]
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "module",
+                    "name": "multiplexer_types",
+                    "qualified_name": "stackops.utils.schemas.config.multiplexer_types",
+                    "fullPath": "stackops.utils.schemas.config.multiplexer_types",
+                    "help": "stackops.utils.schemas.config.multiplexer_types",
+                    "doc": "",
+                    "source": {
+                      "file": "src/stackops/utils/schemas/config/multiplexer_types.py",
+                      "module": "stackops.utils.schemas.config.multiplexer_types",
+                      "docs_pages": [
+                        "docs/api/utils/environment-and-projects.md"
+                      ]
+                    },
+                    "children": [
+                      {
+                        "kind": "constant",
+                        "name": "AGENT_MULTIPLEXERS",
+                        "qualified_name": "stackops.utils.schemas.config.multiplexer_types.AGENT_MULTIPLEXERS",
+                        "fullPath": "stackops.utils.schemas.config.multiplexer_types.AGENT_MULTIPLEXERS",
+                        "help": "cast(tuple[AgentMultiplexer, ...], get_args(AgentMultiplexer))",
+                        "source": {
+                          "file": "src/stackops/utils/schemas/config/multiplexer_types.py",
+                          "module": "stackops.utils.schemas.config.multiplexer_types",
+                          "object": "AGENT_MULTIPLEXERS",
+                          "line": 10,
+                          "docs_pages": [
+                            "docs/api/utils/environment-and-projects.md"
+                          ]
+                        },
+                        "children": []
+                      },
+                      {
+                        "kind": "constant",
+                        "name": "SESSION_MULTIPLEXERS",
+                        "qualified_name": "stackops.utils.schemas.config.multiplexer_types.SESSION_MULTIPLEXERS",
+                        "fullPath": "stackops.utils.schemas.config.multiplexer_types.SESSION_MULTIPLEXERS",
+                        "help": "cast(tuple[SessionMultiplexer, ...], get_args(SessionMultiplexer))",
+                        "source": {
+                          "file": "src/stackops/utils/schemas/config/multiplexer_types.py",
+                          "module": "stackops.utils.schemas.config.multiplexer_types",
+                          "object": "SESSION_MULTIPLEXERS",
+                          "line": 9,
                           "docs_pages": [
                             "docs/api/utils/environment-and-projects.md"
                           ]
@@ -11493,7 +13740,7 @@
                           "file": "src/stackops/utils/schemas/installer/package_groups.py",
                           "module": "stackops.utils.schemas.installer.package_groups",
                           "object": "AGENTS",
-                          "line": 14,
+                          "line": 12,
                           "docs_pages": [
                             "docs/api/index.md",
                             "docs/api/jobs/index.md",
@@ -11512,7 +13759,7 @@
                           "file": "src/stackops/utils/schemas/installer/package_groups.py",
                           "module": "stackops.utils.schemas.installer.package_groups",
                           "object": "DB_CLI",
-                          "line": 95,
+                          "line": 96,
                           "docs_pages": [
                             "docs/api/index.md",
                             "docs/api/jobs/index.md",
@@ -11531,7 +13778,7 @@
                           "file": "src/stackops/utils/schemas/installer/package_groups.py",
                           "module": "stackops.utils.schemas.installer.package_groups",
                           "object": "DB_DESKTOP",
-                          "line": 102,
+                          "line": 103,
                           "docs_pages": [
                             "docs/api/index.md",
                             "docs/api/jobs/index.md",
@@ -11550,7 +13797,7 @@
                           "file": "src/stackops/utils/schemas/installer/package_groups.py",
                           "module": "stackops.utils.schemas.installer.package_groups",
                           "object": "DB_TUIS",
-                          "line": 87,
+                          "line": 88,
                           "docs_pages": [
                             "docs/api/index.md",
                             "docs/api/jobs/index.md",
@@ -11564,12 +13811,12 @@
                         "name": "DB_WEB",
                         "qualified_name": "stackops.utils.schemas.installer.package_groups.DB_WEB",
                         "fullPath": "stackops.utils.schemas.installer.package_groups.DB_WEB",
-                        "help": "['pgadmin', 'pgweb']",
+                        "help": "['pgweb']",
                         "source": {
                           "file": "src/stackops/utils/schemas/installer/package_groups.py",
                           "module": "stackops.utils.schemas.installer.package_groups",
                           "object": "DB_WEB",
-                          "line": 107,
+                          "line": 108,
                           "docs_pages": [
                             "docs/api/index.md",
                             "docs/api/jobs/index.md",
@@ -11583,7 +13830,7 @@
                         "name": "GUI",
                         "qualified_name": "stackops.utils.schemas.installer.package_groups.GUI",
                         "fullPath": "stackops.utils.schemas.installer.package_groups.GUI",
-                        "help": "['brave', 'chatgpt', 'claude-desktop', 'code', 'wezterm']",
+                        "help": "['brave', 'chatgpt', 'wezterm']",
                         "source": {
                           "file": "src/stackops/utils/schemas/installer/package_groups.py",
                           "module": "stackops.utils.schemas.installer.package_groups",
@@ -11626,7 +13873,7 @@
                           "file": "src/stackops/utils/schemas/installer/package_groups.py",
                           "module": "stackops.utils.schemas.installer.package_groups",
                           "object": "PACKAGES_BROWSERS",
-                          "line": 67,
+                          "line": 68,
                           "docs_pages": [
                             "docs/api/index.md",
                             "docs/api/jobs/index.md",
@@ -11664,7 +13911,7 @@
                           "file": "src/stackops/utils/schemas/installer/package_groups.py",
                           "module": "stackops.utils.schemas.installer.package_groups",
                           "object": "PACKAGES_CODE_EDITORS",
-                          "line": 76,
+                          "line": 77,
                           "docs_pages": [
                             "docs/api/index.md",
                             "docs/api/jobs/index.md",
@@ -11683,7 +13930,7 @@
                           "file": "src/stackops/utils/schemas/installer/package_groups.py",
                           "module": "stackops.utils.schemas.installer.package_groups",
                           "object": "PACKAGES_DATABASE",
-                          "line": 112,
+                          "line": 113,
                           "docs_pages": [
                             "docs/api/index.md",
                             "docs/api/jobs/index.md",
@@ -11740,7 +13987,7 @@
                           "file": "src/stackops/utils/schemas/installer/package_groups.py",
                           "module": "stackops.utils.schemas.installer.package_groups",
                           "object": "PACKAGES_FILE_SHARING",
-                          "line": 126,
+                          "line": 127,
                           "docs_pages": [
                             "docs/api/index.md",
                             "docs/api/jobs/index.md",
@@ -11759,7 +14006,7 @@
                           "file": "src/stackops/utils/schemas/installer/package_groups.py",
                           "module": "stackops.utils.schemas.installer.package_groups",
                           "object": "PACKAGES_MEDIA",
-                          "line": 116,
+                          "line": 117,
                           "docs_pages": [
                             "docs/api/index.md",
                             "docs/api/jobs/index.md",
@@ -11773,7 +14020,7 @@
                         "name": "PACKAGES_PRODUCTIVITY",
                         "qualified_name": "stackops.utils.schemas.installer.package_groups.PACKAGES_PRODUCTIVITY",
                         "fullPath": "stackops.utils.schemas.installer.package_groups.PACKAGES_PRODUCTIVITY",
-                        "help": "['espanso', 'bitwarden', 'openpomodoro-cli', 'rustdesk', 'mermaid-cli', 'html2markdown', 'pan...",
+                        "help": "['espanso', 'bw', 'openpomodoro-cli', 'rustdesk', 'mermaid-cli', 'html2markdown', 'pandoc', '...",
                         "source": {
                           "file": "src/stackops/utils/schemas/installer/package_groups.py",
                           "module": "stackops.utils.schemas.installer.package_groups",
@@ -11811,12 +14058,12 @@
                         "name": "PACKAGES_TERMINAL_EMULATORS",
                         "qualified_name": "stackops.utils.schemas.installer.package_groups.PACKAGES_TERMINAL_EMULATORS",
                         "fullPath": "stackops.utils.schemas.installer.package_groups.PACKAGES_TERMINAL_EMULATORS",
-                        "help": "['alacritty', 'ghostty', 'wezterm', 'warp', 'vtm', 'edex-ui', 'extraterm', 'nu']",
+                        "help": "['alacritty', 'ghostty', 'wezterm', 'warp-terminal', 'vtm', 'edex-ui', 'extraterm', 'nu']",
                         "source": {
                           "file": "src/stackops/utils/schemas/installer/package_groups.py",
                           "module": "stackops.utils.schemas.installer.package_groups",
                           "object": "PACKAGES_TERMINAL_EMULATORS",
-                          "line": 55,
+                          "line": 56,
                           "docs_pages": [
                             "docs/api/index.md",
                             "docs/api/jobs/index.md",
@@ -11912,6 +14159,285 @@
                 "fullPath": "stackops.utils.schemas.layouts",
                 "help": "stackops.utils.schemas.layouts",
                 "children": [
+                  {
+                    "kind": "module",
+                    "name": "layout_arrangement",
+                    "qualified_name": "stackops.utils.schemas.layouts.layout_arrangement",
+                    "fullPath": "stackops.utils.schemas.layouts.layout_arrangement",
+                    "help": "stackops.utils.schemas.layouts.layout_arrangement",
+                    "doc": "",
+                    "source": {
+                      "file": "src/stackops/utils/schemas/layouts/layout_arrangement.py",
+                      "module": "stackops.utils.schemas.layouts.layout_arrangement",
+                      "docs_pages": [
+                        "docs/api/cluster/layouts.md"
+                      ]
+                    },
+                    "children": [
+                      {
+                        "kind": "function",
+                        "name": "infer_arrangement_from_origins",
+                        "qualified_name": "stackops.utils.schemas.layouts.layout_arrangement.infer_arrangement_from_origins",
+                        "fullPath": "stackops.utils.schemas.layouts.layout_arrangement.infer_arrangement_from_origins",
+                        "help": "infer_arrangement_from_origins",
+                        "doc": "",
+                        "signature": {
+                          "text": "def infer_arrangement_from_origins(origins: list[tuple[int, int]]) -> TabArrangement"
+                        },
+                        "source": {
+                          "file": "src/stackops/utils/schemas/layouts/layout_arrangement.py",
+                          "module": "stackops.utils.schemas.layouts.layout_arrangement",
+                          "object": "infer_arrangement_from_origins",
+                          "line": 4,
+                          "docs_pages": [
+                            "docs/api/cluster/layouts.md"
+                          ]
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "module",
+                    "name": "layout_constants",
+                    "qualified_name": "stackops.utils.schemas.layouts.layout_constants",
+                    "fullPath": "stackops.utils.schemas.layouts.layout_constants",
+                    "help": "stackops.utils.schemas.layouts.layout_constants",
+                    "doc": "",
+                    "source": {
+                      "file": "src/stackops/utils/schemas/layouts/layout_constants.py",
+                      "module": "stackops.utils.schemas.layouts.layout_constants",
+                      "docs_pages": [
+                        "docs/api/cluster/layouts.md"
+                      ]
+                    },
+                    "children": [
+                      {
+                        "kind": "constant",
+                        "name": "DEFAULT_TAB_ARRANGEMENT",
+                        "qualified_name": "stackops.utils.schemas.layouts.layout_constants.DEFAULT_TAB_ARRANGEMENT",
+                        "fullPath": "stackops.utils.schemas.layouts.layout_constants.DEFAULT_TAB_ARRANGEMENT",
+                        "help": "'grid'",
+                        "source": {
+                          "file": "src/stackops/utils/schemas/layouts/layout_constants.py",
+                          "module": "stackops.utils.schemas.layouts.layout_constants",
+                          "object": "DEFAULT_TAB_ARRANGEMENT",
+                          "line": 5,
+                          "docs_pages": [
+                            "docs/api/cluster/layouts.md"
+                          ]
+                        },
+                        "children": []
+                      },
+                      {
+                        "kind": "constant",
+                        "name": "LAYOUT_FILE_SUFFIX",
+                        "qualified_name": "stackops.utils.schemas.layouts.layout_constants.LAYOUT_FILE_SUFFIX",
+                        "fullPath": "stackops.utils.schemas.layouts.layout_constants.LAYOUT_FILE_SUFFIX",
+                        "help": "'.yaml'",
+                        "source": {
+                          "file": "src/stackops/utils/schemas/layouts/layout_constants.py",
+                          "module": "stackops.utils.schemas.layouts.layout_constants",
+                          "object": "LAYOUT_FILE_SUFFIX",
+                          "line": 7,
+                          "docs_pages": [
+                            "docs/api/cluster/layouts.md"
+                          ]
+                        },
+                        "children": []
+                      },
+                      {
+                        "kind": "constant",
+                        "name": "LAYOUT_FILE_VERSION",
+                        "qualified_name": "stackops.utils.schemas.layouts.layout_constants.LAYOUT_FILE_VERSION",
+                        "fullPath": "stackops.utils.schemas.layouts.layout_constants.LAYOUT_FILE_VERSION",
+                        "help": "'0.2'",
+                        "source": {
+                          "file": "src/stackops/utils/schemas/layouts/layout_constants.py",
+                          "module": "stackops.utils.schemas.layouts.layout_constants",
+                          "object": "LAYOUT_FILE_VERSION",
+                          "line": 6,
+                          "docs_pages": [
+                            "docs/api/cluster/layouts.md"
+                          ]
+                        },
+                        "children": []
+                      },
+                      {
+                        "kind": "constant",
+                        "name": "LAYOUT_SCHEMA_URL",
+                        "qualified_name": "stackops.utils.schemas.layouts.layout_constants.LAYOUT_SCHEMA_URL",
+                        "fullPath": "stackops.utils.schemas.layouts.layout_constants.LAYOUT_SCHEMA_URL",
+                        "help": "'https://raw.githubusercontent.com/thisismygitrepo/stackops/refs/heads/main/src/stackops/util...",
+                        "source": {
+                          "file": "src/stackops/utils/schemas/layouts/layout_constants.py",
+                          "module": "stackops.utils.schemas.layouts.layout_constants",
+                          "object": "LAYOUT_SCHEMA_URL",
+                          "line": 8,
+                          "docs_pages": [
+                            "docs/api/cluster/layouts.md"
+                          ]
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "module",
+                    "name": "layout_enabled",
+                    "qualified_name": "stackops.utils.schemas.layouts.layout_enabled",
+                    "fullPath": "stackops.utils.schemas.layouts.layout_enabled",
+                    "help": "stackops.utils.schemas.layouts.layout_enabled",
+                    "doc": "",
+                    "source": {
+                      "file": "src/stackops/utils/schemas/layouts/layout_enabled.py",
+                      "module": "stackops.utils.schemas.layouts.layout_enabled",
+                      "docs_pages": [
+                        "docs/api/cluster/layouts.md"
+                      ]
+                    },
+                    "children": [
+                      {
+                        "kind": "function",
+                        "name": "drop_disabled",
+                        "qualified_name": "stackops.utils.schemas.layouts.layout_enabled.drop_disabled",
+                        "fullPath": "stackops.utils.schemas.layouts.layout_enabled.drop_disabled",
+                        "help": "drop_disabled",
+                        "doc": "",
+                        "signature": {
+                          "text": "def drop_disabled(layouts: list[LayoutConfig]) -> list[LayoutConfig]"
+                        },
+                        "source": {
+                          "file": "src/stackops/utils/schemas/layouts/layout_enabled.py",
+                          "module": "stackops.utils.schemas.layouts.layout_enabled",
+                          "object": "drop_disabled",
+                          "line": 8,
+                          "docs_pages": [
+                            "docs/api/cluster/layouts.md"
+                          ]
+                        },
+                        "children": []
+                      },
+                      {
+                        "kind": "function",
+                        "name": "keep_disabled_entries",
+                        "qualified_name": "stackops.utils.schemas.layouts.layout_enabled.keep_disabled_entries",
+                        "fullPath": "stackops.utils.schemas.layouts.layout_enabled.keep_disabled_entries",
+                        "help": "keep_disabled_entries",
+                        "doc": "",
+                        "signature": {
+                          "text": "def keep_disabled_entries(existing_layout: LayoutConfig, new_layout: LayoutConfig) -> LayoutConfig"
+                        },
+                        "source": {
+                          "file": "src/stackops/utils/schemas/layouts/layout_enabled.py",
+                          "module": "stackops.utils.schemas.layouts.layout_enabled",
+                          "object": "keep_disabled_entries",
+                          "line": 27,
+                          "docs_pages": [
+                            "docs/api/cluster/layouts.md"
+                          ]
+                        },
+                        "children": []
+                      },
+                      {
+                        "kind": "constant",
+                        "name": "OFF_MARK",
+                        "qualified_name": "stackops.utils.schemas.layouts.layout_enabled.OFF_MARK",
+                        "fullPath": "stackops.utils.schemas.layouts.layout_enabled.OFF_MARK",
+                        "help": "' (off)'",
+                        "source": {
+                          "file": "src/stackops/utils/schemas/layouts/layout_enabled.py",
+                          "module": "stackops.utils.schemas.layouts.layout_enabled",
+                          "object": "OFF_MARK",
+                          "line": 3,
+                          "docs_pages": [
+                            "docs/api/cluster/layouts.md"
+                          ]
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "module",
+                    "name": "layout_enabled_edit",
+                    "qualified_name": "stackops.utils.schemas.layouts.layout_enabled_edit",
+                    "fullPath": "stackops.utils.schemas.layouts.layout_enabled_edit",
+                    "help": "stackops.utils.schemas.layouts.layout_enabled_edit",
+                    "doc": "",
+                    "source": {
+                      "file": "src/stackops/utils/schemas/layouts/layout_enabled_edit.py",
+                      "module": "stackops.utils.schemas.layouts.layout_enabled_edit",
+                      "docs_pages": [
+                        "docs/api/cluster/layouts.md"
+                      ]
+                    },
+                    "children": [
+                      {
+                        "kind": "class",
+                        "name": "LayoutSwitchFailure",
+                        "qualified_name": "stackops.utils.schemas.layouts.layout_enabled_edit.LayoutSwitchFailure",
+                        "fullPath": "stackops.utils.schemas.layouts.layout_enabled_edit.LayoutSwitchFailure",
+                        "help": "LayoutSwitchFailure",
+                        "doc": "",
+                        "signature": {
+                          "text": "class LayoutSwitchFailure"
+                        },
+                        "source": {
+                          "file": "src/stackops/utils/schemas/layouts/layout_enabled_edit.py",
+                          "module": "stackops.utils.schemas.layouts.layout_enabled_edit",
+                          "object": "LayoutSwitchFailure",
+                          "line": 25,
+                          "docs_pages": [
+                            "docs/api/cluster/layouts.md"
+                          ]
+                        },
+                        "children": []
+                      },
+                      {
+                        "kind": "class",
+                        "name": "LayoutSwitchTarget",
+                        "qualified_name": "stackops.utils.schemas.layouts.layout_enabled_edit.LayoutSwitchTarget",
+                        "fullPath": "stackops.utils.schemas.layouts.layout_enabled_edit.LayoutSwitchTarget",
+                        "help": "LayoutSwitchTarget",
+                        "doc": "",
+                        "signature": {
+                          "text": "class LayoutSwitchTarget"
+                        },
+                        "source": {
+                          "file": "src/stackops/utils/schemas/layouts/layout_enabled_edit.py",
+                          "module": "stackops.utils.schemas.layouts.layout_enabled_edit",
+                          "object": "LayoutSwitchTarget",
+                          "line": 17,
+                          "docs_pages": [
+                            "docs/api/cluster/layouts.md"
+                          ]
+                        },
+                        "children": []
+                      },
+                      {
+                        "kind": "function",
+                        "name": "switch_layout_entry",
+                        "qualified_name": "stackops.utils.schemas.layouts.layout_enabled_edit.switch_layout_entry",
+                        "fullPath": "stackops.utils.schemas.layouts.layout_enabled_edit.switch_layout_entry",
+                        "help": "switch_layout_entry",
+                        "doc": "",
+                        "signature": {
+                          "text": "def switch_layout_entry(path: Path, target: LayoutSwitchTarget, enabled: bool) -> LayoutSwitchFailure | None"
+                        },
+                        "source": {
+                          "file": "src/stackops/utils/schemas/layouts/layout_enabled_edit.py",
+                          "module": "stackops.utils.schemas.layouts.layout_enabled_edit",
+                          "object": "switch_layout_entry",
+                          "line": 33,
+                          "docs_pages": [
+                            "docs/api/cluster/layouts.md"
+                          ]
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
                   {
                     "kind": "module",
                     "name": "layout_file",
@@ -12320,6 +14846,82 @@
               },
               {
                 "kind": "module",
+                "name": "json_schema",
+                "qualified_name": "stackops.utils.schemas.json_schema",
+                "fullPath": "stackops.utils.schemas.json_schema",
+                "help": "stackops.utils.schemas.json_schema",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/utils/schemas/json_schema.py",
+                  "module": "stackops.utils.schemas.json_schema",
+                  "docs_pages": [
+                    "docs/api/utils/paths-files-config.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "function",
+                    "name": "json_schema_document_text",
+                    "qualified_name": "stackops.utils.schemas.json_schema.json_schema_document_text",
+                    "fullPath": "stackops.utils.schemas.json_schema.json_schema_document_text",
+                    "help": "json_schema_document_text",
+                    "doc": "",
+                    "signature": {
+                      "text": "def json_schema_document_text(*, content: str, schema_reference: str) -> str"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/schemas/json_schema.py",
+                      "module": "stackops.utils.schemas.json_schema",
+                      "object": "json_schema_document_text",
+                      "line": 5,
+                      "docs_pages": [
+                        "docs/api/utils/paths-files-config.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
+                "name": "yaml_document",
+                "qualified_name": "stackops.utils.schemas.yaml_document",
+                "fullPath": "stackops.utils.schemas.yaml_document",
+                "help": "stackops.utils.schemas.yaml_document",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/utils/schemas/yaml_document.py",
+                  "module": "stackops.utils.schemas.yaml_document",
+                  "docs_pages": [
+                    "docs/api/utils/paths-files-config.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "function",
+                    "name": "yaml_document_text",
+                    "qualified_name": "stackops.utils.schemas.yaml_document.yaml_document_text",
+                    "fullPath": "stackops.utils.schemas.yaml_document.yaml_document_text",
+                    "help": "yaml_document_text",
+                    "doc": "",
+                    "signature": {
+                      "text": "def yaml_document_text(document: Mapping[str, object]) -> str"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/schemas/yaml_document.py",
+                      "module": "stackops.utils.schemas.yaml_document",
+                      "object": "yaml_document_text",
+                      "line": 17,
+                      "docs_pages": [
+                        "docs/api/utils/paths-files-config.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
                 "name": "yaml_schema",
                 "qualified_name": "stackops.utils.schemas.yaml_schema",
                 "fullPath": "stackops.utils.schemas.yaml_schema",
@@ -12672,12 +15274,354 @@
                     "name": "STACKOPS_VERSION",
                     "qualified_name": "stackops.utils.ssh_utils.abc.STACKOPS_VERSION",
                     "fullPath": "stackops.utils.ssh_utils.abc.STACKOPS_VERSION",
-                    "help": "'26.11.10'",
+                    "help": "'26.11.11'",
                     "source": {
                       "file": "src/stackops/utils/ssh_utils/abc.py",
                       "module": "stackops.utils.ssh_utils.abc",
                       "object": "STACKOPS_VERSION",
                       "line": 10,
+                      "docs_pages": [
+                        "docs/api/cluster/remote.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
+                "name": "connection_target",
+                "qualified_name": "stackops.utils.ssh_utils.connection_target",
+                "fullPath": "stackops.utils.ssh_utils.connection_target",
+                "help": "stackops.utils.ssh_utils.connection_target",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/utils/ssh_utils/connection_target.py",
+                  "module": "stackops.utils.ssh_utils.connection_target",
+                  "docs_pages": [
+                    "docs/api/cluster/remote.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "class",
+                    "name": "SSHConnectionProfile",
+                    "qualified_name": "stackops.utils.ssh_utils.connection_target.SSHConnectionProfile",
+                    "fullPath": "stackops.utils.ssh_utils.connection_target.SSHConnectionProfile",
+                    "help": "SSHConnectionProfile",
+                    "doc": "",
+                    "signature": {
+                      "text": "class SSHConnectionProfile"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/ssh_utils/connection_target.py",
+                      "module": "stackops.utils.ssh_utils.connection_target",
+                      "object": "SSHConnectionProfile",
+                      "line": 21,
+                      "docs_pages": [
+                        "docs/api/cluster/remote.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "class",
+                    "name": "SSHConnectionTarget",
+                    "qualified_name": "stackops.utils.ssh_utils.connection_target.SSHConnectionTarget",
+                    "fullPath": "stackops.utils.ssh_utils.connection_target.SSHConnectionTarget",
+                    "help": "SSHConnectionTarget",
+                    "doc": "",
+                    "signature": {
+                      "text": "class SSHConnectionTarget"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/ssh_utils/connection_target.py",
+                      "module": "stackops.utils.ssh_utils.connection_target",
+                      "object": "SSHConnectionTarget",
+                      "line": 11,
+                      "docs_pages": [
+                        "docs/api/cluster/remote.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "resolve_ssh_connection_profile",
+                    "qualified_name": "stackops.utils.ssh_utils.connection_target.resolve_ssh_connection_profile",
+                    "fullPath": "stackops.utils.ssh_utils.connection_target.resolve_ssh_connection_profile",
+                    "help": "resolve_ssh_connection_profile",
+                    "doc": "",
+                    "signature": {
+                      "text": "def resolve_ssh_connection_profile(host: str | None, username: str | None, hostname: str | None, ssh_key_path: str | None, port: int, local_username: str, ssh_config_lookup: SSHConfigLookup) -> SSHConnectionProfile"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/ssh_utils/connection_target.py",
+                      "module": "stackops.utils.ssh_utils.connection_target",
+                      "object": "resolve_ssh_connection_profile",
+                      "line": 31,
+                      "docs_pages": [
+                        "docs/api/cluster/remote.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
+                "name": "host_key_verification",
+                "qualified_name": "stackops.utils.ssh_utils.host_key_verification",
+                "fullPath": "stackops.utils.ssh_utils.host_key_verification",
+                "help": "stackops.utils.ssh_utils.host_key_verification",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/utils/ssh_utils/host_key_verification.py",
+                  "module": "stackops.utils.ssh_utils.host_key_verification",
+                  "docs_pages": [
+                    "docs/api/cluster/remote.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "class",
+                    "name": "ConfirmUnknownHostKey",
+                    "qualified_name": "stackops.utils.ssh_utils.host_key_verification.ConfirmUnknownHostKey",
+                    "fullPath": "stackops.utils.ssh_utils.host_key_verification.ConfirmUnknownHostKey",
+                    "help": "ConfirmUnknownHostKey",
+                    "doc": "",
+                    "signature": {
+                      "text": "class ConfirmUnknownHostKey(paramiko.MissingHostKeyPolicy)"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/ssh_utils/host_key_verification.py",
+                      "module": "stackops.utils.ssh_utils.host_key_verification",
+                      "object": "ConfirmUnknownHostKey",
+                      "line": 25,
+                      "docs_pages": [
+                        "docs/api/cluster/remote.md"
+                      ]
+                    },
+                    "children": [
+                      {
+                        "kind": "method",
+                        "name": "missing_host_key",
+                        "qualified_name": "stackops.utils.ssh_utils.host_key_verification.ConfirmUnknownHostKey.missing_host_key",
+                        "fullPath": "stackops.utils.ssh_utils.host_key_verification.ConfirmUnknownHostKey.missing_host_key",
+                        "help": "missing_host_key",
+                        "doc": "",
+                        "signature": {
+                          "text": "def missing_host_key(self, client: paramiko.SSHClient, hostname: str, key: paramiko.PKey) -> None"
+                        },
+                        "source": {
+                          "file": "src/stackops/utils/ssh_utils/host_key_verification.py",
+                          "module": "stackops.utils.ssh_utils.host_key_verification",
+                          "object": "missing_host_key",
+                          "line": 31,
+                          "docs_pages": [
+                            "docs/api/cluster/remote.md"
+                          ]
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "class",
+                    "name": "HostKeyVerifiedConnection",
+                    "qualified_name": "stackops.utils.ssh_utils.host_key_verification.HostKeyVerifiedConnection",
+                    "fullPath": "stackops.utils.ssh_utils.host_key_verification.HostKeyVerifiedConnection",
+                    "help": "HostKeyVerifiedConnection",
+                    "doc": "",
+                    "signature": {
+                      "text": "class HostKeyVerifiedConnection"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/ssh_utils/host_key_verification.py",
+                      "module": "stackops.utils.ssh_utils.host_key_verification",
+                      "object": "HostKeyVerifiedConnection",
+                      "line": 20,
+                      "docs_pages": [
+                        "docs/api/cluster/remote.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "connect_with_verified_host_key",
+                    "qualified_name": "stackops.utils.ssh_utils.host_key_verification.connect_with_verified_host_key",
+                    "fullPath": "stackops.utils.ssh_utils.host_key_verification.connect_with_verified_host_key",
+                    "help": "connect_with_verified_host_key",
+                    "doc": "",
+                    "signature": {
+                      "text": "def connect_with_verified_host_key(profile: SSHConnectionProfile, password: str | None, passphrase: str | None, key_filename: str | list[str] | None, allow_agent: bool, look_for_keys: bool, compress: bool) -> HostKeyVerifiedConnection"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/ssh_utils/host_key_verification.py",
+                      "module": "stackops.utils.ssh_utils.host_key_verification",
+                      "object": "connect_with_verified_host_key",
+                      "line": 53,
+                      "docs_pages": [
+                        "docs/api/cluster/remote.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
+                "name": "open_ssh_command",
+                "qualified_name": "stackops.utils.ssh_utils.open_ssh_command",
+                "fullPath": "stackops.utils.ssh_utils.open_ssh_command",
+                "help": "stackops.utils.ssh_utils.open_ssh_command",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/utils/ssh_utils/open_ssh_command.py",
+                  "module": "stackops.utils.ssh_utils.open_ssh_command",
+                  "docs_pages": [
+                    "docs/api/cluster/remote.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "class",
+                    "name": "OpenSSHCommandDestination",
+                    "qualified_name": "stackops.utils.ssh_utils.open_ssh_command.OpenSSHCommandDestination",
+                    "fullPath": "stackops.utils.ssh_utils.open_ssh_command.OpenSSHCommandDestination",
+                    "help": "OpenSSHCommandDestination",
+                    "doc": "",
+                    "signature": {
+                      "text": "class OpenSSHCommandDestination"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/ssh_utils/open_ssh_command.py",
+                      "module": "stackops.utils.ssh_utils.open_ssh_command",
+                      "object": "OpenSSHCommandDestination",
+                      "line": 5,
+                      "docs_pages": [
+                        "docs/api/cluster/remote.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "build_open_ssh_destination_arguments",
+                    "qualified_name": "stackops.utils.ssh_utils.open_ssh_command.build_open_ssh_destination_arguments",
+                    "fullPath": "stackops.utils.ssh_utils.open_ssh_command.build_open_ssh_destination_arguments",
+                    "help": "build_open_ssh_destination_arguments",
+                    "doc": "",
+                    "signature": {
+                      "text": "def build_open_ssh_destination_arguments(destination: OpenSSHCommandDestination) -> tuple[str, ...]"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/ssh_utils/open_ssh_command.py",
+                      "module": "stackops.utils.ssh_utils.open_ssh_command",
+                      "object": "build_open_ssh_destination_arguments",
+                      "line": 48,
+                      "docs_pages": [
+                        "docs/api/cluster/remote.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "parse_open_ssh_destination",
+                    "qualified_name": "stackops.utils.ssh_utils.open_ssh_command.parse_open_ssh_destination",
+                    "fullPath": "stackops.utils.ssh_utils.open_ssh_command.parse_open_ssh_destination",
+                    "help": "parse_open_ssh_destination",
+                    "doc": "",
+                    "signature": {
+                      "text": "def parse_open_ssh_destination(destination: str) -> OpenSSHCommandDestination"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/ssh_utils/open_ssh_command.py",
+                      "module": "stackops.utils.ssh_utils.open_ssh_command",
+                      "object": "parse_open_ssh_destination",
+                      "line": 11,
+                      "docs_pages": [
+                        "docs/api/cluster/remote.md"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "kind": "module",
+                "name": "open_ssh_config",
+                "qualified_name": "stackops.utils.ssh_utils.open_ssh_config",
+                "fullPath": "stackops.utils.ssh_utils.open_ssh_config",
+                "help": "stackops.utils.ssh_utils.open_ssh_config",
+                "doc": "",
+                "source": {
+                  "file": "src/stackops/utils/ssh_utils/open_ssh_config.py",
+                  "module": "stackops.utils.ssh_utils.open_ssh_config",
+                  "docs_pages": [
+                    "docs/api/cluster/remote.md"
+                  ]
+                },
+                "children": [
+                  {
+                    "kind": "function",
+                    "name": "lookup_open_ssh_config",
+                    "qualified_name": "stackops.utils.ssh_utils.open_ssh_config.lookup_open_ssh_config",
+                    "fullPath": "stackops.utils.ssh_utils.open_ssh_config.lookup_open_ssh_config",
+                    "help": "lookup_open_ssh_config",
+                    "doc": "",
+                    "signature": {
+                      "text": "def lookup_open_ssh_config(hostname: str, username: str | None, port: int | None) -> dict[str, object]"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/ssh_utils/open_ssh_config.py",
+                      "module": "stackops.utils.ssh_utils.open_ssh_config",
+                      "object": "lookup_open_ssh_config",
+                      "line": 10,
+                      "docs_pages": [
+                        "docs/api/cluster/remote.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "parse_open_ssh_config",
+                    "qualified_name": "stackops.utils.ssh_utils.open_ssh_config.parse_open_ssh_config",
+                    "fullPath": "stackops.utils.ssh_utils.open_ssh_config.parse_open_ssh_config",
+                    "help": "parse_open_ssh_config",
+                    "doc": "",
+                    "signature": {
+                      "text": "def parse_open_ssh_config(config_text: str) -> dict[str, object]"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/ssh_utils/open_ssh_config.py",
+                      "module": "stackops.utils.ssh_utils.open_ssh_config",
+                      "object": "parse_open_ssh_config",
+                      "line": 21,
+                      "docs_pages": [
+                        "docs/api/cluster/remote.md"
+                      ]
+                    },
+                    "children": []
+                  },
+                  {
+                    "kind": "function",
+                    "name": "select_existing_identity_files",
+                    "qualified_name": "stackops.utils.ssh_utils.open_ssh_config.select_existing_identity_files",
+                    "fullPath": "stackops.utils.ssh_utils.open_ssh_config.select_existing_identity_files",
+                    "help": "select_existing_identity_files",
+                    "doc": "",
+                    "signature": {
+                      "text": "def select_existing_identity_files(config_options: Mapping[str, object]) -> tuple[str, ...]"
+                    },
+                    "source": {
+                      "file": "src/stackops/utils/ssh_utils/open_ssh_config.py",
+                      "module": "stackops.utils.ssh_utils.open_ssh_config",
+                      "object": "select_existing_identity_files",
+                      "line": 60,
                       "docs_pages": [
                         "docs/api/cluster/remote.md"
                       ]
@@ -14654,7 +17598,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "dotfiles_llm_api_keys_path",
-                  "line": 148,
+                  "line": 149,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -14675,7 +17619,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "read_stackops_config",
-                  "line": 115,
+                  "line": 116,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -14696,7 +17640,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "read_stackops_config_string",
-                  "line": 140,
+                  "line": 141,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -14717,7 +17661,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "resolve_source_of_truth_path",
-                  "line": 69,
+                  "line": 70,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -14785,7 +17729,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "DOTFILES_LLM_CREDS_ROOT",
-                  "line": 46,
+                  "line": 47,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -14802,7 +17746,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "DOTFILES_MAPPER_FILES_ROOT",
-                  "line": 37,
+                  "line": 38,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -14819,7 +17763,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "DOTFILES_PASSWORDS_ROOT",
-                  "line": 39,
+                  "line": 40,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -14836,7 +17780,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "DOTFILES_PYPIRC_PATH",
-                  "line": 45,
+                  "line": 46,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -14853,7 +17797,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "DOTFILES_RCLONE_CONF_PATH",
-                  "line": 44,
+                  "line": 45,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -14904,7 +17848,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "DOTFILES_SSH_CREDS_ROOT",
-                  "line": 47,
+                  "line": 48,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -14921,7 +17865,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "DOTFILES_SSL_ORIGIN_SERVER_CERT_PATH",
-                  "line": 41,
+                  "line": 42,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -14938,7 +17882,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "DOTFILES_SSL_ORIGIN_SERVER_KEY_PATH",
-                  "line": 42,
+                  "line": 43,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -14955,7 +17899,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "DOTFILES_SSL_ORIGIN_SERVER_ROOT",
-                  "line": 40,
+                  "line": 41,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -15066,6 +18010,23 @@
               },
               {
                 "kind": "constant",
+                "name": "DOTFILES_STARTUP_YAML_PATH",
+                "qualified_name": "stackops.utils.source_of_truth.DOTFILES_STARTUP_YAML_PATH",
+                "fullPath": "stackops.utils.source_of_truth.DOTFILES_STARTUP_YAML_PATH",
+                "help": "DOTFILES_STACKOPS_ROOT.joinpath('config', 'startup.yaml')",
+                "source": {
+                  "file": "src/stackops/utils/source_of_truth.py",
+                  "module": "stackops.utils.source_of_truth",
+                  "object": "DOTFILES_STARTUP_YAML_PATH",
+                  "line": 34,
+                  "docs_pages": [
+                    "docs/api/utils/paths-files-config.md"
+                  ]
+                },
+                "children": []
+              },
+              {
+                "kind": "constant",
                 "name": "DOTFILES_USER_BACKUP_PATH",
                 "qualified_name": "stackops.utils.source_of_truth.DOTFILES_USER_BACKUP_PATH",
                 "fullPath": "stackops.utils.source_of_truth.DOTFILES_USER_BACKUP_PATH",
@@ -15074,7 +18035,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "DOTFILES_USER_BACKUP_PATH",
-                  "line": 35,
+                  "line": 36,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -15091,7 +18052,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "DOTFILES_USER_INSTALLER_DATA_PATH",
-                  "line": 36,
+                  "line": 37,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -15108,7 +18069,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "DOTFILES_USER_MAPPER_PATH",
-                  "line": 34,
+                  "line": 35,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -15125,7 +18086,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "DOTFILES_ZIP_PATH",
-                  "line": 48,
+                  "line": 49,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -15159,7 +18120,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "HTML_REPORTS_ROOT",
-                  "line": 53,
+                  "line": 54,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -15176,7 +18137,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "INSTALL_LOGS_ROOT",
-                  "line": 52,
+                  "line": 53,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -15193,7 +18154,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "INSTALL_TMP_DIR",
-                  "line": 51,
+                  "line": 52,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -15210,7 +18171,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "INSTALL_VERSION_ROOT",
-                  "line": 50,
+                  "line": 51,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -15244,7 +18205,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "LINUX_INSTALL_PATH",
-                  "line": 56,
+                  "line": 57,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -15278,7 +18239,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "SCRIPTS_ROOT_LIBRARY",
-                  "line": 61,
+                  "line": 62,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -15295,7 +18256,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "SCRIPTS_ROOT_PRIVATE",
-                  "line": 59,
+                  "line": 60,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -15312,7 +18273,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "SCRIPTS_ROOT_PUBLIC",
-                  "line": 60,
+                  "line": 61,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -15329,7 +18290,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "SOURCE_OF_TRUTH_PATH_TOKENS",
-                  "line": 63,
+                  "line": 64,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]
@@ -15363,7 +18324,7 @@
                   "file": "src/stackops/utils/source_of_truth.py",
                   "module": "stackops.utils.source_of_truth",
                   "object": "WINDOWS_INSTALL_PATH",
-                  "line": 57,
+                  "line": 58,
                   "docs_pages": [
                     "docs/api/utils/paths-files-config.md"
                   ]

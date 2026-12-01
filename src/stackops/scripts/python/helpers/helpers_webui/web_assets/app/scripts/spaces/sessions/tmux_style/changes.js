@@ -83,9 +83,9 @@ export function createChanges({ activity, read, reload, wantsReload, onChange })
     if (busy) return;
     const update = found.framework.exists;
     const doing = installWords(found);
-    // The installer links the file tmux reads to the framework whatever is there, and keeps no copy. A file of the person's own would be gone.
+    // The installer links the file tmux reads to the framework whatever is there. The command keeps a file of the person's own as a backup first.
     if (found.settings.exists && !found.settings.leads_to_framework) {
-      const body = `${short(found.settings.path)} is not a link to Oh My Tmux. Installing puts such a link in its place, and no copy of what is there now is kept.`;
+      const body = `${short(found.settings.path)} is not a link to Oh My Tmux. Installing puts such a link in its place. A file of your own there is kept beside it first, as a backup.`;
       if (!(await confirmAction({ title: "Replace the file tmux reads?", body, confirm: "Replace it and install", tone: "danger" }))) return;
     }
     if (busy) return;
