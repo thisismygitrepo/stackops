@@ -1,0 +1,122 @@
+/* Move files between machines (app/scripts/spaces/cloud/transfer_*.js): two ends on one line of travel, the look at the other machine, the
+   choices, and the sentence that says what goes where. */
+.cloud-transfer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.cloud-transfer-ends { --rail: color-mix(in srgb, var(--violet) 50%, transparent); display: grid; grid-template-columns: minmax(0, 1fr); padding-left: 30px; }
+
+/* One end: a card with its mark on the line of travel. The line runs from the From mark, through the swap button, to the To mark. */
+.cloud-transfer-end { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px; background: var(--well); border: 1px solid var(--line); border-radius: 18px; }
+.cloud-transfer-end::before { content: ""; position: absolute; top: 30px; left: -27px; width: 14px; height: 14px; background: var(--panel-solid); border: 3px solid var(--violet); border-radius: 50%; }
+.cloud-transfer-end.to::before { background: var(--violet); box-shadow: 0 0 0 4px var(--violet-wash); }
+.cloud-transfer-end::after { content: ""; position: absolute; left: -21px; width: 2px; background: var(--rail); }
+.cloud-transfer-end.from::after { top: 46px; bottom: -1px; }
+.cloud-transfer-end.to::after { top: -1px; height: 30px; }
+.cloud-transfer-end-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.cloud-transfer-role { flex: none; width: 40px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-faint); }
+
+.cloud-transfer-swap { position: relative; display: inline-flex; align-items: center; justify-self: start; gap: 9px; height: 40px; margin-left: -34px; padding-right: 10px; font-size: 12px; font-weight: 600; color: var(--ink-faint); transition: color 0.2s; }
+.cloud-transfer-swap::before { content: ""; position: absolute; top: 0; bottom: 0; left: 13px; width: 2px; background: var(--rail); }
+.cloud-transfer-swap svg { position: relative; box-sizing: content-box; padding: 6px; color: var(--ink-soft); background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 50%; transition: transform 0.45s var(--spring), border-color 0.2s, color 0.2s; }
+.cloud-transfer-swap:hover:not(:disabled) { color: var(--ink); }
+.cloud-transfer-swap:hover:not(:disabled) svg { color: var(--violet); border-color: var(--violet); transform: rotate(180deg); }
+.cloud-transfer-swap:disabled span { visibility: hidden; }
+
+/* The machine of an end: a button that names it and opens the list. */
+.cloud-transfer-machine { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; min-height: 50px; padding: 6px 12px; text-align: left; background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 14px; transition: border-color 0.2s, box-shadow 0.2s; }
+.cloud-transfer-machine:hover, .cloud-transfer-machine.open { border-color: var(--violet); }
+.cloud-transfer-machine.open { box-shadow: var(--ring); }
+.cloud-transfer-machine.unset { border-style: dashed; }
+.cloud-transfer-machine-face { display: flex; flex: 1; align-items: center; gap: 11px; min-width: 0; }
+.cloud-transfer-machine-face > svg { flex: none; color: var(--violet); }
+.cloud-transfer-machine.unset .cloud-transfer-machine-face > svg { color: var(--ink-faint); }
+.cloud-transfer-machine-text { display: grid; flex: 1; min-width: 0; }
+.cloud-transfer-machine-text strong, .cloud-transfer-machine-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cloud-transfer-machine-text strong { font-size: 14px; font-weight: 650; color: var(--ink); }
+.cloud-transfer-machine-text span { font-size: 12px; color: var(--ink-faint); }
+.cloud-transfer-machine-caret { display: grid; flex: none; place-items: center; color: var(--ink-faint); transition: transform 0.35s var(--spring); }
+.cloud-transfer-machine.open .cloud-transfer-machine-caret { transform: rotate(180deg); }
+.cloud-transfer-machines { width: 400px; }
+.cloud-transfer-machines .search-input { width: auto; }
+.cloud-transfer-machine-list { display: grid; gap: 2px; max-height: min(360px, 50vh); margin: -4px -8px; overflow-y: auto; }
+.cloud-transfer-machine-row { display: flex; align-items: center; gap: 11px; min-width: 0; min-height: 46px; padding: 6px 10px; text-align: left; color: var(--ink-faint); border-radius: 12px; transition: background 0.2s; }
+.cloud-transfer-machine-row:hover, .cloud-transfer-machine-row:focus-visible { background: var(--well); }
+.cloud-transfer-machine-row[aria-current="true"] { background: var(--brand-wash); }
+.cloud-transfer-machine-row > svg { flex: none; }
+.cloud-transfer-machine-row[aria-current="true"] > svg { color: var(--violet); }
+.cloud-transfer-machine-note { padding: 8px 10px; font-size: 12.5px; color: var(--ink-faint); }
+
+/* The look at the other machine: three steps, each with a mark, then what it comes to and the ways out. */
+.cloud-transfer-check { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 10px 12px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 14px; }
+.cloud-transfer-check.bad { border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+.cloud-transfer-check.warn { border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+.cloud-transfer-track { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; }
+.cloud-transfer-track li { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink-faint); }
+.cloud-transfer-track li + li::before { content: ""; width: 18px; height: 2px; margin: 0 8px; background: var(--line-strong); border-radius: 2px; }
+.cloud-transfer-track i { display: grid; flex: none; place-items: center; width: 16px; height: 16px; color: #fff; background: var(--line-strong); border-radius: 50%; }
+.cloud-transfer-track .ring { width: 16px; height: 16px; color: var(--violet); }
+.cloud-transfer-track li.busy i { background: none; }
+.cloud-transfer-track li.busy { color: var(--ink-soft); }
+.cloud-transfer-track li.good { color: var(--ink-soft); }
+.cloud-transfer-track li.good i { background: var(--good); }
+.cloud-transfer-track li.warn { color: var(--warn); }
+.cloud-transfer-track li.warn i { background: var(--warn); }
+.cloud-transfer-track li.bad { color: var(--bad); }
+.cloud-transfer-track li.bad i { background: var(--bad); }
+.cloud-transfer-track i svg { stroke-width: 3; }
+.cloud-transfer-check-words { font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.cloud-transfer-fixes { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 2px; }
+.cloud-transfer-reverse { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 7px; padding-top: 8px; margin-top: 2px; font-size: 12.5px; color: var(--ink-soft); border-top: 1px solid var(--line); }
+.cloud-transfer-reverse span { flex: 1 1 100%; }
+
+/* The place on the machine, and what was found there. */
+.cloud-transfer-end-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+.cloud-transfer-label { font-size: 12.5px; font-weight: 650; color: var(--ink-soft); }
+.cloud-transfer-name { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 12.5px; font-weight: 650; color: var(--ink-soft); }
+.cloud-transfer-name .text-input { flex: 1; min-width: 0; }
+.cloud-transfer-said { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 12.5px; color: var(--ink-soft); }
+.cloud-transfer-status { display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; color: var(--ink-soft); }
+.cloud-transfer-status > svg, .cloud-transfer-status > .ring { flex: none; margin-top: 2px; }
+.cloud-transfer-status > .ring { width: 13px; height: 13px; color: var(--violet); }
+.cloud-transfer-status > span { min-width: 0; overflow-wrap: anywhere; }
+.cloud-transfer-status.found > svg { color: var(--violet); }
+.cloud-transfer-status.good > svg { color: var(--good); }
+.cloud-transfer-status.warn { color: var(--warn); }
+.cloud-transfer-status.bad { color: var(--bad); }
+.cloud-transfer-hint { font-size: 13px; color: var(--ink-soft); }
+.cloud-transfer-empty { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
+.tool-problem.cloud-transfer-calm { color: var(--ink-faint); }
+
+/* No other machine known: where machines come from and how to get one listed. */
+.cloud-transfer-none { display: flex; align-items: flex-start; gap: 14px; }
+.cloud-transfer-none-glyph { display: grid; flex: none; place-items: center; width: 44px; height: 44px; color: var(--violet); background: var(--violet-wash); border-radius: 14px; }
+.cloud-transfer-none-text { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+.cloud-transfer-none-text h3 { font-size: 15px; font-weight: 700; }
+.cloud-transfer-none-text p { font-size: 13px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.cloud-transfer-example { justify-self: start; max-width: 100%; padding: 9px 13px; overflow-x: auto; font: 12px/1.6 var(--mono); color: var(--ink-soft); background: var(--panel-solid); border: 1px solid var(--line); border-radius: 11px; }
+.cloud-transfer-none-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.cloud-transfer-none-actions .btn.agent { height: 30px; padding: 0 11px; font-size: 12.5px; border-radius: 10px; }
+.cloud-transfer-none-text .cloud-transfer-none-once { font-size: 12.5px; color: var(--ink-faint); }
+
+/* The choices, and the sentence that says what goes where. */
+.cloud-transfer-plan { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.cloud-transfer-choice { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 11px 14px; background: var(--well); border-radius: 14px; }
+.cloud-transfer-choice-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+.cloud-transfer-choice-head strong { font-weight: 650; }
+.cloud-transfer-choice-hint { font-size: 12.5px; color: var(--ink-soft); }
+.cloud-transfer-switch { width: 100%; text-align: left; }
+.cloud-transfer-switch-text { display: grid; gap: 1px; min-width: 0; }
+.cloud-transfer-switch-text strong { font-weight: 650; }
+.cloud-transfer-switch-text span { font-size: 12.5px; color: var(--ink-soft); }
+.cloud-transfer-sentence { display: flex; align-items: flex-start; gap: 11px; padding: 13px 15px; font-size: 13.5px; color: var(--ink-soft); background: var(--brand-wash); border: 1px solid color-mix(in srgb, var(--violet) 30%, transparent); border-radius: 14px; animation: swap-in 0.32s var(--smooth); }
+.cloud-transfer-sentence > svg { flex: none; margin-top: 2px; color: var(--violet); }
+.cloud-transfer-sentence > span { min-width: 0; overflow-wrap: anywhere; }
+.cloud-transfer-sentence strong { font-weight: 650; color: var(--ink); }
+
+/* The other machine's folders in the explorer: names only, so a row is its mark and its name. */
+.cloud-transfer-rows .pick-row { grid-template-columns: 17px minmax(0, 1fr); }
+
+@media (max-width: 560px) {
+  .cloud-transfer-end-head { flex-wrap: wrap; gap: 6px; }
+  .cloud-transfer-role { width: 100%; }
+  .cloud-transfer-none { flex-direction: column; }
+  .cloud-transfer-track li + li::before { width: 10px; margin: 0 5px; }
+}

@@ -1,5 +1,5 @@
 import { h, icon } from "/assets/scripts/dom.js";
-import { button, highlight, pill } from "../../widgets.js";
+import { highlight, pill } from "../../widgets.js";
 import { formatBytes, relativeTime } from "../../words.js";
 import { treatmentsOf } from "./copy_words.js";
 
@@ -19,12 +19,9 @@ export function rowOf(entry, { way, term, marked, picked, onEnter, onPick }) {
   const text = h("span", { class: "cloud-copy-row-text" }, h("strong", { title: entry.name }, highlight(entry.name, term)), facts && h("span", { text: facts }));
   const same = entry.name === marked && pill("Same name", "warn");
   if (entry.kind === "folder") {
-    return h(
-      "li",
-      { class: `cloud-copy-row folder${chosen ? " chosen" : ""}` },
-      h("button", { class: "cloud-copy-row-main", type: "button", title: `Open ${entry.name}`, onclick: () => onEnter(entry) }, glyph, text, same, icon("chevron", 14)),
-      way === "download" && button({ label: chosen ? "Chosen" : "Take it whole", small: true, tone: chosen ? "primary" : "plain", title: `Download the folder ${entry.name} with everything in it`, onclick: () => onPick(entry) }),
-    );
+    // The circle takes the folder whole, the rest of the line leads into it.
+    const whole = way === "download" && h("button", { class: "cloud-copy-row-pick", type: "button", "aria-pressed": String(chosen), title: `Take the whole folder ${entry.name}`, "aria-label": `Take the whole folder ${entry.name}`, onclick: () => onPick(entry) }, h("i", { class: "cloud-copy-dot" }));
+    return h("li", { class: `cloud-copy-row folder${chosen ? " chosen" : ""}` }, whole, h("button", { class: "cloud-copy-row-main", type: "button", title: `Open ${entry.name}`, onclick: () => onEnter(entry) }, glyph, text, same, icon("chevron", 14)));
   }
   if (way === "upload") return h("li", { class: `cloud-copy-row still${same ? " same" : ""}` }, h("span", { class: "cloud-copy-row-main" }, glyph, text, same));
   return h(

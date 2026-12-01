@@ -56,7 +56,7 @@ type VaultCheckRule = Literal["opens", "json", "shape", "logins", "full", "twice
 # `skipped` is a check that waits for an earlier one to pass, `pending` one that is still running, and `failed` one that could not be run.
 type VaultCheckState = Literal["good", "skipped", "pending", "failed"]
 type VaultFindingRule = Literal[
-    "folder", "opens", "text", "json", "shape", "login", "full", "twice", "duplicate-login", "duplicate-secret", "unloadable", "repeated", "empty",
+    "folder", "opens", "foreign", "json", "shape", "login", "full", "twice", "duplicate-login", "duplicate-secret", "unloadable", "repeated", "empty",
     "due", "soon", "undated", "examples", "version", "private", "git", "schema",
 ]
 VAULT_CHECK_ORDER: Final[tuple[VaultCheckRule, ...]] = (

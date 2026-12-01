@@ -10,12 +10,14 @@ from stackops.scripts.python.helpers.helpers_webui.vault_file_outside import own
 
 
 # A vault file opened as far as it goes. `content` is None for a file this account cannot open, and `reading` is None for one that is not
-# text or not JSON. `findings` says why, and is empty for a file that reads as JSON.
+# JSON. `findings` says why, and is empty for a file that reads as JSON. `foreign` says the file is some other kind of file altogether, which
+# nothing more is worth checking in.
 @dataclass(frozen=True)
 class VaultOpened:
     findings: list[VaultFinding]
     content: bytes | None
     reading: VaultReading | None
+    foreign: bool
 
 
 def open_vault_text(path: Path, status: os.stat_result) -> VaultOpened:
@@ -28,30 +30,38 @@ def open_vault_text(path: Path, status: os.stat_result) -> VaultOpened:
                 rule="opens", title="This account is not allowed to open the file", fix="protect" if owned else "", places=[], said="",
                 why="The file is yours, but its permissions shut everyone out, you included. Giving yourself access lets you, and nobody else, read and change it."
                 if owned else "It belongs to another account on this machine, and only that account can let you in.",
-            )], content=None, reading=None,
+            )], content=None, reading=None, foreign=False,
         )
     except OSError as error:
         return VaultOpened(
-            findings=[_finding(rule="opens", title="The file could not be opened", why=f"""The machine said: {error.strerror or error}.""", fix="", places=[], said="")], content=None, reading=None,
+            findings=[_finding(rule="opens", title="The file could not be opened", why=f"""The machine said: {error.strerror or error}.""", fix="", places=[], said="")],
+            content=None, reading=None, foreign=False,
         )
     try:
         text = content.decode("utf-8")
     except UnicodeDecodeError as error:
         return VaultOpened(
             findings=[_finding(
-                rule="text", title="The file is not plain text", fix="", said="", places=[_line_place(line=content.count(b"\n", 0, error.start) + 1, note="")],
-                why="A vault file is text. This one holds something else from that line on, as a file that was encrypted, compressed or saved in another form would.",
-            )], content=content, reading=None,
+                rule="foreign", title="This is not a vault file", fix="", said="", places=[_line_place(line=content.count(b"\n", 0, error.start) + 1, note="")],
+                why="A vault file is plain text. This one holds something else from that line on, as a file that was encrypted, compressed or saved in another form would.",
+            )], content=content, reading=None, foreign=True,
         )
     if text.strip() == "":
         return VaultOpened(
             findings=[_finding(
                 rule="json", title="The file is empty", fix="", places=[], said="",
                 why="A vault file holds at least one login, so an empty one cannot be read. Delete it and create it afresh, or write a login into it.",
-            )], content=content, reading=None,
+            )], content=content, reading=None, foreign=False,
+        )
+    if not text.lstrip().startswith("{"):
+        return VaultOpened(
+            findings=[_finding(
+                rule="foreign", title="This is not a vault file", fix="", places=[], said="",
+                why="A vault file starts with a curly bracket and goes on to list its logins. This file starts with something else, so it is some other kind of file.",
+            )], content=content, reading=None, foreign=True,
         )
     try:
-        return VaultOpened(findings=[], content=content, reading=read_vault_text(text))
+        return VaultOpened(findings=[], content=content, reading=read_vault_text(text), foreign=False)
     except json.JSONDecodeError as error:
         reason = next((words for start, words in VAULT_JSON_FAULT_WORDS if error.msg.startswith(start)), "")
         return VaultOpened(
@@ -59,7 +69,7 @@ def open_vault_text(path: Path, status: os.stat_result) -> VaultOpened:
                 rule="json", title="The file is not written as valid JSON", fix="", said=f"""{error.msg} at line {error.lineno}, column {error.colno}""",
                 why=f"""{reason} Nothing in the file can be read until this is put right, not even the logins that are written correctly.""".strip(),
                 places=[_line_place(line=error.lineno, note=f"""column {error.colno}""")],
-            )], content=content, reading=None,
+            )], content=content, reading=None, foreign=False,
         )
 
 

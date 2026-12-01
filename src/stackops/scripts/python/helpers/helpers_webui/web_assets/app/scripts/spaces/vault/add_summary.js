@@ -23,12 +23,13 @@ export function indexNames(sources) {
 export function rowNotes({ rows, index, place, who }) {
   const notes = new Map();
   const seen = new Set();
-  for (const { name, row } of rows) {
+  for (const { name, empty, row } of rows) {
     if (name === "") continue;
     const others = (index.get(name) ?? []).filter((spot) => !(who.how === "replace" && spot.source === place.name && spot.login === who.match));
     if (!loadable(name)) notes.set(row, { tone: "bad", text: NAME_RULE });
     else if (seen.has(name)) notes.set(row, { tone: "bad", text: "This name is listed twice." });
-    else if (others.length > 0) {
+    // A name the view suggested says nothing about another secret until a value is kept under it.
+    else if (others.length > 0 && !(empty && row.auto)) {
       const [first] = others;
       const where = `${[first.login.name, first.login.accountName].filter(Boolean).join(" · ")} › ${first.secret}${first.source === place.name ? "" : ` in ${placeLabel(first.source)}`}`;
       notes.set(row, { tone: "note", text: `${where}${others.length > 1 ? ` and ${plural(others.length - 1, "other secret")}` : ""} also ${others.length > 1 ? "have" : "has"} a value called ${name}. A terminal keeps one value under a name, so loading both leaves the last.` });

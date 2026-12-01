@@ -52,7 +52,9 @@ export function within(model, scope) {
       unloadable: values.filter((value) => !value.loadable),
       blank: values.filter((value) => value.blank),
       hollow: secrets.filter((row) => row.values.length === 0),
-      twins: [...Map.groupBy(logins, (row) => `${row.source}\n${row.login}\n${row.account}`).values()].filter((same) => same.length > 1),
+      // Logins of one file that nothing but their place tells apart, each with the names of its secrets to know it by.
+      twins: [...Map.groupBy(logins, (row) => `${row.source}\n${row.login}\n${row.account}`).values()].filter((same) => same.length > 1)
+        .map((same) => same.map((row) => ({ ...row, holds: secrets.filter((held) => held.key === row.key).map((held) => held.secret).join(", ") }))),
     },
     // The logins and secrets that go without each optional note.
     lacking: {

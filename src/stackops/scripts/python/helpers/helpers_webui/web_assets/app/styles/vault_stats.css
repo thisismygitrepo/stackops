@@ -6,7 +6,7 @@
 .vault-stats-unread { display: grid; gap: 10px; }
 .vault-stats-unread .btn { margin-top: 8px; }
 .vault-stats-blank .skeleton.card { height: 190px; border-radius: 22px; }
-.vault-stats-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.vault-stats-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .vault-stats-card { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; min-width: 0; padding: 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; scroll-margin-top: 16px; }
 .vault-stats-card-head { display: grid; gap: 2px; }
 .vault-stats-card-head h3 { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; }
@@ -39,16 +39,16 @@
 .vault-stats-file + .vault-stats-file { border-top: 1px solid var(--line); }
 .vault-stats-file.off { opacity: 0.5; }
 .vault-stats-file-text { display: grid; gap: 5px; min-width: 0; }
-.vault-stats-file-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; min-width: 0; }
-.vault-stats-file-name strong { font-size: 14px; font-weight: 650; }
-.vault-stats-file-name .copy-chip { margin-left: 0; }
+.vault-stats-file-name { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.vault-stats-file-name strong { flex: none; font-size: 14px; font-weight: 650; }
+.vault-stats-file-name .copy-chip { flex: 0 1 auto; min-width: 0; margin-left: 0; }
 .vault-stats-file-line { display: flex; align-items: center; gap: 12px; min-width: 0; font-size: 12.5px; color: var(--ink-soft); }
 .vault-stats-file-line .vault-tools-meter { flex: 1 1 60px; max-width: 220px; }
 .vault-stats-file-line span:last-child { white-space: nowrap; }
 
 /* When the secrets are due: a verdict, how all of them stand, the timeline, and the list. */
 .vault-stats-verdict { display: flex; align-items: center; gap: 14px; }
-.vault-stats-verdict .vault-tools-mark { width: 44px; height: 44px; }
+.vault-stats-verdict .vault-tools-mark { width: 46px; height: 46px; }
 .vault-stats-verdict h2 { font-size: 19px; font-weight: 750; letter-spacing: -0.02em; }
 .vault-stats-verdict p { margin-top: 2px; max-width: 86ch; font-size: 13.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
 .vault-stats-standing { display: grid; gap: 10px; }
@@ -57,7 +57,7 @@
 .vault-stats-legend { display: flex; flex-wrap: wrap; gap: 6px; }
 .vault-stats-key { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 10px; font-size: 12.5px; font-weight: 600; white-space: nowrap; color: var(--ink-soft); background: var(--panel-solid); border: 1px solid var(--line); border-radius: 999px; transition: color 0.2s, border-color 0.2s, background 0.2s; }
 .vault-stats-key:hover { color: var(--ink); border-color: var(--line-strong); }
-.vault-stats-key[aria-pressed="true"], .vault-stats-bucket[aria-pressed="true"] { color: var(--ink); background: var(--brand-wash), var(--panel-solid); border-color: color-mix(in srgb, var(--violet) 55%, transparent); }
+.vault-stats-key[aria-pressed="true"] { color: var(--ink); background: var(--brand-wash), var(--panel-solid); border-color: color-mix(in srgb, var(--violet) 55%, transparent); }
 .vault-stats-key i { width: 10px; height: 10px; background: var(--tone); border-radius: 3px; }
 .vault-stats-key b { font-weight: 700; color: var(--ink); }
 .vault-stats-timeline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto repeat(6, minmax(0, 1fr)); padding: 14px 12px 8px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 18px; }
@@ -66,12 +66,14 @@
 .vault-stats-axis.now { display: grid; grid-column: 5; justify-items: center; padding: 0 10px 6px; font-size: 12px; letter-spacing: 0; line-height: 1.2; text-transform: none; white-space: nowrap; color: var(--ink); }
 .vault-stats-axis.now .dim { font-size: 11px; font-weight: 500; }
 .vault-stats-today { justify-self: center; width: 1px; margin-bottom: 8px; background: var(--line-strong); }
-.vault-stats-bucket { display: grid; grid-template-rows: minmax(58px, 1fr) auto auto; justify-items: center; min-width: 0; padding: 6px 0 8px; border: 1px solid transparent; border-radius: 12px; transition: background 0.2s, border-color 0.2s; }
+.vault-stats-bucket { display: grid; justify-items: center; min-width: 0; padding: 6px 0 8px; border-radius: 12px; transition: background 0.2s, box-shadow 0.2s; }
 .vault-stats-bucket:hover:not(:disabled) { background: var(--well); }
+.vault-stats-bucket[aria-pressed="true"] { background: var(--brand-wash); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--violet) 55%, transparent); }
 .vault-stats-bucket:disabled { cursor: default; opacity: 1; }
-.vault-stats-dots { display: flex; flex-wrap: wrap-reverse; align-content: flex-start; align-self: end; justify-content: center; gap: 3px; width: 100%; padding: 0 6px 7px; border-bottom: 1px solid var(--line-strong); }
-.vault-stats-dots i { width: 10px; height: 10px; background: var(--tone); border-radius: 3px; }
-.vault-stats-dots em { padding: 0 4px; font-size: 10px; font-style: normal; font-weight: 700; line-height: 10px; color: var(--ink-soft); }
+/* One mark a secret, stacked up to six high from the line they stand on and then on to the next column, so a taller pile is more secrets. */
+.vault-stats-dots { --dot: 12px; --gap: 3px; display: flex; flex-flow: column-reverse wrap; align-content: center; gap: var(--gap); width: 100%; height: calc((var(--dot) + var(--gap)) * var(--rows) - var(--gap) + 8px); padding-bottom: 7px; border-bottom: 1px solid var(--line-strong); }
+.vault-stats-dots i { width: var(--dot); height: var(--dot); background: var(--tone); border-radius: 4px; }
+.vault-stats-dots em { width: var(--dot); height: var(--dot); font-size: 9.5px; font-style: normal; font-weight: 700; line-height: var(--dot); text-align: center; white-space: nowrap; color: var(--ink-soft); }
 .vault-stats-bucket b { min-height: 22px; padding-top: 3px; font-size: 14px; font-weight: 700; }
 .vault-stats-bucket > span:last-child { padding: 0 2px; font-size: 11.5px; line-height: 1.25; text-align: center; color: var(--ink-soft); }
 .vault-stats-bucket:disabled > span:last-child { color: var(--ink-faint); }
@@ -147,6 +149,7 @@
   .vault-stats-axis { padding: 0 4px 8px; font-size: 10.5px; }
   .vault-stats-axis.now { padding: 0 4px 6px; }
   .vault-stats-bucket > span:last-child { font-size: 10.5px; }
+  .vault-stats-dots { --dot: 9px; --gap: 2px; }
   .vault-stats-odd-row { flex-wrap: wrap; }
   .vault-stats-odd-row .btn { margin-left: 35px; }
 }

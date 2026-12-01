@@ -42,7 +42,7 @@ export function createOdd({ onRecords }) {
         ),
         twins.length > 0 && line(
           "note", `${plural(twins.reduce((total, same) => total + same.length, 0), "login")} share a name and an account`, "A tool that picks a login by its name cannot tell them apart.", "See which",
-          which("Logins that share a name and an account", "Give each a different account name in its form.", twins.flat()),
+          which("Logins that share a name and an account", "Give each a different account name in its form. Each is listed with its secrets.", twins.flat(), (row) => row.holds),
         ),
         partial > 0 && line(
           "note", `${plural(partial, "rotation record")} ${verb(partial, "is", "are")} incomplete`, "A date or an interval is missing or cannot be used, so the page cannot tell when the secret is due.", verb(partial, "See it", "See them"),

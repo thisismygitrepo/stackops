@@ -1,0 +1,104 @@
+/* Load secrets into a terminal: a side sheet wide enough for the list to tick and, beside it, what the terminal would get.
+   The two sides scroll by themselves, so the names stay in view while the list is gone through. */
+.sheet.vault-load-sheet { width: min(1100px, 100%); }
+.vault-load-sheet .sheet-body { display: flex; flex-direction: column; gap: 18px; overflow: hidden; }
+.vault-load-notes { display: grid; flex: none; gap: 10px; }
+.vault-load-notes:empty { display: none; }
+.vault-load-notes .health-callout .btn { margin-top: 8px; }
+.vault-load-body { display: grid; flex: 1; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 22px; min-height: 0; }
+.vault-load-body > .notice, .vault-load-body > .skeleton { grid-column: 1 / -1; align-self: start; }
+.vault-load-pick, .vault-load-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; }
+.vault-load-pick > .section-head, .vault-load-preview > .section-head { flex: none; flex-wrap: wrap; min-height: 30px; margin-bottom: 0; }
+
+/* The list: search, place and tags to narrow by, then a row for each secret. */
+.vault-load-list { display: flex; flex: 1; flex-direction: column; gap: 10px; min-height: 0; }
+.vault-load-tools { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 10px; }
+.vault-load-tools .search-input { flex: 1 1 200px; width: auto; background: var(--panel-solid); border-color: var(--line-strong); }
+.vault-load-places { display: flex; min-width: 0; max-width: 100%; }
+.vault-load-places:empty { display: none; }
+.vault-load-places .segmented button { white-space: nowrap; }
+.vault-load-all { display: flex; flex: none; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer; }
+.vault-load-tags { display: flex; flex: none; flex-wrap: wrap; gap: 7px; }
+.vault-load-tags:empty { display: none; }
+.vault-load-handed { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 14px; font-size: 13px; font-weight: 600; background: var(--violet-wash); border-radius: 12px; }
+.vault-load-rows { flex: 1; min-height: 150px; overflow-y: auto; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 16px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.vault-load-rows > * + * { border-top: 1px solid var(--line); }
+.vault-load-rows .notice { margin: 12px; padding: 24px 18px; border-top: 1px dashed var(--line-strong); }
+.vault-load-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 9px 14px; cursor: pointer; transition: background 0.2s; }
+.vault-load-row:hover { background: var(--well); }
+.vault-load-row:has(:checked) { background: var(--brand-wash); }
+/* A secret of a login with several: it stands under the login's name, in line with it. */
+.vault-load-row.child { grid-template-columns: auto minmax(0, 1fr) auto; padding: 7px 14px 7px 60px; }
+.vault-load-row.child .vault-load-check { margin-left: -46px; }
+.vault-load-row.child strong { font-size: 13px; }
+.vault-load-row.off { cursor: default; }
+.vault-load-row.off:hover { background: none; }
+.vault-load-row.off .avatar, .vault-load-row.off strong, .vault-load-row.off .vault-load-secret { opacity: 0.55; }
+.vault-load-row-text { display: grid; gap: 1px; min-width: 0; }
+.vault-load-row-title { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.vault-load-row-text strong { overflow: hidden; font-size: 13.5px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.vault-load-secret { flex: none; max-width: 50%; overflow: hidden; font-size: 12px; color: var(--ink-faint); text-overflow: ellipsis; white-space: nowrap; }
+.vault-load-names, .vault-load-blurb { overflow: hidden; font-size: 12px; color: var(--ink-soft); text-overflow: ellipsis; white-space: nowrap; }
+.vault-load-names { font-size: 11.5px; }
+.vault-load-refusal { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 12.5px; color: var(--warn); overflow-wrap: anywhere; }
+.vault-load-refusal .btn { height: 24px; padding: 0 8px; font-size: 12px; color: var(--violet); }
+.vault-load-row-meta { display: flex; align-items: center; gap: 7px; font-size: 12px; white-space: nowrap; }
+.vault-load-check { flex: none; width: 18px; height: 18px; margin: 0; cursor: pointer; background: var(--panel-solid); border: 1.5px solid var(--line-strong); border-radius: 6px; -webkit-appearance: none; appearance: none; transition: transform 0.25s var(--spring), border-color 0.2s, box-shadow 0.2s; }
+.vault-load-check:hover:not(:disabled) { border-color: var(--violet); box-shadow: var(--ring); }
+.vault-load-check:active:not(:disabled) { transform: scale(0.86); }
+.vault-load-check:checked, .vault-load-check:indeterminate { border-color: transparent; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 13px no-repeat, var(--brand); }
+.vault-load-check:indeterminate { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E") center / 13px no-repeat, var(--brand); }
+.vault-load-check:disabled { cursor: not-allowed; opacity: 0.35; }
+
+/* What the terminal gets: a clash to settle first, then a row for each name. */
+.vault-load-preview { display: flex; flex: 1; flex-direction: column; gap: 12px; min-height: 0; }
+.vault-load-flags { display: flex; gap: 6px; }
+.vault-load-preview-body { display: grid; flex: 1; align-content: start; gap: 10px; min-height: 110px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.vault-load-preview-body .notice { padding: 30px 22px; }
+.vault-load-preview-body .notice-glyph { animation: none; }
+.vault-load-clash { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; background: color-mix(in srgb, var(--bad) 7%, var(--panel-solid)); border: 1px solid color-mix(in srgb, var(--bad) 32%, var(--line)); border-radius: 16px; animation: swap-in 0.32s var(--smooth); }
+.vault-load-clash-text { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.vault-load-clash-text strong { font-size: 13.5px; font-weight: 650; overflow-wrap: anywhere; }
+.vault-load-clash-text p { font-size: 12.5px; color: var(--ink-soft); }
+.vault-load-clash-keep { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+.vault-load-clash-keep .btn { max-width: 100%; }
+.vault-load-clash-keep .btn span { overflow: hidden; text-overflow: ellipsis; }
+.vault-load-vars { display: grid; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 16px; }
+.vault-load-var { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: start; gap: 10px; padding: 9px 6px 9px 12px; }
+.vault-load-var + .vault-load-var { border-top: 1px solid var(--line); }
+.vault-load-var.bad { background: color-mix(in srgb, var(--bad) 5%, transparent); }
+.vault-load-dot { width: 7px; height: 7px; margin: 8.5px; background: var(--line-strong); border-radius: 50%; }
+.vault-load-var-text { display: grid; gap: 1px; min-width: 0; }
+.vault-load-var-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.vault-load-var-name code { font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.vault-load-var-name .pill { height: 18px; padding: 0 7px; font-size: 10.5px; }
+.vault-load-var-from { font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-load-var-note { font-size: 12.5px; color: var(--ink-soft); }
+.vault-load-var.warn .vault-load-var-note { color: var(--warn); }
+.vault-load-var.bad .vault-load-var-note { color: var(--bad); }
+.vault-load-value { max-height: 120px; margin-top: 3px; overflow-y: auto; font-size: 12.5px; line-height: 1.5; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; }
+.vault-load-value.covered { letter-spacing: 0.12em; color: var(--ink-faint); user-select: none; }
+.vault-load-value.blank { font-family: var(--sans); font-style: italic; color: var(--ink-faint); }
+.vault-load-var-actions { display: flex; }
+
+/* What is started with them, and in plain words what that does. */
+.vault-load-start { display: grid; flex: none; gap: 10px; padding: 14px 16px; background: var(--well); border-radius: 16px; }
+.vault-load-start .section-head { margin-bottom: 0; }
+.vault-load-start-choice { display: flex; min-width: 0; }
+.vault-load-start-choice .segmented button { white-space: nowrap; }
+.vault-load-start-none, .vault-load-start-words { font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-load-program { font-family: var(--mono); font-size: 13px; }
+.vault-load-tally { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+
+@media (max-width: 920px) {
+  .vault-load-sheet .sheet-body { overflow-y: auto; }
+  .vault-load-body { flex: none; grid-template-columns: minmax(0, 1fr); }
+  .vault-load-rows { flex: none; max-height: min(44vh, 420px); }
+  .vault-load-preview-body { overflow: visible; }
+}
+@media (max-width: 640px) {
+  .vault-load-row { grid-template-columns: auto auto minmax(0, 1fr); }
+  .vault-load-row.child { grid-template-columns: auto minmax(0, 1fr); }
+  .vault-load-row-meta { grid-column: 3; }
+  .vault-load-row.child .vault-load-row-meta { grid-column: 2; }
+}

@@ -24,6 +24,7 @@ export function createPlaceList({ onChange, onAdd, onCheck }) {
   let trouble = "";
   let asked = null;
   let everyMember = false;
+  let arrived = false;
   const field = createPathField({
     label: "Where the vault file goes", kind: "file", fresh: true, purpose: "vault-init", start: "~/", placeholder: `A file name, such as ${NEW_FILE}`,
     onInput: () => look(),
@@ -36,7 +37,7 @@ export function createPlaceList({ onChange, onAdd, onCheck }) {
   const projectName = () => lastName(view.project);
   // A file inside the project is shown from the project's folder on: the whole path is long, and is spelled out once the place is chosen.
   const where = (place) => h("code", { title: place.path, text: view.project && place.path.startsWith(`${view.project}/`) ? `${projectName()}/${place.path.slice(view.project.length + 1)}` : shown(place.path) });
-  const words = (id, more, tag) => h("span", { class: "vault-init-place-text" }, h("strong", {}, h("span", { text: placeTitle(id) }), kindOf(id) === "member" && h("em", { text: `Inside ${projectName()}` }), tag), h("span", { text: placeBlurb(id, projectName()) }), more);
+  const words = (id, more, tag) => h("span", { class: "vault-init-place-text" }, h("strong", {}, h("span", { text: placeTitle(id) }), tag), h("span", { text: placeBlurb(id, projectName()) }), more);
   const tile = (id) => glyphTile(...TILES[kindOf(id)], 38);
 
   function choice(id, more, tail) {
@@ -128,8 +129,9 @@ export function createPlaceList({ onChange, onAdd, onCheck }) {
 
   return {
     element,
-    // `wanted` is the place whoever opened the view asked for. One that already has a file is not chosen: nothing else is chosen in its
-    // stead either, since a file created somewhere the person did not ask for is worse than a choice left open.
+    // `wanted` is the place whoever opened the view asked for. On arrival with nothing asked for, the first free place is chosen. A place
+    // that was asked for or chosen and turns out to hold a file is let go of, and nothing is chosen in its stead: a file created somewhere
+    // the person did not ask for is worse than a choice left open.
     show(fresh, wanted) {
       view = fresh;
       const named = (id) => view.places.find((place) => place.id === id);
@@ -138,7 +140,9 @@ export function createPlaceList({ onChange, onAdd, onCheck }) {
         field.setValue(wanted.path);
         look();
       } else if (wanted) chosen = canCreate(named(wanted.id)) ? wanted.id : "";
-      else if (chosen !== CUSTOM && !canCreate(named(chosen))) chosen = view.places.find(canCreate)?.id ?? "";
+      else if (!arrived) chosen = view.places.find(canCreate)?.id ?? "";
+      else if (chosen !== CUSTOM && !canCreate(named(chosen))) chosen = "";
+      arrived = true;
       paint();
     },
     // What stands at the path that was typed may have changed, as after a file was created there.

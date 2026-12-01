@@ -4,6 +4,14 @@ import { formatBytes, plural, relativeTime } from "../../words.js";
 
 export const shownPath = (path) => tildify(path, state.boot.home);
 
+// The app's icons have an arrow down onto a line for a download and none for the way up, so this draws its mirror.
+export function upIcon(size) {
+  const drawn = icon("download", size);
+  drawn.innerHTML = '<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>';
+  return drawn;
+}
+export const wayIcon = (way, size) => (way === "upload" ? upIcon(size) : icon("download", size));
+
 // What sits at a place, in a few words: a file's size, or how many files a folder holds and their size. A count can stop at a limit.
 export function measureWords(found) {
   const changed = found.modified ? `changed ${relativeTime(found.modified)}` : "";

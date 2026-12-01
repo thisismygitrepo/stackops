@@ -15,8 +15,13 @@ function fact(tone, about, title, detail, action) {
   return h("li", { class: `vault-path-fact ${tone}${tone === "warn" || tone === "bad" ? "" : " flat"}` }, mark(tone), h("span", { class: "vault-path-fact-about", text: about }), h("div", { class: "vault-path-fact-text" }, h("strong", { text: title }), h("p", { text: detail })), action);
 }
 
-// An agent is asked without being told which file: a vault file's place names none (agent_places.js).
-const askFor = (activity, request) => agentButton(activity, { ...PLACES.vault, title: "Where the vault is kept", commands: [PATH], about: ABOUT, request }, { small: true });
+// The way out of something this page cannot put right itself: the app's "Ask an agent" with the request written out, and here with its
+// words on it, since it is the one thing to do on its line. The agent is not told which file: a vault file's place names none (agent_places.js).
+function askFor(activity, request) {
+  const ask = agentButton(activity, { ...PLACES.vault, title: "Where the vault is kept", commands: [PATH], about: ABOUT, request }, { small: true });
+  ask.append(h("span", { text: "Ask an agent" }));
+  return ask;
+}
 
 function fileFact({ place, view, activity, tools }) {
   const { file } = place;
@@ -40,7 +45,9 @@ function fileFact({ place, view, activity, tools }) {
     return fact("bad", "The file", "It is there, but cannot be opened", `${why} ${measure}`);
   }
   if (file.reading === "not_vault") {
-    return fact("bad", "The file", "It is there, but does not read as a vault file", `Tools cannot use it until it is repaired. ${measure}`, button({ label: "See what is wrong", small: true, onclick: () => tools.open(VALIDATE_PATH, { preset: targetOf(place) }) }));
+    const wrong = () => button({ label: "See what is wrong", small: true, onclick: () => tools.open(VALIDATE_PATH, { preset: targetOf(place) }) });
+    if (place.name === CUSTOM) return fact("bad", "The file", "It is there, but is not a vault file", `Either it is some other kind of file, or a vault file that needs repair. ${measure}`, wrong());
+    return fact("bad", "The file", "It is there, but does not read as a vault file", `Tools cannot use it until it is repaired. ${measure}`, wrong());
   }
   return fact("good", "The file", "It is there, and reads as a vault file", measure);
 }
@@ -79,7 +86,8 @@ function gitFact({ place, activity, actions }) {
   const there = place.file.standing === "file";
   const inside = `the git project ${shown(git.root)}`;
   const pushed = git.remotes.length > 0 ? ` (${git.remotes.join(", ")})` : "";
-  const fix = () => busyButton({ label: "Keep it out of git", glyph: "shield", small: true }, () => actions.ignore(place));
+  // A plain button: it asks first, and a button that is switched off while its question is open cannot take the focus back when that closes.
+  const fix = () => button({ label: "Keep it out of git", glyph: "shield", small: true, onclick: () => actions.ignore(place) });
   switch (git.state) {
     case "outside":
       return there && fact("good", "Git", "Not in a git project", "No commit can pick it up from here.");
@@ -122,10 +130,11 @@ function schemaFact({ place, tools }) {
   );
 }
 
-// Everything known about one place, as the lines of its card. A place with no file says only what creating one there would mean.
+// Everything known about one place, as the lines of its card. A place with no file says only what creating one there would mean, and a
+// file of the person's own choosing that is no vault file says only that: how some other file is kept is not this page's business.
 export function factRows(given) {
   const { file } = given.place;
-  const there = file.standing === "file";
+  const there = file.standing === "file" && (given.place.name !== CUSTOM || file.reading === "vault");
   return [
     fileFact(given),
     there && file.access && accessFact(given),

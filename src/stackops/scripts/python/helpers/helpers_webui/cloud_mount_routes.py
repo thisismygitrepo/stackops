@@ -8,11 +8,11 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 
 from stackops.scripts.python.helpers.helpers_webui.cloud_mount_actions import end_mount, open_mount, start_background_mount
-from stackops.scripts.python.helpers.helpers_webui.cloud_mount_model import EndedMount, MountProblem, StartedMount
+from stackops.scripts.python.helpers.helpers_webui.cloud_mount_model import EndedMount, MountProblem, OpenedMount, StartedMount
 from stackops.scripts.python.helpers.helpers_webui.cloud_mount_place import check_mount_place
 from stackops.scripts.python.helpers.helpers_webui.cloud_mount_state import read_mount_state
 
-type MountChange = Callable[[object], StartedMount | EndedMount | MountProblem]
+type MountChange = Callable[[object], StartedMount | EndedMount | OpenedMount | MountProblem]
 
 
 # What the Mount cloud storage page reads and does (`cloud mount`): the cloud accounts with where each is mounted now and what keeps it

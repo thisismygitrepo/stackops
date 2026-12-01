@@ -111,6 +111,7 @@ function createSearchPage({ activity, tools }) {
     const narrowed = isNarrowed(query);
     facets.paint({ query, placeCounts: places.map((name) => [name, found.filter((bundle) => bundle.source === name).length]), shown });
     tally.replaceChildren(...tallyOf({ shown: shown.length, total: data.bundles.length, files: places.length }));
+    tally.parentElement.hidden = data.bundles.length === 0;
     clear.hidden = query.text === "";
     everything.hidden = !narrowed && !query.place;
     loadThese.hidden = !narrowed || shown.length === 0;
@@ -118,7 +119,7 @@ function createSearchPage({ activity, tools }) {
     list.show({
       groups: places.map((name) => [name, shown.filter((bundle) => bundle.source === name)]).filter(([, bundles]) => bundles.length > 0),
       terms, query, files: data.files, fresh,
-      empty: shown.length === 0 ? emptyNotice({ data, query, elsewhere: found.length, activity, tools, showAll, lookEverywhere: () => change({ place: "" }) }) : null,
+      empty: shown.length === 0 ? emptyNotice({ data, query, elsewhere: found.length, activity, showAll, lookEverywhere: () => change({ place: "" }) }) : null,
     });
     fresh = false;
   }

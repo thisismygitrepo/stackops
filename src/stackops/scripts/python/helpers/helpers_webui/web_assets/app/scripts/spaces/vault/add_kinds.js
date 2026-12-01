@@ -3,7 +3,7 @@
 export const KINDS = [
   { id: "api-key", glyph: "key", label: "API key or token", hint: "One value a service gave you", secret: "api-key", names: (stem) => [stem ? `${stem}_API_KEY` : "API_KEY"] },
   { id: "password", glyph: "lock", label: "Username and password", hint: "What you sign in with", secret: "credentials", names: () => ["USERNAME", "PASSWORD"] },
-  { id: "key-pair", glyph: "layers", label: "Access key pair", hint: "An ID and the secret that goes with it", secret: "access-key", names: (stem) => (stem ? [`${stem}_ACCESS_KEY_ID`, `${stem}_SECRET_ACCESS_KEY`] : ["ACCESS_KEY_ID", "SECRET_ACCESS_KEY"]) },
+  { id: "key-pair", glyph: "layers", label: "Access key pair", hint: "An ID and its secret key", secret: "access-key", names: (stem) => (stem ? [`${stem}_ACCESS_KEY_ID`, `${stem}_SECRET_ACCESS_KEY`] : ["ACCESS_KEY_ID", "SECRET_ACCESS_KEY"]) },
   { id: "url", glyph: "plug", label: "Connection string", hint: "An address with the password in it", secret: "connection", names: () => ["DATABASE_URL"] },
   { id: "ssh", glyph: "terminal", label: "SSH key", hint: "A private key and its passphrase", secret: "ssh-key", names: () => ["SSH_PRIVATE_KEY", "SSH_PASSPHRASE"] },
   { id: "other", glyph: "pencil", label: "Something else", hint: "Name the values yourself", secret: "default", names: () => [""] },
@@ -43,8 +43,14 @@ const SERVICES = [
 ];
 
 const plain = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
-// The service a login's name stands for, however it is capitalised or hyphenated, or null.
-export const serviceFor = (name) => SERVICES.find((service) => plain(service.name) === plain(name) || plain(service.label) === plain(name)) ?? null;
+// The service a login's name stands for, however it is capitalised or hyphenated, or null. A name that goes on after the service's, the way
+// aws-production does, is still that service's: its programs look for the same names whichever account the key is from. That does not hold
+// for the logins StackOps reads itself, which it finds by their exact name.
+export function serviceFor(name) {
+  const whole = SERVICES.find((service) => plain(service.name) === plain(name) || plain(service.label) === plain(name));
+  const first = plain(name.trim().split(/[^A-Za-z0-9]+/)[0]);
+  return whole ?? SERVICES.find((service) => !service.own && plain(service.name) === first) ?? null;
+}
 export const servicesLike = (term) => SERVICES.filter((service) => plain(service.name).includes(plain(term)) || plain(service.label).includes(plain(term)));
 
 // A login's name written the way a variable is: capitals, digits and underscores, not starting with a digit.

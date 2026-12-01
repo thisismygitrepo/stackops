@@ -16,8 +16,8 @@ class Holder(TypedDict):
     name: str
 
 
-# Why something could not be read or done, as a sentence for the page. `detail` holds rclone's own last words, `hint` what to try, `log` the
-# file with the rest, and `holders` the programs that stand in the way of an unmount.
+# Why something could not be read or done, as a sentence for the page. `detail` holds rclone's own last words, `hint` what to try and `log`
+# the file with the rest.
 @dataclass(frozen=True)
 class MountProblem:
     status: int
@@ -25,7 +25,6 @@ class MountProblem:
     detail: str
     hint: str
     log: str
-    holders: list[Holder]
 
 
 # One place a cloud account is mounted at, or is being mounted at. `mounted` is whether the system lists it; a process without it is still
@@ -114,5 +113,13 @@ class StartedMount(TypedDict):
     log: str
 
 
+# How ending a mount went. One that programs are using is left mounted unless the page says to go on: `ended` is then false and `holders`
+# names the programs.
 class EndedMount(TypedDict):
+    place: str
+    ended: bool
+    holders: list[Holder]
+
+
+class OpenedMount(TypedDict):
     place: str

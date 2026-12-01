@@ -1,0 +1,127 @@
+/* Mount cloud storage (spaces/cloud/mount_tool.js): the page at #/machine/cloud-mount and its setup sheet. */
+.cloud-mount-stamp { align-self: center; margin-right: 4px; font-size: 12.5px; color: var(--ink-faint); }
+.cloud-mount.loading .view-actions > .btn:last-child svg, .cloud-mount-busy svg { animation: spin 0.9s linear infinite; }
+.cloud-mount-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.cloud-mount-body > .notice { background: var(--panel); }
+.cloud-mount-hint { font-size: 12.5px; color: var(--ink-faint); }
+.cloud-mount-hint.busy { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); }
+.cloud-mount-hint.busy .ring { width: 13px; height: 13px; color: var(--violet); }
+.cloud-mount-hint.bad { color: var(--bad); }
+.cloud-mount-hint .copy-chip, .cloud-mount-would .copy-chip, .cloud-mount-failure-log .copy-chip { margin-left: 0; vertical-align: middle; }
+.cloud-mount-path { min-width: 0; font: 13px var(--mono); overflow-wrap: anywhere; }
+.cloud-mount-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* What a mount needs here. One line of quiet checks when all is there; what is missing is spelled out with the way to get it. */
+.cloud-mount-needs { display: grid; gap: 12px; padding: 16px 20px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
+.cloud-mount-needs.blocked { border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+.cloud-mount-needs h2 { font-size: 12px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-faint); }
+.cloud-mount-needs.blocked h2 { color: var(--bad); }
+.cloud-mount-needs ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 26px; }
+.cloud-mount-need { display: flex; align-items: flex-start; gap: 11px; min-width: 0; }
+.cloud-mount-need-mark { display: grid; flex: none; place-items: center; width: 24px; height: 24px; margin-top: 1px; color: var(--good); background: color-mix(in srgb, var(--good) 15%, transparent); border-radius: 50%; }
+.cloud-mount-need.bad .cloud-mount-need-mark, .cloud-mount-targets li.bad .cloud-mount-need-mark { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.cloud-mount-need.note .cloud-mount-need-mark { color: var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); }
+.cloud-mount-need.idle .cloud-mount-need-mark { color: var(--ink-faint); background: var(--well); }
+.cloud-mount-need-text { display: grid; gap: 1px; min-width: 0; }
+.cloud-mount-need-text strong { font-size: 13.5px; font-weight: 650; overflow-wrap: anywhere; }
+.cloud-mount-need-text > span { font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
+.cloud-mount-need-fix { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; font-size: 12.5px; }
+.cloud-mount-need-fix .copy-chip { margin-left: 0; padding: 4px 9px; color: var(--ink); background: var(--well); }
+.cloud-mount-need-fix .copy-chip svg { opacity: 0.5; }
+.cloud-mount-need-fix .link { display: inline-flex; align-items: center; gap: 4px; }
+
+.cloud-mount-accounts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.cloud-mount-accounts .section-head { min-height: 30px; }
+.cloud-mount-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); align-items: start; gap: 16px; }
+.cloud-mount-grid > .skeleton.card { height: 190px; border-radius: 22px; }
+.cloud-mount-source { margin-top: 16px; line-height: 2; }
+
+/* A cloud account. A mounted one is lit in the colour the app uses for "it is there". */
+.cloud-mount-card { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); transition: border-color 0.3s; }
+.cloud-mount-card.mounted { border-color: color-mix(in srgb, var(--good) 42%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--good) 9%, transparent), transparent 120px), var(--panel); }
+.cloud-mount-card.failed { border-color: color-mix(in srgb, var(--bad) 38%, transparent); }
+.cloud-mount-card.working { border-color: color-mix(in srgb, var(--violet) 42%, transparent); }
+.cloud-mount-card > header { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.cloud-mount-card-title { display: grid; flex: 1; min-width: 0; }
+.cloud-mount-card-title h3 { overflow: hidden; font-size: 16.5px; font-weight: 700; letter-spacing: -0.015em; text-overflow: ellipsis; white-space: nowrap; }
+.cloud-mount-card-title span { overflow: hidden; font-size: 12.5px; color: var(--ink-soft); text-overflow: ellipsis; white-space: nowrap; }
+.cloud-mount-card > header .pill { flex: none; }
+.cloud-mount-card.mounted > header .pill::before { content: ""; width: 7px; height: 7px; margin-right: 6px; background: currentColor; border-radius: 50%; }
+.cloud-mount-would { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 10px 13px; font-size: 12.5px; color: var(--ink-faint); background: var(--well); border-radius: 13px; }
+.cloud-mount-would .copy-chip { font-size: 12.5px; color: var(--ink); }
+.cloud-mount-blocked { font-size: 12.5px; color: var(--warn); }
+
+.cloud-mount-live { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 13px 14px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 16px; }
+.cloud-mount-live-place { display: flex; align-items: flex-start; gap: 9px; color: var(--good); }
+.cloud-mount-live-place > svg, .cloud-mount-live-place > .ring { flex: none; margin-top: 1px; }
+.cloud-mount-live-place .cloud-mount-path { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.cloud-mount-live > p { font-size: 12.5px; color: var(--ink-soft); }
+.cloud-mount-live.starting .cloud-mount-live-place { color: var(--violet); }
+.cloud-mount-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.cloud-mount-live .cloud-mount-actions { margin-top: 4px; }
+
+.cloud-mount-waiting { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 13px 14px; background: var(--violet-wash); border-radius: 16px; }
+.cloud-mount-waiting > .ring { flex: none; color: var(--violet); }
+.cloud-mount-waiting > div { display: grid; flex: 1 1 180px; min-width: 0; }
+.cloud-mount-waiting strong { font-size: 13.5px; font-weight: 650; }
+.cloud-mount-waiting span { font-size: 12.5px; color: var(--ink-soft); }
+
+.cloud-mount-failure { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 13px 14px; background: color-mix(in srgb, var(--bad) 8%, transparent); border: 1px solid color-mix(in srgb, var(--bad) 26%, transparent); border-radius: 16px; }
+.cloud-mount-failure-head { display: flex; align-items: flex-start; gap: 9px; color: var(--bad); }
+.cloud-mount-failure-head > svg { flex: none; margin-top: 2px; }
+.cloud-mount-failure-head strong { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+.cloud-mount-failure-head .icon-btn { width: 24px; height: 24px; margin: -2px -4px 0 0; }
+.cloud-mount-failure pre { max-height: 132px; padding: 9px 11px; overflow: auto; font: 12px/1.5 var(--mono); color: var(--ink-soft); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--well); border-radius: 10px; }
+.cloud-mount-failure > p { font-size: 12.5px; color: var(--ink-soft); }
+.cloud-mount-failure-log { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+
+/* No account yet: the three steps that add one. */
+.cloud-mount-empty { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 8px; padding: 40px 24px 30px; text-align: center; background: var(--panel); border: 1px dashed var(--line-strong); border-radius: 24px; }
+.cloud-mount-empty-glyph { display: grid; place-items: center; width: 62px; height: 62px; margin-bottom: 6px; color: var(--violet); background: var(--violet-wash); border-radius: 20px; }
+.cloud-mount-empty h2 { font-size: 20px; font-weight: 750; letter-spacing: -0.02em; }
+.cloud-mount-empty > p { max-width: 56ch; font-size: 13.5px; color: var(--ink-soft); }
+.cloud-mount-empty ol { display: grid; gap: 10px; width: min(560px, 100%); margin: 14px 0 10px; padding: 16px 18px; text-align: left; background: var(--well); border-radius: 16px; }
+.cloud-mount-empty li { display: flex; align-items: flex-start; gap: 11px; font-size: 13.5px; color: var(--ink-soft); }
+.cloud-mount-empty li b { display: grid; flex: none; place-items: center; width: 22px; height: 22px; font-size: 12px; font-weight: 700; color: #fff; background: var(--brand); border-radius: 50%; }
+.cloud-mount-empty li .copy-chip { margin-left: 0; padding: 2px 8px; color: var(--ink); background: var(--panel-solid); vertical-align: middle; }
+.cloud-mount-empty li .copy-chip svg { opacity: 0.5; }
+.cloud-mount-empty .cloud-mount-actions { justify-content: center; margin-bottom: 6px; }
+
+/* The setup sheet. */
+.cloud-mount-setup-tile { flex: none; }
+.cloud-mount-setup { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.cloud-mount-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.cloud-mount-part > h3 { font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; }
+.cloud-mount-part .chip-button:disabled { opacity: 0.55; }
+.cloud-mount-note { display: flex; align-items: flex-start; gap: 9px; padding: 11px 13px; font-size: 13px; color: var(--ink-soft); background: var(--well); border-radius: 13px; }
+.cloud-mount-note svg { flex: none; margin-top: 2px; color: var(--violet); }
+.cloud-mount-targets { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.cloud-mount-targets ul { display: grid; gap: 6px; }
+.cloud-mount-targets li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 13px; background: var(--well); border: 1px solid transparent; border-radius: 14px; }
+.cloud-mount-targets li.bad { background: color-mix(in srgb, var(--bad) 7%, transparent); border-color: color-mix(in srgb, var(--bad) 24%, transparent); }
+.cloud-mount-targets li > div { display: grid; flex: 1 1 260px; min-width: 0; }
+.cloud-mount-targets li strong { font-size: 13.5px; font-weight: 650; }
+.cloud-mount-targets li small { font-size: 12.5px; color: var(--ink-soft); }
+.cloud-mount-targets li.bad small { color: var(--bad); }
+.cloud-mount-targets .cloud-mount-need-mark { margin: 0; }
+.cloud-mount-keepers { display: grid; gap: 6px; }
+.cloud-mount-keeper { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 13px; background: var(--well); border: 1px solid transparent; border-radius: 14px; transition: border-color 0.2s, background 0.2s; }
+.cloud-mount-keeper:hover:not(:disabled) { border-color: var(--line-strong); }
+.cloud-mount-keeper[aria-checked="true"] { background: var(--brand-wash); border-color: color-mix(in srgb, var(--violet) 40%, transparent); }
+.cloud-mount-keeper-text { display: grid; flex: 1; min-width: 0; }
+.cloud-mount-keeper-text strong { font-size: 13.5px; font-weight: 650; }
+.cloud-mount-keeper-text span { font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
+.cloud-mount-dot { position: relative; flex: none; width: 20px; height: 20px; background: var(--panel-solid); border: 1.5px solid var(--line-strong); border-radius: 50%; transition: border-color 0.2s; }
+.cloud-mount-dot::after { content: ""; position: absolute; inset: 4px; background: var(--violet); border-radius: 50%; transform: scale(0); transition: transform 0.35s var(--spring); }
+[aria-checked="true"] > .cloud-mount-dot { border-color: var(--violet); }
+[aria-checked="true"] > .cloud-mount-dot::after { transform: scale(1); }
+.cloud-mount-part .toggle-row { width: 100%; }
+.cloud-mount-part .toggle-row > div { display: grid; gap: 2px; min-width: 0; }
+.cloud-mount-part .toggle-row:disabled { opacity: 1; }
+.cloud-mount-part .toggle-row:disabled:hover { border-color: transparent; }
+.cloud-mount-part .toggle-row:disabled .field-label, .cloud-mount-part .toggle-row:disabled .switch { opacity: 0.45; }
+
+@media (max-width: 860px) {
+  .cloud-mount-stamp { display: none; }
+  .cloud-mount-grid { grid-template-columns: minmax(0, 1fr); }
+}

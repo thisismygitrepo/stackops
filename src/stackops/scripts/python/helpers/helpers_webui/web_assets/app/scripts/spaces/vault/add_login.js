@@ -22,7 +22,15 @@ export function createLoginField({ onChange, onPlace, onList }) {
   const typed = () => combo.input.value.trim();
   const twins = () => (place ? place.logins.filter((login) => login.name === typed()) : []);
 
+  // A design choice: the box has the focus on arrival and its list stays shut, so the whole form is in view. The list opens on a click, an
+  // arrow key or the first letter. The answer that is held back here is one the box stops waiting for as soon as it asks again.
+  let hushed = false;
+
   function suggest(term) {
+    if (hushed) {
+      hushed = false;
+      return new Promise(() => {});
+    }
     const word = term.trim().toLowerCase();
     const held = new Map();
     for (const login of place?.logins ?? []) if (login.name.toLowerCase().includes(word)) held.set(login.name, [...(held.get(login.name) ?? []), login]);
@@ -106,6 +114,11 @@ export function createLoginField({ onChange, onPlace, onList }) {
     element: h("div", { class: "vault-add-who" }, combo.element, standing),
     input: combo.input,
     set,
+    arrive() {
+      hushed = true;
+      combo.input.focus();
+      hushed = false;
+    },
     // What to do when one login of the name is there: only asked for by a caller that opens the view to replace.
     choose(how) {
       wanted = how;

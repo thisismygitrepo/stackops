@@ -28,10 +28,11 @@ class CloudSide:
 type Side = LocalSide | CloudSide
 
 
+# `path` is None for a cloud whose folder is not named yet.
 class SideView(TypedDict):
     kind: Literal["local", "cloud"]
     cloud: str
-    path: str
+    path: str | None
 
 
 class SidesView(TypedDict):
@@ -123,7 +124,7 @@ def read_sides(source: str, target: str, root: str, base_directory: str) -> Side
             case SyncProblem():
                 return side
             case CloudSide():
-                views.append(side_view(CloudSide(cloud=side.cloud, path="" if side.path == SAME_PLACE else side.path)))
+                views.append({**side_view(side), "path": None if side.path == SAME_PLACE else side.path})
             case LocalSide():
                 views.append(side_view(side))
     return {"source": views[0], "target": views[1]}

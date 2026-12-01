@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
@@ -10,6 +11,7 @@ from stackops.secrets.loader import SecretsSchemaError, parse_secret_login
 from stackops.secrets.models import Login
 
 _TOP_FIELDS = ("$schema", "version", "entries")
+_UNKNOWN_FIELD = re.compile(r"unknown key\(s\): ([^,]+?)[,.]")
 # The groups of named fields inside a secret, with what a place in each is called.
 _SECRET_GROUPS = (("keyValues", "among its values"), ("rotation", "in its rotation record"), ("metadata", "among its other details"))
 
@@ -68,9 +70,12 @@ def scan_structure(reading: VaultReading, path: Path) -> VaultStructure:
             logins.append(parse_secret_login(entry=entry, entry_index=index))
         except SecretsSchemaError as error:
             parts = split_vault_problem(message=str(error), path=path)
+            # A field the vault does not know is named after the place it stands in, so the line is that field's own.
+            stray = _UNKNOWN_FIELD.search(str(error))
+            steps = parts.steps if stray is None else (*parts.steps, stray.group(1))
             findings.append({
                 "rule": "login", "check": "logins", "level": "bad", "title": parts.what, "why": "", "fix": "", "said": parts.said,
-                "places": [find_place(entries=entries, lines=reading.lines, login=index, secret=parts.secret, steps=parts.steps, field="", note="")],
+                "places": [find_place(entries=entries, lines=reading.lines, login=index, secret=parts.secret, steps=steps, field="", note="")],
             })
     return VaultStructure(findings=findings, logins=logins, version=version if isinstance(version, str) else "")
 

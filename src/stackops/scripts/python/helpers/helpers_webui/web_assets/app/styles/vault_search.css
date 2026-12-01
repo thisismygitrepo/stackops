@@ -29,6 +29,7 @@
 .vault-search-chips .chip-button svg { flex: none; margin-right: 3px; }
 .vault-search-more { height: 28px; padding: 0 8px; font-size: 12px; font-weight: 600; color: var(--violet); border-radius: 8px; transition: background 0.2s; }
 .vault-search-more:hover { background: var(--well); }
+.vault-search-more.narrow-only { display: none; }
 
 .vault-search-main { min-width: 0; }
 .vault-search-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 30px; margin-bottom: 10px; }
@@ -76,7 +77,7 @@
 /* A secret opened in place, in line with its name. */
 .vault-search-detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 4px 20px 18px 66px; animation: swap-in 0.28s var(--smooth); }
 .vault-search-values { display: grid; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 14px; }
-.vault-search-value-row { display: grid; grid-template-columns: minmax(150px, 0.7fr) minmax(0, 1.3fr) auto; align-items: center; gap: 12px; min-height: 44px; padding: 5px 6px 5px 14px; }
+.vault-search-value-row { display: grid; grid-template-columns: minmax(190px, 0.8fr) minmax(0, 1.2fr) auto; align-items: center; gap: 12px; min-height: 44px; padding: 5px 6px 5px 14px; }
 .vault-search-value-row + .vault-search-value-row { border-top: 1px solid var(--line); }
 .vault-search-key { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .vault-search-key .copy-chip { margin-left: -8px; font-weight: 600; color: var(--ink); }
@@ -101,6 +102,8 @@
   .vault-search-facet h2 { padding-top: 7px; }
   .vault-search-places { display: flex; flex-wrap: wrap; gap: 6px; }
   .vault-search-place { height: 28px; padding: 0 10px; font-size: 12px; background: var(--well); border-radius: 999px; }
+  .vault-search-chips:not(.unfolded) .chip-button:nth-of-type(n + 7):not([aria-pressed="true"]) { display: none; }
+  .vault-search-more.narrow-only { display: block; }
   .vault-search-keys-hint { display: none; }
   .vault-search-labels { display: none; }
 }

@@ -1,0 +1,185 @@
+/* "Upload or download" (spaces/cloud/copy_tool.js): the choice of a way, the four stops each way has, the walk through a cloud account, and the ticket that says what will happen. Every name starts with "cloud-copy-". */
+
+.cloud-copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+/* This sheet is long and its parts reach the right edge, so the button that closes it gets a ground of its own to stand on over them. */
+.sheet:has(.cloud-copy) .sheet-close { background: var(--panel-solid); box-shadow: 0 0 0 1px var(--line); }
+.cloud-copy > .skeleton { margin: 0; }
+.cloud-copy-holder { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.cloud-copy-holder:empty { display: none; }
+.cloud-copy-halves { display: grid; grid-template-columns: minmax(0, 1fr); }
+.cloud-copy-choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+/* A copy on its way or over: the run or how it ended, over the ticket it was started with. */
+.cloud-copy-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; animation: swap-in 0.32s var(--smooth); }
+
+/* The choice the tool's name states, as two doors side by side. */
+.cloud-copy-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cloud-copy-way { display: flex; align-items: center; gap: 13px; min-width: 0; padding: 13px 15px; text-align: left; background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 18px; transition: background 0.2s, border-color 0.2s, box-shadow 0.25s, transform 0.25s var(--spring); }
+.cloud-copy-way:hover { border-color: var(--violet); transform: translateY(-1px); }
+.cloud-copy-way[aria-pressed="true"] { background: var(--brand-wash); border-color: color-mix(in srgb, var(--violet) 50%, transparent); box-shadow: var(--shadow); }
+.cloud-copy-way-mark { display: grid; flex: none; place-items: center; width: 42px; height: 42px; color: var(--ink-faint); background: var(--well); border-radius: 13px; transition: background 0.2s, color 0.2s; }
+.cloud-copy-way[aria-pressed="true"] .cloud-copy-way-mark { color: #fff; background: var(--brand); }
+.cloud-copy-way-text { display: grid; min-width: 0; }
+.cloud-copy-way-text strong { font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; }
+.cloud-copy-way-text span { font-size: 12.5px; color: var(--ink-soft); }
+
+/* A way as stops along a rail. A stop's number turns into a tick once it has all it needs, and the rail under it takes the colour. */
+.cloud-copy-route { display: grid; grid-template-columns: minmax(0, 1fr); transition: opacity 0.25s; }
+.cloud-copy-route[inert] { opacity: 0.5; }
+.cloud-copy-stop { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 14px; padding-bottom: 28px; }
+.cloud-copy-stop::before { content: ""; position: absolute; top: 36px; bottom: 6px; left: 14px; width: 2px; background: var(--line-strong); border-radius: 2px; transition: background 0.3s; }
+.cloud-copy-stop.done::before { background: color-mix(in srgb, var(--violet) 55%, transparent); }
+.cloud-copy-stop:last-child { padding-bottom: 0; }
+.cloud-copy-stop:last-child::before { display: none; }
+.cloud-copy-stop-mark { display: grid; place-items: center; width: 30px; height: 30px; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); background: var(--panel-solid); border: 1.5px solid var(--line-strong); border-radius: 50%; transition: background 0.25s, color 0.25s, border-color 0.25s; }
+.cloud-copy-stop.done .cloud-copy-stop-mark { color: #fff; background: var(--brand); border-color: transparent; }
+.cloud-copy-stop-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.cloud-copy-stop-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-height: 30px; padding-top: 3px; }
+.cloud-copy-stop-head h2 { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; }
+.cloud-copy-stop-head span { font-size: 12.5px; color: var(--ink-faint); }
+.cloud-copy-stop-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+
+/* The cloud side: the accounts, then one folder of the chosen one at a time. */
+.cloud-copy-remote { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.cloud-copy-accounts { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.cloud-copy-account { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 12px; text-align: left; background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 14px; transition: background 0.2s, border-color 0.2s; }
+button.cloud-copy-account:hover { border-color: var(--violet); }
+.cloud-copy-account[aria-pressed="true"] { background: var(--brand-wash); border-color: color-mix(in srgb, var(--violet) 45%, transparent); }
+.cloud-copy-account.only { grid-column: 1 / -1; padding: 10px 12px; background: var(--well); border-color: transparent; }
+.cloud-copy-account-text { display: grid; min-width: 0; }
+.cloud-copy-account-text strong { display: flex; align-items: center; gap: 7px; min-width: 0; font-weight: 650; }
+.cloud-copy-account-text strong span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cloud-copy-account-text strong em { flex: none; padding: 0 7px; font-size: 10.5px; font-style: normal; font-weight: 650; line-height: 17px; color: var(--violet); background: var(--violet-wash); border-radius: 999px; }
+.cloud-copy-account-text > span { overflow: hidden; font-size: 12px; color: var(--ink-soft); text-overflow: ellipsis; white-space: nowrap; }
+.cloud-copy-dot { position: relative; flex: none; width: 18px; height: 18px; background: var(--panel-solid); border: 1.5px solid var(--line-strong); border-radius: 50%; transition: border-color 0.2s; }
+.cloud-copy-dot::after { content: ""; position: absolute; inset: 3.5px; background: var(--violet); border-radius: 50%; transform: scale(0); transition: transform 0.3s var(--spring); }
+[aria-pressed="true"] > .cloud-copy-dot { border-color: var(--violet); }
+[aria-pressed="true"] > .cloud-copy-dot::after { transform: scale(1); }
+
+.cloud-copy-box { overflow: hidden; border: 1px solid var(--line-strong); border-radius: 16px; }
+.cloud-copy-box-head { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 8px 6px 14px; background: var(--well); border-bottom: 1px solid var(--line); }
+.cloud-copy-crumbs { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 2px 3px; min-width: 0; font-size: 13px; color: var(--ink-faint); }
+.cloud-copy-crumbs > svg:first-child { margin-right: 3px; }
+.cloud-copy-crumb { max-width: 230px; padding: 2px 6px; overflow: hidden; font-weight: 600; color: var(--ink-soft); text-overflow: ellipsis; white-space: nowrap; border-radius: 7px; transition: background 0.2s, color 0.2s; }
+button.cloud-copy-crumb:hover { color: var(--violet); background: var(--violet-wash); }
+.cloud-copy-crumb.here { color: var(--ink); }
+.cloud-copy-crumb.fresh { color: var(--violet); background: var(--violet-wash); }
+.cloud-copy-crumb.fresh::after { content: "new"; margin-left: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.75; }
+.cloud-copy-box-actions { display: flex; flex: none; align-items: center; gap: 2px; }
+.cloud-copy-naming { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.cloud-copy-naming .text-input { flex: 1; min-width: 0; min-height: 34px; padding: 5px 10px; }
+.cloud-copy-box-tools { display: flex; padding: 0 8px; }
+.cloud-copy-box-tools .search-input { flex: 1; width: auto; height: 32px; margin-top: 8px; }
+.cloud-copy-count { flex: none; font-size: 12px; color: var(--ink-faint); white-space: nowrap; }
+.cloud-copy-count:empty { display: none; }
+.cloud-copy-box-foot { padding: 8px 14px; font-size: 12px; color: var(--ink-faint); border-top: 1px solid var(--line); }
+.cloud-copy-list { max-height: 272px; padding: 6px; overflow-y: auto; transition: opacity 0.25s; }
+.cloud-copy-remote.loading .cloud-copy-list { opacity: 0.6; }
+.cloud-copy-list .skeleton.row { height: 42px; margin: 0 0 6px; }
+.cloud-copy-list .skeleton.row:last-child { margin: 0; }
+.cloud-copy-list .notice { padding: 22px 18px; border: 0; }
+.cloud-copy-list-note { display: flex; align-items: center; gap: 9px; padding: 14px 10px; font-size: 13px; color: var(--ink-soft); }
+.cloud-copy-list-note.fresh { color: var(--violet); }
+.cloud-copy-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.cloud-copy-row { display: flex; align-items: center; gap: 6px; min-width: 0; border-radius: 11px; transition: background 0.2s; }
+.cloud-copy-row.chosen { background: var(--brand-wash); }
+.cloud-copy-row-main { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; padding: 6px 10px; text-align: left; border-radius: 11px; transition: background 0.2s; }
+button.cloud-copy-row-main:hover { background: var(--well); }
+.cloud-copy-row.chosen button.cloud-copy-row-main:hover { background: none; }
+.cloud-copy-row-main > svg:last-child { color: var(--ink-faint); }
+.cloud-copy-row-glyph { display: grid; flex: none; place-items: center; width: 28px; height: 28px; color: var(--ink-faint); background: var(--well); border-radius: 8px; }
+.cloud-copy-row.folder .cloud-copy-row-glyph { color: var(--violet); background: var(--violet-wash); }
+.cloud-copy-row-text { display: grid; flex: 1; min-width: 0; }
+.cloud-copy-row-text strong { overflow: hidden; font-size: 13.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.cloud-copy-row-text span { overflow: hidden; font-size: 12px; color: var(--ink-faint); text-overflow: ellipsis; white-space: nowrap; }
+/* For an upload the files in a folder only show what is there, so they stand back, except the one whose name is about to be taken. */
+.cloud-copy-row.still .cloud-copy-row-text strong { font-weight: 500; color: var(--ink-soft); }
+.cloud-copy-row.still.same .cloud-copy-row-text strong { font-weight: 650; color: var(--ink); }
+.cloud-copy-row.same { background: color-mix(in srgb, var(--warn) 10%, transparent); }
+.cloud-copy-row-pick { display: grid; flex: none; place-items: center; width: 34px; height: 40px; margin-right: -6px; border-radius: 11px; }
+.cloud-copy-row-pick:hover .cloud-copy-dot { border-color: var(--violet); }
+.cloud-copy-row.folder .cloud-copy-row-pick + .cloud-copy-row-main { padding-left: 4px; }
+.cloud-copy-treated { display: inline-flex; flex: none; align-items: center; gap: 4px; height: 20px; padding: 0 8px; font-size: 11px; font-weight: 650; color: var(--violet); background: var(--violet-wash); border-radius: 999px; }
+.cloud-copy-more { padding: 8px; text-align: center; }
+
+.cloud-copy-name { display: flex; align-items: center; gap: 8px; }
+.cloud-copy-name .text-input { flex: 1; min-width: 0; }
+.cloud-copy-ending { flex: none; padding: 5px 10px; font: 600 12.5px var(--mono); color: var(--violet); background: var(--violet-wash); border-radius: 9px; }
+
+/* A choice with what it leads to, and room under it for what an on choice needs. */
+.cloud-copy-treat { border: 1px solid var(--line); border-radius: 16px; transition: background 0.2s, border-color 0.2s; }
+.cloud-copy-treat:hover { border-color: var(--line-strong); }
+.cloud-copy-treat.on { background: var(--brand-wash); border-color: color-mix(in srgb, var(--violet) 36%, transparent); }
+.cloud-copy-treat-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; text-align: left; border-radius: 16px; }
+.cloud-copy-treat-head:disabled { opacity: 1; }
+.cloud-copy-treat-head:disabled .switch { opacity: 0.45; }
+.cloud-copy-treat-glyph { display: grid; flex: none; place-items: center; width: 34px; height: 34px; color: var(--ink-soft); background: var(--well); border-radius: 11px; transition: background 0.2s, color 0.2s; }
+.cloud-copy-treat.on .cloud-copy-treat-glyph { color: #fff; background: var(--brand); }
+.cloud-copy-treat-text { display: grid; flex: 1; gap: 1px; min-width: 0; }
+.cloud-copy-treat-text strong { font-weight: 650; }
+.cloud-copy-treat-text span { font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.cloud-copy-treat-more { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 2px 14px 14px 60px; }
+.cloud-copy-lock, .cloud-copy-link { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.cloud-copy-lock-fields .combo { max-width: 340px; }
+.cloud-copy-secret { display: grid; grid-template-columns: minmax(0, 1fr) 32px; align-items: center; gap: 8px 6px; max-width: 420px; }
+.cloud-copy-secret .text-input:last-child { grid-column: 1; }
+.cloud-copy-note { font-size: 12.5px; color: var(--ink-soft); }
+.cloud-copy-note.dim { color: var(--ink-faint); }
+
+.cloud-copy-remark { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--ink-soft); }
+.cloud-copy-remark > svg { flex: none; margin-top: 3px; }
+.cloud-copy-remark > span { min-width: 0; overflow-wrap: anywhere; }
+.cloud-copy-remark strong { font-weight: 650; color: var(--ink); }
+.cloud-copy-remark code { padding: 1px 6px; font-size: 12px; color: var(--ink); background: var(--well); border-radius: 6px; }
+.cloud-copy-remark.good > svg { color: var(--good); }
+.cloud-copy-remark.warn { color: var(--warn); }
+.cloud-copy-remark.bad { color: var(--bad); }
+
+/* What was picked in the cloud. */
+.cloud-copy-item { display: flex; align-items: center; gap: 13px; padding: 12px 14px; background: var(--well); border-radius: 16px; }
+.cloud-copy-item-glyph { display: grid; flex: none; place-items: center; width: 40px; height: 40px; color: var(--violet); background: var(--violet-wash); border-radius: 12px; }
+.cloud-copy-item-text { display: grid; flex: 1; gap: 1px; min-width: 0; font-size: 12.5px; color: var(--ink-soft); }
+.cloud-copy-item-text strong { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14.5px; font-weight: 650; color: var(--ink); }
+.cloud-copy-item-text strong > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.cloud-copy-item-text > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* What will happen, as a ticket: from, to, and what is done on the way. */
+.cloud-copy-ticket { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px; background: var(--well); border: 1px solid var(--line); border-radius: 18px; transition: background 0.25s, border-color 0.25s; }
+.cloud-copy-stop.done .cloud-copy-ticket { background: var(--brand-wash); border-color: color-mix(in srgb, var(--violet) 32%, transparent); }
+.cloud-copy-ticket-way { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; }
+.cloud-copy-ticket-end { display: grid; align-content: start; gap: 2px; min-width: 0; height: 100%; padding: 11px 14px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 14px; }
+.cloud-copy-ticket-place { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; font-weight: 650; color: var(--ink-faint); }
+.cloud-copy-ticket-place span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cloud-copy-ticket-end strong { display: -webkit-box; overflow: hidden; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.cloud-copy-ticket-detail { overflow: hidden; font-size: 12.5px; color: var(--ink-soft); text-overflow: ellipsis; white-space: nowrap; }
+.cloud-copy-ticket-arrow { display: grid; place-items: center; width: 34px; height: 34px; color: var(--ink-faint); background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 50%; transition: background 0.25s, color 0.25s; }
+.cloud-copy-stop.done .cloud-copy-ticket-arrow { color: #fff; background: var(--brand); border-color: transparent; }
+.cloud-copy-ticket-steps { display: flex; flex-wrap: wrap; gap: 6px; }
+.cloud-copy-ticket-steps li { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 3px 10px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); background: var(--panel-solid); border: 1px solid var(--line); border-radius: 999px; }
+.cloud-copy-ticket-steps li.good { color: var(--good); border-color: color-mix(in srgb, var(--good) 32%, var(--line)); }
+.cloud-copy-ticket-steps li.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 36%, var(--line)); }
+.cloud-copy-ticket-steps li.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 36%, var(--line)); }
+.cloud-copy-ticket-words { font-size: 12.5px; color: var(--ink-faint); }
+.cloud-copy-waiting { display: flex; align-items: flex-start; gap: 9px; padding: 14px 16px; font-size: 13px; color: var(--ink-soft); border: 1px dashed var(--line-strong); border-radius: 16px; }
+.cloud-copy-waiting > svg { flex: none; margin-top: 2px; }
+.cloud-copy-waiting > span { min-width: 0; overflow-wrap: anywhere; }
+
+/* The foot says the one thing still missing, beside the button it keeps off. */
+.cloud-copy-missing { flex: 1; min-width: 0; overflow: hidden; font-size: 12.5px; color: var(--ink-faint); text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.cloud-copy-missing.bad { color: var(--bad); white-space: normal; }
+
+/* The way out of a machine with no cloud to copy to. */
+.cloud-copy-way-out { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.cloud-copy-command { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 4px; margin-top: 10px; padding: 10px 14px; text-align: left; border: 1px solid var(--line); border-radius: 14px; }
+.cloud-copy-command > span { font-size: 12px; font-weight: 600; color: var(--ink-faint); }
+.cloud-copy-command .copy-chip { margin-left: 0; font-size: 12.5px; color: var(--ink); }
+.cloud-copy-command .copy-chip svg { opacity: 0.55; }
+
+@media (max-width: 640px) {
+  .cloud-copy-ways, .cloud-copy-ticket-way { grid-template-columns: minmax(0, 1fr); }
+  .cloud-copy-ticket-arrow { justify-self: center; transform: rotate(90deg); }
+  .cloud-copy-treat-more { padding-left: 14px; }
+  .cloud-copy-stop { grid-template-columns: 26px minmax(0, 1fr); column-gap: 10px; }
+  .cloud-copy-stop::before { left: 12px; }
+  .cloud-copy-stop-mark { width: 26px; height: 26px; }
+  .cloud-copy-missing { flex-basis: 100%; text-align: left; white-space: normal; }
+}

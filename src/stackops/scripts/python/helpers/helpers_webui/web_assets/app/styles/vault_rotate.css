@@ -6,6 +6,10 @@
 .vault-rotate-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
 .vault-rotate-content > .skeleton.row { margin: 0; }
 .vault-rotate-tally { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+.vault-rotate-trouble { display: flex; align-items: flex-start; gap: 10px; padding: 11px 22px; font-size: 13px; color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--panel-solid)); border-top: 1px solid color-mix(in srgb, var(--bad) 32%, var(--line)); }
+.vault-rotate-trouble svg { margin-top: 2px; }
+.vault-rotate-trouble span { min-width: 0; overflow-wrap: anywhere; }
+.vault-rotate-trouble + .sheet-foot { border-top-color: transparent; }
 
 .vault-rotate-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: -6px 0 -4px; }
 .vault-rotate-steps li { display: flex; flex: none; align-items: center; gap: 6px; }

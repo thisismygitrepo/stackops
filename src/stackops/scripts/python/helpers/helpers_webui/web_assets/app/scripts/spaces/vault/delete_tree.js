@@ -68,12 +68,12 @@ export function createTree({ ticks, onChange, onCheck }) {
       return h(
         "section",
         { class: "vault-delete-file" },
-        h("header", { class: "vault-delete-file-head" }, h("h2", { text: place }), pathChip(file.path)),
+        h("header", { class: "vault-delete-file-head unread" }, h("h2", { text: place }), pathChip(file.path)),
         h("div", { class: "vault-delete-unread" }, icon("alert", 17), h("div", {}, h("strong", { text: "This vault file cannot be read, so nothing can be removed from it here." }), h("p", { text: file.problem })), button({ label: "Check the vault file", small: true, onclick: onCheck })),
       );
     }
     const shown = file.logins.filter((login) => (!hint || hint.test(login)) && words.every((word) => login.haystack.includes(word)));
-    const all = h("input", { class: "vault-delete-check", type: "checkbox" });
+    const all = h("input", { class: "vault-delete-check", type: "checkbox", "aria-label": `Tick every login shown in ${place}`, title: "Tick every login shown here, with everything in it" });
     all.addEventListener("change", () => {
       for (const login of shown) ticks.setLogin(login, all.checked);
       changed();
@@ -91,14 +91,7 @@ export function createTree({ ticks, onChange, onCheck }) {
     return h(
       "section",
       { class: "vault-delete-file" },
-      h(
-        "header",
-        { class: "vault-delete-file-head" },
-        h("h2", { text: place }),
-        pathChip(file.path),
-        h("span", { class: "spacer" }),
-        h("label", { class: "vault-delete-all", title: "Tick every login shown here, with everything in it" }, h("span", { class: "dim", text: shown.length === file.logins.length ? `All ${plural(shown.length, "login")}` : `All ${shown.length} shown` }), all),
-      ),
+      h("header", { class: "vault-delete-file-head" }, all, h("h2", { text: place }), pathChip(file.path), h("span", { class: "spacer" }), h("span", { class: "dim", text: shown.length === file.logins.length ? plural(shown.length, "login") : `${shown.length} of ${plural(file.logins.length, "login")} shown` })),
       shown.length > 0 ? h("div", { class: "vault-delete-rows", role: "group", "aria-label": `Logins in ${place}` }, rows) : h("p", { class: "vault-delete-none dim", text: "Nothing here fits." }),
     );
   }

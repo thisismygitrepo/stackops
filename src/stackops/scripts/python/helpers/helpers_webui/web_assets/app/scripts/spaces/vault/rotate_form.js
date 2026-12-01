@@ -73,7 +73,7 @@ export function createForm({ secret, today, marked, readPresent, onCopied, onCha
     const days = wanted();
     chips.forEach((chip, position) => chip.setAttribute("aria-pressed", String(INTERVALS[position] === days)));
     const sound = date.value && Number.isInteger(days) && days >= 1;
-    due.textContent = sound ? `It is due again on ${niceDate(addDays(date.value, days))}, ${inDays(daysBetween(today, addDays(date.value, days)))}.` : days === 0 ? "With no interval it is never listed as due." : "";
+    due.textContent = sound ? `It is due again on ${niceDate(addDays(date.value, days))}, ${inDays(daysBetween(today, addDays(date.value, days)))}.` : every.value === "" && !every.validity.badInput ? "With no interval it is never listed as due." : "";
   }
   function recordChanged() {
     paintRecord();
@@ -122,7 +122,7 @@ export function createForm({ secret, today, marked, readPresent, onCopied, onCha
       }
       if (!date.value) return ["Choose the day it was replaced.", date];
       if (date.value > today) return ["The day it was replaced cannot be in the future.", date];
-      if (every.validity.badInput || !(wanted() === 0 || (Number.isInteger(wanted()) && wanted() >= 1))) return ["How often it is replaced takes a whole number of days, 1 or more. Leave it empty for no interval.", every];
+      if (every.validity.badInput || (every.value !== "" && !(Number.isInteger(wanted()) && wanted() >= 1))) return ["How often it is replaced takes a whole number of days, 1 or more. Leave it empty for no interval.", every];
       return null;
     },
     // What saving would do. `every` is sent only when it differs from the record, as null to take the interval away.
@@ -141,7 +141,7 @@ export function createForm({ secret, today, marked, readPresent, onCopied, onCha
       const filled = rows.filter((row) => row.filled()).length;
       const left = rows.length - filled;
       if (filled === 0) return "";
-      return left === 0 ? `${rows.length === 1 ? "The value" : `All ${rows.length} values`} will be replaced` : `${filled} of ${rows.length} values will be replaced`;
+      return rows.length === 1 ? "" : left === 0 ? `All ${rows.length} values change` : `${filled} of ${rows.length} values ${filled === 1 ? "changes" : "change"}`;
     },
   };
 }

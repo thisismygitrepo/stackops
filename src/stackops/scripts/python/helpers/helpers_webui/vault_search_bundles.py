@@ -6,6 +6,7 @@ from typing import TypedDict
 
 from stackops.scripts.python.helpers.helpers_devops.cli_config_secrets_candidates import SecretCandidate, build_secret_candidates
 from stackops.scripts.python.helpers.helpers_webui.vault_file_constants import VAULT_DUE_SOON_DAYS, VaultRotationState
+from stackops.scripts.python.helpers.helpers_webui.vault_file_problem import explain_vault_problem
 from stackops.scripts.python.helpers.helpers_webui.vault_form import VaultProblem
 from stackops.scripts.python.helpers.helpers_webui.vault_views import vault_sources
 from stackops.secrets.loader import SecretsSchemaError, load_secrets_file
@@ -53,13 +54,15 @@ class VaultSearchBundle(TypedDict):
     rotation: VaultSearchRotation | None
 
 
-# `version` is the hash of the file as it was read and empty for a missing one. `problem` says why a file could not be read.
+# `version` is the hash of the file as it was read and empty for a missing one. `problem` says why a file could not be read, in the words
+# the vault file page uses, and `where` the place in the file it points at; both are empty for a file that reads.
 class VaultSearchFile(TypedDict):
     name: str
     path: str
     exists: bool
     version: str
     problem: str
+    where: str
 
 
 class VaultSearchView(TypedDict):
@@ -89,15 +92,16 @@ def open_search(base_directory: str) -> OpenedSearch | VaultProblem:
     candidates: list[SecretCandidate] = []
     for name, path in sources:
         if not path.is_file():
-            files.append({"name": name, "path": str(path), "exists": False, "version": "", "problem": ""})
+            files.append({"name": name, "path": str(path), "exists": False, "version": "", "problem": "", "where": ""})
             continue
         version = hashlib.sha256(path.read_bytes()).hexdigest()
         try:
             secrets_file = load_secrets_file(path)
         except SecretsSchemaError as error:
-            files.append({"name": name, "path": str(path), "exists": True, "version": version, "problem": str(error)})
+            finding = explain_vault_problem(message=str(error), path=path)
+            files.append({"name": name, "path": str(path), "exists": True, "version": version, "problem": finding["what"], "where": finding["where"]})
             continue
-        files.append({"name": name, "path": str(path), "exists": True, "version": version, "problem": ""})
+        files.append({"name": name, "path": str(path), "exists": True, "version": version, "problem": "", "where": ""})
         candidates.extend(replace(candidate, source_name=name, source_path=path) for candidate in build_secret_candidates(secrets_file))
     return OpenedSearch(files=files, candidates=candidates)
 

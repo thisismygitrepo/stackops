@@ -20,8 +20,8 @@ const tickBox = (label) => h("input", { class: "vault-delete-check", type: "chec
 function hintsOf(secret) {
   const rotation = rotationPill(secret.rotation);
   return [
-    secret.tags.slice(0, LABELS_SHOWN).map((tag) => pill(tag)),
-    secret.scopes.slice(0, LABELS_SHOWN).map((scope) => h("span", { class: "fact", title: "A scope this secret is meant for", text: scope })),
+    ...secret.tags.slice(0, LABELS_SHOWN).map((tag) => pill(tag)),
+    ...secret.scopes.slice(0, LABELS_SHOWN).map((scope) => h("span", { class: "fact", title: "A scope this secret is meant for", text: scope })),
     rotation && h("span", { class: `pill ${rotation.tone}`, title: rotation.title }, rotation.tone === "bad" && icon("clock", 12), h("span", { text: rotation.text })),
     secret.used_by && h("span", { class: "pill accent", title: `${secret.used_by} reads this secret from your vault` }, icon("plug", 12), h("span", { text: `Used by ${secret.used_by}` })),
   ];
@@ -65,9 +65,18 @@ function secretBlock(secret, context) {
       "label",
       { class: "vault-delete-pick" },
       box,
-      h("span", { class: "vault-delete-text" }, h("strong", {}, marked(secret.name, words)), secret.description && h("span", { text: secret.description })),
-      secret.values.length === 1 && h("code", { class: "vault-delete-key" }, marked(secret.values[0], words)),
-      secret.values.length === 0 && h("span", { class: "dim", text: "Holds no value" }),
+      h(
+        "span",
+        { class: "vault-delete-text" },
+        h(
+          "strong",
+          {},
+          marked(secret.name, words),
+          secret.values.length === 1 && [h("span", { class: "dim", text: " › " }), h("code", { class: "vault-delete-key" }, marked(secret.values[0], words))],
+          secret.values.length === 0 && h("span", { class: "dim", text: " · holds no value" }),
+        ),
+        secret.description && h("span", { text: secret.description }),
+      ),
     ),
     h("span", { class: "vault-delete-meta" }, hintsOf(secret), secret.values.length > 1 && h("span", { class: "dim", text: plural(secret.values.length, "value") })),
   );

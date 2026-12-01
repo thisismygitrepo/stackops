@@ -1,12 +1,10 @@
-import { h, icon, tildify } from "/assets/scripts/dom.js";
-import { state } from "/assets/scripts/state.js";
+import { h, icon } from "/assets/scripts/dom.js";
 import { button, glyphTile, pathChip, sectionHead } from "../../widgets.js";
 import { plural } from "../../words.js";
 import { IGNORE_FILE } from "./init_preview.js";
 import { ADD_PATH, CHECK_PATH, CUSTOM, fileTitle, handOver, lastName } from "./init_words.js";
 import { mark, showInList } from "./tools_kit.js";
 
-const shown = (path) => tildify(path, state.boot.home);
 const line = (tone, title, text) => h("li", {}, mark(tone), h("div", {}, h("strong", { text: title }), text && h("p", { text })));
 
 // How Git stands to the new file, as the server found it after writing.
@@ -45,7 +43,7 @@ export function showDone({ sheet, created, view, tools, again }) {
           ? line("good", `It holds the ${plural(place.holds.logins, "example login")}`, `${names}. Their values are placeholders: change them into your own, or remove them.`)
           : line("bad", "It does not read back as a vault file", "Something changed it as it was written. Check the file to see what is wrong."),
         created.private ? line("good", "Only you can read it", "No other account on this machine can open the file.") : line("warn", "Other accounts on this machine can read it", "Check the file to make it private."),
-        place.schema === "current" ? line("good", "Its schema file is beside it", shown(place.schema_path)) : line("note", "Its schema file is not in place", "The vault works without it. Check the file to add it."),
+        place.schema === "current" ? line("good", "Its schema file is beside it", `${lastName(place.schema_path)} lets a text editor check the vault file as you type.`) : line("note", "Its schema file is not in place", "The vault works without it. Check the file to add it."),
         gitLine(created),
       ),
       h(
@@ -63,5 +61,7 @@ export function showDone({ sheet, created, view, tools, again }) {
       ),
     ),
   );
+  // The keyboard goes to the first thing to do next, since the button that was pressed is gone.
+  sheet.body.querySelector(".vault-init-next").focus({ preventScroll: true });
   sheet.foot.replaceChildren(...[h("span", { class: "spacer" }), again && button({ label: "Create another", onclick: again }), button({ label: "Done", tone: "primary", onclick: () => sheet.close() })].filter(Boolean));
 }

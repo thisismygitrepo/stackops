@@ -38,7 +38,7 @@ export function createRepeated() {
           openWhich(row, {
             title: item.name,
             lede: item.variants > 1 ? `${plural(item.given.length, "secret")} give it ${item.variants} different values. The same letter means the same value.` : `${plural(item.given.length, "secret")} give it the same value, so loading them together works.`,
-            rows: item.given.map((value) => ({ ...value.row, letter: letters.get(value.variant) })),
+            rows: item.given.map((value) => ({ ...value.row, letter: letters.get(value.variant) })).sort((left, right) => left.letter.localeCompare(right.letter)),
             note: (shown) => (item.variants > 1 ? `Value ${shown.letter}` : ""),
           }),
       },

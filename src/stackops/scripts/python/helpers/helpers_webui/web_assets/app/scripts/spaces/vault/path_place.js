@@ -36,7 +36,7 @@ function address(place, words) {
 }
 
 // One place a vault file can live, as a stop on the way the vault is read: what it is for, where it is, how it is kept, and the ways on.
-// `order` is its number on that way, and absent for a file of the person's own choosing, which is on no tool's way unless it is pointed there.
+// `order` is its number on that way, and 0 for a file of the person's own choosing, which is on no tool's way unless it is pointed there.
 export function placeCard({ place, view, order, activity, tools, actions }) {
   const words = placeWords(place, view.base);
   const standing = standingOf(place);
@@ -51,11 +51,11 @@ export function placeCard({ place, view, order, activity, tools, actions }) {
     h(
       "div",
       { class: "vault-path-pills" },
-      place.first && h("span", { class: "pill accent", title: "A tool that is not told which vault file to use reads this one", text: "Read by default" }),
+      place.first && place.file.standing !== "missing" && h("span", { class: "pill accent", title: "A tool that is not told which vault file to use reads this one", text: "Read by default" }),
       pill(standing.label, standing.tone === "idle" ? "" : standing.tone),
     ),
   );
-  const foot = there && h(
+  const foot = there && (readable || place.name !== CUSTOM) && h(
     "footer",
     {},
     agentButton(activity, filePlace(editTarget(place)), { small: true }),
@@ -66,7 +66,7 @@ export function placeCard({ place, view, order, activity, tools, actions }) {
   return h(
     "li",
     { class: `vault-path-stop ${standing.tone}`, "data-place": place.name },
-    h("span", { class: "vault-path-node", "aria-hidden": "true" }, order ? h("b", { text: String(order) }) : icon("pointer", 14)),
+    order > 0 && h("span", { class: "vault-path-node", "aria-hidden": "true" }, h("b", { text: String(order) })),
     h("article", { class: "vault-path-card" }, head, address(place, words), h("ul", { class: "vault-path-facts" }, factRows({ place, view, activity, tools, actions })), foot),
   );
 }

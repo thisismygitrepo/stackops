@@ -7,7 +7,7 @@ const ONEDRIVE_COMMANDS = ["auth", "status", "accounts", "list", "search", "down
 export const CLOUD_FEATURES = [
   { path: "cloud sync", load: () => import("../spaces/cloud/sync_tool.js") },
   { path: "cloud copy", load: () => import("../spaces/cloud/copy_tool.js") },
-  { path: "cloud mount", load: () => import("../spaces/cloud/mount_tool.js") },
+  { path: "cloud mount", space: "machine", part: "cloud-mount", load: () => import("../spaces/cloud/mount_tool.js") },
   { path: "cloud transfer", load: () => import("../spaces/cloud/transfer_tool.js") },
   ...ONEDRIVE_COMMANDS.map((command) => ({
     path: `cloud onedrive ${command}`,

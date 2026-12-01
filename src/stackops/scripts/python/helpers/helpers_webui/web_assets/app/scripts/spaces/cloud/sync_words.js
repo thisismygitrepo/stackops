@@ -1,5 +1,6 @@
 import { h } from "/assets/scripts/dom.js";
 import { formatBytes, plural } from "../../words.js";
+import { placeOf } from "./sync_api.js";
 
 export const LEDE = "Hold a folder on this computer against one in your cloud storage, see what a sync would change, then bring them in line.";
 export const ABOUT = "Syncs a folder on this machine with a folder in cloud storage through rclone: one way (add and update, or an exact copy that also deletes) or both ways. The view shows what a sync would copy, replace and delete before it runs, from rclone's own trial run.";
@@ -73,18 +74,12 @@ export function confirmWords(model, plan) {
   const counts = countsOf(plan);
   if (counts.delete === 0 && counts.update === 0) return null;
   const cloud = model.cloud;
-  const lost = (action) => ["source", "target"].filter((side) => plan.totals[side][action].count > 0).map((side) => `${plural(plan.totals[side][action].count, "file")} ${where(sidePlace(model, side), cloud)}`).join(" and ");
+  const lost = (action) => ["source", "target"].filter((side) => plan.totals[side][action].count > 0).map((side) => `${plural(plan.totals[side][action].count, "file")} ${where(placeOf(model, side), cloud)}`).join(" and ");
   const parts = [counts.delete > 0 && `It deletes ${lost("delete")}.`, counts.update > 0 && `It replaces ${lost("update")} with the other side's copy.`, plan.loses_newer > 0 && `${plural(plan.loses_newer, "replaced copy")} ${plan.loses_newer === 1 ? "is" : "are"} the newer one.`];
   return {
     title: counts.delete > 0 ? `Sync and delete ${plural(counts.delete, "file")}?` : `Sync and replace ${plural(counts.update, "file")}?`,
     body: `${parts.filter(Boolean).join(" ")} This cannot be undone from here.`, confirm: counts.delete > 0 ? "Sync and delete" : "Sync and replace", tone: counts.delete > 0 ? "danger" : "primary",
   };
-}
-
-// Kept here and not in sync_api.js so the words above need nothing from the server calls: the same reading of "source" and "target".
-function sidePlace(model, side) {
-  const cloudLeads = model.way === "both" ? model.cloudFirst : model.way === "down";
-  return (side === "source") === cloudLeads ? "cloud" : "local";
 }
 
 // Why no sync can be set up on this machine, with the way out. `hash` names a page to go to, `command` something to run in a terminal.

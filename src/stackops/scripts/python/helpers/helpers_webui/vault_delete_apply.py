@@ -38,7 +38,7 @@ def remove_from_vault(body: object) -> VaultRemovalReceipt | VaultProblem:
     for file in files:
         finished, stopped = _remove_from_file(file=file)
         if len(finished) > 0:
-            done.append(replace(file, picks=finished))
+            done.append(replace(file, picks=tuple(sorted(finished, key=lambda pick: (pick.login, pick.secret)))))
         if stopped:
             break
     if len(done) == 0:

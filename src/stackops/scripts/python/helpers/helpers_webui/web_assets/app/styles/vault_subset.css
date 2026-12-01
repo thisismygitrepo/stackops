@@ -26,13 +26,15 @@
 .vault-copy-line { display: flex; align-items: center; padding-right: 8px; transition: background 0.2s; }
 .vault-copy-line:hover { background: var(--well); }
 .vault-copy-item:has(.vault-copy-check:checked) > .vault-copy-line { background: var(--brand-wash); }
-.vault-copy-row { display: grid; flex: 1; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-width: 0; padding: 9px 6px 9px 14px; cursor: pointer; }
-.vault-copy-row-text { display: grid; min-width: 0; }
+.vault-copy-row { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; padding: 9px 6px 9px 14px; cursor: pointer; }
+.vault-copy-row-text { display: grid; flex: 1 1 auto; min-width: 0; }
 .vault-copy-row-text strong { overflow: hidden; font-size: 13.5px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .vault-copy-row-text strong .dim { font-weight: 500; }
 .vault-copy-row-text > span { overflow: hidden; font-size: 12.5px; color: var(--ink-soft); text-overflow: ellipsis; white-space: nowrap; }
 .vault-copy-why code { font-size: 12px; color: var(--ink); }
-.vault-copy-row-meta { display: flex; align-items: center; gap: 7px; font-size: 12px; white-space: nowrap; }
+/* A tag that does not fit beside the name goes to a second line, which is not shown: the size of the login always is. */
+.vault-copy-row-meta { display: flex; flex: 0 4 auto; flex-flow: row-reverse wrap; align-items: center; gap: 0 7px; min-width: 10.5em; height: 22px; overflow: hidden; font-size: 12px; white-space: nowrap; }
+.vault-copy-row-meta > * { flex: none; }
 .vault-copy-there { display: contents; }
 .vault-copy-peek-toggle svg { transition: transform 0.3s var(--smooth); }
 .vault-copy-peek-toggle[aria-expanded="true"] { color: var(--violet); background: var(--violet-wash); }
@@ -46,6 +48,7 @@
 
 /* What a login holds, opened under its row: names only. */
 .vault-copy-peek { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 2px 16px 14px 90px; animation: pop-in 0.3s var(--smooth); }
+.vault-copy-peek-name { font-size: 13.5px; font-weight: 650; overflow-wrap: anywhere; }
 .vault-copy-peek-note { font-size: 13px; color: var(--ink-soft); overflow-wrap: anywhere; }
 .vault-copy-peek-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 14px; font-size: 12.5px; }
 .vault-copy-peek-facts dt { color: var(--ink-faint); }
@@ -110,7 +113,7 @@
 .vault-copy-plan-lost { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .vault-copy-plan-lost h3 { font-size: 12px; font-weight: 700; letter-spacing: 0.02em; color: var(--bad); }
 .vault-copy-plan-kept { font-size: 12.5px; color: var(--ink-faint); overflow-wrap: anywhere; }
-.vault-copy-tally { min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+.vault-copy-tally { min-width: 0; max-width: 56ch; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); overflow-wrap: anywhere; }
 .vault-copy-tally.waiting { font-weight: 500; color: var(--ink-faint); }
 
 /* How it ended. */
@@ -131,6 +134,13 @@
 .vault-copy-next:empty { display: none; }
 .vault-copy-done > .vault-copy-done-note { margin-top: 4px; font-size: 12.5px; color: var(--ink-faint); }
 
+/* The list's buttons scroll under the sheet's close button, which is see-through elsewhere. */
+.vault-copy-sheet .sheet-close { background: var(--panel-solid); }
+/* In a narrow window the line that says what the button does gets the foot's whole width, above the buttons. */
+@media (max-width: 1099px) {
+  .vault-copy-sheet .sheet-foot .vault-copy-tally { order: -1; flex: 1 1 100%; max-width: none; padding: 0 4px; }
+}
+
 /* Side by side where the window has the room: the list takes the height that is there, and the other side scrolls by itself. */
 @media (min-width: 1100px) {
   .sheet.vault-copy-sheet { height: 100%; }
@@ -144,8 +154,6 @@
   .vault-copy-parcel { min-height: 0; overflow-y: auto; }
 }
 @media (max-width: 720px) {
-  .vault-copy-row { grid-template-columns: auto auto minmax(0, 1fr); }
-  .vault-copy-row-meta { grid-column: 3; flex-wrap: wrap; }
   .vault-copy-tools { flex-wrap: wrap; }
   .vault-copy-peek { padding-left: 16px; }
   .vault-copy-ways { grid-template-columns: minmax(0, 1fr); }

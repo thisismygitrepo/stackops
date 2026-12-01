@@ -1,0 +1,122 @@
+/* Add a secret: a window with the form on the left and, on the right, where the secret is kept and what saving will do. Its head and foot stay
+   put; the two sides scroll by themselves. The rows of values are the Vault editor's own (vault.css). */
+.dialog.vault-add-dialog { display: flex; flex-direction: column; width: min(1120px, 100%); height: min(900px, calc(100% + 6vh)); max-height: calc(100% + 6vh); margin-top: -6vh; }
+.dialog.vault-add-dialog .dialog-body { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.dialog.vault-add-dialog.vault-add-finished { height: auto; }
+.vault-add-main { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) 350px; min-height: 0; border-top: 1px solid var(--line); }
+.vault-add-main > .notice { grid-column: 1 / -1; align-self: center; margin: 24px; }
+.vault-add-form { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 24px; min-height: 0; padding: 20px 22px 26px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.vault-add-rail { display: grid; align-content: start; gap: 22px; min-height: 0; padding: 20px 20px 26px; overflow-y: auto; background: var(--well); border-left: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.vault-add-rail h3 { margin-bottom: 9px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-faint); }
+.vault-add-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--line); }
+.vault-add-foot .tool-problem { min-width: 180px; padding-left: 6px; font-size: 13px; }
+.vault-add-lede { margin-top: 1px; font-size: 13.5px; color: var(--ink-soft); }
+
+.vault-add-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
+.vault-add-block > h3 { font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; }
+
+/* Which login: the box, and under it how that name stands in the vault file. */
+.vault-add-who { display: grid; gap: 8px; }
+.vault-add-who .combo { height: 44px; font-size: 15px; }
+.vault-add-standing { display: flex; align-items: flex-start; gap: 11px; padding: 10px 13px; font-size: 13px; background: var(--well); border-radius: 14px; }
+.vault-add-standing > div { display: grid; flex: 1; gap: 8px; min-width: 0; }
+.vault-add-standing p { padding-top: 2px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-add-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 12.5px; }
+.vault-add-choice .segmented { flex: none; background: var(--panel-solid); box-shadow: inset 0 0 0 1px var(--line); }
+.vault-add-choice .segmented-thumb { background: var(--violet-wash); box-shadow: none; }
+.vault-add-choice > span { flex: 1 1 260px; overflow-wrap: anywhere; }
+.vault-add-loss { color: var(--bad); }
+
+/* What it starts from: the kinds, and the box that takes pasted lines. */
+.vault-add-start { display: grid; gap: 10px; }
+.vault-add-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.vault-add-kind { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 11px; text-align: left; background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 14px; transition: transform 0.25s var(--spring), border-color 0.2s, background 0.2s, box-shadow 0.2s; }
+.vault-add-kind:hover { border-color: var(--violet); transform: translateY(-1px); }
+.vault-add-kind[aria-pressed="true"] { background: var(--brand-wash), var(--panel-solid); border-color: var(--violet); box-shadow: inset 0 0 0 1px var(--violet); }
+.vault-add-kind-text { display: grid; min-width: 0; }
+.vault-add-kind-text strong { font-size: 13px; font-weight: 650; line-height: 1.3; }
+.vault-add-kind-text span { font-size: 12px; line-height: 1.35; color: var(--ink-soft); }
+.vault-add-paste { position: relative; }
+.vault-add-paste > svg { position: absolute; top: 11px; left: 13px; color: var(--ink-faint); pointer-events: none; }
+.vault-add-paste .text-input { padding-left: 40px; background: transparent; border-style: dashed; }
+.vault-add-paste .text-input::placeholder { font-family: var(--sans); font-size: 13px; }
+.vault-add-paste.over .text-input { border-color: var(--violet); box-shadow: var(--ring); }
+.vault-add-told { font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-add-told.good { color: var(--good); }
+.vault-add-told.warn { color: var(--warn); }
+.vault-add-told.bad { color: var(--bad); }
+
+/* The line a row of the Vault editor gets under it here. */
+.vault-add-row-note { grid-column: 1 / -1; margin: -3px 2px 2px; font-size: 12px; line-height: 1.4; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-add-row-note.bad { color: var(--bad); }
+
+.vault-add-when { display: grid; grid-template-columns: 172px minmax(0, 1fr); align-items: start; gap: 8px 16px; }
+.vault-add-when > .field-hint { grid-column: 1 / -1; }
+.vault-add-terms { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 40px; }
+.vault-add-terms .text-input { width: 96px; min-height: 36px; padding: 6px 10px; }
+
+.vault-add-more { margin-top: -10px; border-top: 1px solid var(--line); }
+.vault-add-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.vault-add-part + .vault-add-part { padding-top: 16px; border-top: 1px solid var(--line); }
+.vault-add-part .field { align-content: start; }
+.vault-add-part > h3 { font-size: 11.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-faint); }
+.vault-add-labels { display: flex; flex-wrap: wrap; gap: 6px; }
+.vault-add-labels .chip-button { height: 26px; padding: 0 10px; font-size: 12px; }
+.vault-add-kept { padding: 10px 13px; font-size: 13px; color: var(--ink-soft); background: var(--well); border-radius: 12px; }
+
+/* Where it is kept: a card for each vault file. */
+.vault-add-places { display: grid; gap: 8px; }
+.vault-add-place { display: grid; gap: 4px; width: 100%; padding: 12px 13px; text-align: left; background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 15px; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; }
+button.vault-add-place:hover:not(:disabled) { border-color: var(--violet); }
+.vault-add-place[aria-checked="true"], .vault-add-place.chosen { background: var(--brand-wash), var(--panel-solid); border-color: var(--violet); box-shadow: inset 0 0 0 1px var(--violet); }
+.vault-add-place-head { display: flex; align-items: center; gap: 8px; }
+.vault-add-place-head strong { flex: 1; font-size: 14px; font-weight: 700; }
+.vault-add-place-head svg { color: var(--ink-soft); }
+.vault-add-radio { flex: none; width: 16px; height: 16px; border: 1.5px solid var(--line-strong); border-radius: 50%; }
+[aria-checked="true"] .vault-add-radio { background: radial-gradient(circle, var(--violet) 0 42%, transparent 46%); border-color: var(--violet); }
+.vault-add-place-blurb { font-size: 12.5px; color: var(--ink-soft); }
+.vault-add-place-path { font-size: 11.5px; line-height: 1.45; color: var(--ink-faint); overflow-wrap: anywhere; }
+.vault-add-place-fact { font-size: 12px; line-height: 1.4; color: var(--ink-soft); }
+.vault-add-place-fact.fresh { color: var(--violet); }
+.vault-add-place-fact.good { color: var(--good); }
+.vault-add-place-fact.warn { color: var(--warn); }
+.vault-add-place-fact.bad { color: var(--bad); }
+.vault-add-place-note { font-size: 12.5px; color: var(--ink-faint); }
+
+/* What saving does, and the names a terminal gets. The terminal keeps its dark look in both themes. */
+.vault-add-summary { display: grid; gap: 22px; }
+.vault-add-steps { display: grid; gap: 9px; }
+.vault-add-steps li { display: flex; align-items: flex-start; gap: 9px; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.vault-add-steps li > span:last-child { min-width: 0; }
+.vault-add-steps .vault-tools-mark { width: 20px; height: 20px; }
+.vault-add-steps li.idle { color: var(--ink-faint); }
+.vault-add-gets { display: grid; gap: 5px; padding: 12px 14px; font: 12.5px/1.5 var(--mono); color: #eceeff; background: #0b0c16; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09); }
+.vault-add-gets li { display: flex; flex-wrap: wrap; gap: 0 10px; min-width: 0; }
+.vault-add-gets code { color: #8fd3ff; overflow-wrap: anywhere; }
+.vault-add-gets li > span { letter-spacing: 0.1em; color: #6c7197; }
+.vault-add-gets li.bad code { color: #ff8fa5; }
+.vault-add-gets li.blank > span { font-family: var(--sans); letter-spacing: 0; }
+.vault-add-gets-note { margin-top: 8px; font-size: 12px; color: var(--ink-faint); }
+
+.vault-add-done { display: grid; grid-column: 1 / -1; align-content: center; justify-items: center; gap: 8px; padding: 40px 24px; overflow-y: auto; text-align: center; }
+.vault-add-done > .vault-tools-mark { width: 60px; height: 60px; margin-bottom: 8px; }
+.vault-add-done h2 { font-size: 23px; font-weight: 750; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.vault-add-done p { max-width: 60ch; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-add-done .copy-chip { margin: 4px 0; background: var(--well); }
+.vault-add-next { display: flex; align-items: center; gap: 16px; max-width: 620px; margin-top: 16px; padding: 14px 16px; text-align: left; background: var(--well); border-radius: 16px; }
+.vault-add-next > div { display: grid; flex: 1; gap: 2px; min-width: 0; font-size: 13px; }
+.vault-add-next span { color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-add-next .btn { flex: none; }
+
+@media (max-width: 920px) {
+  .dialog.vault-add-dialog { height: calc(100% + 6vh); }
+  .vault-add-main { display: block; overflow-y: auto; }
+  .vault-add-form, .vault-add-rail { overflow: visible; }
+  .vault-add-rail { border-top: 1px solid var(--line); border-left: 0; }
+  .vault-add-places { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+}
+@media (max-width: 640px) {
+  .vault-add-kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vault-add-when { grid-template-columns: minmax(0, 1fr); }
+  .vault-add-next { flex-wrap: wrap; }
+}

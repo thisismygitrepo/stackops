@@ -30,15 +30,18 @@ export function wantedFrom(preset) {
     tag: many(preset.tags), login_tag: many(preset.login_tags), secret_tag: many(preset.secret_tags), scope: many(preset.scopes), key: many(preset.keys),
   };
 }
-// The same question in words, for the line that says the list was narrowed.
-export function wantedWords(wanted) {
-  const kind = { workspace: "this project's vault file", w: "this project's vault file", user: "your vault file", u: "your vault file" }[wanted.source[0]?.toLowerCase()];
+// The same question in words, for the line that says the list was narrowed: how many fit it, or that none does.
+export function wantedWords(wanted, count) {
+  const where = { workspace: "this project's vault file", w: "this project's vault file", user: "your vault file", u: "your vault file" }[wanted.source[0]?.toLowerCase()];
   const quoted = (values) => values.map((value) => `“${value}”`).join(" and ");
-  return [
+  const what = [
     wanted.name.length > 0 && `login ${wanted.name[0]}`, wanted.secret_name.length > 0 && `secret ${wanted.secret_name[0]}`, wanted.term.length > 0 && `the ${wanted.term.length === 1 ? "word" : "words"} ${quoted(wanted.term)}`,
     wanted.tag.length > 0 && `tag ${quoted(wanted.tag)}`, wanted.login_tag.length > 0 && `login tag ${quoted(wanted.login_tag)}`, wanted.secret_tag.length > 0 && `secret tag ${quoted(wanted.secret_tag)}`,
-    wanted.scope.length > 0 && `scope ${quoted(wanted.scope)}`, wanted.key.length > 0 && `a value called ${quoted(wanted.key)}`, kind && `in ${kind}`,
+    wanted.scope.length > 0 && `scope ${quoted(wanted.scope)}`, wanted.key.length > 0 && `a value called ${quoted(wanted.key)}`,
   ].filter(Boolean).join(", ");
+  const some = count === 0 ? "No secret" : plural(count, "secret");
+  if (!what) return `${some} ${count === 1 || count === 0 ? "is" : "are"} in ${where}`;
+  return `${some} ${count === 1 || count === 0 ? "matches" : "match"} ${what}${where ? `, in ${where}` : ""}`;
 }
 
 export const idOf = (secret) => `${secret.source}\n${secret.index}\n${secret.secret_index}`;

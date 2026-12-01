@@ -48,6 +48,7 @@ export function open({ activity, tools }, { preset = {} }) {
   sheet.foot.append(
     agentButton(activity, { ...PLACES.vault, title: titleOf(node), commands: [PATH], about: ABOUT, ideas: ["Where should I keep the secrets of this project?"] }),
     problem,
+    h("span", { class: "spacer" }),
     button({ label: "All options", glyph: "sliders", tone: "ghost", title: "The command's own form, with every option it has", onclick: () => tools.open(PATH, { plain: true }) }),
     button({ label: "Cancel", onclick: () => sheet.close() }),
     go,

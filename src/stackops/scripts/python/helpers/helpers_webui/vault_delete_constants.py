@@ -14,20 +14,28 @@ STOPPED: Final[str] = "The vault file changed on disk while things were being re
 
 
 # A tool of StackOps' own that takes what it needs from the person's vault file by name: a login called `login` with a secret holding every one
-# of `keys`. `tool` is what the app calls the tool and `loss` what stops once no such secret is left.
+# of `keys`. `tool` is what the app calls the tool, `left` what becomes of it once no such secret is there, and `why` what it needs one for.
 # The names are the ones the tools' own code looks for: `stackops/secrets/readers.py` (quick password, VirusTotal) and `helpers_devops/vault.py`.
 @dataclass(frozen=True)
 class VaultReader:
     login: str
     keys: tuple[str, ...]
     tool: str
-    loss: str
+    left: str
+    why: str
 
 
 VAULT_READERS: Final[tuple[VaultReader, ...]] = (
-    VaultReader(login="quickPassword", keys=("PASSWORD",), tool="Sharing", loss="Share a folder and Share this terminal take their quick password from it, and will have none."),
-    VaultReader(login="virusTotal", keys=("API_KEY",), tool="Security scans", loss="Security scans take their VirusTotal key from it, and will have none."),
     VaultReader(
-        login=DEFAULT_BITWARDEN_LOGIN_NAME, keys=BITWARDEN_SECRET_KEYS, tool="Unlock Bitwarden", loss="Unlock Bitwarden signs in with it, and will have nothing to sign in with."
+        login="quickPassword", keys=("PASSWORD",), tool="Sharing", left="Sharing is left without its quick password.",
+        why="Share a folder and Share this terminal protect what they share with it.",
+    ),
+    VaultReader(
+        login="virusTotal", keys=("API_KEY",), tool="Security scans", left="Security scans are left without a VirusTotal key.",
+        why="They send files to VirusTotal with it, so no scan can run until a key is added again.",
+    ),
+    VaultReader(
+        login=DEFAULT_BITWARDEN_LOGIN_NAME, keys=BITWARDEN_SECRET_KEYS, tool="Unlock Bitwarden", left="Unlock Bitwarden is left without its sign-in.",
+        why="It signs in with the three values of this secret, and needs every one of them.",
     ),
 )

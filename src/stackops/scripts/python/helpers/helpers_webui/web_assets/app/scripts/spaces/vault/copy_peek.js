@@ -18,12 +18,14 @@ function secretOf(secret, term) {
 }
 
 // What a login holds, to look at before ticking it: its own details, then each secret with the names of its values. Names only: the page
-// holds no value, so none can be shown here. `term` is the search word, marked where it is found.
-export function peekOf(login, term) {
+// holds no value, so none can be shown here. `term` is the search word, marked where it is found, and `named` asks for the login's name in
+// full, for a row that had to cut it short.
+export function peekOf(login, term, named) {
   const facts = [...FACTS.map(([label, field]) => [label, login[field]]), ...Object.entries(login.metadata ?? {})].filter(([, text]) => text);
   return h(
     "div",
     { class: "vault-copy-peek" },
+    named && h("p", { class: "vault-copy-peek-name", text: login.accountName ? `${login.name} · ${login.accountName}` : login.name }),
     login.description && h("p", { class: "vault-copy-peek-note", text: login.description }),
     facts.length > 0 && h("dl", { class: "vault-copy-peek-facts" }, facts.flatMap(([label, text]) => [h("dt", { text: label }), h("dd", {}, highlight(text, term))])),
     (login.tags ?? []).length > 0 && h("div", { class: "vault-copy-peek-tags" }, login.tags.map((tag) => pill(tag))),

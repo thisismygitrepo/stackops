@@ -124,8 +124,7 @@ export function createDownload({ cloud, locks, asked, start, onChange }) {
 
   function paintUndo({ unlocks, unpacks, lock }) {
     const { locked, packed, inner, bare } = treated();
-    stops.undo.element.hidden = item === null;
-    if (item === null) return;
+    if (item === null) return undoHolder.replaceChildren(remark("", "Once something is picked, this says how it was treated before it went up, and offers to undo it."));
     treats.unlock.set({
       on: unlocks, fixed: !locks.gpg,
       words: !locks.gpg ? "Needs GPG, which is not installed on this computer. It is under Apps. Until then it arrives locked." : unlocks ? `Its name ends in .gpg, so it was locked before it went up. It is opened here with ${LOCK_STEPS[lock.method]} once it has arrived.` : `Left off, it arrives still locked, as ${item.name}.`,
@@ -157,31 +156,34 @@ export function createDownload({ cloud, locks, asked, start, onChange }) {
     );
   }
 
+  const factsOf = () => (item.kind === "file" ? [item.size !== null && formatBytes(item.size), item.modified !== null && `changed ${relativeTime(item.modified)}`].filter(Boolean).join(" · ") : size === null ? "Counting what is in it…" : size.failed ? "Too much in it to count quickly" : `${plural(size.files, "file")} · ${formatBytes(size.bytes)}`);
+
+  // The ticket of a plan that has a thing to fetch and a place for it: what the last stop shows, and what a run is headed with.
+  function ticketOf({ place, unlocks, unpacks, name, lock, taken }) {
+    return ticket({
+      from: { place: `${place.remote} · ${kindWords(place.kind)}`, glyph: "globe", name: item.name, detail: `${factsOf()} · ${place.folder ? `in ${place.folder}` : "at the top of the account"}` },
+      to: { place: "This computer", glyph: "monitor", name, detail: `in ${shownPath(land.path)}` },
+      steps: [
+        unlocks && { glyph: "lock", text: `Unlocked with ${LOCK_STEPS[lock.method]}` }, unpacks && { glyph: "cube", text: "Unpacked" }, land.kind === "missing" && { glyph: "folder", text: "The folder is made" },
+        !taken ? { tone: "good", glyph: "check", text: "New there" } : replace ? { tone: "warn", glyph: "alert", text: `Replaces the ${there.kind === "folder" ? "folder" : "file"} there` } : { glyph: "info", text: "Stops if what is there differs" },
+      ].filter(Boolean),
+      words: `The copy in ${place.remote} stays as it is.`,
+    });
+  }
+
   function paintPlan(found) {
-    const { place, unlocks, unpacks, name, lock, taken, problem } = found;
+    const { place, name, lock, problem } = found;
     const whereOk = land !== null && (land.kind === "folder" || land.kind === "missing") && name !== "" && !/[\\/]/.test(name);
     stops.what.set(item !== null);
     stops.undo.set(item !== null && !lock?.problem);
     stops.where.set(item !== null && whereOk);
     stops.plan.set(problem === "");
-    const facts = item === null ? "" : item.kind === "file" ? [item.size !== null && formatBytes(item.size), item.modified !== null && `changed ${relativeTime(item.modified)}`].filter(Boolean).join(" · ") : size === null ? "Counting what is in it…" : size.failed ? "Too much in it to count quickly" : `${plural(size.files, "file")} · ${formatBytes(size.bytes)}`;
     card.replaceChildren(
       ...(item === null ? []
-        : [h("div", { class: "cloud-copy-item" }, h("span", { class: "cloud-copy-item-glyph" }, icon(item.kind === "folder" ? "folder" : "report", 20)), h("div", { class: "cloud-copy-item-text" }, h("strong", {}, h("span", { text: item.name }), item.kind === "file" && treatmentMarks(item.name)), h("span", { text: `${item.kind === "folder" ? "Folder" : "File"} · ${facts}` }), h("span", { class: "dim", text: `${place.remote}:${joinRemote(place.folder, item.name)}` })))]),
+        : [h("div", { class: "cloud-copy-item" }, h("span", { class: "cloud-copy-item-glyph" }, icon(item.kind === "folder" ? "folder" : "report", 20)), h("div", { class: "cloud-copy-item-text" }, h("strong", {}, h("span", { text: item.name }), item.kind === "file" && treatmentMarks(item.name)), h("span", { text: `${item.kind === "folder" ? "Folder" : "File"} · ${factsOf()}` }), h("span", { class: "dim", text: `${place.remote}:${joinRemote(place.folder, item.name)}` })))]),
     );
     if (item === null || !whereOk) return stops.plan.body.replaceChildren(waiting(problem));
-    stops.plan.body.replaceChildren(
-      ticket({
-        from: { place: `${place.remote} · ${kindWords(place.kind)}`, glyph: "globe", name: item.name, detail: `${facts} · ${place.folder ? `in ${place.folder}` : "at the top of the account"}` },
-        to: { place: "This computer", glyph: "monitor", name, detail: `in ${shownPath(land.path)}` },
-        steps: [
-          unlocks && { glyph: "lock", text: `Unlocked with ${LOCK_STEPS[lock.method]}` }, unpacks && { glyph: "cube", text: "Unpacked" }, land.kind === "missing" && { glyph: "folder", text: "The folder is made" },
-          !taken ? { tone: "good", glyph: "check", text: "New there" } : replace ? { tone: "warn", glyph: "alert", text: `Replaces the ${there.kind === "folder" ? "folder" : "file"} there` } : { glyph: "info", text: "Stops if what is there differs" },
-        ].filter(Boolean),
-        words: `The copy in ${place.remote} stays as it is.`,
-      }),
-      ...(problem && !problem.startsWith("Looking") ? [remark("bad", problem)] : []),
-    );
+    stops.plan.body.replaceChildren(ticketOf(found), ...(problem && !problem.startsWith("Looking") ? [remark("bad", problem)] : []));
   }
 
   function paint() {
@@ -210,12 +212,13 @@ export function createDownload({ cloud, locks, asked, start, onChange }) {
       };
     },
     plan() {
-      const { place, unlocks, unpacks, name, lock, taken, problem, target } = derive();
+      const found = derive();
+      const { place, unlocks, unpacks, name, lock, taken, problem, target } = found;
       if (problem) return { ready: false, problem };
       const overwrite = taken && replace;
       const whole = there?.kind === "folder";
       return {
-        ready: true, problem: "", verb: overwrite ? "Download and replace" : "Download", glyph: "download", emoji: "📥", lock,
+        ready: true, problem: "", verb: overwrite ? "Download and replace" : "Download", emoji: "📥", lock, recap: () => ticketOf(found),
         title: `Download ${item.name} from ${place.remote}`, running: `Downloading ${item.name} from ${place.remote}`,
         arguments: (passwordPath) => [`${place.remote}:${joinRemote(place.folder, downloadSourceName(item.name, { unlock: unlocks, unpack: unpacks }))}`, target, unpacks && "--zip", ...(lock ? lockTokens(lock, passwordPath) : []), overwrite && "--overwrite"].filter(Boolean),
         confirm: overwrite ? { title: `Replace ${name} on this computer?`, body: `${whole ? "The whole folder" : "The file"} at ${shownPath(target)} is deleted${whole ? ", with everything in it," : ""} and what arrives takes its place. That cannot be undone.`, confirm: "Download and replace", tone: "danger" } : null,

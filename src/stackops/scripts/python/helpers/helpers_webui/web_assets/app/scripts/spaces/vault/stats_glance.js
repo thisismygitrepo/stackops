@@ -5,7 +5,7 @@ import { plural } from "../../words.js";
 import { meter } from "./tools_kit.js";
 import { EVERYWHERE, kindOf, placeLabel } from "./words.js";
 
-const SCOPE_WORDS = { user: "In your vault file", workspace: "In this project's vault file" };
+const SCOPE_WORDS = { user: "in your vault file", workspace: "in this project's vault file" };
 
 // The top of the page: how much the vault holds, as the three things it is made of, and each file's share of it.
 // `onLogins`, `onSecrets` and `onNames` are where the three figures lead; `onCheck` opens the check of the vault files.
@@ -27,7 +27,6 @@ export function createGlance({ onLogins, onSecrets, onNames, onCheck }) {
   const logins = figure("See them in the list on the Vault page", onLogins, true);
   const secrets = figure("See when each one is due for replacement", onSecrets, false);
   const values = figure("See the names that are given more than once", onNames, false);
-  const scopeLine = h("span", { class: "overline" });
   const files = h("ul", { class: "vault-stats-files" });
   const element = h(
     "section",
@@ -35,7 +34,6 @@ export function createGlance({ onLogins, onSecrets, onNames, onCheck }) {
     h(
       "div",
       { class: "vault-stats-figures" },
-      scopeLine,
       h("div", { class: "vault-stats-figure-row" }, logins.element, icon("chevron", 20), secrets.element, icon("chevron", 20), values.element),
       h("p", { class: "dim", text: "A login holds one or more secrets, and a secret holds named values. Only the names are counted: no value is read into this page." }),
     ),
@@ -64,8 +62,7 @@ export function createGlance({ onLogins, onSecrets, onNames, onCheck }) {
       const { totals } = view;
       const readable = model.files.filter((file) => file.exists && !file.problem);
       const inScope = readable.filter((file) => scope === EVERYWHERE || file.name === scope);
-      scopeLine.textContent = inScope.length > 1 ? `In all ${inScope.length} vault files` : (SCOPE_WORDS[inScope[0]?.name] ?? `In the vault file of ${inScope[0]?.name.split(":")[1]}`);
-      logins.set(totals.logins, "login", inScope.length > 1 ? `in ${inScope.length} files` : "in one file");
+      logins.set(totals.logins, "login", inScope.length > 1 ? `in ${inScope.length} vault files` : (SCOPE_WORDS[inScope[0].name] ?? `in the vault file of ${inScope[0].name.split(":")[1]}`));
       secrets.set(totals.secrets, "secret", `${(totals.secrets / totals.logins).toFixed(1)} a login`);
       values.set(totals.values, "value", `under ${plural(totals.names, "different name")}`);
       const heldBy = (file) => ({

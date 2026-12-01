@@ -1,6 +1,6 @@
 import { h } from "/assets/scripts/dom.js";
 import { state } from "/assets/scripts/state.js";
-import { button, pathChip, pill } from "../../widgets.js";
+import { button, copyText, pathChip, pill } from "../../widgets.js";
 import { plural } from "../../words.js";
 import { readTarget } from "./copy_api.js";
 import { capital, fileWords, fromOf } from "./copy_words.js";
@@ -10,6 +10,7 @@ import { valueCount } from "./words.js";
 const CHECK_PATH = "devops vault validate";
 const LOCK_PATH = "devops data encrypt";
 const HELD_SHOWN = 14;
+const COPIED_MILLISECONDS = 1200;
 
 // The file as it reads now, asked of the server once the copy is made: that it is a vault file, and that every login sent is in it as it is
 // in the file it came from. The comparing is the server's, which holds the values; the page still holds none.
@@ -35,7 +36,7 @@ async function readBack({ done, logins, source, way, holder }) {
       {},
       h("p", {
         text: whole
-          ? `Read back and checked: it opens as a vault file, and ${logins.length === 1 ? "the login is in it exactly as it is" : `all ${logins.length} logins are in it exactly as they are`} in the file ${logins.length === 1 ? "it" : "they"} came from.`
+          ? `Read back and checked: it opens as a vault file, and ${logins.length === 1 ? "the login is in it exactly as it is" : `${logins.length === 2 ? "both" : `all ${logins.length}`} logins are in it exactly as they are`} in the file ${logins.length === 1 ? "it" : "they"} came from.`
           : `Read back, it opens as a vault file with ${plural(back.holds.length, "login")}. One of the two files changed since the copy, so the logins could not be compared.`,
       }),
       h(
@@ -54,6 +55,14 @@ export function doneView({ done, logins, source, way, tools, close }) {
   const values = logins.reduce((total, login) => total + valueCount(login), 0);
   const file = done.listed ? capital(fileWords(done.listed)) : "The file";
   const check = h("div", { class: "vault-copy-check-back", role: "status" }, mark("busy"), h("p", { text: "Reading the file back" }));
+  const copyPath = button({
+    label: "Copy the path", glyph: "copy",
+    onclick: async () => {
+      if (!(await copyText(done.path))) return;
+      copyPath.querySelector("span").textContent = "Copied";
+      setTimeout(() => (copyPath.querySelector("span").textContent = "Copy the path"), COPIED_MILLISECONDS);
+    },
+  });
   const leave = (action) => () => {
     close();
     action();
@@ -70,6 +79,7 @@ export function doneView({ done, logins, source, way, tools, close }) {
     h(
       "div",
       { class: "vault-copy-next" },
+      copyPath,
       ...(done.listed
         ? [
             button({ label: "Show in the list of logins", glyph: "arrow", onclick: leave(() => showInList({ key: `${done.listed}\n${done.holds - done.copied}` })) }),

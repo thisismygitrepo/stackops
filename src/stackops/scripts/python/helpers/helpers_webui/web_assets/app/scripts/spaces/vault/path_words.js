@@ -41,6 +41,8 @@ export function placeWords(place, base) {
 export function concernsOf(place) {
   const { file, git } = place;
   if (file.standing !== "file") return [];
+  // A file of the person's own choosing that is no vault file is only that: how some other file is kept is not looked at.
+  if (place.name === CUSTOM && file.reading !== "vault") return [{ tone: "bad", label: "Not a vault file" }];
   return [
     file.reading !== "vault" && { tone: "bad", label: file.reading === "closed" ? "Closed to you" : "Not a readable vault file" },
     git.state === "tracked" && { tone: "bad", label: "Git keeps it" },
@@ -81,7 +83,7 @@ export function summaryOf(view) {
   const lead = "A tool that is not told which file to use";
   const rule =
     there.length === 0 && !stuck ? "Nothing is kept for this folder yet. A vault file can be created in each place below."
-    : stuck && project ? `${lead} goes to ${first.length > 1 ? "the places kept with this folder" : `${placeWords(first[0], view.base).whose} place`} first, and stops there: not everything in ${first.length > 1 ? "them" : "it"} can be read as a vault file. ${aside}`
+    : stuck && project ? `${lead} goes to ${first.length > 1 ? "the places kept with this folder" : `${placeWords(first[0], view.base).whose} place`} first, and stops there: ${first.length > 1 ? "something in them" : "what is in it"} cannot be read as a vault file. ${aside}`
     : stuck ? `${lead} goes to yours, and stops there: it cannot be read as a vault file.`
     : project && first.length > 1 ? `${lead} reads the files kept with this folder. ${aside}`
     : project ? `${lead} reads ${placeWords(first[0], view.base).whose}. ${aside}`

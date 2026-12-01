@@ -21,7 +21,7 @@ from stackops.scripts.python.helpers.helpers_webui.cloud_mount_constants import 
     UNMOUNT_WAIT_SECONDS,
 )
 from stackops.scripts.python.helpers.helpers_webui.cloud_mount_live import canonical_place, read_holders, read_mount_table
-from stackops.scripts.python.helpers.helpers_webui.cloud_mount_model import EndedMount, LiveMount, MountProblem, StartedMount
+from stackops.scripts.python.helpers.helpers_webui.cloud_mount_model import EndedMount, LiveMount, MountProblem, OpenedMount, StartedMount
 from stackops.scripts.python.helpers.helpers_webui.cloud_mount_needs import macfuse_loaded
 from stackops.scripts.python.helpers.helpers_webui.cloud_mount_state import read_accounts, read_remotes
 
@@ -31,7 +31,7 @@ RCLONE_STAMP = re.compile(r"^\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2} (?:[A-Z]+\s*: )
 
 
 def _problem(status: int, message: str) -> MountProblem:
-    return MountProblem(status=status, message=message, detail="", hint="", log="", holders=[])
+    return MountProblem(status=status, message=message, detail="", hint="", log="")
 
 
 # Why a background mount did not come up, in the page's words, with rclone's own last lines. On a Mac whose macFUSE is not loaded a mount
@@ -49,7 +49,7 @@ def _launch_failure(remote: str, error: Exception, timeout: float, system_name: 
     waited = "did not become ready" in said
     message = f"""{remote} did not appear within {timeout:g} seconds, so the mount was stopped.""" if waited else f"""rclone stopped before {remote} was mounted.""" if named is not None else said
     hint = "macFUSE is installed but not running. macOS may be waiting for you to allow it: look under System Settings › Privacy & Security, then try again." if waited and system_name == "Darwin" and not macfuse_loaded() else ""
-    return MountProblem(status=409, message=message, detail="\n".join(lines[-LOG_TAIL_LINES:]), hint=hint, log=log, holders=[])
+    return MountProblem(status=409, message=message, detail="\n".join(lines[-LOG_TAIL_LINES:]), hint=hint, log=log)
 
 
 # Mounts one account as a process of its own, with the command's launcher and flags, and waits until the folder is there. `place` empty is
@@ -114,7 +114,7 @@ def _still_mounted(place: str) -> bool:
 
 # Ends a mount by asking the rclone process that holds it to stop, which is how a mount is ended on every system: rclone unmounts the folder
 # on its way out. One with no process this account can see is handed to the system's own unmount. Without `force`, a mount some program is
-# using is left alone and the answer names the programs.
+# using is left alone and the answer names the programs: rclone would unmount under them.
 def end_mount(body: object) -> EndedMount | MountProblem:
     mount = _find_mount(body=body)
     match mount:
@@ -125,7 +125,7 @@ def end_mount(body: object) -> EndedMount | MountProblem:
     if not (isinstance(body, dict) and cast(dict[str, object], body).get("force") is True):
         holders = read_holders(place=place, mount_pid=pid)
         if len(holders) > 0:
-            return MountProblem(status=409, message="It is in use.", detail="", hint="", log="", holders=holders)
+            return {"place": place, "ended": False, "holders": holders}
     try:
         if pid is not None:
             process = psutil.Process(pid)
@@ -151,11 +151,11 @@ def end_mount(body: object) -> EndedMount | MountProblem:
         if time.monotonic() > deadline:
             return _problem(status=409, message=f"""The mount process stopped, but the system still lists {place} as mounted.""")
         time.sleep(UNMOUNT_POLL_SECONDS)
-    return {"place": place}
+    return {"place": place, "ended": True, "holders": []}
 
 
 # Shows a mounted folder in the file manager of the machine this server runs on.
-def open_mount(body: object) -> EndedMount | MountProblem:
+def open_mount(body: object) -> OpenedMount | MountProblem:
     mount = _find_mount(body=body)
     match mount:
         case MountProblem():

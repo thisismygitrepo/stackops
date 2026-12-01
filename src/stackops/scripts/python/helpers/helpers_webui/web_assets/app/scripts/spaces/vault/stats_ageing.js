@@ -1,4 +1,4 @@
-import { h } from "/assets/scripts/dom.js";
+import { h, icon } from "/assets/scripts/dom.js";
 import { plural } from "../../words.js";
 import { createAgeingList } from "./stats_ageing_list.js";
 import { STANDINGS, bucketTitle, dayWords, rotationWords, secretWords, standingWords } from "./stats_words.js";
@@ -64,7 +64,9 @@ export function createAgeing({ onShow, onReplace }) {
     const { standings, secrets, buckets } = view;
     const found = verdictOf(view, model.soonDays);
     verdict.dataset.tone = found.tone;
-    verdict.replaceChildren(mark(found.tone, 22), h("div", {}, h("h2", { text: found.title }), h("p", { text: found.body })));
+    // What is late or nearly so is marked with a clock in the kit's own shape: its cross would say something failed.
+    const sign = found.tone === "bad" || found.tone === "warn" ? h("span", { class: `vault-tools-mark ${found.tone}` }, icon("clock", 22)) : mark(found.tone, 22);
+    verdict.replaceChildren(sign, h("div", {}, h("h2", { text: found.title }), h("p", { text: found.body })));
 
     // A narrowing that no longer holds anything, after a change of file or a fresh count, is let go.
     const rowsOf = (pick) => (pick.kind === "standing" ? secrets.filter((row) => row.standing === pick.id) : buckets.find((bucket) => bucket.id === pick.id).rows);
@@ -80,7 +82,7 @@ export function createAgeing({ onShow, onReplace }) {
           { class: "vault-stats-key", type: "button", "data-pick": `standing:${standing.id}`, "aria-pressed": String(chosen?.kind === "standing" && chosen.id === standing.id), title: `${standing.blurb || `Due in ${model.soonDays} days or fewer`}. Press to list ${standings[standing.id] === 1 ? "it" : "them"}.`, onclick: () => choose({ kind: "standing", id: standing.id }) },
           h("i", { class: standing.tone }),
           h("span", { text: legendLabel(standing) }),
-          h("b", { class: "num", text: String(standings[standing.id]) }),
+          h("b", { text: String(standings[standing.id]) }),
         ),
       ),
     );
@@ -88,6 +90,8 @@ export function createAgeing({ onShow, onReplace }) {
     const scheduled = standings.due + standings.soon + standings.fine;
     timeline.hidden = scheduled === 0;
     if (scheduled > 0) {
+      // The plot is as tall as its tallest pile needs, between three marks and the six a pile stacks before it starts another column.
+      timeline.style.setProperty("--rows", String(Math.max(3, Math.min(6, ...buckets.map((bucket) => bucket.rows.length)))));
       timeline.replaceChildren(
         h("span", { class: "vault-stats-axis late", text: "Overdue by" }),
         h("span", { class: "vault-stats-axis now" }, h("strong", { text: "Today" }), h("span", { class: "dim", text: dayWords(model.today).replace(/\s\d{4}$/, "") })),

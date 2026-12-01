@@ -105,24 +105,26 @@ export function createUpload({ cloud, locks, asked, start, onChange }) {
     );
   }
 
+  // The ticket of a plan that has a thing to send, a place for it and a name: what the last stop shows, and what a run is headed with.
+  function ticketOf({ place, packs, arrival, lock, clash }) {
+    const size = source.kind === "folder" ? `${source.capped ? "more than " : ""}${plural(source.files, "file")}, ${formatBytes(source.size)}` : formatBytes(source.size);
+    const landing = clash === "file" ? { tone: "warn", glyph: "alert", text: "Replaces the file there" } : clash === "folder" ? { tone: replace ? "warn" : "", glyph: replace ? "alert" : "plus", text: replace ? "Added to the folder there, replacing files that differ" : "Added to the folder there" } : clash === "other" ? { tone: "bad", glyph: "alert", text: "The name is taken" } : { tone: "good", glyph: "check", text: "New there" };
+    return ticket({
+      from: { place: "This computer", glyph: "monitor", name: source.name, detail: `${size} · ${shownPath(source.path.slice(0, Math.max(source.path.lastIndexOf("/"), source.path.lastIndexOf("\\"))) || "/")}` },
+      to: { place: `${place.remote} · ${kindWords(place.kind)}`, glyph: "globe", name: arrival, detail: place.folder ? `in ${place.folder}` : "at the top of the account" },
+      steps: [packs && { glyph: "cube", text: "Packed into one archive" }, lock && { glyph: "lock", text: `Locked with ${LOCK_STEPS[lock.method]}` }, place.fresh && { glyph: "folder", text: "The folder is made" }, landing, linked && { glyph: "share", text: "A link to share is made" }].filter(Boolean),
+      words: "Nothing on this computer changes.",
+    });
+  }
+
   function paintPlan(found) {
-    const { place, packs, arrival, lock, clash, problem } = found;
+    const { place, lock, clash, problem } = found;
     stops.what.set(source !== null);
     stops.where.set(source !== null && place.entries !== null && found.base !== "" && clash !== "other");
     stops.how.set(source !== null && !lock?.problem);
     stops.plan.set(problem === "");
     if (source === null || place.entries === null || found.base === "") return stops.plan.body.replaceChildren(waiting(problem));
-    const size = source.kind === "folder" ? `${source.capped ? "more than " : ""}${plural(source.files, "file")}, ${formatBytes(source.size)}` : formatBytes(source.size);
-    const landing = clash === "file" ? { tone: "warn", glyph: "alert", text: "Replaces the file there" } : clash === "folder" ? { tone: replace ? "warn" : "", glyph: replace ? "alert" : "plus", text: replace ? "Added to the folder there, replacing files that differ" : "Added to the folder there" } : clash === "other" ? { tone: "bad", glyph: "alert", text: "The name is taken" } : { tone: "good", glyph: "check", text: "New there" };
-    stops.plan.body.replaceChildren(
-      ticket({
-        from: { place: "This computer", glyph: "monitor", name: source.name, detail: `${size} · ${shownPath(source.path.slice(0, Math.max(source.path.lastIndexOf("/"), source.path.lastIndexOf("\\"))) || "/")}` },
-        to: { place: `${place.remote} · ${kindWords(place.kind)}`, glyph: "globe", name: arrival, detail: place.folder ? `in ${place.folder}` : "at the top of the account" },
-        steps: [packs && { glyph: "cube", text: "Packed into one archive" }, lock && { glyph: "lock", text: `Locked with ${LOCK_STEPS[lock.method]}` }, place.fresh && { glyph: "folder", text: "The folder is made" }, landing, linked && { glyph: "share", text: "A link to share is made" }].filter(Boolean),
-        words: "Nothing on this computer changes.",
-      }),
-      ...(problem && !problem.startsWith("Reading") ? [remark("bad", problem)] : []),
-    );
+    stops.plan.body.replaceChildren(ticketOf(found), ...(problem && !problem.startsWith("Reading") ? [remark("bad", problem)] : []));
   }
 
   function paint() {
@@ -158,7 +160,8 @@ export function createUpload({ cloud, locks, asked, start, onChange }) {
       };
     },
     plan() {
-      const { place, packs, base, arrival, lock, clash, problem, overwrite } = derive();
+      const found = derive();
+      const { place, packs, base, arrival, lock, clash, problem, overwrite } = found;
       if (problem) return { ready: false, problem };
       const notes = [
         clash === "file" && `${arrival} is already in that folder, and this upload overwrites it. The one there now cannot be brought back from here.`,
@@ -166,7 +169,7 @@ export function createUpload({ cloud, locks, asked, start, onChange }) {
         linked && `A link is made, and anyone who has it can open ${arrival}.`,
       ].filter(Boolean);
       return {
-        ready: true, problem: "", verb: overwrite ? "Upload and replace" : "Upload", glyph: "up", emoji: "📤", lock,
+        ready: true, problem: "", verb: overwrite ? "Upload and replace" : "Upload", emoji: "📤", lock, recap: () => ticketOf(found),
         title: `Upload ${source.name} to ${place.remote}`, running: `Uploading ${source.name} to ${place.remote}`,
         arguments: (passwordPath) => [source.path, `${place.remote}:${joinRemote(place.folder, base)}`, packs && "--zip", ...(lock ? lockTokens(lock, passwordPath) : []), ...(linked ? linkTokens(place.kind) : []), overwrite && "--overwrite"].filter(Boolean),
         confirm: notes.length > 0 ? { title: overwrite ? `Replace ${clash === "file" ? arrival : `files in ${arrival}`}?` : `Upload ${source.name} and make a link?`, body: notes.join(" "), confirm: overwrite ? "Upload and replace" : "Upload", tone: overwrite ? "danger" : "primary" } : null,

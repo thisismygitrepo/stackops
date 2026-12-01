@@ -21,7 +21,7 @@ def read_accounts() -> ConfigParser | MountProblem | None:
         return get_rclone_config()
     except ValueError as error:
         lines = [line.strip() for line in str(error).splitlines() if line.strip()]
-        return MountProblem(status=409, message="rclone's settings file could not be read.", detail=lines[0] if lines else "", hint="", log="", holders=[])
+        return MountProblem(status=409, message="rclone's settings file could not be read.", detail=lines[0] if lines else "", hint="", log="")
 
 
 # Only what names an account leaves the server: its service, what a view onto another account points at, and who runs an S3 store. Its

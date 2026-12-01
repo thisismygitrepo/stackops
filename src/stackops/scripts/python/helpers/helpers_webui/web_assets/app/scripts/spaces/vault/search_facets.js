@@ -2,7 +2,10 @@ import { h, icon } from "/assets/scripts/dom.js";
 import { EXTRAS, countLabels, tagsOf } from "./search_words.js";
 import { placeLabel } from "./words.js";
 
+// How many labels of a kind are listed before the rest fold away: beside the results, and in a narrow window where they lie above them
+// (the stylesheet hides the ones past the smaller number there).
 const SHOWN_AT_FIRST = 12;
+const SHOWN_WHEN_NARROW = 6;
 const EVERYWHERE = "";
 
 // What the results can be narrowed by, beside them: the vault file a secret is kept in, the tags on it or on its login, and its scopes. Each
@@ -33,11 +36,11 @@ export function createFacets({ onChange }) {
     const toggle = (label) => onChange({ [name]: picked.includes(label) ? picked.filter((other) => other !== label) : [...picked, label] });
     return h(
       "div",
-      { class: "vault-search-chips" },
+      { class: `vault-search-chips${unfolded.has(name) ? " unfolded" : ""}` },
       shown.map(([label, count]) => h("button", { class: "chip-button", type: "button", "aria-pressed": String(picked.includes(label)), title: hintOf(label), onclick: () => toggle(label) }, h("span", { text: label }), h("b", { text: String(count) }))),
-      ordered.length > room &&
+      ordered.length > Math.max(SHOWN_WHEN_NARROW, picked.length) &&
         h("button", {
-          class: "vault-search-more", type: "button", text: unfolded.has(name) ? "Show fewer" : `Show all ${ordered.length}`,
+          class: `vault-search-more${ordered.length > room ? "" : " narrow-only"}`, type: "button", text: unfolded.has(name) ? "Show fewer" : `Show all ${ordered.length}`,
           onclick: () => {
             if (!unfolded.delete(name)) unfolded.add(name);
             paint(last);

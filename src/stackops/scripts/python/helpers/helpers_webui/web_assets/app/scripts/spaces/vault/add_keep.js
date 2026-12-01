@@ -21,13 +21,15 @@ export function createPlaces({ onPick }) {
 
   function card(source, alone) {
     const kind = kindOf(source.name);
-    const shown = tildify(source.path, state.boot.home);
+    // A file inside the folder the page works in is shown from there, which is how a project's file is thought of.
+    const folder = `${state.settings.workingDirectory}/`;
+    const shown = source.path.startsWith(folder) ? `./${source.path.slice(folder.length)}` : tildify(source.path, state.boot.home);
     const holds = source.problem ? "It cannot be read, so nothing can be added to it." : source.exists ? `Holds ${plural(source.logins.length, "login")}.` : "Not created yet. Saving creates it, for you alone to read.";
     const git = !source.problem && GIT_WORDS[source.git];
     const parts = [
       h("span", { class: "vault-add-place-head" }, icon(GLYPHS[kind], 16), h("strong", { text: placeLabel(source.name) }), !alone && h("i", { class: "vault-add-radio" })),
       h("span", { class: "vault-add-place-blurb", text: PLACE_BLURBS[kind] }),
-      h("code", { class: "vault-add-place-path", text: shown, title: shown }),
+      h("code", { class: "vault-add-place-path", text: shown, title: source.path }),
       h("span", { class: `vault-add-place-fact ${source.problem ? "bad" : source.exists ? "" : "fresh"}`, text: holds }),
       git && h("span", { class: `vault-add-place-fact ${git[0]}`, text: git[1] }),
     ];

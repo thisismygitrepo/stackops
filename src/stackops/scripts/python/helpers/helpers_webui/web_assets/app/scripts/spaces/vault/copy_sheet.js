@@ -22,7 +22,9 @@ if (!document.querySelector(`link[href="${STYLES}"]`)) await new Promise((resolv
 
 const CHECK_PATH = "devops vault validate";
 const CONFLICTS = { append: "append", a: "append", overwrite: "overwrite", o: "overwrite" };
-const MOVED = "The vault file changed on disk, so it was read again. A login that is still there as it was is still ticked.";
+// What is said when the file the ticks were made in turns out to have changed: how many of them still stand.
+const movedWords = (had, kept) =>
+  `The vault file changed on disk, so it was read again. ${kept === had ? "Everything you ticked is still there as it was, and still ticked." : kept === 0 ? "Nothing you ticked is still there as it was, so nothing is ticked." : `${kept} of the ${had} logins you ticked ${kept === 1 ? "is still there as it was" : "are still there as they were"}, and still ticked.`}`;
 
 // Copy part of the vault, as a side sheet: a job with a start and an end, done over the list it started from. On one side the logins of a
 // vault file to tick, on the other where the copy goes and what it does there, login by login. Logins are chosen by their labels; no value
@@ -95,6 +97,7 @@ export function open({ activity, tools }, { preset = {} }) {
       const again = ticked !== null && ticked.name === next.name && ticked.path === next.path;
       const asked = (login) => given.names.includes(login.name) || given.places.includes(login.index) || (given.all && given.names.length === 0 && given.places.length === 0);
       const kept = again ? carryTicks(ticked.logins, next.logins, chosen) : new Set(next.logins.filter(asked).map((login) => login.index));
+      if (again && ticked.version !== next.version && chosen.size > 0) problem.textContent = movedWords(chosen.size, kept.size);
       chosen.clear();
       kept.forEach((place) => chosen.add(place));
       given = { names: [], places: [], all: false };
@@ -116,6 +119,9 @@ export function open({ activity, tools }, { preset = {} }) {
     plan.paint({ logins, where, ...marks });
     const why = !usable() ? "Choose the vault file to copy from." : logins.length === 0 ? "Tick the logins to copy." : where.why;
     go.querySelector("span").textContent = logins.length === 0 ? "Copy" : `${where.replaces ? "Replace with" : where.conflict === "append" ? "Add" : "Copy"} ${plural(logins.length, "login")}`;
+    // A copy that takes something away says so on the button too.
+    go.classList.toggle("danger", where.replaces);
+    go.classList.toggle("primary", !where.replaces);
     go.disabled = why !== "";
     go.title = why;
     // Beside the button, the whole of what pressing it does, in a line.
@@ -131,7 +137,7 @@ export function open({ activity, tools }, { preset = {} }) {
     const { found, looking } = target.read();
     // While the place is being looked at again, what was last known of it stays on the list.
     if (looking) return paint();
-    if (found?.version && usable() && found.version !== source.version) return refresh().then(() => (problem.textContent = MOVED));
+    if (found?.version && usable() && found.version !== source.version) return refresh();
     const held = found?.state === "vault" ? found.holds : [];
     const twins = new Set(held.flatMap((item) => item.twins));
     const names = new Set(held.map((item) => item.name));
@@ -158,7 +164,7 @@ export function open({ activity, tools }, { preset = {} }) {
     } catch (error) {
       // A file that changed since it was read is read again: a place in the file no longer means the same login.
       if (error.payload?.moved) await refresh();
-      problem.textContent = error.payload?.moved ? MOVED : error.message;
+      else problem.textContent = error.message;
       target.look();
     }
   }

@@ -49,7 +49,9 @@ export function open({ activity, tools }, { preset = {} }) {
   const steps = h("ol", { class: "vault-rotate-steps" });
   const content = h("div", { class: "vault-rotate-content" });
   const foot = h("div", { class: "sheet-foot" });
-  const problem = h("span", { class: "tool-problem", role: "alert" });
+  // What stands in the way, in a line of its own above the buttons: it can be a sentence or two, which a row of buttons has no room for.
+  const trouble = h("p", { class: "vault-rotate-trouble", role: "alert", hidden: true }, icon("alert", 16), h("span"));
+  const say = (text) => ((trouble.hidden = text === ""), (trouble.lastChild.textContent = text));
   const tally = h("span", { class: "vault-rotate-tally" });
   const body = h(
     "div",
@@ -60,7 +62,7 @@ export function open({ activity, tools }, { preset = {} }) {
   );
   const closer = iconButton("close", "Close", () => dialog.dismiss());
   closer.classList.add("sheet-close");
-  dialog.body.append(closer, body, foot);
+  dialog.body.append(closer, body, trouble, foot);
 
   const ask = agentButton(activity, { ...PLACES.vault, title, commands: [PATH], about: "Replaces values of one secret in a vault file with new ones the person enters, and records the day it was replaced and how often it should be.", ideas: ["Which of my secrets should I replace first, and why?"] });
   const options = button({ label: "All options", glyph: "sliders", tone: "ghost", title: "The command's own form, with every option it has", onclick: () => tools.open(PATH, { plain: true }) });
@@ -100,17 +102,17 @@ export function open({ activity, tools }, { preset = {} }) {
       const visit = name === "choose" ? () => showChoose([]) : showValues;
       return h("li", {}, h(back ? "button" : "span", { class: `vault-rotate-step ${position < at ? "past" : position === at ? "now" : "next"}`, type: back && "button", "aria-current": position === at && "step", title: back && `Back to ${label.toLowerCase()}`, onclick: back && visit }, h("b", {}, position < at ? icon("check", 12) : String(position + 1)), h("span", { text: label })));
     }));
-    problem.textContent = "";
+    say("");
     const close = (label) => button({ label, onclick: () => dialog.dismiss() });
     if (step === "choose") foot.replaceChildren(ask, h("span", { class: "spacer" }), options, close("Close"));
-    if (step === "values") foot.replaceChildren(ask, tally, problem, options, close("Cancel"), check);
+    if (step === "values") foot.replaceChildren(ask, tally, h("span", { class: "spacer" }), options, close("Cancel"), check);
     if (step === "values") heard();
     body.scrollTop = 0;
   }
 
   // Something in the form changed: what went wrong with the last try no longer stands, and the way on opens once a value is entered.
   function heard() {
-    problem.textContent = "";
+    say("");
     tally.textContent = form.tally();
     check.disabled = !form.dirty();
     check.title = form.dirty() ? "Shows what saving does before anything is written" : "Enter a new value first.";
@@ -131,8 +133,8 @@ export function open({ activity, tools }, { preset = {} }) {
     const every = button({ label: "Show every secret", small: true, onclick: () => ((narrowed = false), showChoose([])) });
     const said = [
       ...remarks,
-      fitting?.length === 0 && { tone: "", title: "Nothing fits what you came with", text: `No secret matches ${wantedWords(wanted)}, so every secret is listed.` },
-      fitting?.length > 0 && { tone: "", title: `${plural(fitting.length, "secret")} ${fitting.length === 1 ? "matches" : "match"} ${wantedWords(wanted)}`, text: fitting.length > 1 ? "Choose the one to replace." : "", extra: every },
+      fitting?.length === 0 && { tone: "", title: "Nothing fits what you came with", text: `${wantedWords(wanted, 0)}, so every secret is listed.` },
+      fitting?.length > 0 && { tone: "", title: wantedWords(wanted, fitting.length), text: fitting.length > 1 ? "Choose the one to replace." : "", extra: every },
       ...view.files.filter((file) => file.problem).map((file) => ({ tone: "warn", title: `${kindOf(file.source) === "user" ? "Your vault file" : "This project's vault file"} cannot be read`, text: "Its secrets are not listed here.", extra: button({ label: "See what is wrong", small: true, onclick: () => leaveFor(VALIDATE_PATH) }) })),
     ].filter(Boolean);
     list.show({ secrets: fitting?.length > 0 ? fitting : view.secrets, several: new Set(view.secrets.map((secret) => secret.source)).size > 1, soonDays: view.soon_days, remarks: said });
@@ -160,14 +162,14 @@ export function open({ activity, tools }, { preset = {} }) {
 
   function showCheck() {
     const found = form.problem();
-    if (found) return ((problem.textContent = found[0]), found[1]?.focus());
+    if (found) return (say(found[0]), found[1]?.focus());
     change = form.read();
     step = "check";
     const one = change.replaced.length === 1 && change.replaced[0].key.length <= 24;
     const go = busyButton({ label: trial ? "Run the trial" : `Replace ${one ? change.replaced[0].key : plural(change.replaced.length, "value")}`, glyph: "check", tone: "primary", title: "Ctrl or ⌘ with Enter does this too" }, save);
     content.replaceChildren(reviewView({ secret: form.secret, change, path: fileOf(form.secret).path, today: view.today, trial, readPresent, onCopied: (key) => copied.add(key) }));
     paint();
-    foot.replaceChildren(ask, problem, button({ label: "Back", glyph: "back", onclick: showValues }), go);
+    foot.replaceChildren(ask, h("span", { class: "spacer" }), button({ label: "Back", glyph: "back", onclick: showValues }), go);
   }
 
   async function save() {
@@ -176,16 +178,16 @@ export function open({ activity, tools }, { preset = {} }) {
     try {
       result = await saveRotation({ source: secret.source, version: fileOf(secret).version, index: secret.index, secret_index: secret.secret_index, values: change.values, date: change.date, ...(change.everyChanged && { every: change.every || null }), dry_run: trial });
     } catch (error) {
-      if (error.status !== 409 && error.status !== 404) return (problem.textContent = error.message);
-      if (!(await moved().catch((failure) => ((problem.textContent = failure.message), false)))) return;
+      if (error.status !== 409 && error.status !== 404) return say(error.message);
+      if (!(await moved().catch((failure) => (say(failure.message), false)))) return;
       showCheck();
-      return (problem.textContent = "The vault file changed after this view read it, so nothing was saved. It has been read again and this secret is still there: check once more, then save.");
+      return say("The vault file changed after this view read it, so nothing was saved. It has been read again and this secret is still there: check once more, then save.");
     }
     step = "done";
     const more = view.secrets.filter((other) => (other.state === "due" || other.state === "soon") && idOf(other) !== idOf(secret)).length;
     content.replaceChildren(doneView({ secret, result, today: view.today, copied: [...copied], onLoad: () => leaveFor(LOAD_PATH, { login_name: secret.login, secret_name: secret.secret, secrets_source: kindOf(secret.source) }) }));
     paint();
-    if (result.status === "validated") return foot.replaceChildren(ask, problem, button({ label: "Back to the values", glyph: "back", onclick: showValues }), busyButton({ label: "Save it for real", glyph: "check", tone: "primary" }, () => ((trial = false), save())));
+    if (result.status === "validated") return foot.replaceChildren(ask, h("span", { class: "spacer" }), button({ label: "Back to the values", glyph: "back", onclick: showValues }), busyButton({ label: "Save it for real", glyph: "check", tone: "primary" }, () => ((trial = false), save())));
     form = null;
     markStale();
     foot.replaceChildren(ask, h("span", { class: "spacer" }), button({ label: more > 0 ? `Replace another · ${more} more due` : "Replace another", glyph: "refresh", onclick: () => ((narrowed = false), load()) }), button({ label: "Done", tone: "primary", onclick: () => dialog.close() }));

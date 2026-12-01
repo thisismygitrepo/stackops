@@ -90,5 +90,5 @@ def _cut_off(entries: list[Login], picks: dict[tuple[int, int], SecretPick]) -> 
             if login["name"] == reader.login and all(key in secret["keyValues"] for key in reader.keys)
         ]
         if len(read) > 0 and all(place in picks and any(key in picks[place].keys for key in reader.keys) for place in read):
-            cuts.append({"tool": reader.tool, "login": reader.login, "loss": reader.loss})
+            cuts.append({"tool": reader.tool, "login": reader.login, "left": reader.left, "why": reader.why})
     return cuts

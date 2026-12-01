@@ -97,10 +97,12 @@ class VaultFileReceipt(TypedDict):
     left: VaultCounts
 
 
+# A tool of StackOps' own that finds what it reads in the vault now and would not afterwards: what becomes of it, and what it needed it for.
 class VaultCutOff(TypedDict):
     tool: str
     login: str
-    loss: str
+    left: str
+    why: str
 
 
 # A value name that goes while another secret still holds a value of that name.

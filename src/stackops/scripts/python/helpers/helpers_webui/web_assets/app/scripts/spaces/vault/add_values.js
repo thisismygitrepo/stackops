@@ -43,14 +43,19 @@ export function createValues({ onChange, onLines, onTyped }) {
   };
   // A row nobody has put anything of their own into: a starting point may rename it or take it away.
   const loose = (row) => row.auto || (row.name.value.trim() === "" && row.area.value === "");
+  // How many rows the last starting point had. Rows are only added when that changes: a row the person renamed is theirs, and is not made up for.
+  let arity = 0;
 
   return {
     element: list.element,
     // Names the rows the way a starting point has them. What was typed into a value stays in its row, under the new name.
     shape(names) {
       const free = list.rows.filter(loose);
+      const grows = names.length !== arity || list.rows.length === 0;
+      arity = names.length;
       names.forEach((name, position) => {
-        const row = free[position] ?? list.add(null);
+        const row = free[position] ?? (grows ? list.add(null) : null);
+        if (!row) return;
         row.name.value = name;
         row.auto = true;
       });

@@ -106,6 +106,8 @@ def read_vault_report(base_directory: str, source: str, text: str, full: VaultFu
     if not stat.S_ISREG(status.st_mode):
         return {**report, "state": "folder", "verdict": "broken", "findings": [folder_finding()]}
     opened = open_vault_text(path=path, status=status)
+    if opened.foreign:
+        return {**report, "state": "file", "bytes": status.st_size, "modified": status.st_mtime, "verdict": "broken", "findings": opened.findings}
     findings = [*opened.findings]
     ran: set[VaultCheckRule] = {"opens"}
     details: dict[VaultCheckRule, str] = {}

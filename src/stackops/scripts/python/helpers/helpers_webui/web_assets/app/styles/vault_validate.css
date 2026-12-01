@@ -1,0 +1,137 @@
+/* The check of the vault file (spaces/vault/file_page.js): the files on one side, the chosen one's check on the other. */
+.vault-file-body { display: grid; grid-template-columns: 296px minmax(0, 1fr); align-items: start; gap: 22px; }
+.vault-file-holder { min-width: 0; }
+.vault-file-swap { animation: swap-in 0.32s var(--smooth); }
+
+.vault-file-rail { position: sticky; top: 4px; display: grid; gap: 10px; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
+.vault-file-rail > h2 { padding: 2px 6px 0; }
+.vault-file-rail > .btn { justify-self: start; margin: 2px 4px 0; }
+.vault-file-rail-list { display: grid; gap: 4px; }
+.vault-file-tab { --tone: var(--ink-faint); display: flex; align-items: center; gap: 2px; min-width: 0; }
+.vault-file-tab.good { --tone: var(--good); }
+.vault-file-tab.warn { --tone: var(--warn); }
+.vault-file-tab.bad { --tone: var(--bad); }
+.vault-file-tab > button[role="tab"] { display: flex; flex: 1; align-items: center; gap: 11px; min-width: 0; padding: 10px 12px; color: var(--ink-faint); border: 1px solid transparent; border-radius: 14px; transition: background 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.vault-file-tab > button[role="tab"]:hover { background: var(--well); }
+.vault-file-tab > button[role="tab"][aria-selected="true"] { background: var(--panel-solid); border-color: color-mix(in srgb, var(--tone) 32%, var(--line-strong)); box-shadow: var(--shadow); }
+.vault-file-tab-text { display: grid; flex: 1; min-width: 0; }
+.vault-file-tab-text strong { overflow: hidden; font-size: 13.5px; font-weight: 650; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
+.vault-file-tab-text > span { overflow: hidden; font-size: 12.5px; font-weight: 550; color: var(--tone); text-overflow: ellipsis; white-space: nowrap; }
+/* A path is cut on the left, where it says least. The mark in front keeps what is left reading left to right. */
+.vault-file-tab-text em { overflow: hidden; font: normal 11px var(--mono); color: var(--ink-faint); text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
+
+.vault-file-report { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.vault-file-report > .skeleton.card { height: 196px; border-radius: 22px; }
+.vault-file-report > .skeleton.row { margin: 0; }
+.vault-file-hero { --tone: var(--ink-faint); display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px 22px 14px; background: color-mix(in srgb, var(--tone) 7%, var(--panel-solid)); border: 1px solid color-mix(in srgb, var(--tone) 30%, var(--line)); border-radius: 22px; box-shadow: var(--shadow); outline: none; }
+.vault-file-hero[data-tone="good"] { --tone: var(--good); }
+.vault-file-hero[data-tone="warn"] { --tone: var(--warn); }
+.vault-file-hero[data-tone="bad"] { --tone: var(--bad); }
+.vault-file-hero[data-tone="busy"] { --tone: var(--violet); }
+.vault-file-verdict { display: flex; align-items: flex-start; gap: 16px; }
+.vault-file-verdict > .vault-tools-mark { width: 48px; height: 48px; }
+.vault-file-verdict > div { display: grid; gap: 2px; min-width: 0; }
+.vault-file-verdict .overline { font-size: 10.5px; }
+.vault-file-verdict h2 { font-size: 21px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.25; overflow-wrap: anywhere; }
+.vault-file-verdict p { max-width: 78ch; font-size: 13.5px; color: var(--ink-soft); }
+.vault-file-strip { display: grid; gap: 9px; }
+.vault-file-strip-bar { display: flex; gap: 4px; }
+.vault-file-strip-bar i { flex: 1; height: 8px; background: var(--line-strong); border-radius: 99px; }
+.vault-file-strip-bar i.good, .vault-file-legend .good i { background: var(--good); }
+.vault-file-strip-bar i.warn, .vault-file-legend .warn i { background: var(--warn); }
+.vault-file-strip-bar i.bad, .vault-file-legend .bad i { background: var(--bad); }
+.vault-file-strip-bar i.note, .vault-file-legend .note i { background: var(--azure); }
+.vault-file-strip-bar i.pending, .vault-file-legend .pending i { background: var(--violet); }
+.vault-file-strip-bar i.pending { animation: breathe 1.1s ease-in-out infinite; }
+.vault-file-strip-bar i.failed, .vault-file-legend .failed i { background: var(--ink-faint); }
+.vault-file-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 12.5px; color: var(--ink-soft); }
+.vault-file-legend strong { font-weight: 650; color: var(--ink); }
+.vault-file-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.vault-file-legend span i { width: 8px; height: 8px; background: var(--line-strong); border-radius: 50%; }
+.vault-file-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-width: 0; min-height: 44px; padding-top: 12px; font-size: 12.5px; border-top: 1px solid color-mix(in srgb, var(--tone) 16%, var(--line)); }
+.vault-file-facts .copy-chip { max-width: min(100%, 560px); margin-left: 0; background: var(--well); }
+.vault-file-busy { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: var(--violet); }
+.vault-file-busy .ring { width: 13px; height: 13px; }
+
+.vault-file-changes { display: grid; gap: 8px; padding: 12px 16px; font-size: 13px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; animation: swap-in 0.32s var(--smooth); }
+.vault-file-changes.same { display: flex; align-items: center; gap: 10px; color: var(--ink-soft); }
+.vault-file-changes.same strong { color: var(--ink); }
+.vault-file-changes > svg, .vault-file-changes header > svg { flex: none; color: var(--violet); }
+.vault-file-changes header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; }
+.vault-file-changes ul { display: grid; gap: 3px; }
+.vault-file-changes > .link { justify-self: start; font-size: 12.5px; }
+.vault-file-change { display: flex; align-items: flex-start; gap: 8px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-file-change svg { flex: none; margin-top: 3px; }
+.vault-file-change.good svg { color: var(--good); }
+.vault-file-change.new svg { color: var(--warn); }
+.vault-file-change.new { color: var(--ink); }
+.vault-file-change b { font-weight: 650; }
+.vault-file-change em { font-style: normal; color: var(--ink-faint); }
+
+.vault-file-group { --tone: var(--ink-faint); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.vault-file-group.bad { --tone: var(--bad); }
+.vault-file-group.warn { --tone: var(--warn); }
+.vault-file-group.note { --tone: var(--azure); }
+.vault-file-group > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 8px 4px 0; }
+.vault-file-group h3 { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--tone); }
+.vault-file-group h3 b { min-width: 20px; padding: 0 6px; font-size: 11px; line-height: 19px; letter-spacing: 0; text-align: center; background: color-mix(in srgb, var(--tone) 15%, transparent); border-radius: 99px; }
+.vault-file-group > header p { font-size: 13px; color: var(--ink-faint); }
+.vault-file-item { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
+.vault-file-item.bad { background: color-mix(in srgb, var(--bad) 5%, var(--panel)); border-color: color-mix(in srgb, var(--bad) 30%, var(--line)); }
+.vault-file-item > .vault-tools-mark { width: 28px; height: 28px; }
+.vault-file-item-text { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 6px; min-width: 0; }
+.vault-file-item h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; font-size: 15px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+.vault-file-item-text > p { max-width: 88ch; font-size: 13.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-file-spot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12.5px; }
+.vault-file-steps { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 1px 6px; min-width: 0; font-weight: 600; }
+.vault-file-steps span { overflow-wrap: anywhere; }
+.vault-file-steps i { font-style: normal; color: var(--ink-faint); }
+.vault-file-spot .vault-file-steps { color: var(--tone); }
+.vault-file-aside { font-size: 12.5px; color: var(--ink-faint); overflow-wrap: anywhere; }
+.vault-file-line { padding: 1px 7px; font: 11.5px var(--mono); color: var(--ink-soft); white-space: nowrap; background: var(--well); border-radius: 6px; }
+.vault-file-places { display: grid; width: 100%; margin-top: 2px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 14px; }
+.vault-file-place { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 44px; padding: 6px 8px 6px 14px; font-size: 13px; }
+.vault-file-place + .vault-file-place { border-top: 1px solid var(--line); }
+.vault-file-place .btn { flex: none; }
+.vault-file-more { font-size: 12.5px; }
+.vault-file-said { font-size: 12.5px; color: var(--ink-faint); }
+.vault-file-said summary { cursor: pointer; }
+.vault-file-said code { display: block; margin-top: 4px; font-size: 12px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.vault-file-item-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+
+.vault-file-checked, .vault-file-waiting { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
+.vault-file-waiting { padding: 6px 16px; }
+.vault-file-checked summary { display: flex; align-items: center; gap: 9px; padding: 13px 16px; font-size: 13.5px; font-weight: 650; color: var(--good); cursor: pointer; list-style: none; border-radius: 18px; }
+.vault-file-checked summary::-webkit-details-marker { display: none; }
+.vault-file-checked summary svg:last-child { margin-left: auto; color: var(--ink-faint); transition: transform 0.25s var(--smooth); }
+.vault-file-checked[open] summary svg:last-child { transform: rotate(180deg); }
+.vault-file-checked ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 0 22px; padding: 0 16px 12px; }
+.vault-file-passed { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; }
+.vault-file-passed > .vault-tools-mark { width: 20px; height: 20px; margin-top: 1px; }
+.vault-file-passed > .vault-tools-mark svg { width: 12px; height: 12px; }
+.vault-file-passed > div { display: grid; flex: 1; min-width: 0; }
+.vault-file-passed strong { font-size: 13px; font-weight: 600; }
+.vault-file-passed p { font-size: 12.5px; color: var(--ink-faint); overflow-wrap: anywhere; }
+.vault-file-skipped { display: flex; align-items: flex-start; gap: 8px; padding: 0 6px; font-size: 12.5px; color: var(--ink-faint); }
+.vault-file-skipped svg { flex: none; margin-top: 2px; }
+.vault-file-holds { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 13px 16px; font-size: 13.5px; color: var(--ink-soft); border: 1px dashed var(--line-strong); border-radius: 18px; }
+.vault-file-holds > svg { flex: none; color: var(--violet); }
+.vault-file-holds p { flex: 1; min-width: min(100%, 240px); }
+.vault-file-holds strong { color: var(--ink); }
+.vault-file-absent { display: grid; justify-items: start; gap: 14px; padding: 20px 22px; font-size: 13.5px; color: var(--ink-soft); border: 1px dashed var(--line-strong); border-radius: 22px; }
+.vault-file-absent p { max-width: 70ch; }
+.vault-file-add { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: min(480px, 88vw); padding: 16px; }
+.vault-file-add h3 { font-size: 15px; font-weight: 700; }
+.vault-file-add > p { font-size: 13px; color: var(--ink-soft); }
+.vault-file-add .dialog-actions { justify-content: flex-end; }
+
+@media (max-width: 980px) {
+  .vault-file-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .vault-file-rail { position: static; }
+  .vault-file-rail-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+  .vault-file-hero { padding: 16px 16px 12px; }
+  .vault-file-verdict { gap: 12px; }
+  .vault-file-verdict > .vault-tools-mark { width: 40px; height: 40px; }
+  .vault-file-verdict h2 { font-size: 18px; }
+  .vault-file-item { gap: 11px; padding: 14px; }
+}

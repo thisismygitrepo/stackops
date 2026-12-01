@@ -1,25 +1,33 @@
 import { h, toast } from "/assets/scripts/dom.js";
 import { agentButton } from "../../agent_ask.js";
 import { PLACES } from "../../agent_places.js";
-import { markStale, staleKeeper } from "../../data.js";
-import { button, sectionHead, skeleton } from "../../widgets.js";
-import { createFile, protectFile, readHealth, refreshSchema, runCheck } from "./file_api.js";
-import { fileCard } from "./file_card.js";
-import { createHolds } from "./file_holds.js";
-import { FILE_HASH, FILE_PATHS, ROTATE_PATH, VALIDATE_PATH, fileTitle, summaryOf } from "./file_words.js";
-import { loadProblem, mark, optionsButton, partHead, showInList } from "./tools_kit.js";
-import { kindOf } from "./words.js";
+import { staleKeeper } from "../../data.js";
+import { button } from "../../widgets.js";
+import { readFiles, readReport } from "./file_api.js";
+import { changesBetween } from "./file_changes.js";
+import { createFixes } from "./file_fixes.js";
+import { createRail } from "./file_rail.js";
+import { reportView } from "./file_report.js";
+import { CUSTOM, FILE_HASH, SOURCE_NAMES, VALIDATE_PATH, keyOfFile, presetOf, worstFirst } from "./file_words.js";
+import { loadProblem, partHead } from "./tools_kit.js";
+
+// This page's stylesheet comes with the page, on its first visit, the way its script does. The page waits for it, so it is never drawn bare.
+const STYLES = "/assets/app/styles/vault_validate.css";
+if (!document.querySelector(`link[href="${STYLES}"]`)) await new Promise((resolve) => document.head.append(h("link", { rel: "stylesheet", href: STYLES, onload: resolve, onerror: resolve })));
 
 let page = null;
-// Which part of the page whoever opened it meant: the check, what the vault holds, or creating a file.
-let wanted = "";
+// The file whoever opened the page meant, by its source or by its path.
+let wanted = null;
+// The files of the person's own choosing, by path, for as long as the app is open.
+const picked = [];
 
-// Three commands share this page, at #/vault/file: checking the vault file, counting what it holds, and creating a missing one are one job, the
-// state of the file. It is a page and not a sheet because it is something to read, and its findings should still be there after a repair.
-// Each command takes a file of the person's own choosing as well; one handed over that way goes to the command's own form.
-export function open({ tools }, { preset = {}, focus = "", path = VALIDATE_PATH }) {
-  if (preset.custom_path) return tools.open(path, { plain: true, preset });
-  wanted = focus;
+// The check of the vault file, at #/vault/file: a page and not a sheet, because it is something to read and its findings should still be
+// there after a repair. `preset` names the file the way the command does: `source` for the person's own or the project's, `custom_path` for
+// any other. Counting what the vault holds and creating a file used to live here and have views of their own now. While their openers still
+// lead here they are sent on to the command's own form: this page hands over to both, so taking them in again would go round in a circle.
+export function open({ tools }, { preset = {}, focus: _focus = "", path = VALIDATE_PATH }) {
+  if (path !== VALIDATE_PATH) return tools.open(path, { plain: true, preset });
+  wanted = preset.custom_path ? { path: String(preset.custom_path) } : SOURCE_NAMES[preset.source] ? { source: SOURCE_NAMES[preset.source] } : null;
   if (location.hash === FILE_HASH) page?.arrive();
   else location.hash = FILE_HASH;
 }
@@ -30,107 +38,151 @@ export function createPart(context) {
 }
 
 function createFilePage({ activity, tools }) {
-  // The full check's answers, by file and the version of it that was checked, so a file is only checked again once it has changed.
-  const checks = new Map();
-  let health = null;
+  // What is known of each file, by file: the answer on show, whether one is on its way, the last answer with the full check in it, and
+  // what changed between the last two of those.
+  const entries = new Map();
+  let files = [];
+  let selected = null;
+  // Whether a file was picked by the person, or named by whoever opened the page: the page then stays on it.
+  let settledOn = false;
   let ticket = 0;
 
-  const summary = h("div", { class: "vault-file-summary", hidden: true });
-  const cards = h("div", { class: "vault-file-cards" }, skeleton(2, "card"));
-  const failure = h("div");
-  const holds = createHolds({
-    onLabel: (label) => showInList({ term: label }),
-    onShow: (row) => showInList({ key: `${row.source}\n${row.index}` }),
-    // The tool must find exactly one secret. Two logins can share a name, so the account goes along as a search word where it can be one.
-    onReplace: (row) => tools.open(ROTATE_PATH, { preset: { login_name: row.login, secret_name: row.secret, secrets_source: kindOf(row.source), ...(row.account && !/\s/.test(row.account) && { terms: row.account }) } }),
+  const fixes = createFixes({ activity, tools });
+  const rail = createRail({
+    onPick: (file) => choose(keyOfFile(file), true),
+    onAdd: (path) => add(path),
+    onRemove: (file) => {
+      picked.splice(picked.indexOf(file.path), 1);
+      entries.delete(file.path);
+      files = files.filter((other) => other !== file);
+      if (selected === file.path) selected = keyOfFile(files[0]);
+      paintRail();
+      paintReport();
+    },
   });
-  const filesSection = h("section", { class: "block" }, sectionHead("The files"), cards);
-  const again = button({ label: "Check again", glyph: "refresh", title: "Reads the files and runs the full check once more", onclick: () => load(true) });
+  const holder = h("div", { class: "vault-file-holder", role: "tabpanel" });
+  const body = h("div", { class: "vault-file-body" }, rail.element, holder);
+  const failure = h("div");
+  const again = button({ label: "Check again", glyph: "refresh", title: "Reads every file again and runs the full check once more", onclick: () => load(true) });
+  const chosen = () => files.find((file) => keyOfFile(file) === selected);
+  const entryOf = (key) => entries.get(key) ?? entries.set(key, {}).get(key);
   const element = h(
     "div",
     { class: "vault-file", hidden: true },
-    partHead({ title: "Vault file", lede: "Whether each vault file can be used, what is wrong if not, and what it holds. Nothing here reads a value into the page.", actions: [agentButton(activity, { ...PLACES.vault, title: "Vault file", commands: FILE_PATHS, about: "Whether each vault file can be used, what is wrong with it if not, and how many logins and values it holds.", ideas: ["Why does my vault file not pass its check?"] }), again, optionsButton(tools, FILE_PATHS)] }),
+    partHead({
+      title: "Check the vault file", lede: "Whether each vault file can be used, and everything in it worth putting right, with the way to do it. Names and places only: no value is read into the page.",
+      actions: [
+        agentButton(activity, { ...PLACES.vault, title: "Check the vault file", commands: [VALIDATE_PATH], about: "Whether each vault file can be read, and what in it is worth putting right: logins that share a name, names written twice, secrets past their date, who else can open the file, whether git would take it.", ideas: ["Why does my vault file not pass its check?"] }),
+        again,
+        button({ label: "All options", glyph: "sliders", title: "The command's own form, with every option it has", onclick: () => tools.open(VALIDATE_PATH, { plain: true, preset: chosen() ? presetOf(chosen(), "source") : {} }) }),
+      ],
+    }),
     failure,
-    summary,
-    filesSection,
-    holds.element,
+    body,
   );
 
-  const checkOf = (file) => checks.get(`${file.name}\n${file.version}`);
-  const checksByName = () => new Map(health.files.map((file) => [file.name, checkOf(file)]));
-  // One change to a file, then the page and everything else that shows the vault read it again.
-  const change = (action, done) => async (file) => {
+  const paintRail = () => rail.paint(files, entries, selected);
+  function paintReport() {
+    const file = chosen();
+    if (!file) return holder.replaceChildren();
+    const held = holder.contains(document.activeElement);
+    holder.replaceChildren(reportView({ file, ...entryOf(selected), fixes, recheck: (target) => check(target, "fresh", ticket, true) }));
+    // What was pressed is gone with the old drawing, so the keyboard is put back at the top of the new one.
+    if (held) holder.querySelector(".vault-file-hero")?.focus({ preventScroll: true });
+  }
+
+  function choose(key, deliberate) {
+    settledOn ||= deliberate;
+    if (key === selected) return;
+    selected = key;
+    paintRail();
+    paintReport();
+    holder.firstElementChild?.classList.add("vault-file-swap");
+  }
+
+  // One file checked: first what is quick, then, where it is still to come, the full check. `asked` says the person pressed for it.
+  // A file that was checked before keeps its last answer on show until the new one is whole, so its verdict does not flicker on the way.
+  async function check(file, full, mine, asked) {
+    const key = keyOfFile(file);
+    const entry = entryOf(key);
+    const show = () => (paintRail(), key === selected && paintReport());
+    entry.busy = true;
+    show();
     try {
-      await action(file.name);
-      toast(done(file), "info");
+      for (const mode of [full, "run"]) {
+        const report = await readReport(file, mode);
+        if (mine !== ticket) return;
+        if (report.verdict === "checking") {
+          if (!entry.settled) Object.assign(entry, { report, failed: "" });
+          show();
+          continue;
+        }
+        if (entry.settled) {
+          const changes = changesBetween(entry.settled, report, asked);
+          // A visit that found nothing new leaves what the last check changed on show.
+          if (asked || changes.fixed.length > 0 || changes.added.length > 0) entry.changes = changes;
+        }
+        Object.assign(entry, { report, settled: report, failed: "" });
+        break;
+      }
+    } catch (error) {
+      if (mine !== ticket) return;
+      Object.assign(entry, { report: null, settled: null, failed: error.message });
+    }
+    entry.busy = false;
+    show();
+  }
+
+  // A file of the person's own choosing joins the list. One that turns out to be one of the page's own files is that file.
+  async function add(path) {
+    try {
+      const report = await readReport({ name: CUSTOM, path }, "kept");
+      if (report.name === CUSTOM && !picked.includes(report.path)) {
+        picked.push(report.path);
+        files = [...files, { name: CUSTOM, path: report.path }];
+      }
+      choose(report.name === CUSTOM ? report.path : report.name, true);
+      paintRail();
+      await check(chosen(), "kept", ticket, false);
     } catch (error) {
       toast(error.message);
     }
-    markStale();
-  };
-  const actions = {
-    create: change(createFile, (file) => `Created ${fileTitle(file.name).toLowerCase()}.`),
-    schema: change(refreshSchema, () => "The schema file is in place."),
-    protect: change(protectFile, () => "Only you can read the file now."),
-    recheck: (file) => check(file, ticket),
-    showDue: () => holds.dueSection.scrollIntoView({ behavior: "smooth", block: "start" }),
-    showLogins: () => showInList({}),
-  };
-
-  function paint() {
-    const { tone, title, body } = summaryOf(health.files, checksByName());
-    summary.hidden = false;
-    summary.dataset.tone = tone;
-    summary.replaceChildren(mark(tone, 22), h("div", {}, h("h2", { text: title }), h("p", { text: body })));
-    // The person's own file first: it is the one every project reads.
-    const ordered = [...health.files].sort((left, right) => (kindOf(left.name) === "user" ? 0 : 1) - (kindOf(right.name) === "user" ? 0 : 1));
-    cards.replaceChildren(...ordered.map((file) => fileCard({ file, check: checkOf(file), starter: health.starter_logins, activity, actions })));
-    holds.paint(health.files);
   }
 
-  async function check(file, mine) {
-    const key = `${file.name}\n${file.version}`;
-    checks.delete(key);
-    if (mine === ticket) paint();
-    const answer = await runCheck(file.name).catch((error) => ({ verdict: "unchecked", finding: null, trouble: error.message }));
-    checks.set(key, answer);
-    if (mine === ticket) paint();
-  }
-
-  // In steps: the files as they read, which is quick, and then the full check of each file that reads fine, shown as it comes in.
-  async function load(fresh) {
+  async function load(asked) {
     const mine = (ticket += 1);
     again.disabled = true;
     try {
-      const answer = await readHealth();
+      const listed = await readFiles();
       if (mine !== ticket) return;
-      health = answer;
+      files = [...listed.files, ...picked.map((path) => ({ name: CUSTOM, path }))];
       failure.replaceChildren();
-      filesSection.hidden = false;
+      body.hidden = false;
     } catch (error) {
       if (mine !== ticket) return;
-      health = null;
       keeper.spoil();
-      summary.hidden = true;
-      filesSection.hidden = true;
-      holds.element.hidden = true;
-      failure.replaceChildren(loadProblem(error, { retry: () => load(false), tools, path: VALIDATE_PATH }));
-      return;
-    } finally {
-      if (mine === ticket) again.disabled = false;
+      body.hidden = true;
+      again.disabled = false;
+      return failure.replaceChildren(loadProblem(error, { retry: () => load(false), tools, path: VALIDATE_PATH }));
     }
-    if (fresh) checks.clear();
-    paint();
+    if (!chosen()) selected = keyOfFile(files[0]);
     arrive();
-    await Promise.all(health.files.filter((file) => file.holds && !checkOf(file)).map((file) => check(file, mine)));
+    await Promise.all(files.map((file) => check(file, asked ? "fresh" : "kept", mine, asked)));
+    if (mine !== ticket) return;
+    again.disabled = false;
+    // On arrival the file that most needs looking at is the one on show, unless one was named or picked meanwhile.
+    if (settledOn) return;
+    const read = files.filter((file) => entryOf(keyOfFile(file)).report);
+    if (read.length > 0) choose(keyOfFile(read.sort((left, right) => worstFirst(entryOf(keyOfFile(left)).report, entryOf(keyOfFile(right)).report))[0]), true);
   }
 
-  // Brings what was asked for into view once there is something to show.
+  // Shows the file that was asked for, once the list of files is in.
   function arrive() {
-    if (!wanted || !health) return;
-    const target = wanted === "holds" ? holds.element : wanted === "create" ? (cards.querySelector(".vault-file-card.missing") ?? filesSection) : null;
-    wanted = "";
-    if (target && !target.hidden) requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth", block: "start" }));
+    if (!wanted || files.length === 0) return;
+    const asked = wanted;
+    wanted = null;
+    if (asked.path) return add(asked.path);
+    if (files.some((file) => file.name === asked.source)) choose(asked.source, true);
   }
 
   const keeper = staleKeeper(element, () => load(false));

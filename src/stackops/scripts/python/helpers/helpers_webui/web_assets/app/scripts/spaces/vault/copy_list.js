@@ -71,16 +71,17 @@ export function createPickList({ chosen, onChange }) {
     const slot = h("span", { class: "vault-copy-there" });
     const holder = h("div", { class: "vault-copy-peek-holder", hidden: true });
     const toggle = h("button", { class: "icon-btn vault-copy-peek-toggle", type: "button", "aria-expanded": "false", "aria-label": `What ${name} holds`, title: "What it holds: its secrets and the names of their values" }, icon("down", 16));
+    const title = h("strong", {}, highlight(login.name, term), login.accountName && h("span", { class: "dim" }, " · ", highlight(login.accountName, term)));
     const open = (wide) => {
       holder.hidden = !wide;
       toggle.setAttribute("aria-expanded", String(wide));
-      holder.replaceChildren(...(wide ? [peekOf(login, term)] : []));
+      // A name too long for its row is written out in full with what the login holds.
+      holder.replaceChildren(...(wide ? [peekOf(login, term, title.scrollWidth > title.clientWidth)] : []));
       if (wide) opened.add(login.index);
       else opened.delete(login.index);
     };
     toggle.addEventListener("click", () => open(holder.hidden));
-    if (opened.has(login.index)) open(true);
-    drawn.set(login.index, { box, slot });
+    drawn.set(login.index, { box, slot, reopen: () => opened.has(login.index) && open(true) });
     return h(
       "div",
       { class: "vault-copy-item" },
@@ -95,10 +96,11 @@ export function createPickList({ chosen, onChange }) {
           h(
             "span",
             { class: "vault-copy-row-text" },
-            h("strong", {}, highlight(login.name, term), login.accountName && h("span", { class: "dim" }, " · ", highlight(login.accountName, term))),
-            found ? h("span", { class: "vault-copy-why" }, `${found[0]} `, h("code", {}, highlight(found[1], term))) : h("span", { text: login.description ?? login.secrets.map((secret) => secret.name).join(", ") }),
+            title,
+            found ? h("span", { class: "vault-copy-why" }, `${found[0]} `, h("code", {}, highlight(found[1], term))) : h("span", {}, highlight(login.description ?? login.secrets.map((secret) => secret.name).join(", "), term)),
           ),
-          h("span", { class: "vault-copy-row-meta" }, slot, (login.tags ?? []).slice(0, 2).map((label) => pill(label)), h("span", { class: "dim", text: sizeOf(login) })),
+          // Laid out from the right: the size first, and the tags give way when the name needs the room.
+          h("span", { class: "vault-copy-row-meta" }, h("span", { class: "dim", text: sizeOf(login) }), slot, (login.tags ?? []).slice(0, 2).reverse().map((label) => pill(label))),
         ),
         toggle,
       ),
@@ -157,7 +159,10 @@ export function createPickList({ chosen, onChange }) {
             }),
           ]),
     );
-    for (const index of drawn.keys()) paintMark(index);
+    for (const [index, { reopen }] of drawn) {
+      paintMark(index);
+      reopen();
+    }
     paintTally();
   }
 

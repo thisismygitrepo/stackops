@@ -42,11 +42,12 @@ export function createRemoteBrowser({ way, remotes, start, onChange }) {
   const namer = textBox("", {
     placeholder: "Name of the new folder", "aria-label": "Name of the new folder",
     onkeydown: (event) => {
-      if (event.key === "Enter") addFolder();
-      // Escape puts the box away and must not also close the sheet it is in.
-      if (event.key !== "Escape") return;
+      if (event.key !== "Enter" && event.key !== "Escape") return;
+      // Neither key goes further: Escape must not also close the sheet, and Enter must not also press the button the focus lands on.
+      event.preventDefault();
       event.stopPropagation();
-      setNaming(false);
+      if (event.key === "Enter") addFolder();
+      else setNaming(false);
     },
   });
   const naming = h("div", { class: "cloud-copy-naming", hidden: true }, namer, button({ label: "Add", small: true, tone: "primary", onclick: () => addFolder() }), button({ label: "Cancel", small: true, tone: "ghost", onclick: () => setNaming(false) }));
@@ -57,7 +58,7 @@ export function createRemoteBrowser({ way, remotes, start, onChange }) {
     "div",
     { class: "cloud-copy-remote" },
     accounts,
-    h("div", { class: "cloud-copy-box" }, h("div", { class: "cloud-copy-box-head" }, crumbs, actions), naming, h("div", { class: "cloud-copy-box-tools" }, filter.element, count), list),
+    h("div", { class: "cloud-copy-box" }, h("div", { class: "cloud-copy-box-head" }, crumbs, count, actions), naming, h("div", { class: "cloud-copy-box-tools" }, filter.element), list, way === "download" && h("p", { class: "cloud-copy-box-foot", text: "Pick a file. A folder opens when you press its name, and its circle takes the whole folder." })),
   );
 
   const folder = () => [base, ...added].filter(Boolean).join("/");

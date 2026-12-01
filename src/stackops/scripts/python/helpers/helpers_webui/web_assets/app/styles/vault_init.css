@@ -25,7 +25,6 @@ button.vault-init-place:hover .vault-init-radio { border-color: var(--violet); }
 .vault-init-place-text { display: grid; gap: 2px; min-width: 0; }
 .vault-init-place-text strong { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14.5px; font-weight: 650; }
 .vault-init-place-text strong > span { min-width: 0; overflow-wrap: anywhere; }
-.vault-init-place-text strong em { padding: 0 7px; font-size: 10.5px; font-style: normal; font-weight: 650; line-height: 17px; color: var(--ink-soft); background: var(--well); border-radius: 999px; }
 .vault-init-place-text > span { font-size: 12.5px; color: var(--ink-soft); }
 .vault-init-place-text > code { margin-top: 2px; font-size: 11.5px; color: var(--ink-faint); overflow-wrap: anywhere; }
 .vault-init-place-text > .vault-init-held { font-weight: 600; color: var(--ink); }
@@ -86,16 +85,17 @@ button.vault-init-place:hover .vault-init-radio { border-color: var(--violet); }
 .vault-init-own { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
 .vault-init-own p { flex: 1 1 260px; font-size: 12.5px; color: var(--ink-soft); }
 /* What went wrong takes a line of its own above the buttons: beside them there is no room for a sentence. */
-.sheet-foot .vault-init-problem:empty { flex: 1; }
+.sheet-foot .vault-init-problem:empty { display: none; }
 .sheet-foot .vault-init-problem:not(:empty) { flex: 1 0 100%; order: -1; padding: 0 2px 2px; font-size: 13px; }
 
 /* The end of the job: what stands on the disk now, and what to do next. */
 .vault-init-done { display: grid; gap: 22px; min-width: 0; animation: swap-in 0.32s var(--smooth); }
 .vault-init-done > header { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .vault-init-done > header .vault-tools-mark { width: 56px; height: 56px; animation: pop-in 0.5s var(--spring); }
-.vault-init-done > header > div { display: grid; justify-items: start; gap: 2px; min-width: 0; }
-.vault-init-done h2 { font-size: 22px; font-weight: 750; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.vault-init-done > header > div { display: grid; flex: 1; justify-items: start; gap: 2px; min-width: 0; padding-right: 36px; }
+.vault-init-done > header h2 { font-size: 22px; font-weight: 750; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .vault-init-done > header .copy-chip { margin-left: -8px; }
+.vault-init-done > header .copy-chip span { overflow: visible; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .vault-init-receipt { display: grid; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 18px; }
 .vault-init-receipt li { display: flex; align-items: flex-start; gap: 11px; padding: 11px 14px; }
 .vault-init-receipt li + li { border-top: 1px solid var(--line); }

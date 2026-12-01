@@ -11,7 +11,7 @@ export const checkPlace = (path, names) => request("GET", `${API}/place?${new UR
 // Mounts one account in the background and answers once its folder is there. `timeout` is left out for the command's own.
 export const startMount = ({ remote, place, readOnly, timeout }) => request("POST", `${API}/start`, { remote, place, read_only: readOnly, ...(timeout ? { timeout } : {}) });
 
-// Ends the mount at `place`. Without `force`, one that programs are using is left alone and the failure carries them as `payload.holders`.
+// Ends the mount at `place`. Without `force`, one that programs are using is left alone: the answer then has `ended` false and the `holders`.
 export const endMount = (place, force) => request("POST", `${API}/unmount`, { place, force });
 
 export const openMount = (place) => request("POST", `${API}/open`, { place });
