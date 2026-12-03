@@ -65,7 +65,6 @@ def integrate_remote_repository(
 ) -> Literal["overwrite-local", "overwrite-remote"] | None:
     from git.repo import Repo
     from rich.panel import Panel
-    import typer
 
     from stackops.scripts.python.helpers.helpers_repos.cloud_repo_sync_actions import (
         remove_integration_state,
@@ -73,6 +72,7 @@ def integrate_remote_repository(
         validate_integration_transport,
     )
     from stackops.scripts.python.helpers.helpers_repos.cloud_repo_sync_conflicts import (
+        GuardMergeConflictError,
         MergeConflictResolutionSide,
         continue_manual_merge,
         get_merge_conflicts,
@@ -107,14 +107,10 @@ def integrate_remote_repository(
     merge_result = merge_remote_copy(repo=integration_repo, remote_path=repo_remote_root, console=console)
 
     if isinstance(merge_result, MergeGitError):
-        console.print(
-            Panel(
-                f"Integration failed and was preserved at {integration_root}\nRemote copy: {repo_remote_root}\n\n{merge_result.details}",
-                title="Pull Failed",
-                border_style="red",
-            )
-        )
-        raise typer.Exit(code=1)
+        raise RuntimeError(f"""Integration failed and was preserved at {integration_root}
+Remote copy: {repo_remote_root}
+
+{merge_result.details}""")
 
     if isinstance(merge_result, MergeConflictResult):
         conflict_paths = "\n".join(f"• {conflict.path}" for conflict in merge_result.conflicts)
@@ -133,7 +129,7 @@ def integrate_remote_repository(
             selected_action = select_conflict_action(on_conflict=on_conflict)
             match selected_action:
                 case "stop-on-conflict":
-                    raise typer.Exit(code=1)
+                    raise GuardMergeConflictError(repo_root=repo_local_root, conflicts=conflicts, integration_root=integration_root)
                 case "inspect":
                     from stackops.scripts.python.helpers.helpers_repos.sync import inspect_repos
 

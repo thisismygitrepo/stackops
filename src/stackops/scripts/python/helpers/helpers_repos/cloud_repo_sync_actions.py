@@ -33,11 +33,7 @@ def select_conflict_action(on_conflict: ConflictResolutionAction) -> SelectedCon
         "Stop on conflict": "stop-on-conflict",
     }
     choice = questionary.select("Choose one option:", choices=tuple(choices)).ask()
-    if choice is None:
-        import typer
-
-        raise typer.Exit(code=1)
-    return choices[choice]
+    return "stop-on-conflict" if choice is None else choices[choice]
 
 
 def remove_integration_state(local_repo: "Repo", integration_repo: "Repo", integration_worktree: IntegrationWorktree) -> None:

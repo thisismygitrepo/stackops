@@ -138,8 +138,6 @@ def main(
         )
     except GpgCommandError as error:
         _exit_after_gpg_error(error=error)
-    except typer.Exit:
-        raise
     except Exception as error:
         details = Text(f"""❌ {step}
 Repository: {requested_repo_root}
