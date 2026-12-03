@@ -16,15 +16,20 @@ def share_file_receive(code_args: Annotated[list[str] | None, typer.Argument(hel
     encryption: Annotated[EncryptionModeChoice | None, typer.Option("--encryption", "-e", help="With --propose: symmetric/s (the default) makes up a password; asymmetric/a has the sender encrypt to this machine's GPG key instead, so nothing shown can decrypt. The sender needs that public key. Post-quantum when the key has a Kyber subkey (GnuPG 2.5+).")] = None,
     output_json: Annotated[bool, typer.Option("--json", "-j", help="With --propose: print the code, the password or the key to encrypt to, and the send command as JSON instead of a QR code.")] = False,
     install_missing_dependencies: Annotated[bool, typer.Option("--install-dep", "-D", help="Install missing dependencies", show_default=False)] = False,
+    backend: Annotated[Literal["wormhole", "w", "croc", "c"], typer.Option("--backend", "-b", help="Backend the sender used")] = "croc",
     ) -> None:
-    """Receive a file using croc with relay server.
+    """Receive a file using croc (optionally through a relay server) or magic-wormhole.
 Usage examples:
     devops network receive 7121-donor-olympic-bicycle
     devops network receive -- --relay 10.17.62.206:443 7121-donor-olympic-bicycle
     devops network receive -- croc --relay 10.17.62.206:443 7121-donor-olympic-bicycle
+    devops network receive --backend wormhole 7-guitarist-revenge
     devops network receive --propose
     devops network receive --propose --encryption asymmetric
 """
+    if propose and backend in ("wormhole", "w"):
+        typer.echo("❌ Error: --propose is only supported with the croc backend.", err=True)
+        raise typer.Exit(code=1)
     if output_json and not propose:
         typer.echo("❌ Error: --json requires --propose.", err=True)
         raise typer.Exit(code=1)
@@ -34,7 +39,7 @@ Usage examples:
     if propose and code_args:
         typer.echo("❌ Error: --propose makes up its own code; do not pass one.", err=True)
         raise typer.Exit(code=1)
-    if install_missing_dependencies:
+    if install_missing_dependencies and backend in ("croc", "c"):
         from stackops.utils.installer_utils.installer_cli import install_if_missing
         install_if_missing(which="croc", binary_name=None, verbose=True)
     if propose:
@@ -48,102 +53,113 @@ Usage examples:
     import sys
 
     is_windows = platform.system() == "Windows"
-
-    # If no args passed via typer, try to get them from sys.argv directly
-    # This handles the case where -- was used and arguments weren't parsed by typer
-    if not code_args or (len(code_args) == 1 and code_args[0] in ["--relay", "croc"]):
-        # Find the index of 'rx' or 'receive' in sys.argv and get everything after it.
-        for i, arg in enumerate(sys.argv):
-            if arg in ["rx", "receive", "r"] and i + 1 < len(sys.argv):
-                code_args = sys.argv[i + 1:]
-                break
-
-    input_str = " ".join(code_args or [])
-    try:
-        tokens = shlex.split(input_str)
-    except ValueError as exc:
-        typer.echo(f"❌ Error: Could not parse croc receive code from input: {input_str}", err=True)
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(code=1) from exc
-
-    relay_server: str | None = None
-    secret_code: str | None = None
-    secret_code_from_env_assignment = False
-    croc_command_seen = False
-
-    token_index = 0
-    while token_index < len(tokens):
-        token = tokens[token_index]
-        if token == "--":
-            token_index += 1
-            continue
-        if token == "croc":
-            if croc_command_seen:
-                typer.echo("❌ Error: Croc receive command may only be provided once.", err=True)
+    script: str
+    print_desc: str
+    match backend:
+        case "wormhole" | "w":
+            if code_args is None or len(code_args) != 1 or code_args[0].startswith("-"):
+                typer.echo("❌ Error: The wormhole backend takes exactly one receive code, e.g. 7-guitarist-revenge.", err=True)
                 raise typer.Exit(code=1)
-            if secret_code is not None and not secret_code_from_env_assignment:
-                typer.echo(f"❌ Error: Unexpected extra argument after croc receive code: {token}", err=True)
-                raise typer.Exit(code=1)
-            croc_command_seen = True
-            token_index += 1
-            continue
-        if token == "export" and token_index + 1 < len(tokens) and tokens[token_index + 1].startswith("CROC_SECRET="):
-            token_index += 1
-            continue
-        if token == "--relay":
-            if relay_server is not None:
-                typer.echo("❌ Error: --relay may only be provided once.", err=True)
-                raise typer.Exit(code=1)
-            if token_index + 1 >= len(tokens) or tokens[token_index + 1].startswith("-"):
-                typer.echo("❌ Error: --relay requires a relay server.", err=True)
-                raise typer.Exit(code=1)
-            relay_server = tokens[token_index + 1]
-            token_index += 2
-            continue
-        if token == "--yes":
-            token_index += 1
-            continue
-        if token.startswith("CROC_SECRET="):
-            if secret_code is not None:
-                typer.echo("❌ Error: Croc receive code may only be provided once.", err=True)
-                raise typer.Exit(code=1)
-            secret_code = token.split("=", 1)[1].strip('"').strip("'")
-            secret_code_from_env_assignment = True
-            token_index += 1
-            continue
-        if token.startswith("-"):
-            typer.echo(f"❌ Error: Unsupported croc receive option: {token}", err=True)
-            raise typer.Exit(code=1)
-        if secret_code is not None:
-            typer.echo(f"❌ Error: Unexpected extra argument after croc receive code: {token}", err=True)
-            raise typer.Exit(code=1)
-        secret_code = token
-        secret_code_from_env_assignment = False
-        token_index += 1
+            code_arg = _quote_powershell_argument(code_args[0]) if is_windows else shlex.quote(code_args[0])
+            script = f"""uvx --from magic-wormhole wormhole receive --accept-file {code_arg}"""
+            print_desc = "🚀 Receiving file with magic-wormhole"
+        case "croc" | "c":
+            # If no args passed via typer, try to get them from sys.argv directly
+            # This handles the case where -- was used and arguments weren't parsed by typer
+            if not code_args or (len(code_args) == 1 and code_args[0] in ["--relay", "croc"]):
+                # Find the index of 'rx' or 'receive' in sys.argv and get everything after it.
+                for i, arg in enumerate(sys.argv):
+                    if arg in ["rx", "receive", "r"] and i + 1 < len(sys.argv):
+                        code_args = sys.argv[i + 1:]
+                        break
 
-    if not secret_code:
-        typer.echo(f"❌ Error: Could not parse croc receive code from input: {input_str}", err=True)
-        typer.echo("Usage:", err=True)
-        typer.echo("  devops network receive 7121-donor-olympic-bicycle", err=True)
-        typer.echo("  devops network receive -- --relay 10.17.62.206:443 7121-donor-olympic-bicycle", err=True)
-        raise typer.Exit(code=1)
+            input_str = " ".join(code_args or [])
+            try:
+                tokens = shlex.split(input_str)
+            except ValueError as exc:
+                typer.echo(f"❌ Error: Could not parse croc receive code from input: {input_str}", err=True)
+                typer.echo(str(exc), err=True)
+                raise typer.Exit(code=1) from exc
 
-    # Build the appropriate script for current OS
-    if is_windows:
-        # Windows PowerShell format: croc --relay server:port secret-code --yes
-        relay_arg = f"--relay {_quote_powershell_argument(relay_server)}" if relay_server is not None else ""
-        code_arg = _quote_powershell_argument(secret_code)
-        script = f"""croc {relay_arg} {code_arg} --yes""".strip()
-    else:
-        # Linux/macOS Bash format: CROC_SECRET="secret-code" croc --relay server:port --yes
-        relay_arg = f"--relay {shlex.quote(relay_server)}" if relay_server is not None else ""
-        script = f"""export CROC_SECRET={shlex.quote(secret_code)}
+            relay_server: str | None = None
+            secret_code: str | None = None
+            secret_code_from_env_assignment = False
+            croc_command_seen = False
+
+            token_index = 0
+            while token_index < len(tokens):
+                token = tokens[token_index]
+                if token == "--":
+                    token_index += 1
+                    continue
+                if token == "croc":
+                    if croc_command_seen:
+                        typer.echo("❌ Error: Croc receive command may only be provided once.", err=True)
+                        raise typer.Exit(code=1)
+                    if secret_code is not None and not secret_code_from_env_assignment:
+                        typer.echo(f"❌ Error: Unexpected extra argument after croc receive code: {token}", err=True)
+                        raise typer.Exit(code=1)
+                    croc_command_seen = True
+                    token_index += 1
+                    continue
+                if token == "export" and token_index + 1 < len(tokens) and tokens[token_index + 1].startswith("CROC_SECRET="):
+                    token_index += 1
+                    continue
+                if token == "--relay":
+                    if relay_server is not None:
+                        typer.echo("❌ Error: --relay may only be provided once.", err=True)
+                        raise typer.Exit(code=1)
+                    if token_index + 1 >= len(tokens) or tokens[token_index + 1].startswith("-"):
+                        typer.echo("❌ Error: --relay requires a relay server.", err=True)
+                        raise typer.Exit(code=1)
+                    relay_server = tokens[token_index + 1]
+                    token_index += 2
+                    continue
+                if token == "--yes":
+                    token_index += 1
+                    continue
+                if token.startswith("CROC_SECRET="):
+                    if secret_code is not None:
+                        typer.echo("❌ Error: Croc receive code may only be provided once.", err=True)
+                        raise typer.Exit(code=1)
+                    secret_code = token.split("=", 1)[1].strip('"').strip("'")
+                    secret_code_from_env_assignment = True
+                    token_index += 1
+                    continue
+                if token.startswith("-"):
+                    typer.echo(f"❌ Error: Unsupported croc receive option: {token}", err=True)
+                    raise typer.Exit(code=1)
+                if secret_code is not None:
+                    typer.echo(f"❌ Error: Unexpected extra argument after croc receive code: {token}", err=True)
+                    raise typer.Exit(code=1)
+                secret_code = token
+                secret_code_from_env_assignment = False
+                token_index += 1
+
+            if not secret_code:
+                typer.echo(f"❌ Error: Could not parse croc receive code from input: {input_str}", err=True)
+                typer.echo("Usage:", err=True)
+                typer.echo("  devops network receive 7121-donor-olympic-bicycle", err=True)
+                typer.echo("  devops network receive -- --relay 10.17.62.206:443 7121-donor-olympic-bicycle", err=True)
+                raise typer.Exit(code=1)
+
+            # Build the appropriate script for current OS
+            if is_windows:
+                # Windows PowerShell format: croc --relay server:port secret-code --yes
+                relay_arg = f"--relay {_quote_powershell_argument(relay_server)}" if relay_server is not None else ""
+                code_arg = _quote_powershell_argument(secret_code)
+                script = f"""croc {relay_arg} {code_arg} --yes""".strip()
+            else:
+                # Linux/macOS Bash format: CROC_SECRET="secret-code" croc --relay server:port --yes
+                relay_arg = f"--relay {shlex.quote(relay_server)}" if relay_server is not None else ""
+                script = f"""export CROC_SECRET={shlex.quote(secret_code)}
 croc {relay_arg} --yes""".strip()
+            print_desc = "🚀 Receiving file with croc"
 
     from stackops.utils.code import exit_then_run_shell_script
     from stackops.utils.meta import print_code
     if IS_REPO_DEVELOPER:
-        print_code(code=script, desc="🚀 Receiving file with croc", lexer="powershell" if is_windows else "bash")
+        print_code(code=script, desc=print_desc, lexer="powershell" if is_windows else "bash")
     exit_then_run_shell_script(script=script, strict=False)
 
 
@@ -254,7 +270,7 @@ def share_file_send(path: Annotated[str | None, typer.Argument(help="Path to the
             elif path is not None:
                 command_parts.append(quote_shell_arg(path))
             script = " ".join(command_parts)
-            receive_hint = f"""uvx --from magic-wormhole wormhole receive {code if code is not None else "<code>"}"""
+            receive_hint = f"""devops network receive --backend wormhole {code if code is not None else "<code>"}"""
             print_desc = "🚀 sending file with magic-wormhole"
         case "croc" | "c":
             if install_missing_dependencies:

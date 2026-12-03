@@ -17,7 +17,7 @@ const PROGRAMS = [["croc", "croc", "Fast, picks up again after a break, and can 
 
 // What the other machine runs to take it, most convenient first.
 function receiveCommands({ backend, code, relay }) {
-  if (backend === "wormhole") return [["With Magic Wormhole", `uvx --from magic-wormhole wormhole receive ${shellQuote(code)}`]];
+  if (backend === "wormhole") return [["With StackOps", `devops network receive --backend wormhole ${shellQuote(code)}`], ["With Magic Wormhole", `uvx --from magic-wormhole wormhole receive ${shellQuote(code)}`]];
   return [
     ["With StackOps", relay ? `devops network receive -- --relay ${relay} ${shellQuote(code)}` : `devops network receive ${shellQuote(code)}`],
     ["With croc on Linux or macOS", `CROC_SECRET=${shellQuote(code)} croc${relay ? ` --relay ${relay}` : ""} --yes`],
