@@ -9,22 +9,20 @@ Windows requirements:
 - Run as Administrator for netsh commands
 
 Usage examples:
-  python wifi_conn.py                     # Use default SSID from config
-  python wifi_conn.py -n HomeWiFi         # Use specific configured network
-  python wifi_conn.py -i                  # Interactive network selection
-  python wifi_conn.py -l                  # List available networks only
+  devops network device connect-wifi                    # Join the strongest network in range that is saved in the vault
+  devops network device connect-wifi -n HomeWiFi        # Join one network; its password comes from the vault when saved there
+  devops network device connect-wifi -n HomeWiFi -s     # Take a new password, join, then keep the network in the vault
+  devops network device connect-wifi -n Office -S       # Keep a network and its password in the vault without joining it
+  devops network device connect-wifi -i                 # Pick from the scanned list; saved networks need no password
+  devops network device connect-wifi -l                 # List the networks in range and mark the saved ones
 
 """
 
-import getpass
-import json
 import platform
 from importlib import import_module
 from typing import Protocol, cast
 
-from stackops.scripts.python.helpers.helpers_network.wifi_conn_platforms.common import WifiNetwork, console
-from stackops.utils.cli_utils.interaction import require_interactive
-from stackops.utils.options_utils.options import choose_from_options
+from stackops.scripts.python.helpers.helpers_network.wifi_conn_platforms.common import WifiNetwork
 
 
 class WifiPlatformModule(Protocol):
@@ -59,20 +57,6 @@ def get_available_networks() -> list[WifiNetwork]:
     return _get_platform_module().get_available_networks()
 
 
-def display_and_select_network() -> WifiNetwork | None:
-    require_interactive("WiFi network selection; pass --ssid")
-    console.print("\n[blue]📡 Scanning for available WiFi networks...[/blue]")
-    networks = get_available_networks()
-    if len(networks) == 0:
-        console.print("[red]❌ No visible WiFi networks were reported[/red]")
-        return None
-    networks_by_label: dict[str, WifiNetwork] = {f"{network['ssid']}  ({network['signal']})": network for network in networks}
-    label = choose_from_options(options=list(networks_by_label), msg="Select a WiFi network", multi=False, tv=True)
-    if label is None:
-        return None
-    return networks_by_label[label]
-
-
 def connect(name: str, ssid: str) -> None:
     _get_platform_module().connect(name, ssid)
 
@@ -83,59 +67,6 @@ def connect_to_new_network(ssid: str, password: str) -> None:
 
 def display_available_networks() -> None:
     _get_platform_module().display_available_networks()
-
-
-def try_config_connection(config_ssid: str) -> bool:
-    try:
-        from stackops.secrets.paths import SECRETS_DOFILE
-        from stackops.secrets.models import Login
-        from stackops.secrets.search import search_logins
-
-        secrets = search_logins(path=SECRETS_DOFILE, login_name=config_ssid, tags=("wifi",), keys=("ssid", "password"))
-        if not secrets:
-            expected_entry: Login = {
-                "name": config_ssid,
-                "tags": ["wifi"],
-                "secrets": [{"name": "credentials", "tags": [], "scopes": [], "keyValues": {"ssid": config_ssid, "password": "<wifi-password>"}}],
-            }
-            console.print(f"[yellow]⚠️ No configuration found for SSID '{config_ssid}'[/yellow]")
-            console.print(f"Expected {SECRETS_DOFILE} to contain a login entry shaped like:", markup=False)
-            console.print(json.dumps(expected_entry, indent=2), markup=False)
-            return False
-        if len(secrets) > 1:
-            console.print(f"[yellow]⚠️ Multiple configurations found for SSID '{config_ssid}', using the first one[/yellow]")
-            return False
-        ssid = secrets[0]["secrets"][0]["keyValues"]["ssid"]
-        if not isinstance(ssid, str):
-            raise TypeError(f"Secret value at {config_ssid}.ssid must be a string.")
-        password = secrets[0]["secrets"][0]["keyValues"]["password"]
-        if not isinstance(password, str):
-            raise TypeError(f"Secret value at {config_ssid}.password must be a string.")
-
-        console.print(f"[green]✅ Found configuration for {config_ssid}[/green]")
-        connect_to_new_network(ssid, password)
-        return True
-
-    except Exception as error:
-        console.print(f"[red]WiFi configuration or connection failed ({type(error).__name__}).[/red]")
-        return False
-
-
-def interactive_network_selection() -> bool:
-    require_interactive("WiFi network selection and authentication")
-    network = display_and_select_network()
-    if network is None:
-        return False
-
-    ssid = network["ssid"]
-    console.print(f"\n[blue]Selected network: {ssid}[/blue]")
-    password = getpass.getpass(f"Enter password for '{ssid}': ")
-    if password == "":
-        console.print("[red]❌ Password cannot be empty[/red]")
-        return False
-
-    connect_to_new_network(ssid, password)
-    return True
 
 
 def get_current_wifi_name() -> str:

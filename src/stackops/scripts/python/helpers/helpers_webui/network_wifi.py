@@ -114,7 +114,14 @@ def connect_wifi(body: object) -> ConnectAnswer | WifiProblem:
     try:
         match kind:
             case "saved":
-                if not wifi_conn.try_config_connection(name):
+                from stackops.scripts.python.helpers.helpers_network.wifi_saved import find_saved_network, read_saved_networks
+
+                saved = find_saved_network(name, read_saved_networks())
+                if saved is None:
+                    return WifiProblem(status=404, message=f"""{name} is no longer saved in the vault.""")
+                try:
+                    wifi_conn.connect_to_new_network(saved["ssid"], saved["password"])
+                except RuntimeError:
                     return WifiProblem(status=502, message=f"""{name} did not connect. Either it is out of range, or the password kept in the vault is no longer right.""")
             case "remembered":
                 wifi_conn.connect(name, name)

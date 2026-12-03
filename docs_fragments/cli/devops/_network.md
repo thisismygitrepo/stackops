@@ -451,35 +451,45 @@ devops network device [SUBCOMMAND] [ARGS]...
 
 | Command | Description |
 |---------|-------------|
-| `connect-wifi` | Connect to a configured or selected WiFi network |
+| `connect-wifi` | Connect to a saved or selected WiFi network, or save one in the vault |
 | `bind-wsl-port` | Bind a WSL port onto the Windows host |
 | `open-wsl-port` | Open Windows Firewall rules for WSL ports |
 | `link-wsl-windows` | Link WSL home and Windows home directories |
 
 #### connect-wifi
 
-Connect to WiFi by SSID or by picking a scanned network. One of `--ssid`, `--interactive`, or `--list` is required.
+Connect to WiFi, with passwords kept in the vault. With no options it scans and joins the strongest network in range that is saved in the vault.
 
 ```bash
 devops network device connect-wifi [OPTIONS]
 ```
 
+A saved network is a login in the user secrets file tagged `wifi`, holding the keys `ssid` and `password`. `--save` and `--save-only` write that login, named after the SSID; when the network is already saved, only its password is replaced. `devops vault search --tag wifi` lists the saved networks, and `devops vault delete` removes one.
+
 Key options from current help:
 
 | Option | Description |
 |--------|-------------|
-| `--ssid`, `-n` | Exact SSID to connect to with a password source, or the name of a configured WiFi login when none is given |
-| `--interactive`, `-i` | Pick a network interactively from the scanned list |
-| `--list`, `-l` | Only list visible networks |
+| `--ssid`, `-n` | Network to join: an SSID or the name of its vault login. Its password comes from the vault when saved there; otherwise a terminal prompts for it |
+| `--interactive`, `-i` | Pick a network from the scanned list. Saved ones are marked and need no password |
+| `--list`, `-l` | List the networks in range, mark the saved ones, and name the saved ones that are out of range |
 | `--password-file`, `-f` | Read the network password from a file; `-` reads stdin |
 | `--password-env`, `-E` | Environment variable containing the network password |
+| `--save`, `-s` | Take a new password, join, then keep the network and its password in the vault. Nothing is saved when the join fails |
+| `--save-only`, `-S` | Take a password and keep it with `--ssid` in the vault, without joining the network |
 | `--json`, `-j` | Print the network inventory or connection receipt as JSON |
+
+With `--save` or `--save-only` the password is read from `--password-file` or `--password-env`, or typed at a hidden prompt. A password typed at a prompt without either option is offered for saving once the join succeeds.
 
 Examples:
 
 ```bash
+devops network device connect-wifi
 devops network device connect-wifi --list
 devops network device connect-wifi --interactive
+devops network device connect-wifi --ssid HomeNet
+devops network device connect-wifi --ssid HomeNet --save
+devops network device connect-wifi --ssid Office --save-only
 devops network device connect-wifi --ssid HomeNet --password-env WIFI_PASSWORD
 ```
 

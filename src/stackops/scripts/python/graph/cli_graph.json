@@ -16203,7 +16203,7 @@
                     "name": "connect-wifi",
                     "fullPath": "devops network device connect-wifi",
                     "shortPath": "d n d c",
-                    "help": "📶 <c> Connect to a configured or selected WiFi network.",
+                    "help": "📶 <c> Connect to a saved or selected WiFi network, or save one in the vault.",
                     "source": {
                       "file": "src/stackops/scripts/python/helpers/helpers_devops/cli_device.py",
                       "module": "stackops.scripts.python.helpers.helpers_devops.cli_device",
@@ -16212,11 +16212,26 @@
                     "signature": {
                       "raw_lines": [
                         "def connect_wifi(",
-                        "    ssid: Annotated[str | None, typer.Option(\"-n\", \"--ssid\", help=\"Exact SSID, or configured WiFi login name when no password source is supplied.\")] = None,",
-                        "    interactive: Annotated[bool, typer.Option(\"-i\", \"--interactive\", help=\"🔍 Pick a network interactively from the scanned list\")] = False,",
-                        "    list_: Annotated[bool, typer.Option(\"-l\", \"--list\", help=\"📡 List available networks only\")] = False,",
+                        "    ssid: Annotated[",
+                        "        str | None,",
+                        "        typer.Option(",
+                        "            \"-n\", \"--ssid\",",
+                        "            help=\"Network to join: an SSID or a vault entry's name. Its password comes from the vault when saved there. Without it, the strongest saved network in range is joined.\",",
+                        "        ),",
+                        "    ] = None,",
+                        "    interactive: Annotated[",
+                        "        bool, typer.Option(\"-i\", \"--interactive\", help=\"🔍 Pick a network from the scanned list. Saved ones are marked and need no password.\")",
+                        "    ] = False,",
+                        "    list_: Annotated[bool, typer.Option(\"-l\", \"--list\", help=\"📡 List the networks in range and mark the ones saved in the vault.\")] = False,",
                         "    password_file: Annotated[Path | None, typer.Option(\"--password-file\", \"-f\", help=\"Read the network password from a file; '-' reads stdin.\")] = None,",
                         "    password_env: Annotated[str | None, typer.Option(\"--password-env\", \"-E\", help=\"Environment variable containing the network password.\")] = None,",
+                        "    save: Annotated[",
+                        "        bool,",
+                        "        typer.Option(\"--save\", \"-s\", help=\"💾 Take a new password, join, then keep the network and its password in the vault.\"),",
+                        "    ] = False,",
+                        "    save_only: Annotated[",
+                        "        bool, typer.Option(\"--save-only\", \"-S\", help=\"💾 Take a password and keep it with --ssid in the vault, without joining the network.\")",
+                        "    ] = False,",
                         "    output_json: Annotated[bool, typer.Option(\"--json\", \"-j\", help=\"Print network inventory or connection receipt as JSON.\")] = False,",
                         ") -> None:"
                       ],
@@ -16228,7 +16243,7 @@
                           "type": "str | None",
                           "default": null,
                           "required": false,
-                          "annotation_raw": "Annotated[str | None, typer.Option('-n', '--ssid', help='Exact SSID, or configured WiFi login name when no password source is supplied.')]",
+                          "annotation_raw": "Annotated[str | None, typer.Option('-n', '--ssid', help=\"Network to join: an SSID or a vault entry's name. Its password comes from the vault when saved there. Without it, the strongest saved network in range is joined.\")]",
                           "typer": {
                             "kind": "option",
                             "param_decls": [
@@ -16241,7 +16256,7 @@
                             "short_flags": [
                               "-n"
                             ],
-                            "help": "Exact SSID, or configured WiFi login name when no password source is supplied."
+                            "help": "Network to join: an SSID or a vault entry's name. Its password comes from the vault when saved there. Without it, the strongest saved network in range is joined."
                           }
                         },
                         {
@@ -16250,7 +16265,7 @@
                           "type": "bool",
                           "default": false,
                           "required": false,
-                          "annotation_raw": "Annotated[bool, typer.Option('-i', '--interactive', help='🔍 Pick a network interactively from the scanned list')]",
+                          "annotation_raw": "Annotated[bool, typer.Option('-i', '--interactive', help='🔍 Pick a network from the scanned list. Saved ones are marked and need no password.')]",
                           "typer": {
                             "kind": "option",
                             "param_decls": [
@@ -16263,7 +16278,7 @@
                             "short_flags": [
                               "-i"
                             ],
-                            "help": "🔍 Pick a network interactively from the scanned list"
+                            "help": "🔍 Pick a network from the scanned list. Saved ones are marked and need no password."
                           }
                         },
                         {
@@ -16272,7 +16287,7 @@
                           "type": "bool",
                           "default": false,
                           "required": false,
-                          "annotation_raw": "Annotated[bool, typer.Option('-l', '--list', help='📡 List available networks only')]",
+                          "annotation_raw": "Annotated[bool, typer.Option('-l', '--list', help='📡 List the networks in range and mark the ones saved in the vault.')]",
                           "typer": {
                             "kind": "option",
                             "param_decls": [
@@ -16285,7 +16300,7 @@
                             "short_flags": [
                               "-l"
                             ],
-                            "help": "📡 List available networks only"
+                            "help": "📡 List the networks in range and mark the ones saved in the vault."
                           }
                         },
                         {
@@ -16330,6 +16345,50 @@
                               "-E"
                             ],
                             "help": "Environment variable containing the network password."
+                          }
+                        },
+                        {
+                          "name": "save",
+                          "kind": "positional_or_keyword",
+                          "type": "bool",
+                          "default": false,
+                          "required": false,
+                          "annotation_raw": "Annotated[bool, typer.Option('--save', '-s', help='💾 Take a new password, join, then keep the network and its password in the vault.')]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--save",
+                              "-s"
+                            ],
+                            "long_flags": [
+                              "--save"
+                            ],
+                            "short_flags": [
+                              "-s"
+                            ],
+                            "help": "💾 Take a new password, join, then keep the network and its password in the vault."
+                          }
+                        },
+                        {
+                          "name": "save_only",
+                          "kind": "positional_or_keyword",
+                          "type": "bool",
+                          "default": false,
+                          "required": false,
+                          "annotation_raw": "Annotated[bool, typer.Option('--save-only', '-S', help='💾 Take a password and keep it with --ssid in the vault, without joining the network.')]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--save-only",
+                              "-S"
+                            ],
+                            "long_flags": [
+                              "--save-only"
+                            ],
+                            "short_flags": [
+                              "-S"
+                            ],
+                            "help": "💾 Take a password and keep it with --ssid in the vault, without joining the network."
                           }
                         },
                         {

@@ -57,60 +57,72 @@ def link_wsl_and_windows_home(
 
 
 def connect_wifi(
-    ssid: Annotated[str | None, typer.Option("-n", "--ssid", help="Exact SSID, or configured WiFi login name when no password source is supplied.")] = None,
-    interactive: Annotated[bool, typer.Option("-i", "--interactive", help="🔍 Pick a network interactively from the scanned list")] = False,
-    list_: Annotated[bool, typer.Option("-l", "--list", help="📡 List available networks only")] = False,
+    ssid: Annotated[
+        str | None,
+        typer.Option(
+            "-n", "--ssid",
+            help="Network to join: an SSID or a vault entry's name. Its password comes from the vault when saved there. Without it, the strongest saved network in range is joined.",
+        ),
+    ] = None,
+    interactive: Annotated[
+        bool, typer.Option("-i", "--interactive", help="🔍 Pick a network from the scanned list. Saved ones are marked and need no password.")
+    ] = False,
+    list_: Annotated[bool, typer.Option("-l", "--list", help="📡 List the networks in range and mark the ones saved in the vault.")] = False,
     password_file: Annotated[Path | None, typer.Option("--password-file", "-f", help="Read the network password from a file; '-' reads stdin.")] = None,
     password_env: Annotated[str | None, typer.Option("--password-env", "-E", help="Environment variable containing the network password.")] = None,
+    save: Annotated[
+        bool,
+        typer.Option("--save", "-s", help="💾 Take a new password, join, then keep the network and its password in the vault."),
+    ] = False,
+    save_only: Annotated[
+        bool, typer.Option("--save-only", "-S", help="💾 Take a password and keep it with --ssid in the vault, without joining the network.")
+    ] = False,
     output_json: Annotated[bool, typer.Option("--json", "-j", help="Print network inventory or connection receipt as JSON.")] = False,
 ) -> None:
     import json
     import subprocess
 
     from stackops.utils.cli_utils.interaction import require_interactive
-    from stackops.utils.cli_utils.secret_input import read_secret_input
 
-    if list_ and (ssid is not None or interactive or password_file is not None or password_env is not None):
+    has_password_source = password_file is not None or password_env is not None
+    if list_ and (ssid is not None or interactive or has_password_source or save or save_only):
         raise typer.BadParameter("--list cannot be combined with connection options.")
     if interactive:
-        if ssid is not None or password_file is not None or password_env is not None or output_json:
-            raise typer.BadParameter("--interactive cannot be combined with an SSID, password source, or --json.")
+        if ssid is not None or has_password_source or save_only or output_json:
+            raise typer.BadParameter("--interactive cannot be combined with an SSID, password source, --save-only, or --json.")
         require_interactive("WiFi network selection; use --ssid and a password source")
-    if not list_ and not interactive and not ssid:
-        raise typer.BadParameter("Provide --ssid, --interactive, or --list.")
+    if ssid == "":
+        raise typer.BadParameter("--ssid must not be empty.")
+    if ssid is None and not interactive and (has_password_source or save or save_only):
+        raise typer.BadParameter("--password-file, --password-env, --save and --save-only need --ssid.")
     if password_file is not None and password_env is not None:
         raise typer.BadParameter("Choose one of --password-file and --password-env.")
+    if save and save_only:
+        raise typer.BadParameter("Choose one of --save and --save-only.")
 
-    from stackops.scripts.python.helpers.helpers_network.wifi_conn import connect_to_new_network, get_available_networks, interactive_network_selection, try_config_connection
-    from stackops.scripts.python.helpers.helpers_network.wifi_conn_platforms.common import render_networks_table
+    from stackops.scripts.python.helpers.helpers_network import wifi_join
 
     try:
         if list_:
-            networks = get_available_networks()
-            if output_json:
-                typer.echo(json.dumps(networks, indent=2))
-            else:
-                render_networks_table(networks, title="Available WiFi Networks")
+            wifi_join.show_networks(as_json=output_json)
             return
         if interactive:
-            if not interactive_network_selection():
-                raise typer.Exit(1)
-        elif ssid is not None:
-            if password_file is not None or password_env is not None:
-                password = read_secret_input(value=None, file=password_file, env=password_env, prompt="WiFi password")
-                connect_to_new_network(ssid, password)
-            elif not try_config_connection(ssid):
-                raise typer.BadParameter("Configured WiFi connection failed; supply --ssid and --password-file or --password-env.")
+            receipt = wifi_join.join_picked(save=save)
+        elif ssid is None:
+            receipt = wifi_join.join_strongest_saved()
+        else:
+            receipt = wifi_join.join_named(
+                ssid, password_file=password_file, password_env=password_env, save=save, save_only=save_only, offer_to_keep=not output_json
+            )
     except subprocess.CalledProcessError as error:
         typer.echo(f"WiFi operation failed with exit code {error.returncode}.", err=True)
         raise typer.Exit(1) from None
     except (OSError, RuntimeError) as error:
         typer.echo(str(error), err=True)
         raise typer.Exit(1) from None
-    if output_json:
-        typer.echo(json.dumps({"status": "connected", "ssid": ssid}))
-    else:
-        typer.echo("WiFi connection completed.")
+    if receipt is None:
+        raise typer.Exit(1)
+    typer.echo(json.dumps(receipt) if output_json else wifi_join.describe_receipt(receipt))
 
 
 def get_app() -> typer.Typer:
@@ -118,7 +130,7 @@ def get_app() -> typer.Typer:
         help="📱 <d> Device subcommands", no_args_is_help=True, add_help_option=True, add_completion=False,
         context_settings={"help_option_names": ["-h", "--help"]},
     )
-    device_app.command(name="connect-wifi", no_args_is_help=False, help="📶 <c> Connect to a configured or selected WiFi network.")(connect_wifi)
+    device_app.command(name="connect-wifi", no_args_is_help=False, help="📶 <c> Connect to a saved or selected WiFi network, or save one in the vault.")(connect_wifi)
     device_app.command(name="c", no_args_is_help=False, hidden=True)(connect_wifi)
 
     device_app.command(name="bind-wsl-port", help="🔌 <b> Bind WSL port to Windows host", no_args_is_help=True)(bind_wsl_port)
