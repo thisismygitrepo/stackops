@@ -1,5 +1,6 @@
 import base64
 import shlex
+from dataclasses import dataclass
 
 from rich import box
 from rich.console import Console
@@ -37,11 +38,8 @@ def deploy_keys_to_remote(remote_target: str, records: list[PublicKeyRecord], pa
             remote_system = _detect_remote_system(connection=connection)
             console.print(f"Remote authorization target: [cyan]{remote_system}[/cyan]")
             for index, record in enumerate(records, start=1):
-                result = (
-                    _deploy_windows_record(connection=connection, record=record)
-                    if remote_system == "Windows"
-                    else _deploy_posix_record(connection=connection, record=record)
-                )
+                deployment = build_key_deployment_command(record=record, windows=remote_system == "Windows")
+                result = run_remote_command(connection=connection, command=deployment.command, stdin_text=deployment.stdin_text)
                 _require_deployment_success(result=result, record_number=index)
     except Exception as error:
         console.print(Panel(f"Remote key deployment failed: {error}", title="[bold red]Error[/bold red]", border_style="red"))
@@ -59,7 +57,7 @@ def deploy_keys_to_remote(remote_target: str, records: list[PublicKeyRecord], pa
 
 
 def _detect_remote_system(connection: ConnectedRemote) -> str:
-    posix_result = run_remote_command(connection=connection, command="command -v uname >/dev/null 2>&1 && uname -s")
+    posix_result = run_remote_command(connection=connection, command="command -v uname >/dev/null 2>&1 && uname -s", stdin_text=None)
     if posix_result.return_code == 0 and posix_result.stdout.strip() != "":
         posix_name = posix_result.stdout.strip().splitlines()[-1]
         if not posix_name.casefold().startswith(("mingw", "msys")):
@@ -69,7 +67,7 @@ def _detect_remote_system(connection: ConnectedRemote) -> str:
         script=f"""if ([Environment]::OSVersion.Platform -ne [System.PlatformID]::Win32NT) {{ exit 3 }}
 Write-Output '{WINDOWS_MARKER}'"""
     )
-    windows_result = run_remote_command(connection=connection, command=windows_detection)
+    windows_result = run_remote_command(connection=connection, command=windows_detection, stdin_text=None)
     if windows_result.return_code == 0 and WINDOWS_MARKER in windows_result.stdout.splitlines():
         return "Windows"
     raise RuntimeError(
@@ -78,9 +76,26 @@ Write-Output '{WINDOWS_MARKER}'"""
     )
 
 
-def _deploy_posix_record(connection: ConnectedRemote, record: PublicKeyRecord) -> RemoteCommandResult:
+@dataclass(frozen=True, slots=True)
+class KeyDeploymentCommand:
+    command: str
+    stdin_text: str | None
+
+
+def build_key_deployment_command(record: PublicKeyRecord, windows: bool) -> KeyDeploymentCommand:
+    """Remote command (plus stdin, if any) that authorizes one public key idempotently and prints DEPLOYMENT_MARKER on success.
+
+    Windows: elevated admins go to ProgramData/ssh/administrators_authorized_keys, other users to ~/.ssh/authorized_keys,
+    with locked-down ACLs. POSIX: ~/.ssh/authorized_keys, adding a missing trailing newline before appending."""
+    if windows:
+        encoded_record = base64.b64encode(record.text.encode("utf-8")).decode("ascii")
+        # Encoded inline, the script is ~10k characters, over the 8191 limit of cmd.exe (Windows OpenSSH's default shell), so it travels over stdin.
+        return KeyDeploymentCommand(
+            command=encode_powershell_command(script="$script = [Console]::In.ReadToEnd(); & ([scriptblock]::Create($script))"),
+            stdin_text=_windows_deployment_script().replace("__PUBLIC_KEY_BASE64__", encoded_record),
+        )
     quoted_record = shlex.quote(record.text)
-    script = f"""set -eu
+    return KeyDeploymentCommand(command=f"""set -eu
 ssh_directory="$HOME/.ssh"
 authorized_keys="$ssh_directory/authorized_keys"
 public_key={quoted_record}
@@ -103,14 +118,7 @@ else
 fi
 chmod 600 "$authorized_keys"
 printf '%s\n' {shlex.quote(DEPLOYMENT_MARKER)}
-"""
-    return run_remote_command(connection=connection, command=script)
-
-
-def _deploy_windows_record(connection: ConnectedRemote, record: PublicKeyRecord) -> RemoteCommandResult:
-    encoded_record = base64.b64encode(record.text.encode("utf-8")).decode("ascii")
-    script = _windows_deployment_script().replace("__PUBLIC_KEY_BASE64__", encoded_record)
-    return run_remote_command(connection=connection, command=encode_powershell_command(script=script))
+""", stdin_text=None)
 
 
 def _windows_deployment_script() -> str:

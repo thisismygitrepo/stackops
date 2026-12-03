@@ -44,8 +44,7 @@ ALIASED_EXE_NAMES: dict[str, str] = {
     "deepseek-harness": "dsh",
     "gastown": "gt",
     "minimax-code": "mcode",
-    "powershellwinget": "pwsh",
-    "powershellgithub": "pwsh",
+    "powershell": "pwsh",
     "rustdesk-server": "hbbs",
     "superfile": "spf",
 }

@@ -2103,11 +2103,11 @@ installers:
       - databases
     fileNamePattern:
       amd64:
-        linux: rainfrog-{version}-x86_64-unknown-linux-musl.tar.gz
+        linux: rainfrog-{version}-x86_64-unknown-linux-gnu.tar.gz
         darwin: rainfrog-{version}-x86_64-apple-darwin.tar.gz
         windows: rainfrog-{version}-x86_64-pc-windows-msvc.tar.gz
       arm64:
-        linux: rainfrog-{version}-aarch64-unknown-linux-musl.tar.gz
+        linux: rainfrog-{version}-aarch64-unknown-linux-gnu.tar.gz
         darwin: rainfrog-{version}-aarch64-apple-darwin.tar.gz
         windows: null
   - appName: lazysql
@@ -3531,9 +3531,9 @@ installers:
         linux: nu-{version}-aarch64-unknown-linux-musl.tar.gz
         darwin: nu-{version}-aarch64-apple-darwin.tar.gz
         windows: nu-{version}-aarch64-pc-windows-msvc.zip
-  - appName: powershellWinget
+  - appName: powershell
     license: MIT License
-    repoURL: https://github.com/powershell/powershell
+    repoURL: https://github.com/PowerShell/PowerShell
     lastCommitDate: '2026-11-12T17:45:48Z'
     lastCommitDateCheckDate: '2026-11-13T00:53:03Z'
     doc: 🐚 PowerShell, a cross-platform shell in C#.
@@ -3543,13 +3543,13 @@ installers:
       - windows-platform
     fileNamePattern:
       amd64:
-        linux: powershell-{version}-linux-musl-x64.tar.gz
-        darwin: powershell-{version}-osx-x64.tar.gz
-        windows: winget install --no-upgrade --id Microsoft.PowerShell --exact --source winget --installer-type wix --scope machine --accept-package-agreements --accept-source-agreements
+        linux: powershell.py
+        darwin: powershell.py
+        windows: powershell.py
       arm64:
-        linux: powershell-{version}-linux-arm64.tar.gz
-        darwin: powershell-{version}-osx-arm64.tar.gz
-        windows: winget install --no-upgrade --id Microsoft.PowerShell --exact --source winget --installer-type wix --scope machine --accept-package-agreements --accept-source-agreements
+        linux: powershell.py
+        darwin: powershell.py
+        windows: powershell.py
   - appName: geckodriver
     license: Mozilla Public License 2.0
     repoURL: https://github.com/mozilla/geckodriver
@@ -5460,25 +5460,6 @@ installers:
       arm64:
         linux: null
         darwin: null
-        windows: null
-  - appName: powershellGithub
-    license: MIT License
-    repoURL: https://github.com/PowerShell/PowerShell
-    lastCommitDate: '2026-11-12T17:45:48Z'
-    lastCommitDateCheckDate: '2026-11-13T00:53:03Z'
-    doc: PowerShell via GitHub release archives
-    categoryLabels:
-      - system-setup
-      - terminals-shells
-      - windows-platform
-    fileNamePattern:
-      amd64:
-        linux: powershell-{version}-linux-musl-x64.tar.gz
-        darwin: powershell-{version}-osx-x64.tar.gz
-        windows: null
-      arm64:
-        linux: powershell-{version}-linux-arm64.tar.gz
-        darwin: powershell-{version}-osx-arm64.tar.gz
         windows: null
   - appName: psmuxWinget
     license: MIT License

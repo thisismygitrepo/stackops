@@ -219,7 +219,7 @@ Representative operations include:
 - `run_py_remotely(...)`
 - `copy_from_here(...)`
 - `copy_to_here(...)`
-- `send_ssh_key()`
+- `send_ssh_key(...)`
 - `restart_computer()`
 
 ---

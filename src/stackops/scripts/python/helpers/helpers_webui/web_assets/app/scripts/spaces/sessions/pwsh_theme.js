@@ -4,7 +4,7 @@ import { openSheet } from "../../overlays.js";
 import { button, callout, keyValue, notice, pathChip, pill, sectionHead, skeleton } from "../../widgets.js";
 import { titleOf } from "../../words.js";
 import { createByName, fillFoot, getIt, loadStyles, pickerSection, sheetHead } from "./pwsh_theme/parts.js";
-import { OH_MY_POSH_APP, POWERSHELL_PAGE, PREFIX, STATE_ADDRESS, THEMES_PAGE, TOOL_COMMAND, TOOL_PATH, TOOL_TOKENS, inUse, obstacle, ohMyPoshPage, powershellApp, question } from "./pwsh_theme/words.js";
+import { OH_MY_POSH_APP, POWERSHELL_PAGE, PREFIX, STATE_ADDRESS, THEMES_PAGE, TOOL_COMMAND, TOOL_PATH, TOOL_TOKENS, inUse, obstacle, ohMyPoshPage, POWERSHELL_APP, question } from "./pwsh_theme/words.js";
 
 await loadStyles("/assets/app/styles/terminal_pwsh.css");
 
@@ -33,7 +33,7 @@ export function open({ activity, tools }, { preset = {} }) {
   function paint() {
     if (!found.installed) {
       const body = "This sets the prompt of PowerShell 7, the program named pwsh. Windows PowerShell, the older one that comes with Windows, is not enough for it. Once PowerShell 7 is installed, open this again.";
-      standing.replaceChildren(notice({ glyph: "download", title: "PowerShell is not installed", body, action: getIt({ prefix: PREFIX, app: powershellApp(), label: "Install PowerShell", address: POWERSHELL_PAGE }) }));
+      standing.replaceChildren(notice({ glyph: "download", title: "PowerShell is not installed", body, action: getIt({ prefix: PREFIX, app: POWERSHELL_APP, label: "Install PowerShell", address: POWERSHELL_PAGE }) }));
       ways.replaceChildren();
       return;
     }

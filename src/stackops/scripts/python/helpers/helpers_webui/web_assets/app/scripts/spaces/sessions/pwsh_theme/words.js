@@ -8,9 +8,9 @@ export const STATE_ADDRESS = "/api/terminal/pwsh-theme";
 export const PREFIX = "sessions-pwsh";
 export const THEMES_PAGE = "https://ohmyposh.dev/docs/themes";
 export const POWERSHELL_PAGE = "https://learn.microsoft.com/powershell/scripting/install/installing-powershell";
-// The names the app catalog knows the two programs by. PowerShell has one entry for Windows and another for macOS and Linux.
+// The names the app catalog knows the two programs by.
 export const OH_MY_POSH_APP = "oh-my-posh";
-export const powershellApp = () => (app.boot.platform === "Windows" ? "powershellWinget" : "powershellGithub");
+export const POWERSHELL_APP = "powershell";
 export const ohMyPoshPage = () => `https://ohmyposh.dev/docs/installation/${{ Windows: "windows", macOS: "macos" }[app.boot.platform] ?? "linux"}`;
 
 const shown = (path) => tildify(path, app.boot.home);

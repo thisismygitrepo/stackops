@@ -125,14 +125,21 @@ class SSH:
         from stackops.utils.machine.specs import get_machine_specs, MACHINE_SPECS_COMMAND_NAME
 
         self.local_specs: MachineSpecs = get_machine_specs()
-        resp = self.run_shell_cmd_on_remote(
-            command=f"""~/.local/bin/utils machine {MACHINE_SPECS_COMMAND_NAME} """,
-            verbose_output=False,
-            description="Getting remote machine specs",
-            strict_stderr=False,
-            strict_return_code=False,
+        # The remote OS is unknown here: POSIX shells expand ~, Windows OpenSSH's default cmd needs %USERPROFILE%, PowerShell needs $env:USERPROFILE.
+        specs_commands = (
+            f"""~/.local/bin/utils machine {MACHINE_SPECS_COMMAND_NAME}""",
+            f"""%USERPROFILE%\\.local\\bin\\utils.exe machine {MACHINE_SPECS_COMMAND_NAME}""",
+            f"""& "$env:USERPROFILE\\.local\\bin\\utils.exe" machine {MACHINE_SPECS_COMMAND_NAME}""",
         )
-        json_str = resp.op
+        json_str = ""
+        for specs_command in specs_commands:
+            json_str = self.run_shell_cmd_on_remote(
+                command=specs_command, verbose_output=False, description="Getting remote machine specs", strict_stderr=False, strict_return_code=False
+            ).op.strip()
+            if json_str.startswith("{"):
+                break
+        if not json_str.startswith("{"):
+            raise RuntimeError(f"""Could not read machine specs from {self.hostname}; is the stackops `utils` CLI installed in ~/.local/bin there?""")
         import ast
 
         self.remote_specs: MachineSpecs = cast(MachineSpecs, ast.literal_eval(json_str))
@@ -195,35 +202,37 @@ class SSH:
             strict_return_code=False,
         )
 
-    def send_ssh_key(self) -> Response:
-        self.copy_from_here(source_path="~/.ssh/id_rsa.pub", target_rel2home=None, compress_with_zip=False, recursive=False, overwrite_existing=False)
-        if self.remote_specs["system"] != "Windows":
-            raise RuntimeError("send_ssh_key is only supported for Windows remote machines")
-        python_code = '''
-from pathlib import Path
-import subprocess
-sshd_dir = Path("C:/ProgramData/ssh")
-admin_auth_keys = sshd_dir / "administrators_authorized_keys"
-sshd_config = sshd_dir / "sshd_config"
-pubkey_path = Path.home() / ".ssh" / "id_rsa.pub"
-key_content = pubkey_path.read_text(encoding="utf-8").strip()
-if admin_auth_keys.exists():
-    existing = admin_auth_keys.read_text(encoding="utf-8")
-    if not existing.endswith("\\n"):
-        existing += "\\n"
-    admin_auth_keys.write_text(existing + key_content + "\\n", encoding="utf-8")
-else:
-    admin_auth_keys.write_text(key_content + "\\n", encoding="utf-8")
-icacls_cmd = f'icacls "{admin_auth_keys}" /inheritance:r /grant "Administrators:F" /grant "SYSTEM:F"'
-subprocess.run(icacls_cmd, shell=True, check=True)
-if sshd_config.exists():
-    config_text = sshd_config.read_text(encoding="utf-8")
-    config_text = config_text.replace("#PubkeyAuthentication", "PubkeyAuthentication")
-    sshd_config.write_text(config_text, encoding="utf-8")
-subprocess.run("Restart-Service sshd -Force", shell=True, check=True)
-print("SSH key added successfully")
-'''
-        return self.run_py_remotely(python_code=python_code, uv_with=None, uv_project_dir=None, description="Adding SSH key to Windows remote", verbose_output=True, strict_stderr=False, strict_return_code=False)
+    def send_ssh_key(self, pubkey_path: str | None) -> Response:
+        """Authorize a local public key on the remote (Windows or POSIX), idempotently.
+
+        pubkey_path None picks the first of ~/.ssh/id_ed25519.pub, id_ecdsa.pub, id_rsa.pub that exists."""
+        from stackops.scripts.python.helpers.helpers_network.ssh.ssh_deploy_key_remote import DEPLOYMENT_MARKER, build_key_deployment_command
+        from stackops.scripts.python.helpers.helpers_network.ssh.ssh_public_keys import read_public_key_file
+
+        if pubkey_path is None:
+            default_keys = [Path.home() / ".ssh" / name for name in ("id_ed25519.pub", "id_ecdsa.pub", "id_rsa.pub")]
+            key_file = next((path for path in default_keys if path.is_file()), None)
+            if key_file is None:
+                raise RuntimeError(f"""No public key found (tried {", ".join(str(path) for path in default_keys)}); pass pubkey_path.""")
+        else:
+            key_file = Path(pubkey_path).expanduser().absolute()
+        windows = self.remote_specs["system"] == "Windows"
+        deployments = [build_key_deployment_command(record=record, windows=windows) for record in read_public_key_file(path=key_file)]
+        responses = [
+            self._execute_remote_command(
+                command=deployment.command,
+                verbose_output=False,
+                description=f"Authorizing {key_file.name} on {self.hostname}",
+                strict_stderr=False,
+                strict_return_code=True,
+                input_text=deployment.stdin_text,
+            )
+            for deployment in deployments
+        ]
+        for response in responses:
+            if response.op.strip() != DEPLOYMENT_MARKER:
+                raise RuntimeError(f"""Key deployment on {self.hostname} did not confirm success: {response.op.strip() or "<empty>"}""")
+        return responses[-1]
 
     def get_remote_repr(self, add_machine: bool = False) -> str:
         return f"{self.username}@{self.hostname}:{self.port}" + (
