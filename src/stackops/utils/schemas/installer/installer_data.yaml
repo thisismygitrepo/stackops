@@ -2103,11 +2103,11 @@ installers:
       - databases
     fileNamePattern:
       amd64:
-        linux: rainfrog-{version}-x86_64-unknown-linux-musl.tar.gz
+        linux: rainfrog-{version}-x86_64-unknown-linux-gnu.tar.gz
         darwin: rainfrog-{version}-x86_64-apple-darwin.tar.gz
         windows: rainfrog-{version}-x86_64-pc-windows-msvc.tar.gz
       arm64:
-        linux: rainfrog-{version}-aarch64-unknown-linux-musl.tar.gz
+        linux: rainfrog-{version}-aarch64-unknown-linux-gnu.tar.gz
         darwin: rainfrog-{version}-aarch64-apple-darwin.tar.gz
         windows: null
   - appName: lazysql

@@ -85,8 +85,10 @@ def open_remote_connection(remote_target: str, password: str | None) -> Generato
             connection.proxy.close()
 
 
-def run_remote_command(connection: ConnectedRemote, command: str) -> RemoteCommandResult:
+def run_remote_command(connection: ConnectedRemote, command: str, stdin_text: str | None) -> RemoteCommandResult:
     stdin, stdout, stderr = connection.client.exec_command(command=command)
+    if stdin_text is not None:
+        stdin.write(stdin_text.encode("utf-8"))
     stdin.close()
     stdout_bytes = stdout.read()
     stderr_bytes = stderr.read()
