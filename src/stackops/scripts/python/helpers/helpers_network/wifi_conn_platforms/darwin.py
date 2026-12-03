@@ -1,6 +1,7 @@
+import json
 import re
 import subprocess
-from typing import Final, Never
+from typing import Final, TypedDict, cast
 
 from stackops.scripts.python.helpers.helpers_network.wifi_conn_platforms.common import (
     WifiNetwork,
@@ -11,56 +12,86 @@ from stackops.scripts.python.helpers.helpers_network.wifi_conn_platforms.common 
     run_text_command,
 )
 
-_AIRPORT_BINARY: Final[str] = "/System/Library/PrivateFrameworks/Apple80211.framework/Versions/Current/Resources/airport"
-_AIRPORT_SCAN_PATTERN: Final[re.Pattern[str]] = re.compile(
-    r"^(?P<ssid>.+?)\s+(?P<bssid>(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})\s+(?P<rssi>-?\d+)\s+"
-)
+_ADAPTER_PATTERN: Final[re.Pattern[str]] = re.compile(r"Hardware Port: (?:Wi-Fi|AirPort)\nDevice: (\S+)")
+_HIDDEN_NAME: Final[str] = "<redacted>"
+# macOS removed the `airport` tool, so the scan asks CoreWLAN through the JavaScript bridge that ships with the system.
+_SCAN_SCRIPT: Final[str] = """
+ObjC.import('CoreWLAN');
+function run() {
+    const answer = {problem: '', hidden: 0, networks: []};
+    const adapter = $.CWWiFiClient.sharedWiFiClient.interface;
+    if (adapter.isNil()) { return JSON.stringify({...answer, problem: 'This Mac has no Wi-Fi adapter'}); }
+    if (!adapter.powerOn) { return JSON.stringify({...answer, problem: 'Wi-Fi is turned off'}); }
+    const failure = $();
+    const found = adapter.scanForNetworksWithSSIDError($(), failure);
+    if (found.isNil()) { return JSON.stringify({...answer, problem: ObjC.unwrap(failure.localizedDescription)}); }
+    const seen = ObjC.unwrap(found.allObjects);
+    const named = seen.filter(network => !network.ssid.isNil());
+    return JSON.stringify({
+        ...answer, hidden: seen.length - named.length,
+        networks: named.map(network => ({ssid: ObjC.unwrap(network.ssid), rssi: Number(network.rssiValue)})),
+    });
+}
+"""
 
 
-def _parse_airport_scan_output(stdout: str) -> list[WifiNetwork]:
-    networks: list[WifiNetwork] = []
-    for line_number, raw_line in enumerate(stdout.splitlines()):
-        if line_number == 0 or raw_line.strip() == "":
-            continue
-        match = _AIRPORT_SCAN_PATTERN.match(raw_line.rstrip())
-        if match is None:
-            continue
-        ssid = match.group("ssid").strip()
-        if ssid == "":
-            continue
-        networks.append({"ssid": ssid, "signal": f"{match.group('rssi')} dBm"})
-    return networks
+class _ScannedNetwork(TypedDict):
+    ssid: str
+    rssi: int
 
 
-def _raise_unsupported(operation: str) -> Never:
-    error = RuntimeError(f"WiFi {operation} is not implemented for macOS")
-    console.print(f"[red]❌ {error}[/red]")
-    raise error
+class _ScanAnswer(TypedDict):
+    problem: str
+    hidden: int
+    networks: list[_ScannedNetwork]
+
+
+def _find_adapter() -> str:
+    ports = run_text_command(["networksetup", "-listallhardwareports"], check=True).stdout
+    found = _ADAPTER_PATTERN.search(ports)
+    if found is None:
+        raise RuntimeError("This Mac has no Wi-Fi adapter")
+    return found.group(1)
+
+
+# `networksetup` exits with 0 whether or not the join worked: it is silent on success and prints the reason on failure.
+def _join(ssid: str, password: str | None) -> None:
+    try:
+        command = ["networksetup", "-setairportnetwork", _find_adapter(), ssid]
+        result = run_text_command(command if password is None else [*command, password], check=True)
+    except subprocess.CalledProcessError as error:
+        raise RuntimeError(f"WiFi connection failed with {describe_command_failure(error)}") from None
+    problem = " ".join(result.stdout.split())
+    if problem != "":
+        raise RuntimeError(f"WiFi connection failed: {problem}")
+    console.print("[green]✅ Connected successfully![/green]\n")
 
 
 def get_available_networks() -> list[WifiNetwork]:
-    networks: list[WifiNetwork] = []
-
     try:
-        result = run_text_command([_AIRPORT_BINARY, "-s"], check=True)
-        networks = _parse_airport_scan_output(result.stdout)
+        result = run_text_command(["osascript", "-l", "JavaScript", "-e", _SCAN_SCRIPT], check=True)
     except subprocess.CalledProcessError as error:
         raise RuntimeError(f"WiFi scan failed with {describe_command_failure(error)}") from None
-    except Exception as error:
-        raise RuntimeError(f"WiFi scan failed: {error}") from error
-
-    return deduplicate_networks(networks)
+    answer = cast(_ScanAnswer, json.loads(result.stdout))
+    if answer["problem"] != "":
+        raise RuntimeError(f"WiFi scan failed: {answer['problem']}")
+    if len(answer["networks"]) == 0 and answer["hidden"] > 0:
+        raise RuntimeError(
+            f"WiFi scan found {answer['hidden']} networks, but macOS hid their names. "
+            "Allow your terminal under System Settings > Privacy & Security > Location Services, then scan again."
+        )
+    strongest_first = sorted(answer["networks"], key=lambda network: network["rssi"], reverse=True)
+    return deduplicate_networks([{"ssid": network["ssid"], "signal": f"{network['rssi']} dBm"} for network in strongest_first])
 
 
 def connect(name: str, ssid: str) -> None:
     console.print(f"\n[blue]🌐 Connecting to network: {name} (SSID: {ssid})[/blue]")
-    _raise_unsupported("connections")
+    _join(ssid, None)
 
 
 def connect_to_new_network(ssid: str, password: str) -> None:
-    del password
-    console.print(f"\n[blue]🌐 Connecting to network: {ssid} (SSID: {ssid})[/blue]")
-    _raise_unsupported("connections")
+    console.print(f"\n[blue]🌐 Connecting to network: {ssid}[/blue]")
+    _join(ssid, password)
 
 
 def display_available_networks() -> None:
@@ -75,30 +106,22 @@ def display_available_networks() -> None:
 
 def get_current_wifi_name() -> str:
     console.print("\n[blue]🔍 Checking current WiFi connection...[/blue]")
-
-    try:
-        result = run_text_command([_AIRPORT_BINARY, "-I"], check=True)
-        for raw_line in result.stdout.splitlines():
-            line = raw_line.strip()
-            if not line.startswith("SSID:"):
-                continue
-            _, raw_wifi_name = line.split(":", maxsplit=1)
-            wifi_name = raw_wifi_name.strip()
-            if wifi_name != "":
-                console.print(f"[green]✅ Connected to: {wifi_name}[/green]\n")
-                return wifi_name
+    summary = run_text_command(["ipconfig", "getsummary", _find_adapter()], check=True).stdout
+    facts = {key.strip(): value.strip() for key, _, value in (line.partition(" : ") for line in summary.splitlines()) if value != ""}
+    if facts.get("LinkStatusActive") != "TRUE" or "SSID" not in facts:
         console.print("[yellow]⚠️  Not connected to WiFi[/yellow]\n")
         return "Not connected to WiFi"
-    except subprocess.CalledProcessError:
-        console.print("[yellow]⚠️  Not connected to WiFi or unable to detect[/yellow]\n")
-        return "Not connected to WiFi"
-    except Exception as error:
-        console.print(f"[red]❌ Error: {error}[/red]\n")
-        return "Error detecting WiFi"
+    if facts["SSID"] == _HIDDEN_NAME:
+        console.print("[yellow]⚠️  Connected to WiFi, but macOS hides the network's name[/yellow]\n")
+        return "Connected, name hidden by macOS"
+    console.print(f"[green]✅ Connected to: {facts['SSID']}[/green]\n")
+    return facts["SSID"]
 
 
 def create_new_connection(name: str, ssid: str, password: str) -> None:
     del name
     del ssid
     del password
-    _raise_unsupported("profile creation")
+    error = RuntimeError("WiFi profile creation is not implemented for macOS")
+    console.print(f"[red]❌ {error}[/red]")
+    raise error
