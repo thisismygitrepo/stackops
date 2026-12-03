@@ -22,7 +22,7 @@ ssh:
   keys:
     original: ~/.ssh
     self_managed: DOTFILES_ROOT/creds/.ssh
-    contents: true
+    note: Whole directory, never contents. OpenSSH rewrites known_hosts by renaming a new file over it, which replaces a per-file symlink.
     os:
     - linux
     - darwin

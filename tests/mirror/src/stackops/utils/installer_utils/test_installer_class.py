@@ -24,7 +24,7 @@ def version_root(monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
 @pytest.fixture
 def powershell_installer() -> Installer:
     installer_data: InstallerData = {
-        "appName": "powershellWinget",
+        "appName": "powershell",
         "license": "MIT License",
         "doc": "PowerShell",
         "repoURL": "CMD",

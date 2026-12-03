@@ -12,6 +12,7 @@ from stackops.utils.schemas.installer.installer_types import InstallRequest, Ins
 
 INSTALLER_NAME_ALIASES: Final[dict[str, str]] = {
     "agy": "antigravity",
+    "pwsh": "powershell",
 }
 
 
