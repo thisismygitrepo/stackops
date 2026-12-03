@@ -142,7 +142,9 @@ devops network receive [CODE_ARGS...] [OPTIONS]
 
 The argument may be a plain receive code such as `7121-donor-olympic-bicycle` or a full relay invocation such as `--relay 10.17.62.206:443 7121-donor-olympic-bicycle`; put `--` before relay arguments so they are passed through. `--install-dep`, `-D` installs croc when it is missing. A transfer sent with `--backend wormhole` is received with `uvx --from magic-wormhole wormhole receive <code>` instead.
 
-`--propose`, `-p` lets the receiving side choose the secrets: it takes no code argument, makes up a 32-character code and a 32-character encryption password, and shows a QR code holding the matching `devops network send <path> --code ... --encryption symmetric --password ...` command. It then waits for the sender, retrying every few seconds until one connects (`Ctrl+C` stops), and decrypts what arrives into the current directory. A sender that starts in the instant after a retry can stop at once with `EOF`; running the send command again is enough. It needs `croc` and `gpg`, and `uv` fetches the `qrcode` package the first time a QR code is drawn. It receives files and folders only; a transfer that was not sent with `--encryption symmetric` is reported as an error and kept as received. `--json`, `-j` (only with `--propose`) prints the code, password and send command as one JSON line instead of the QR code, and the decrypted paths as a second JSON line when the transfer completes.
+`--propose`, `-p` lets the receiving side choose the secrets: it takes no code argument, makes up a 32-character code and a 32-character encryption password, and shows a QR code holding the matching `devops network send <path> --code ... --encryption symmetric --password ...` command. It then waits for the sender, retrying every few seconds until one connects (`Ctrl+C` stops), and decrypts what arrives into the current directory. A sender that starts in the instant after a retry can stop at once with `EOF`; running the send command again is enough. It needs `croc` and `gpg`, and `uv` fetches the `qrcode` package the first time a QR code is drawn. It receives files and folders only; a transfer that was not sent with the proposed `--encryption` mode is reported as an error and kept as received. `--json`, `-j` (only with `--propose`) prints the code, the password or the key to encrypt to, and the send command as one JSON line instead of the QR code, and the decrypted paths as a second JSON line when the transfer completes.
+
+`--encryption`, `-e` (only with `--propose`) chooses how the sender encrypts. `symmetric`, the default, is the made-up password described above. `asymmetric` makes up no password: the shown command is `devops network send <path> --code ... --encryption asymmetric --recipient <subkey>!`, naming one encryption subkey of the first GPG key on this machine that can decrypt, so nothing shown can open the file. The sender must already hold that public key, imported and trusted, and the private key is unlocked through `gpg-agent` when the file arrives. The receiver states whether the transfer is post-quantum: it is when the key has a Kyber subkey this `gpg` can use (GnuPG 2.5 or newer, for example added with `gpg --quick-add-key <fingerprint> pqc encr`), and then the sender needs GnuPG 2.5 or newer as well. Without one the asymmetric mode is not quantum-resistant, while the symmetric mode is.
 
 Examples:
 
@@ -150,6 +152,7 @@ Examples:
 devops network receive 7121-donor-olympic-bicycle
 devops network receive -- --relay 10.17.62.206:443 7121-donor-olympic-bicycle
 devops network receive --propose
+devops network receive --propose --encryption asymmetric
 ```
 
 ### share-temp-file

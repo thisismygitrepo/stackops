@@ -13,7 +13,8 @@ def _quote_powershell_argument(value: str) -> str:
 
 def share_file_receive(code_args: Annotated[list[str] | None, typer.Argument(help="Receive code or relay command. Examples: '7121-donor-olympic-bicycle' or '--relay 10.17.62.206:443 7121-donor-olympic-bicycle'. Leave out with --propose.")] = None,
     propose: Annotated[bool, typer.Option("--propose", "-p", help="Make up the code and the encryption password here, show them as a QR code holding the matching send command, then wait for the file and decrypt it.")] = False,
-    output_json: Annotated[bool, typer.Option("--json", "-j", help="With --propose: print the code, password and send command as JSON instead of a QR code.")] = False,
+    encryption: Annotated[EncryptionModeChoice | None, typer.Option("--encryption", "-e", help="With --propose: symmetric/s (the default) makes up a password; asymmetric/a has the sender encrypt to this machine's GPG key instead, so nothing shown can decrypt. The sender needs that public key. Post-quantum when the key has a Kyber subkey (GnuPG 2.5+).")] = None,
+    output_json: Annotated[bool, typer.Option("--json", "-j", help="With --propose: print the code, the password or the key to encrypt to, and the send command as JSON instead of a QR code.")] = False,
     install_missing_dependencies: Annotated[bool, typer.Option("--install-dep", "-D", help="Install missing dependencies", show_default=False)] = False,
     ) -> None:
     """Receive a file using croc with relay server.
@@ -22,9 +23,13 @@ Usage examples:
     devops network receive -- --relay 10.17.62.206:443 7121-donor-olympic-bicycle
     devops network receive -- croc --relay 10.17.62.206:443 7121-donor-olympic-bicycle
     devops network receive --propose
+    devops network receive --propose --encryption asymmetric
 """
     if output_json and not propose:
         typer.echo("❌ Error: --json requires --propose.", err=True)
+        raise typer.Exit(code=1)
+    if encryption is not None and not propose:
+        typer.echo("❌ Error: --encryption requires --propose.", err=True)
         raise typer.Exit(code=1)
     if propose and code_args:
         typer.echo("❌ Error: --propose makes up its own code; do not pass one.", err=True)
@@ -34,8 +39,9 @@ Usage examples:
         install_if_missing(which="croc", binary_name=None, verbose=True)
     if propose:
         from stackops.scripts.python.helpers.helpers_devops.file_receive_proposal import receive_with_proposed_secrets
+        from stackops.utils.cloud.encryption import parse_encryption_mode
 
-        receive_with_proposed_secrets(output_json=output_json)
+        receive_with_proposed_secrets(output_json=output_json, mode="symmetric" if encryption is None else parse_encryption_mode(encryption, label="encryption"))
         return
     import platform
     import shlex
