@@ -83,6 +83,14 @@ sender, `devops network send ... --password ...` puts the password on a command
 line, where the process list and shell history can record it. The two secrets
 are meant for one transfer; the receiver forgets them when it exits.
 
+With `--encryption asymmetric` no password is made up. The terminal shows the
+croc code and the fingerprint of one encryption subkey of a GPG key on the
+receiving machine, and the private key stays there, so what the terminal shows
+cannot decrypt the transfer. Someone who has the code can still take the
+encrypted file in place of the receiver, or send a file of their own. This mode
+resists a quantum computer only when that subkey is a Kyber one, which the
+receiver reports; the symmetric mode does so on any GnuPG.
+
 ## Remote code and installer provenance
 
 StackOps can obtain and execute code from several places:

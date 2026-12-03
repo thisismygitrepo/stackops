@@ -11,6 +11,8 @@ from tempfile import NamedTemporaryFile, mkdtemp
 
 import typer
 
+from stackops.utils.cloud.encryption import EncryptionMode
+
 SECRET_ALPHABET = string.ascii_letters + string.digits
 SECRET_LENGTH = 32
 SENDER_RETRY_GAP_SECONDS = 10.0
@@ -29,7 +31,7 @@ def _draw_qr_from_stdin() -> None:
     qr.print_ascii(out=sys.stdout, tty=False, invert=False)
 
 
-def receive_with_proposed_secrets(*, output_json: bool) -> None:
+def receive_with_proposed_secrets(*, output_json: bool, mode: EncryptionMode) -> None:
     from stackops.scripts.python.helpers.helpers_devops.cli_data_encrypt import (
         _decrypt_to_output,  # pyright: ignore[reportPrivateUsage]
         _match_archive_suffix,  # pyright: ignore[reportPrivateUsage]
@@ -45,10 +47,33 @@ def receive_with_proposed_secrets(*, output_json: bool) -> None:
         raise typer.Exit(code=1)
 
     code = "".join(secrets.choice(SECRET_ALPHABET) for _ in range(SECRET_LENGTH))
-    password = "".join(secrets.choice(SECRET_ALPHABET) for _ in range(SECRET_LENGTH))
-    send_command = f"devops network send <path> --code {code} --encryption symmetric --password {password}"
+    password: str | None = None
+    proposal: dict[str, str | bool] = {"status": "waiting", "encryption": mode, "code": code}
+    match mode:
+        case "symmetric":
+            password = "".join(secrets.choice(SECRET_ALPHABET) for _ in range(SECRET_LENGTH))
+            proposal["password"] = password
+            send_command = f"devops network send <path> --code {code} --encryption symmetric --password {password}"
+            qr_holds = "the code and password"
+        case "asymmetric":
+            from stackops.scripts.python.helpers.helpers_devops.file_receive_key import find_receiving_key
+
+            key = find_receiving_key()
+            if key is None:
+                typer.echo("❌ Error: No GPG key on this machine can decrypt. Create one with `gpg --quick-generate-key`, or leave out --encryption asymmetric.", err=True)
+                raise typer.Exit(code=1)
+            proposal["recipient"] = key.recipient
+            proposal["post_quantum"] = key.post_quantum
+            send_command = f"devops network send <path> --code {code} --encryption asymmetric --recipient {key.recipient}"
+            qr_holds = "the code and the key to encrypt to"
+            typer.echo(f"🔑 The sender encrypts to this machine's key {key.user_id}. It needs that public key, imported and trusted.", err=True)
+            if key.post_quantum:
+                typer.echo("🛡️ Post-quantum: yes. The sender encrypts to this key's Kyber subkey, so it needs GnuPG 2.5 or newer.", err=True)
+            else:
+                typer.echo("⚠️ Post-quantum: no. No Kyber subkey that this gpg can use is on the key; the default symmetric mode is quantum-resistant.", err=True)
+    proposal["send_command"] = send_command
     if output_json:
-        typer.echo(json.dumps({"status": "waiting", "code": code, "password": password, "send_command": send_command}))
+        typer.echo(json.dumps(proposal))
     else:
         from stackops.utils.meta import lambda_to_python_script
 
@@ -71,7 +96,7 @@ def receive_with_proposed_secrets(*, output_json: bool) -> None:
             raise typer.Exit(code=1)
         for row in drawing.stdout.splitlines():
             typer.echo(f"\x1b[30;107m{row}\x1b[0m")
-        typer.echo("📱 Scan it: it holds the send command with the code and password. Run that where the file is, with <path> replaced.", err=True)
+        typer.echo(f"📱 Scan it: it holds the send command with {qr_holds}. Run that where the file is, with <path> replaced.", err=True)
     typer.echo("⏳ Waiting for the sender. It can start any time; press Ctrl-C to stop.", err=True)
 
     staging_root = Path(mkdtemp(prefix=".stackops-receive-", dir=tmp(folder="stackops/data", file=None, root="~/tmp_results")))
@@ -126,16 +151,17 @@ def receive_with_proposed_secrets(*, output_json: bool) -> None:
     decrypted_paths: list[str] = []
     for received in sorted(staging_root.iterdir()):
         if not received.is_file() or received.suffix != ".gpg":
-            typer.echo(f"❌ Error: The sender did not use --encryption symmetric, so there is nothing to decrypt. Received as sent: {received}", err=True)
+            typer.echo(f"❌ Error: The sender did not use --encryption {mode}, so there is nothing to decrypt. Received as sent: {received}", err=True)
             raise typer.Exit(code=1)
         inner_name = received.name.removesuffix(".gpg")
         archive_suffix = _match_archive_suffix(inner_name)
         output_path = Path.cwd() / _stripped_artifact_name(inner_name, archive_suffix=archive_suffix)
         try:
-            _decrypt_to_output(source=received, mode="symmetric", pwd=password, archive_suffix=archive_suffix, output_path=output_path, overwrite=False)
+            _decrypt_to_output(source=received, mode=mode, pwd=password, archive_suffix=archive_suffix, output_path=output_path, overwrite=False)
         except (OSError, ValueError, RuntimeError) as failure:
+            how_to_open = "--encryption asymmetric" if password is None else f"--password {password}"
             typer.echo(f"❌ Error: {failure}", err=True)
-            typer.echo(f"The encrypted file is kept at {received}. Decrypt it elsewhere with: devops data decrypt {received} --password {password} --output <new path>", err=True)
+            typer.echo(f"The encrypted file is kept at {received}. Decrypt it elsewhere with: devops data decrypt {received} {how_to_open} --output <new path>", err=True)
             raise typer.Exit(code=1) from failure
         decrypted_paths.append(str(output_path))
     shutil.rmtree(staging_root)

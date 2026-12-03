@@ -14266,7 +14266,8 @@
                   "raw_lines": [
                     "def share_file_receive(code_args: Annotated[list[str] | None, typer.Argument(help=\"Receive code or relay command. Examples: '7121-donor-olympic-bicycle' or '--relay 10.17.62.206:443 7121-donor-olympic-bicycle'. Leave out with --propose.\")] = None,",
                     "    propose: Annotated[bool, typer.Option(\"--propose\", \"-p\", help=\"Make up the code and the encryption password here, show them as a QR code holding the matching send command, then wait for the file and decrypt it.\")] = False,",
-                    "    output_json: Annotated[bool, typer.Option(\"--json\", \"-j\", help=\"With --propose: print the code, password and send command as JSON instead of a QR code.\")] = False,",
+                    "    encryption: Annotated[EncryptionModeChoice | None, typer.Option(\"--encryption\", \"-e\", help=\"With --propose: symmetric/s (the default) makes up a password; asymmetric/a has the sender encrypt to this machine's GPG key instead, so nothing shown can decrypt. The sender needs that public key. Post-quantum when the key has a Kyber subkey (GnuPG 2.5+).\")] = None,",
+                    "    output_json: Annotated[bool, typer.Option(\"--json\", \"-j\", help=\"With --propose: print the code, the password or the key to encrypt to, and the send command as JSON instead of a QR code.\")] = False,",
                     "    install_missing_dependencies: Annotated[bool, typer.Option(\"--install-dep\", \"-D\", help=\"Install missing dependencies\", show_default=False)] = False,",
                     "    ) -> None:"
                   ],
@@ -14310,12 +14311,34 @@
                       }
                     },
                     {
+                      "name": "encryption",
+                      "kind": "positional_or_keyword",
+                      "type": "EncryptionModeChoice | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[EncryptionModeChoice | None, typer.Option('--encryption', '-e', help=\"With --propose: symmetric/s (the default) makes up a password; asymmetric/a has the sender encrypt to this machine's GPG key instead, so nothing shown can decrypt. The sender needs that public key. Post-quantum when the key has a Kyber subkey (GnuPG 2.5+).\")]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--encryption",
+                          "-e"
+                        ],
+                        "long_flags": [
+                          "--encryption"
+                        ],
+                        "short_flags": [
+                          "-e"
+                        ],
+                        "help": "With --propose: symmetric/s (the default) makes up a password; asymmetric/a has the sender encrypt to this machine's GPG key instead, so nothing shown can decrypt. The sender needs that public key. Post-quantum when the key has a Kyber subkey (GnuPG 2.5+)."
+                      }
+                    },
+                    {
                       "name": "output_json",
                       "kind": "positional_or_keyword",
                       "type": "bool",
                       "default": false,
                       "required": false,
-                      "annotation_raw": "Annotated[bool, typer.Option('--json', '-j', help='With --propose: print the code, password and send command as JSON instead of a QR code.')]",
+                      "annotation_raw": "Annotated[bool, typer.Option('--json', '-j', help='With --propose: print the code, the password or the key to encrypt to, and the send command as JSON instead of a QR code.')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -14328,7 +14351,7 @@
                         "short_flags": [
                           "-j"
                         ],
-                        "help": "With --propose: print the code, password and send command as JSON instead of a QR code."
+                        "help": "With --propose: print the code, the password or the key to encrypt to, and the send command as JSON instead of a QR code."
                       }
                     },
                     {
@@ -14359,7 +14382,7 @@
                 "typer": {
                   "no_args_is_help": true
                 },
-                "doc": "Receive a file using croc with relay server.\nUsage examples:\n    devops network receive 7121-donor-olympic-bicycle\n    devops network receive -- --relay 10.17.62.206:443 7121-donor-olympic-bicycle\n    devops network receive -- croc --relay 10.17.62.206:443 7121-donor-olympic-bicycle\n    devops network receive --propose",
+                "doc": "Receive a file using croc with relay server.\nUsage examples:\n    devops network receive 7121-donor-olympic-bicycle\n    devops network receive -- --relay 10.17.62.206:443 7121-donor-olympic-bicycle\n    devops network receive -- croc --relay 10.17.62.206:443 7121-donor-olympic-bicycle\n    devops network receive --propose\n    devops network receive --propose --encryption asymmetric",
                 "aliases": [
                   {
                     "name": "r",
