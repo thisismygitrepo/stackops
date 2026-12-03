@@ -31,14 +31,14 @@ gpg:
   keys_unix:
     original: ~/.gnupg
     self_managed: DOTFILES_ROOT/creds/.gnupg
-    contents: true
+    note: Whole directory, never contents. GnuPG rewrites pubring.kbx by renaming a new file over it, which replaces a per-file symlink.
     os:
     - linux
     - darwin
   keys_windows:
     original: ~/AppData/Roaming/gnupg
     self_managed: DOTFILES_ROOT/creds/.gnupg
-    contents: true
+    note: Whole directory, never contents. GnuPG rewrites its keyring by renaming a new file over it, which replaces a per-file symlink.
     os:
     - windows
 
