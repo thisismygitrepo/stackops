@@ -7,6 +7,7 @@ from stackops.scripts.python.helpers.helpers_agents.agents_local.constants impor
     VLLM_DEFAULT_PORT,
     VLLM_INSTALL_PYTHON,
 )
+from stackops.utils.default_local_model import DEFAULT_LOCAL_MODEL_HELP
 
 
 def _run_command(command: list[str], environment: dict[str, str] | None) -> None:
@@ -62,7 +63,10 @@ def install() -> None:
 
 def serve(
     ctx: typer.Context,
-    model: Annotated[str, typer.Argument(help="Hugging Face model ID or local model directory to serve.")],
+    model: Annotated[
+        str | None,
+        typer.Argument(help=f"""Hugging Face model ID or local model directory to serve. {DEFAULT_LOCAL_MODEL_HELP}"""),
+    ] = None,
     host: Annotated[
         str,
         typer.Option("--host", "-H", help="Server bind address. Pass additional vLLM options after --."),
@@ -80,6 +84,25 @@ def serve(
     import shutil
     import subprocess
     from pathlib import Path
+
+    vllm_options = ctx.args
+    if model is not None and model.startswith("-"):
+        vllm_options = [model, *ctx.args]
+        model = None
+    if model is None:
+        from stackops.utils.default_local_model import resolve_local_model
+
+        try:
+            model = resolve_local_model(backend="vllm").model
+        except ValueError as error:
+            typer.echo(str(error), err=True)
+            raise typer.Exit(code=1) from error
+        if model is None:
+            typer.echo(
+                "No MODEL was given and no default vLLM model is saved. Pass MODEL, or save one with: devops config setup local-model --backend vllm --model MODEL",
+                err=True,
+            )
+            raise typer.Exit(code=1)
 
     executable = shutil.which("vllm")
     if executable is None and (uv := shutil.which("uv")) is not None:
@@ -102,8 +125,8 @@ def serve(
     environment = os.environ.copy()
     if api_key is not None:
         environment["VLLM_API_KEY"] = api_key
-    typer.echo(f"""Starting vLLM on {host}:{port}. Press Ctrl-C to stop.""")
+    typer.echo(f"""Starting vLLM with {model} on {host}:{port}. Press Ctrl-C to stop.""")
     _run_command(
-        command=[executable, "serve", model, "--host", host, "--port", str(port), *ctx.args],
+        command=[executable, "serve", model, "--host", host, "--port", str(port), *vllm_options],
         environment=environment,
     )

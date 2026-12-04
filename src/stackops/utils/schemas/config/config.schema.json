@@ -32,7 +32,20 @@
       "type": "string",
       "description": "Default multiplexer used by agents status when --backend is not passed.",
       "enum": ["tuios", "herdr", "aoe"]
+    },
+    "default_local_backend": {
+      "type": "string",
+      "description": "Default local model server used by agents local commands when --backend is not passed.",
+      "enum": ["ollama", "vllm"]
+    },
+    "default_local_model": {
+      "type": "string",
+      "description": "Favourite local model, named the way default_local_backend names it: an Ollama tag, or a Hugging Face model ID for vLLM.",
+      "minLength": 1
     }
+  },
+  "dependencies": {
+    "default_local_model": ["default_local_backend"]
   },
   "required": ["version"]
 }

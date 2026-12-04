@@ -6204,6 +6204,90 @@
                   },
                   {
                     "kind": "command",
+                    "name": "local-model",
+                    "fullPath": "devops config setup local-model",
+                    "shortPath": "d c s L",
+                    "help": "🦙 <L> Select the default local model and its server and save them in the StackOps config.",
+                    "source": {
+                      "file": "src/stackops/scripts/python/helpers/helpers_devops/cli_config_setup_local_model.py",
+                      "module": "stackops.scripts.python.helpers.helpers_devops.cli_config_setup_local_model",
+                      "callable": "setup_local_model"
+                    },
+                    "signature": {
+                      "raw_lines": [
+                        "def setup_local_model(",
+                        "    backend: Annotated[",
+                        "        LocalBackend | None,",
+                        "        typer.Option(\"--backend\", \"-b\", help=\"Use this local model server instead of prompting.\"),",
+                        "    ] = None,",
+                        "    model: Annotated[",
+                        "        str | None,",
+                        "        typer.Option(\"--model\", \"-m\", help=\"Use this model instead of prompting: an Ollama tag, or a Hugging Face model ID for vLLM.\"),",
+                        "    ] = None,",
+                        ") -> None:"
+                      ],
+                      "name": "setup_local_model",
+                      "parameters": [
+                        {
+                          "name": "backend",
+                          "kind": "positional_or_keyword",
+                          "type": "LocalBackend | None",
+                          "default": null,
+                          "required": false,
+                          "annotation_raw": "Annotated[LocalBackend | None, typer.Option('--backend', '-b', help='Use this local model server instead of prompting.')]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--backend",
+                              "-b"
+                            ],
+                            "long_flags": [
+                              "--backend"
+                            ],
+                            "short_flags": [
+                              "-b"
+                            ],
+                            "help": "Use this local model server instead of prompting."
+                          }
+                        },
+                        {
+                          "name": "model",
+                          "kind": "positional_or_keyword",
+                          "type": "str | None",
+                          "default": null,
+                          "required": false,
+                          "annotation_raw": "Annotated[str | None, typer.Option('--model', '-m', help='Use this model instead of prompting: an Ollama tag, or a Hugging Face model ID for vLLM.')]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--model",
+                              "-m"
+                            ],
+                            "long_flags": [
+                              "--model"
+                            ],
+                            "short_flags": [
+                              "-m"
+                            ],
+                            "help": "Use this model instead of prompting: an Ollama tag, or a Hugging Face model ID for vLLM."
+                          }
+                        }
+                      ],
+                      "return": "None"
+                    },
+                    "typer": {
+                      "no_args_is_help": false
+                    },
+                    "aliases": [
+                      {
+                        "name": "L",
+                        "hidden": true,
+                        "help": "Select the default local model and its server and save them in the StackOps config."
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "command",
                     "name": "data",
                     "fullPath": "devops config setup data",
                     "shortPath": "d c s d",
@@ -27182,8 +27266,8 @@
                   "raw_lines": [
                     "def doctor(",
                     "    backend: Annotated[",
-                    "        LocalBackend, typer.Option(\"--backend\", \"-b\", help=\"Local model server to inspect.\"),",
-                    "    ] = LOCAL_DEFAULT_BACKEND,",
+                    "        LocalBackend | None, typer.Option(\"--backend\", \"-b\", help=f\"\"\"Local model server to inspect. {DEFAULT_LOCAL_BACKEND_HELP}\"\"\"),",
+                    "    ] = None,",
                     "    host: Annotated[",
                     "        str | None,",
                     "        typer.Option(\"--host\", \"-H\", help=\"Server address. Defaults to OLLAMA_HOST or VLLM_BASE_URL, then the backend's local address.\"),",
@@ -27204,10 +27288,10 @@
                     {
                       "name": "backend",
                       "kind": "positional_or_keyword",
-                      "type": "LocalBackend",
-                      "default": "LOCAL_DEFAULT_BACKEND",
+                      "type": "LocalBackend | None",
+                      "default": null,
                       "required": false,
-                      "annotation_raw": "Annotated[LocalBackend, typer.Option('--backend', '-b', help='Local model server to inspect.')]",
+                      "annotation_raw": "Annotated[LocalBackend | None, typer.Option('--backend', '-b', help=f'Local model server to inspect. {DEFAULT_LOCAL_BACKEND_HELP}')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -27219,8 +27303,7 @@
                         ],
                         "short_flags": [
                           "-b"
-                        ],
-                        "help": "Local model server to inspect."
+                        ]
                       }
                     },
                     {
@@ -27341,8 +27424,9 @@
                     "def discover(",
                     "    query: Annotated[str, typer.Argument(help=\"Filter model names (and descriptions for Ollama).\")] = \"\",",
                     "    backend: Annotated[",
-                    "        LocalBackend, typer.Option(\"--backend\", \"-b\", help=\"Model catalog: Ollama or Hugging Face models for vLLM.\"),",
-                    "    ] = LOCAL_DEFAULT_BACKEND,",
+                    "        LocalBackend | None,",
+                    "        typer.Option(\"--backend\", \"-b\", help=f\"\"\"Model catalog: Ollama or Hugging Face models for vLLM. {DEFAULT_LOCAL_BACKEND_HELP}\"\"\"),",
+                    "    ] = None,",
                     "    min_params: Annotated[",
                     "        float, typer.Option(\"--min-params\", \"-l\", min=0.0, help=\"Minimum advertised parameter count, in billions (inclusive).\"),",
                     "    ] = OLLAMA_DISCOVER_MIN_PARAMS,",
@@ -27383,10 +27467,10 @@
                     {
                       "name": "backend",
                       "kind": "positional_or_keyword",
-                      "type": "LocalBackend",
-                      "default": "LOCAL_DEFAULT_BACKEND",
+                      "type": "LocalBackend | None",
+                      "default": null,
                       "required": false,
-                      "annotation_raw": "Annotated[LocalBackend, typer.Option('--backend', '-b', help='Model catalog: Ollama or Hugging Face models for vLLM.')]",
+                      "annotation_raw": "Annotated[LocalBackend | None, typer.Option('--backend', '-b', help=f'Model catalog: Ollama or Hugging Face models for vLLM. {DEFAULT_LOCAL_BACKEND_HELP}')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -27398,8 +27482,7 @@
                         ],
                         "short_flags": [
                           "-b"
-                        ],
-                        "help": "Model catalog: Ollama or Hugging Face models for vLLM."
+                        ]
                       }
                     },
                     {
@@ -27615,7 +27698,10 @@
                   "raw_lines": [
                     "def serve(",
                     "    ctx: typer.Context,",
-                    "    model: Annotated[str, typer.Argument(help=\"Hugging Face model ID or local model directory to serve.\")],",
+                    "    model: Annotated[",
+                    "        str | None,",
+                    "        typer.Argument(help=f\"\"\"Hugging Face model ID or local model directory to serve. {DEFAULT_LOCAL_MODEL_HELP}\"\"\"),",
+                    "    ] = None,",
                     "    host: Annotated[",
                     "        str,",
                     "        typer.Option(\"--host\", \"-H\", help=\"Server bind address. Pass additional vLLM options after --.\"),",
@@ -27643,16 +27729,15 @@
                     {
                       "name": "model",
                       "kind": "positional_or_keyword",
-                      "type": "str",
+                      "type": "str | None",
                       "default": null,
-                      "required": true,
-                      "annotation_raw": "Annotated[str, typer.Argument(help='Hugging Face model ID or local model directory to serve.')]",
+                      "required": false,
+                      "annotation_raw": "Annotated[str | None, typer.Argument(help=f'Hugging Face model ID or local model directory to serve. {DEFAULT_LOCAL_MODEL_HELP}')]",
                       "typer": {
                         "kind": "argument",
                         "param_decls": [],
                         "long_flags": [],
-                        "short_flags": [],
-                        "help": "Hugging Face model ID or local model directory to serve."
+                        "short_flags": []
                       }
                     },
                     {
@@ -27730,7 +27815,7 @@
                   "ignore_unknown_options": true
                 },
                 "typer": {
-                  "no_args_is_help": true
+                  "no_args_is_help": false
                 },
                 "aliases": [
                   {

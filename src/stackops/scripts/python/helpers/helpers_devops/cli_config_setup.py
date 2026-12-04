@@ -151,6 +151,7 @@ def setup_agent(
 
 def get_app() -> typer.Typer:
     from stackops.scripts.python.helpers.helpers_devops import cli_config_setup_domains as setup_domains
+    from stackops.scripts.python.helpers.helpers_devops import cli_config_setup_local_model as setup_local_model
     from stackops.scripts.python.helpers.helpers_devops import cli_config_setup_multiplexer as setup_multiplexer
 
     app = typer.Typer(
@@ -163,6 +164,8 @@ def get_app() -> typer.Typer:
     app.command("a", no_args_is_help=False, help=AGENT_SETUP_HELP, hidden=True)(setup_agent)
     app.command("multiplexer", no_args_is_help=False, help=f"🪟 <m> {setup_multiplexer.MULTIPLEXER_SETUP_HELP}")(setup_multiplexer.setup_multiplexer)
     app.command("m", no_args_is_help=False, help=setup_multiplexer.MULTIPLEXER_SETUP_HELP, hidden=True)(setup_multiplexer.setup_multiplexer)
+    app.command("local-model", no_args_is_help=False, help=f"🦙 <L> {setup_local_model.LOCAL_MODEL_SETUP_HELP}")(setup_local_model.setup_local_model)
+    app.command("L", no_args_is_help=False, help=setup_local_model.LOCAL_MODEL_SETUP_HELP, hidden=True)(setup_local_model.setup_local_model)
     app.command("data", no_args_is_help=False, help=f"💾 <d> {setup_domains.DATA_SETUP_HELP}")(setup_domains.setup_data)
     app.command("d", no_args_is_help=False, help=setup_domains.DATA_SETUP_HELP, hidden=True)(setup_domains.setup_data)
     app.command("dotfiles", no_args_is_help=False, help=f"📄 <f> {setup_domains.DOTFILES_SETUP_HELP}")(setup_domains.setup_dotfiles)

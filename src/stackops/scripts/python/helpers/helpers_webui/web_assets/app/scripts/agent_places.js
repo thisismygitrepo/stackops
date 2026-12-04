@@ -66,7 +66,7 @@ export const LOGIN_PLACE = { ...PLACES.vault, title: "A login in the vault", ide
 // What each kind of settings file holds and the commands that read it, by the name `devops config` gives the kind. The vault's kind is
 // not here: `filePlace` gives it the Vault page's place.
 const SETTINGS = {
-  config: ["StackOps' own defaults: the cloud, coding agent, multiplexers and email address a command uses when none is named.", "devops config setup"],
+  config: ["StackOps' own defaults: the cloud, coding agent, multiplexers and local model a command uses when none is named.", "devops config setup"],
   layouts: ["The saved terminal layouts: named sets of tabs and panes, each pane with the folder it opens in and the command it starts.", "terminal"],
   dotfiles: ["The dotfiles list, or mapper: which file in the dotfiles folder belongs where on a machine, and whether it is linked or copied there.", "devops config dotfiles"],
   data: ["The backup list: the files and folders backed up to cloud storage, in groups, with how each one is packed and encrypted.", "devops data"],

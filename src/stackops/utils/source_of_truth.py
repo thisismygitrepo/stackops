@@ -7,6 +7,7 @@ from stackops.utils.schemas.config.config_types import (
     StackOpsConfig,
     StackOpsConfigStringKey,
 )
+from stackops.utils.schemas.config.local_model_types import LOCAL_BACKENDS
 from stackops.utils.schemas.config.multiplexer_types import AGENT_MULTIPLEXERS, SESSION_MULTIPLEXERS
 from stackops.utils.schemas.fire_agents.fire_agents_types import AGENTS
 
@@ -135,6 +136,12 @@ def read_stackops_config() -> StackOpsConfig:
         config["default_session_multiplexer"] = _require_choice(raw_config["default_session_multiplexer"], "default_session_multiplexer", SESSION_MULTIPLEXERS)
     if "default_agent_multiplexer" in raw_config:
         config["default_agent_multiplexer"] = _require_choice(raw_config["default_agent_multiplexer"], "default_agent_multiplexer", AGENT_MULTIPLEXERS)
+    if "default_local_backend" in raw_config:
+        config["default_local_backend"] = _require_choice(raw_config["default_local_backend"], "default_local_backend", LOCAL_BACKENDS)
+    if "default_local_model" in raw_config:
+        if "default_local_backend" not in raw_config:
+            raise ValueError(f"StackOps config default_local_model needs default_local_backend to say which server names it: {DOTFILES_STACKOPS_CONFIG_PATH}")
+        config["default_local_model"] = _require_string(raw_config["default_local_model"], "default_local_model")
     return config
 
 
