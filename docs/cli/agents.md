@@ -327,13 +327,14 @@ agents add-mcp agent-desktop --agent codex --scope workspace
 
 ## Local models
 
-`agents local doctor` inspects server health, models, and resource usage for `--backend ollama` (the default) or `vllm`; `--host`/`-H` defaults to `OLLAMA_HOST` or `VLLM_BASE_URL`, then the backend's local address. `agents local discover [QUERY]` lists models from the Ollama catalog, or Hugging Face models for vLLM, within an advertised parameter count range (`--min-params`/`-l` and `--max-params`/`-m`, in billions, defaulting to `20` and `32`). `agents local install` installs vLLM for Linux CUDA with uv, or vLLM Metal for Apple Silicon with Homebrew. `agents local serve MODEL` starts a vLLM server in the foreground on `--host`/`-H` (default `127.0.0.1`) and `--port`/`-p` (default `8000`); additional vLLM options go after `--`. `doctor` and `discover` accept `--json`/`-j`. `doctor` also takes `--timeout`/`-t` (seconds per API request, default 5) and `--api-key`/`-k` (vLLM bearer token). `discover` takes `--limit`/`-n` (default 20), `--timeout`/`-t` (default 20 seconds) and, for Ollama only, `--capability`/`-c` `tools|thinking|vision|audio`. `serve --api-key`/`-k` requires that key for requests.
+`agents local doctor` inspects server health, models, and resource usage for `--backend ollama` or `vllm`; omitted, `doctor` and `discover` use `default_local_backend` from the StackOps config, else `ollama`. `--host`/`-H` defaults to `OLLAMA_HOST` or `VLLM_BASE_URL`, then the backend's local address. `doctor` marks `default_local_model` from the StackOps config when it belongs to the inspected backend, and says when it is not downloaded (Ollama) or not served (vLLM); save both keys with `devops config setup local-model`. `agents local discover [QUERY]` lists models from the Ollama catalog, or Hugging Face models for vLLM, within an advertised parameter count range (`--min-params`/`-l` and `--max-params`/`-m`, in billions, defaulting to `20` and `32`). `agents local install` installs vLLM for Linux CUDA with uv, or vLLM Metal for Apple Silicon with Homebrew. `agents local serve [MODEL]` starts a vLLM server in the foreground on `--host`/`-H` (default `127.0.0.1`) and `--port`/`-p` (default `8000`); additional vLLM options go after `--`. Without `MODEL` it serves `default_local_model` when `default_local_backend` is `vllm`, and fails otherwise. `doctor` and `discover` accept `--json`/`-j`. `doctor` also takes `--timeout`/`-t` (seconds per API request, default 5) and `--api-key`/`-k` (vLLM bearer token). `discover` takes `--limit`/`-n` (default 20), `--timeout`/`-t` (default 20 seconds) and, for Ollama only, `--capability`/`-c` `tools|thinking|vision|audio`. `serve --api-key`/`-k` requires that key for requests.
 
 ```bash
 agents local doctor
 agents local doctor --backend vllm
 agents local discover --backend vllm --sort trending
 agents local serve MODEL_ID --port 8000
+agents local serve -- --max-model-len 8192
 ```
 
 ---

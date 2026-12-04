@@ -11,7 +11,7 @@ from rich.text import Text
 from stackops.scripts.python.helpers.helpers_agents.agents_local.ollama import OllamaStatus
 
 
-def show_local_doctor(*, status: OllamaStatus) -> None:
+def show_local_doctor(*, status: OllamaStatus, default_model: str | None) -> None:
     console = Console()
     reachable = status.version is not None or status.models is not None or status.running_models is not None
     health = "Ready" if not status.errors else "Incomplete" if reachable else "Unavailable"
@@ -43,6 +43,12 @@ def show_local_doctor(*, status: OllamaStatus) -> None:
     overview.add_row("Loaded models", "Unknown" if running is None else str(len(running)))
     overview.add_row("Loaded model memory", "Unknown" if running is None else decimal(sum(model.size for model in running)))
     overview.add_row("Loaded model VRAM", "Unknown" if running is None else decimal(sum(model.size_vram for model in running)))
+    default_tag = default_model
+    if default_model is not None:
+        if ":" not in default_model.rpartition("/")[2]:
+            default_tag = f"""{default_model}:latest"""
+        on_server = status.models is None or any(model.name == default_tag for model in status.models)
+        overview.add_row("Default model", Text(default_model if on_server else f"""{default_model} (not downloaded; get it with: ollama pull {default_model})"""))
     console.print(overview)
 
     if downloaded:
@@ -51,7 +57,7 @@ def show_local_doctor(*, status: OllamaStatus) -> None:
             models.add_column(column, overflow="fold")
         for model in sorted(downloaded, key=lambda item: item.name):
             models.add_row(
-                Text(model.name),
+                Text(f"""{model.name} ★""", style="bold") if model.name == default_tag else Text(model.name),
                 decimal(model.size),
                 Text(model.family or "-"),
                 Text(model.parameter_size or "-"),

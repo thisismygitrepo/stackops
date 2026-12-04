@@ -51,7 +51,7 @@ export const TOOL_TITLES = {
   "devops config path": "Where a settings file lives", "devops config init": "Create a settings file", "devops config validate": "Check a settings file",
   "devops config edit": "Edit a settings file", "devops config export-example": "Example of a settings file", "devops config init-script": "Setup scripts",
   "devops config interactive": "Set up this machine", "devops config copy-assets": "Packaged files",
-  "devops config setup agent": "Default coding agent", "devops config setup data": "Add a backup, step by step",
+  "devops config setup agent": "Default coding agent", "devops config setup local-model": "Default local model", "devops config setup data": "Add a backup, step by step",
   "devops config setup dotfiles": "Add a dotfile, step by step", "devops config setup layouts": "Starter layouts", "devops config setup secrets": "Create the vault",
   "agents browser": "Browser automation", "agents browser launch": "Open a browser", "agents browser batch-launch": "Open saved profiles",
   "agents browser close": "Close a browser", "agents browser batch-close": "Close saved profiles", "agents browser status": "Open browsers",

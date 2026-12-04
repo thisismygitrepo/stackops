@@ -4,3 +4,5 @@ default_rclone_config: myremote
 default_agent: codex
 default_session_multiplexer: tmux
 default_agent_multiplexer: tuios
+default_local_backend: ollama
+default_local_model: qwen3-coder:30b

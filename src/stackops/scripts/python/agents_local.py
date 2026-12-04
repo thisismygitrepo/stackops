@@ -6,7 +6,6 @@ import typer
 from stackops.scripts.python.helpers.helpers_agents.agents_json import emit_agent_json
 
 from stackops.scripts.python.helpers.helpers_agents.agents_local.constants import (
-    LOCAL_DEFAULT_BACKEND,
     OLLAMA_CATALOG_TIMEOUT_SECONDS,
     OLLAMA_DEFAULT_HOST,
     OLLAMA_DISCOVER_LIMIT,
@@ -19,14 +18,15 @@ from stackops.scripts.python.helpers.helpers_agents.agents_local.constants impor
     VLLM_TIMEOUT_SECONDS,
     CatalogCapability,
     CatalogSort,
-    LocalBackend,
 )
+from stackops.utils.default_local_model import DEFAULT_LOCAL_BACKEND_HELP, resolve_local_model
+from stackops.utils.schemas.config.local_model_types import LocalBackend
 
 
 def doctor(
     backend: Annotated[
-        LocalBackend, typer.Option("--backend", "-b", help="Local model server to inspect."),
-    ] = LOCAL_DEFAULT_BACKEND,
+        LocalBackend | None, typer.Option("--backend", "-b", help=f"""Local model server to inspect. {DEFAULT_LOCAL_BACKEND_HELP}"""),
+    ] = None,
     host: Annotated[
         str | None,
         typer.Option("--host", "-H", help="Server address. Defaults to OLLAMA_HOST or VLLM_BASE_URL, then the backend's local address."),
@@ -42,7 +42,11 @@ def doctor(
     json_output: Annotated[bool, typer.Option("--json", "-j", help="Print server health and model records as JSON.")] = False,
 ) -> None:
     try:
-        if backend == "vllm":
+        local_default = resolve_local_model(backend=backend)
+    except ValueError as error:
+        raise typer.BadParameter(str(error), param_hint="--backend") from error
+    try:
+        if local_default.backend == "vllm":
             from stackops.scripts.python.helpers.helpers_agents.agents_local.vllm import collect_vllm_status
             from stackops.scripts.python.helpers.helpers_agents.agents_local.vllm_report import show_vllm_doctor
 
@@ -54,7 +58,7 @@ def doctor(
             if json_output:
                 emit_agent_json(vllm_status)
             else:
-                show_vllm_doctor(status=vllm_status)
+                show_vllm_doctor(status=vllm_status, default_model=local_default.model)
             errors = vllm_status.errors
         else:
             from stackops.scripts.python.helpers.helpers_agents.agents_local.ollama import collect_ollama_status
@@ -67,7 +71,7 @@ def doctor(
             if json_output:
                 emit_agent_json(status)
             else:
-                show_local_doctor(status=status)
+                show_local_doctor(status=status, default_model=local_default.model)
             errors = status.errors
     except ValueError as error:
         raise typer.BadParameter(str(error), param_hint="--host") from error
@@ -79,8 +83,9 @@ def doctor(
 def discover(
     query: Annotated[str, typer.Argument(help="Filter model names (and descriptions for Ollama).")] = "",
     backend: Annotated[
-        LocalBackend, typer.Option("--backend", "-b", help="Model catalog: Ollama or Hugging Face models for vLLM."),
-    ] = LOCAL_DEFAULT_BACKEND,
+        LocalBackend | None,
+        typer.Option("--backend", "-b", help=f"""Model catalog: Ollama or Hugging Face models for vLLM. {DEFAULT_LOCAL_BACKEND_HELP}"""),
+    ] = None,
     min_params: Annotated[
         float, typer.Option("--min-params", "-l", min=0.0, help="Minimum advertised parameter count, in billions (inclusive)."),
     ] = OLLAMA_DISCOVER_MIN_PARAMS,
@@ -102,6 +107,10 @@ def discover(
 ) -> None:
     if min_params > max_params:
         raise typer.BadParameter("Must be less than or equal to --max-params.", param_hint="--min-params")
+    try:
+        backend = resolve_local_model(backend=backend).backend
+    except ValueError as error:
+        raise typer.BadParameter(str(error), param_hint="--backend") from error
     if backend == "vllm" and capability is not None:
         raise typer.BadParameter("Capability filtering is only available for the Ollama catalog.", param_hint="--capability")
     resolved_sort: CatalogSort = sort or (VLLM_DISCOVER_SORT if backend == "vllm" else OLLAMA_DISCOVER_SORT)
@@ -160,7 +169,7 @@ def get_app() -> typer.Typer:
     local_app.command(name="i", no_args_is_help=False, hidden=True)(install)
     serve_context_settings = {"allow_extra_args": True, "ignore_unknown_options": True}
     local_app.command(
-        name="serve", no_args_is_help=True, short_help="🚀 <s> Start a vLLM model server in the foreground", context_settings=serve_context_settings,
+        name="serve", no_args_is_help=False, short_help="🚀 <s> Start a vLLM model server in the foreground", context_settings=serve_context_settings,
     )(serve)
-    local_app.command(name="s", no_args_is_help=True, hidden=True, context_settings=serve_context_settings)(serve)
+    local_app.command(name="s", no_args_is_help=False, hidden=True, context_settings=serve_context_settings)(serve)
     return local_app

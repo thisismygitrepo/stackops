@@ -67,12 +67,15 @@ devops config setup [SUBCOMMAND] [ARGS]...
 | `cloud` | Select an rclone remote and create or update the StackOps config and schema |
 | `agent` | Select the default coding agent and save it in the StackOps config |
 | `multiplexer` | Select the default session and agent multiplexers and save them in the StackOps config |
+| `local-model` | Select the default local model and its server and save them in the StackOps config |
 | `data` | Interactively register a backup entry and install its YAML schema |
 | `dotfiles` | Interactively register a dotfile and install its YAML schema |
 | `layouts` | Install starter terminal layouts and their JSON schema |
 | `secrets` | Interactively create the user secrets file and schema |
 
 `multiplexer` writes two keys. `default_session_multiplexer` (`tmux`, `herdr`, `tuios`, `aoe`, or `zellij`) is used by `terminal run`, `run-all`, `attach`, `kill`, `trace`, `summary`, and `export` when `--backend` is omitted; the built-in fallback is `tmux`. `default_agent_multiplexer` (`tuios`, `herdr`, or `aoe`) is used by `agents status` when `--backend` is omitted; the built-in fallback is `tuios`. An explicit `--backend` always wins. Commands that support fewer multiplexers (`run-all` supports only tmux, tuios, and zellij; `export` has no aoe) reject a configured value they cannot use instead of silently switching.
+
+`local-model` writes two keys. `default_local_backend` (`ollama` or `vllm`) is used by `agents local doctor` and `discover` when `--backend` is omitted; the built-in fallback is `ollama`. `default_local_model` is your favourite model in that server's naming: an Ollama tag, or a Hugging Face model ID for vLLM. `agents local doctor` marks it, and `agents local serve` starts it when no model is named and the server is `vllm`. `default_local_model` is rejected without `default_local_backend`. Pass both `--backend`/`-b` and `--model`/`-m` to skip the prompts; the prompt lists the models the server reports, and any name is accepted, downloaded or not.
 
 Examples:
 
@@ -81,6 +84,7 @@ devops config setup cloud
 devops config setup cloud --cloud myremote --yes
 devops config setup agent --agent claude
 devops config setup multiplexer --session tuios --agent herdr
+devops config setup local-model --backend ollama --model qwen3-coder:30b
 devops config setup data
 devops config setup layouts
 ```

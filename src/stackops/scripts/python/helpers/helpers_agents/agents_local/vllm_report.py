@@ -11,7 +11,7 @@ from rich.text import Text
 from stackops.scripts.python.helpers.helpers_agents.agents_local.vllm import VllmStatus
 
 
-def show_vllm_doctor(*, status: VllmStatus) -> None:
+def show_vllm_doctor(*, status: VllmStatus, default_model: str | None) -> None:
     console = Console()
     reachable = status.healthy or status.version is not None or status.models is not None or status.metrics is not None
     health = "Ready" if not status.errors else "Incomplete" if reachable else "Unavailable"
@@ -41,6 +41,9 @@ def show_vllm_doctor(*, status: VllmStatus) -> None:
     overview.add_row("Running requests", "Unknown" if metrics is None or metrics.running_requests is None else f"""{metrics.running_requests:g}""")
     overview.add_row("Waiting requests", "Unknown" if metrics is None or metrics.waiting_requests is None else f"""{metrics.waiting_requests:g}""")
     overview.add_row("Peak KV cache usage", "Unknown" if metrics is None or metrics.peak_kv_cache_usage is None else f"""{metrics.peak_kv_cache_usage:.1%}""")
+    if default_model is not None:
+        served = status.models is None or any(default_model in (model.name, model.root) for model in status.models)
+        overview.add_row("Default model", Text(default_model if served else f"""{default_model} (not served; start it with: agents local serve)"""))
     console.print(overview)
 
     if status.models:
@@ -49,7 +52,8 @@ def show_vllm_doctor(*, status: VllmStatus) -> None:
             models.add_column(column, overflow="fold")
         for model in sorted(status.models, key=lambda item: item.name):
             models.add_row(
-                Text(model.name), "-" if model.max_model_len is None else f"""{model.max_model_len:,}""",
+                Text(f"""{model.name} ★""", style="bold") if default_model in (model.name, model.root) else Text(model.name),
+                "-" if model.max_model_len is None else f"""{model.max_model_len:,}""",
                 Text(model.root or "-"), Text(model.parent or "-"),
             )
         console.print(models)
