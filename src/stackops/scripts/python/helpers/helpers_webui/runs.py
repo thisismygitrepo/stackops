@@ -19,6 +19,7 @@ from stackops.scripts.python.helpers.helpers_webui.constants import (
     TERMINAL_RESTORE_SEQUENCE,
 )
 from stackops.scripts.python.helpers.helpers_webui.pty_process import PtyHandle, spawn_pty
+from stackops.utils.default_editor import resolve_editor
 from stackops.utils.source_of_truth import HTML_REPORTS_ROOT, LIBRARY_ROOT
 
 POSIX_SHELL_WRAPPER = LIBRARY_ROOT.joinpath("scripts", "linux", "wrap_stackops")
@@ -42,6 +43,9 @@ class Run:
     working_directory: str
     interactive: bool
     started_at: float
+    # The editor an edit command opens when `--editor` names none, as the StackOps defaults had it when the run started. Empty when the
+    # defaults file fails its check; the command then stops before any editor opens.
+    default_editor: str
     handle: PtyHandle
     pump_thread: threading.Thread
     scrollback: deque[bytes]
@@ -64,6 +68,7 @@ class RunSummary(TypedDict):
     working_directory: str
     interactive: bool
     started_at: float
+    default_editor: str
     finished_at: float | None
     exit_code: int | None
     stopped: bool
@@ -101,6 +106,10 @@ def start_run(registry: RunRegistry, arguments: tuple[str, ...], working_directo
     argv = command if platform.system() == "Windows" else ["bash", str(POSIX_SHELL_WRAPPER), *command]
     handle = spawn_pty(argv=argv, working_directory=working_directory, environment=environment, rows=rows, columns=columns)
     run_id = uuid4().hex[:12]
+    try:
+        default_editor: str = resolve_editor(editor=None)
+    except (OSError, ValueError):
+        default_editor = ""
 
     def publish(chunk: bytes) -> None:
         loop.call_soon_threadsafe(_publish_output, run, chunk)
@@ -116,6 +125,7 @@ def start_run(registry: RunRegistry, arguments: tuple[str, ...], working_directo
         working_directory=working_directory,
         interactive=interactive,
         started_at=started_at,
+        default_editor=default_editor,
         handle=handle,
         pump_thread=threading.Thread(target=pump, name=f"""stackops-webui-run-{run_id}""", daemon=True),
         scrollback=deque(),
@@ -164,6 +174,7 @@ def describe_run(run: Run) -> RunSummary:
         "working_directory": run.working_directory,
         "interactive": run.interactive,
         "started_at": run.started_at,
+        "default_editor": run.default_editor,
         "finished_at": None if run.outcome is None else run.outcome.finished_at,
         "exit_code": None if run.outcome is None else run.outcome.exit_code,
         "stopped": run.stop_requested,

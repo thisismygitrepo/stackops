@@ -1,6 +1,6 @@
 from typing import assert_never
 
-from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BrowserName
+from stackops.utils.schemas.config.browser_types import BrowserName
 from stackops.scripts.python.helpers.helpers_agents.browser_launchers.brave import LAUNCHER as BRAVE_LAUNCHER
 from stackops.scripts.python.helpers.helpers_agents.browser_launchers.chrome import LAUNCHER as CHROME_LAUNCHER
 from stackops.scripts.python.helpers.helpers_agents.browser_launchers.edge import LAUNCHER as EDGE_LAUNCHER

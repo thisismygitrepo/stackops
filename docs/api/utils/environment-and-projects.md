@@ -15,6 +15,8 @@ The environment helpers in `stackops` now live across `stackops.scripts.python.h
 | `build_virtualenv_activation_line(virtualenv_root)` | Builds the platform-specific shell line that activates a virtualenv |
 | `CloudConfig` | Typed cloud metadata for keys such as `cloud`, `root`, `rel2home`, `pwd`, `encryption`, `os_specific`, `zip`, `share`, and `overwrite` |
 | `read_default_cloud_config()` | Returns the default `CloudConfig` payload used by callers as a baseline |
+| `resolve_cloud_root(root)` | Returns the given remote root, else `default_cloud_root` from the StackOps config file, else `myhome` |
+| `read_default_cloud_encryption()` | Returns `default_cloud_encryption` from the StackOps config file, or `None` when the file or the key is missing |
 | `read_default_rclone_remote()` | In `stackops.utils.cloud.default_remote`: returns the `default_rclone_config` value of the StackOps config file, or raises `DefaultRcloneRemoteConfigError` (a `ValueError`) with setup instructions when the file is missing, invalid, or lacks that key |
 
 ---
@@ -41,6 +43,8 @@ The function returns a `Path` when it finds a project-local virtualenv and `None
 - `root`: `myhome`
 - `rel2home`, `os_specific`, `zip`, `share`, `overwrite`: `False`
 - `pwd`, `encryption`: `None`
+
+The payload is fixed. The remote root and the encryption a person chose are read from the StackOps config file by `resolve_cloud_root()` and `read_default_cloud_encryption()`.
 
 ---
 
@@ -212,6 +216,10 @@ machine-local symlink changes are command implementation modules, not general-pu
       show_root_heading: true
       show_source: false
       members_order: source
+
+## Editor and browser names
+
+`stackops.utils.schemas.config.editor_types` holds `Editor` (`hx`, `nano`, `code`) and `EDITORS`, the same names as a tuple. `stackops.utils.schemas.config.browser_types` holds `BrowserName` (`chrome`, `brave`, `edge`, `firefox`, `safari`) and `BROWSER_NAMES`. `stackops.utils.default_editor.resolve_editor(editor)` and `stackops.utils.default_browser.resolve_browser(browser, supported)` return the given name, else `default_editor` or `default_browser` from the StackOps config file, else `hx` or `chrome`; `resolve_browser` raises `ValueError` when the default is not one of `supported`.
 
 ## Multiplexer names
 

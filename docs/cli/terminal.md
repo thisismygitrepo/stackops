@@ -419,7 +419,7 @@ Omitting `--custom-path` lists layouts from the selected source files. The defau
 
 ## edit, path, init, validate
 
-`edit` opens a layout file, creates it if missing, and validates it after saving. Omit `--custom-path` to choose a configuration interactively, or pass `--source workspace` (alias `w`) or `--source user` (alias `u`). `--editor` / `-e` accepts `hx` (the default), `nano`, or `code`; `--install-lsp` / `-l` installs the required language server if it is missing (Helix only).
+`edit` opens a layout file, creates it if missing, and validates it after saving. Omit `--custom-path` to choose a configuration interactively, or pass `--source workspace` (alias `w`) or `--source user` (alias `u`). `--editor` / `-e` accepts `hx`, `nano`, or `code`; omitted, it uses `default_editor` from the StackOps config, else `hx`; `--install-lsp` / `-l` installs the required language server if it is missing (Helix only).
 
 `path` prints file and schema paths as JSON; with no options it shows the user path and, when a workspace root can be resolved, the workspace paths. `init` creates a missing file and schema. `validate` checks a file without opening an editor. Both `init` and `validate` require `--custom-path`, `--source workspace` (alias `w`), or `--source user` (alias `u`). For all four commands, `--custom-path` / `-p` overrides `--source`.
 

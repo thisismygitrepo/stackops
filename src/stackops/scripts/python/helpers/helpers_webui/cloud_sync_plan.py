@@ -7,7 +7,7 @@ from stackops.scripts.python.helpers.helpers_webui.cloud_sync_constants import F
 from stackops.scripts.python.helpers.helpers_webui.cloud_sync_rclone import RcloneJob, SyncProblem
 from stackops.scripts.python.helpers.helpers_webui.cloud_sync_sides import Side, read_pair, side_argument
 from stackops.scripts.python.helpers.helpers_webui.cloud_sync_two_way import two_way_plan
-from stackops.utils.cloud.defaults import read_default_cloud_config
+from stackops.utils.cloud.defaults import resolve_cloud_root
 
 
 # What a preview is asked for, by the names of the command's own parameters: `bisync` is both ways, `delete` an exact copy one way, and
@@ -31,7 +31,11 @@ def parse_plan_request(body: object) -> PlanRequest | SyncProblem:
         return SyncProblem(status=400, kind="bad_request", message="`bisync`, `delete` and `resync` must be true or false.")
     if resync and not bisync:
         return SyncProblem(status=400, kind="bad_request", message="Only a two-way sync can be started anew.")
-    pair = read_pair(source=source, target=target, root=root if isinstance(root, str) else read_default_cloud_config()["root"], base_directory=base)
+    try:
+        resolved_root = resolve_cloud_root(root=root if isinstance(root, str) else None)
+    except ValueError as error:
+        return SyncProblem(status=422, kind="failed", message=str(error))
+    pair = read_pair(source=source, target=target, root=resolved_root, base_directory=base)
     match pair:
         case SyncProblem():
             return pair

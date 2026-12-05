@@ -2,6 +2,7 @@ from typing import Literal, TypeAlias
 
 EncryptionMode: TypeAlias = Literal["symmetric", "asymmetric"]
 EncryptionModeChoice: TypeAlias = Literal["symmetric", "s", "asymmetric", "a"]
+EncryptionModeOrNoneChoice: TypeAlias = Literal["symmetric", "s", "asymmetric", "a", "none", "n"]
 ENCRYPTION_MODES: tuple[EncryptionMode, ...] = ("symmetric", "asymmetric")
 ENCRYPTION_MODES_DISPLAY = "symmetric, s, asymmetric, a"
 

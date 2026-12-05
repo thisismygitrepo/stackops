@@ -12,9 +12,9 @@ import json
 import typer
 
 from stackops.utils.cli_utils.alias_markers import apply_alias_markers
-from stackops.utils.cloud.defaults import read_default_cloud_config
+from stackops.utils.cloud.defaults import DEFAULT_CLOUD_ENCRYPTION_HELP, DEFAULT_CLOUD_ROOT_HELP, read_default_cloud_config
 from stackops.utils.default_multiplexer import DEFAULT_SESSION_MULTIPLEXER_HELP
-from stackops.utils.cloud.encryption import EncryptionModeChoice
+from stackops.utils.cloud.encryption import EncryptionModeChoice, EncryptionModeOrNoneChoice
 from stackops.utils.cloud.share_models import ShareLinkTypeChoice, ShareScopeChoice
 
 
@@ -25,7 +25,7 @@ def sync(
     source: Annotated[str, typer.Argument(help="source")],
     target: Annotated[str, typer.Argument(help="target")],
     transfers: Annotated[int, typer.Option("--transfers", "-T", help="Number of threads in syncing.")] = 10,
-    root: Annotated[str, typer.Option("--root", "-R", help="Remote root.")] = defaults["root"],
+    root: Annotated[str | None, typer.Option("--root", "-R", help=f"Remote root. {DEFAULT_CLOUD_ROOT_HELP}")] = None,
     bisync: Annotated[bool, typer.Option("--bisync", "-b", help="Bidirectional sync.")] = False,
     resync: Annotated[bool, typer.Option("--resync", "-r", help="Initialize or recover --bisync state. Omit for normal bidirectional syncs.")] = False,
     delete: Annotated[
@@ -37,11 +37,13 @@ def sync(
 ) -> None:
     """🔄 Synchronize files/folders between local and cloud storage."""
     from stackops.scripts.python.helpers.helpers_cloud.cloud_sync import main as sync_main
+    from stackops.utils.cloud.defaults import resolve_cloud_root
     from stackops.utils.cloud.rclone import RcloneCommandError
 
     try:
+        resolved_root = resolve_cloud_root(root=root)
         with redirect_stdout(sys.stderr if output_json else sys.stdout):
-            receipt = sync_main(source=source, target=target, transfers=transfers, root=root, bisync=bisync, resync=resync, delete=delete, verbose=verbose)
+            receipt = sync_main(source=source, target=target, transfers=transfers, root=resolved_root, bisync=bisync, resync=resync, delete=delete, verbose=verbose)
         if output_json:
             typer.echo(json.dumps(receipt))
     except ValueError as error:
@@ -65,16 +67,16 @@ def copy(
     record_name: Annotated[str | None, typer.Option("--record-name", "-n", help="🏷 Record the upload in mapper/data.yaml with this entry name.")] = None,
     record_os: Annotated[str, typer.Option("--record-os", "-F", help="💻 OS filter for recorded uploads. Comma-separated: linux,darwin,windows. Defaults to all.")] = "linux,darwin,windows",
     rel2home: Annotated[bool, typer.Option("--relative-to-home", "-r", help="🏠 Relative to `myhome` folder")] = defaults["rel2home"],
-    root: Annotated[str, typer.Option("--root", "-R", help="🌳 Remote root.")] = defaults["root"],
+    root: Annotated[str | None, typer.Option("--root", "-R", help=f"🌳 Remote root. {DEFAULT_CLOUD_ROOT_HELP}")] = None,
     pwd: Annotated[str | None, typer.Option("--password", "-p", help="🔒 Symmetric GPG encryption password. Implies --encryption symmetric when omitted.")] = defaults["pwd"],
     password_name: Annotated[
         str | None,
         typer.Option("--password-name", "-P", help="🔐 Exact StackOps secrets login name containing PASSWORD. Implies --encryption symmetric when omitted."),
     ] = None,
     encryption: Annotated[
-        EncryptionModeChoice | None,
-        typer.Option("--encryption", "-e", help="🔐 Encryption mode: symmetric/s or asymmetric/a. Defaults to symmetric with --password or --password-name, otherwise plaintext."),
-    ] = defaults["encryption"],
+        EncryptionModeOrNoneChoice | None,
+        typer.Option("--encryption", "-e", help=f"🔐 Encryption mode: symmetric/s, asymmetric/a, or none/n for plaintext. A password implies symmetric. {DEFAULT_CLOUD_ENCRYPTION_HELP}"),
+    ] = None,
     zip_: Annotated[bool, typer.Option("--zip", "-z", help="📦 Compress uploads and extract downloads.")] = defaults["zip"],
     os_specific: Annotated[bool, typer.Option("--os-specific", "-O", help="💻 choose path specific for this OS.")] = defaults["os_specific"],
     password_file: Annotated[Path | None, typer.Option("--password-file", "-f", help="Read the encryption password from a file; '-' reads stdin.")] = None,
@@ -83,11 +85,22 @@ def copy(
 ) -> None:
     """📤 Upload or 📥 Download files/folders to/from cloud storage services."""
     from stackops.scripts.python.helpers.helpers_cloud.cloud_copy import main as copy_main
+    from stackops.utils.cloud.defaults import read_default_cloud_encryption, resolve_cloud_root
 
     supplied_password_sources = sum(password_source is not None for password_source in (pwd, password_name, password_file, password_env))
     if supplied_password_sources > 1:
         raise typer.BadParameter("Choose one password source: --password, --password-name, --password-file, or --password-env.")
-    if output_json and encryption in {"symmetric", "s"} and supplied_password_sources == 0:
+    resolved_encryption: EncryptionModeChoice | None
+    match encryption:
+        case "none" | "n":
+            if supplied_password_sources > 0:
+                raise typer.BadParameter("--encryption none cannot be combined with a password.")
+            resolved_encryption = None
+        case None:
+            resolved_encryption = read_default_cloud_encryption() if supplied_password_sources == 0 else None
+        case _:
+            resolved_encryption = encryption
+    if output_json and resolved_encryption in {"symmetric", "s"} and supplied_password_sources == 0:
         raise typer.BadParameter("Provide --password-name, --password-file, or --password-env with symmetric encryption and --json.")
     if password_file is not None or password_env is not None:
         from stackops.utils.cli_utils.secret_input import read_secret_input
@@ -97,8 +110,8 @@ def copy(
         receipt = copy_main(
             source=source, target=target, transfers=transfers, overwrite=overwrite,
             share_scope=share_scope, share_type=share_type, record_group=record_group,
-            record_name=record_name, record_os=record_os, rel2home=rel2home, root=root,
-            pwd=pwd, password_name=password_name, encryption=encryption, zip_=zip_, os_specific=os_specific,
+            record_name=record_name, record_os=record_os, rel2home=rel2home, root=resolve_cloud_root(root=root),
+            pwd=pwd, password_name=password_name, encryption=resolved_encryption, zip_=zip_, os_specific=os_specific,
         )
     if output_json:
         typer.echo(json.dumps(receipt))

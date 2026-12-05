@@ -6,10 +6,10 @@ from typing import TypeAlias
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import (
     BROWSER_PROFILES_ROOT,
     TEMPORARY_BROWSER_PROFILE_DIRECTORY_NAME,
-    BrowserName,
     BrowserRuntime,
     ProfileBrowserName,
 )
+from stackops.utils.schemas.config.browser_types import BrowserName
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_launch_lock import browser_launch_lock
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_launch_records import (
     BrowserLaunchRecord,

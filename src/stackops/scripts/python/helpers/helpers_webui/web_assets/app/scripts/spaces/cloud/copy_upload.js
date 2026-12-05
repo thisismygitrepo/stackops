@@ -173,7 +173,7 @@ export function createUpload({ cloud, locks, asked, start, onChange }) {
       return {
         ready: true, problem: "", verb: overwrite ? "Upload and replace" : "Upload", emoji: "📤", lock, recap: () => ticketOf(found),
         title: `Upload ${source.name} to ${place.remote}`, running: `Uploading ${source.name} to ${place.remote}`,
-        arguments: (passwordPath) => [source.path, `${place.remote}:${joinRemote(place.folder, base)}`, packs && "--zip", ...(lock ? lockTokens(lock, passwordPath) : []), ...(linked ? linkTokens(place.kind) : []), overwrite && "--overwrite"].filter(Boolean),
+        arguments: (passwordPath) => [source.path, `${place.remote}:${joinRemote(place.folder, base)}`, packs && "--zip", ...lockTokens(lock, passwordPath), ...(linked ? linkTokens(place.kind) : []), overwrite && "--overwrite"].filter(Boolean),
         confirm: notes.length > 0 ? { title: overwrite ? `Replace ${clash === "file" ? arrival : `files in ${arrival}`}?` : `Upload ${source.name} and make a link?`, body: notes.join(" "), confirm: overwrite ? "Upload and replace" : "Upload", tone: overwrite ? "danger" : "primary" } : null,
         done: { title: `${arrival} is in ${place.remote}`, where: `${place.remote}:${joinRemote(place.folder, arrival)}`, linked },
       };

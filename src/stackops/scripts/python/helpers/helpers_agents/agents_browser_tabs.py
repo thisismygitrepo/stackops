@@ -6,7 +6,8 @@ from rich.table import Table
 from rich.text import Text
 
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_app_window_models import BrowserAppTab, BrowserAppWindow, BrowserWindowsUnavailable
-from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BROWSER_TAB_PICKER_PREVIEW_SIZE_PERCENT, BrowserName
+from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BROWSER_TAB_PICKER_PREVIEW_SIZE_PERCENT
+from stackops.utils.schemas.config.browser_types import BrowserName
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_status import BrowserLaunchWindowsStatus, OpenBrowserStatus
 
 

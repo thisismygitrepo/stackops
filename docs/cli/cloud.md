@@ -28,13 +28,13 @@ The command also defines hidden one-letter aliases for the same actions: `s`, `c
 
 ## Defaults
 
-The rclone-backed commands use defaults from `stackops.utils.cloud.defaults.read_default_cloud_config()` where applicable:
+The rclone-backed commands use defaults from `stackops.utils.cloud.defaults` where applicable:
 
-- remote root: `myhome`
+- remote root: `default_cloud_root` from the StackOps config, otherwise `myhome`
 - cloud name: `mycloud101`
 - `zip`, `share`, `overwrite`, `os_specific`, `rel2home`: `False`
 - `pwd`: unset
-- encryption mode: unset; `copy` supports encryption and ZIP staging, while `sync` transfers directory contents directly
+- encryption mode: `default_cloud_encryption` from the StackOps config for `copy`, otherwise unset; `copy` supports encryption and ZIP staging, while `sync` transfers directory contents directly
 - if a remote path starts with `:`, StackOps fills in the cloud name from the configured default rclone remote
 
 ---
@@ -50,7 +50,7 @@ Current options from live help:
 | Option | Meaning |
 | --- | --- |
 | `--transfers`, `-T` | Number of concurrent sync transfers (default `10`) |
-| `--root`, `-R` | Remote root |
+| `--root`, `-R` | Remote root; omitted, uses `default_cloud_root` from the StackOps config, else `myhome` |
 | `--bisync`, `-b` | Bidirectional sync |
 | `--resync`, `-r` | Initialize or recover bidirectional sync state; requires `--bisync` |
 | `--delete`, `-D` | Delete destination-only files during one-way sync; with bisync, changes deletion timing rather than enabling deletion |
@@ -87,12 +87,12 @@ Current options from live help:
 | `--record-name`, `-n` | Record the upload in `mapper/data.yaml` with this entry name |
 | `--record-os`, `-F` | Comma-separated OS filter for recorded uploads; defaults to `linux,darwin,windows` |
 | `--relative-to-home`, `-r` | Treat remote paths as relative to `myhome` |
-| `--root`, `-R` | Remote root |
+| `--root`, `-R` | Remote root; omitted, uses `default_cloud_root` from the StackOps config, else `myhome` |
 | `--password`, `-p` | Symmetric GPG encryption password; implies symmetric encryption when no mode is specified |
 | `--password-name`, `-P` | StackOps secret containing the symmetric password; implies symmetric encryption when no mode is specified |
 | `--password-file`, `-f` | Read the encryption password from a file; `-` reads standard input |
 | `--password-env`, `-E` | Environment variable containing the encryption password |
-| `--encryption`, `-e` | Enable encryption with `symmetric`/`s` or `asymmetric`/`a`; defaults to symmetric with a password, otherwise plaintext |
+| `--encryption`, `-e` | Encryption mode: `symmetric`/`s`, `asymmetric`/`a`, or `none`/`n` for plaintext; omitted, a password implies symmetric, otherwise `default_cloud_encryption` from the StackOps config, else plaintext |
 | `--zip`, `-z` | Compress uploads and extract downloads |
 | `--os-specific`, `-O` | Choose a path specific to the current OS |
 | `--json`, `-j` | Print resolved paths and share links as JSON |
@@ -110,7 +110,7 @@ cloud copy ./report.pdf remote:reports/report.pdf -s o -t v
 
 `--record-name` saves the upload in `mapper/data.yaml`. Its required `encryption` field is persisted as `symmetric`, `asymmetric`, or `null` for plaintext. When `--share-scope` or `--share-type` is present, the generated URL is printed and stored in that entry.
 `--share-scope` and `--share-type` are generic StackOps options. StackOps resolves the rclone config name to its backend type and maps supported providers internally; for OneDrive this becomes `--onedrive-link-scope` and `--onedrive-link-type`. Backends without provider-specific scope/type controls use plain `rclone link` for `anonymous` + `view`, and reject unsupported stronger options.
-Use `--encryption symmetric`/`s` for password-based GPG or `--encryption asymmetric`/`a` for GPG public/private keys. `--password` and `--password-name` imply symmetric encryption when the mode is omitted. Omit both encryption and password options for plaintext. Choose only one password source among `--password`, `--password-name`, `--password-file`, and `--password-env`.
+Use `--encryption symmetric`/`s` for password-based GPG or `--encryption asymmetric`/`a` for GPG public/private keys. `--password` and `--password-name` imply symmetric encryption when the mode is omitted. Omit both encryption and password options to use `default_cloud_encryption` from the StackOps config, or plaintext when that key is not set; `--encryption none`/`n` keeps one copy plaintext whatever the config says, and cannot be combined with a password. Choose only one password source among `--password`, `--password-name`, `--password-file`, and `--password-env`.
 
 ---
 

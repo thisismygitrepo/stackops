@@ -7,17 +7,20 @@ from stackops.scripts.python.helpers.helpers_agents.agents_json import emit_agen
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import (
     BROWSER_TECH_NAMES,
     BROWSER_TECH_NAMES_WITHOUT_AGENT,
-    BrowserName,
     BrowserRuntimeOption,
     BrowserTechName,
     BrowserTechSelection,
     ChromiumBrowserName,
     DEFAULT_BROWSER_PORT,
+    CHROMIUM_BROWSER_NAMES,
     DEFAULT_BROWSER_PROFILE_PORT_START,
+    PROFILE_BROWSER_NAMES,
     ProfileBrowserName,
 )
 from stackops.scripts.python.helpers.helpers_agents.agents_skill_types import SKILL_INSTALL_COMMAND_BACKEND
+from stackops.utils.default_browser import DEFAULT_BROWSER_HELP, resolve_browser
 from stackops.utils.default_multiplexer import DEFAULT_SESSION_MULTIPLEXER_HELP
+from stackops.utils.schemas.config.browser_types import BROWSER_NAMES, BrowserName
 from stackops.utils.schemas.fire_agents.fire_agents_types import AGENTS
 
 if TYPE_CHECKING:
@@ -28,6 +31,13 @@ BROWSER_RUNTIME_HELP: str = (
     "on Windows a detached launch from session 0 (e.g. over SSH) opens on the logged-on user's desktop through a scheduled task. "
     f"{DEFAULT_SESSION_MULTIPLEXER_HELP}"
 )
+
+
+def _default_browser[SupportedBrowser: BrowserName](browser: SupportedBrowser | None, supported: tuple[SupportedBrowser, ...]) -> SupportedBrowser:
+    try:
+        return resolve_browser(browser=browser, supported=supported)
+    except ValueError as error:
+        raise typer.BadParameter(str(error), param_hint="--browser") from error
 
 
 def install_tech(
@@ -108,8 +118,8 @@ def launch_browser(
         int, typer.Option("--port", "-p", help="Browser automation endpoint port; with multiple profiles, consecutive ports are used starting here.")
     ] = DEFAULT_BROWSER_PORT,
     browser: Annotated[
-        BrowserName, typer.Option("--browser", "-b", help="Browser to launch for agent automation.", case_sensitive=False, show_choices=True)
-    ] = "chrome",
+        BrowserName | None, typer.Option("--browser", "-b", help=f"Browser to launch for agent automation. {DEFAULT_BROWSER_HELP}", case_sensitive=False, show_choices=True)
+    ] = None,
     profile: Annotated[
         str | None,
         typer.Option(
@@ -144,6 +154,7 @@ def launch_browser(
     json_output: Annotated[bool, typer.Option("--json", "-j", help="Print browser endpoint and launch records as JSON.")] = False,
 ) -> None:
     """Launch browser automation endpoints with isolated profiles when supported."""
+    browser = _default_browser(browser=browser, supported=BROWSER_NAMES)
     from rich.console import Console
 
     from stackops.scripts.python.helpers.helpers_agents.agents_browser_hosts import resolve_browser_runtime
@@ -226,8 +237,8 @@ def close_browser(
         typer.Option("--port", "-p", help="Port of the tracked browser automation endpoint to close. Defaults to 9331 when --profile is omitted."),
     ] = None,
     browser: Annotated[
-        BrowserName, typer.Option("--browser", "-b", help="Browser whose tracked launch should be closed.", case_sensitive=False, show_choices=True)
-    ] = "chrome",
+        BrowserName | None, typer.Option("--browser", "-b", help=f"Browser whose tracked launch should be closed. {DEFAULT_BROWSER_HELP}", case_sensitive=False, show_choices=True)
+    ] = None,
     profile: Annotated[
         str | None,
         typer.Option(
@@ -245,6 +256,7 @@ def close_browser(
     json_output: Annotated[bool, typer.Option("--json", "-j", help="Print closed launch identities as JSON.")] = False,
 ) -> None:
     """Close one tracked browser endpoint by --port, its saved profiles by --profile, or one browser window by --window."""
+    browser = _default_browser(browser=browser, supported=BROWSER_NAMES)
     if window is not None:
         if profile is not None:
             raise typer.BadParameter("--window closes one window on the --port endpoint; it cannot be combined with --profile")
@@ -309,9 +321,9 @@ def close_browser(
 
 def batch_launch(
     browser: Annotated[
-        ProfileBrowserName,
-        typer.Option("--browser", "-b", help="Browser whose saved profiles should all be launched.", case_sensitive=False, show_choices=True),
-    ] = "chrome",
+        ProfileBrowserName | None,
+        typer.Option("--browser", "-b", help=f"Browser whose saved profiles should all be launched. {DEFAULT_BROWSER_HELP}", case_sensitive=False, show_choices=True),
+    ] = None,
     port_start: Annotated[
         int, typer.Option("--port-start", "--port", "-p", help="Base port for profile endpoints; p1 uses this value plus 1.")
     ] = DEFAULT_BROWSER_PROFILE_PORT_START,
@@ -334,6 +346,7 @@ def batch_launch(
     json_output: Annotated[bool, typer.Option("--json", "-j", help="Print browser endpoint and launch records as JSON.")] = False,
 ) -> None:
     """Launch every saved profile for one browser on its assigned port."""
+    browser = _default_browser(browser=browser, supported=PROFILE_BROWSER_NAMES)
     from rich.console import Console
 
     from stackops.scripts.python.helpers.helpers_agents.agents_browser_hosts import resolve_browser_runtime
@@ -391,14 +404,15 @@ def batch_launch(
 
 def batch_close(
     browser: Annotated[
-        ProfileBrowserName,
+        ProfileBrowserName | None,
         typer.Option(
-            "--browser", "-b", help="Browser whose StackOps-tracked saved-profile launches should be closed.", case_sensitive=False, show_choices=True
+            "--browser", "-b", help=f"Browser whose StackOps-tracked saved-profile launches should be closed. {DEFAULT_BROWSER_HELP}", case_sensitive=False, show_choices=True
         ),
-    ] = "chrome",
+    ] = None,
     json_output: Annotated[bool, typer.Option("--json", "-j", help="Print closed launch identities as JSON.")] = False,
 ) -> None:
     """Close tracked saved-profile launches for one browser."""
+    browser = _default_browser(browser=browser, supported=PROFILE_BROWSER_NAMES)
     try:
         from stackops.scripts.python.helpers.helpers_agents.agents_browser_close import close_all_browser_profile_launches, describe_closed_runtimes
 
@@ -519,9 +533,9 @@ def list_profiles(
         ),
     ] = None,
     browser: Annotated[
-        ChromiumBrowserName,
-        typer.Option("--browser", "-b", help="Chromium-family browser whose profiles should be listed.", case_sensitive=False, show_choices=True),
-    ] = "chrome",
+        ChromiumBrowserName | None,
+        typer.Option("--browser", "-b", help=f"Chromium-family browser whose profiles should be listed. {DEFAULT_BROWSER_HELP}", case_sensitive=False, show_choices=True),
+    ] = None,
     native: Annotated[
         bool,
         typer.Option("--native", "-n", help="List the browser's own profiles from its normal location instead of saved StackOps profiles."),
@@ -533,6 +547,7 @@ def list_profiles(
     Reads profile files only: cookie hosts, names and expiry, saved-login usernames and the browser's own account. Cookie values and
     passwords are never read or decrypted, so account names are known for Google (recorded by the browser) and for saved logins.
     """
+    browser = _default_browser(browser=browser, supported=CHROMIUM_BROWSER_NAMES)
     from datetime import UTC, datetime
 
     resolved_sites = tuple(site.strip() for site in sites or ())
@@ -566,14 +581,15 @@ def declutter(
         str | None, typer.Option("--profile", "-r", help="StackOps profile under ~/data/browsers-profiles/<browser>/<profile>. Omit with --all.")
     ] = None,
     browser: Annotated[
-        ProfileBrowserName,
-        typer.Option("--browser", "-b", help="Browser whose profile should be decluttered.", case_sensitive=False, show_choices=True),
-    ] = "chrome",
+        ProfileBrowserName | None,
+        typer.Option("--browser", "-b", help=f"Browser whose profile should be decluttered. {DEFAULT_BROWSER_HELP}", case_sensitive=False, show_choices=True),
+    ] = None,
     all_profiles: Annotated[
         bool, typer.Option("--all", "-a", help="Declutter every saved profile for the browser instead of one --profile.")
     ] = False,
 ) -> None:
     """Remove rebuildable models and caches from closed browser profiles."""
+    browser = _default_browser(browser=browser, supported=PROFILE_BROWSER_NAMES)
     if profile is not None and all_profiles:
         raise typer.BadParameter("Choose either --profile or --all, not both")
     try:
@@ -608,9 +624,9 @@ def replicate(
         str | None, typer.Option("--target", "-t", help="Destination profile name or comma-separated names, e.g. work,personal. Copy count is inferred.")
     ] = None,
     browser: Annotated[
-        ProfileBrowserName,
-        typer.Option("--browser", "-b", help="Browser whose profile should be replicated.", case_sensitive=False, show_choices=True),
-    ] = "chrome",
+        ProfileBrowserName | None,
+        typer.Option("--browser", "-b", help=f"Browser whose profile should be replicated. {DEFAULT_BROWSER_HELP}", case_sensitive=False, show_choices=True),
+    ] = None,
     profile: Annotated[
         str | None,
         typer.Option(
@@ -627,6 +643,7 @@ def replicate(
     ] = False,
 ) -> None:
     """Copy a closed StackOps or native browser profile to named destinations."""
+    browser = _default_browser(browser=browser, supported=PROFILE_BROWSER_NAMES)
     try:
         from stackops.scripts.python.helpers.helpers_agents.agents_browser_profiles import replicate_browser_profile
 

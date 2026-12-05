@@ -11,14 +11,18 @@ SURYA_CONTEXT_SETTINGS = {"allow_extra_args": True, "ignore_unknown_options": Tr
 SCRAPE_CONTEXT_SETTINGS = {"allow_extra_args": True, "ignore_unknown_options": True}
 
 
-def edit_file_with_hx(
+def edit_file(
     path: Annotated[str | None, typer.Argument(..., help="The root directory of the project to edit, or a file path.")] = None,
-    lsp: Annotated[bool, typer.Option("--lsp", "-l", help="Install Python LSP tooling in the repository before opening Helix.")] = False,
+    lsp: Annotated[bool, typer.Option("--lsp", "-l", help="Install Python LSP tooling in the repository before opening Helix. Requires hx as the default editor.")] = False,
 ) -> None:
-    require_interactive("Helix editor")
-    from stackops.scripts.python.helpers.helpers_utils.python import edit_file_with_hx as impl
+    require_interactive("Opening an editor")
+    from stackops.scripts.python.helpers.helpers_utils.python import edit_file as impl
+    from stackops.utils.default_editor import resolve_editor
 
-    impl(path=path, lsp=lsp)
+    editor = resolve_editor(editor=None)
+    if lsp and editor != "hx":
+        raise typer.BadParameter("--lsp requires hx as the default editor", param_hint="--lsp")
+    impl(path=path, lsp=lsp, editor=editor)
 
 
 def download(
@@ -292,8 +296,8 @@ def get_app() -> typer.Typer:
         help="📁 <f> File, document, and database utilities", no_args_is_help=True, add_help_option=True, add_completion=False,
         context_settings={"help_option_names": ["-h", "--help"]},
     )
-    file_app.command(name="edit", no_args_is_help=False, help="📝 <e> Open a file in the default editor.")(edit_file_with_hx)
-    file_app.command(name="e", no_args_is_help=False, hidden=True)(edit_file_with_hx)
+    file_app.command(name="edit", no_args_is_help=False, help="📝 <e> Open a file in the default editor.")(edit_file)
+    file_app.command(name="e", no_args_is_help=False, hidden=True)(edit_file)
     file_app.command(name="download", no_args_is_help=True, help="📥 <d> Download a file from a URL and optionally decompress it.")(download)
     file_app.command(name="d", no_args_is_help=True, hidden=True)(download)
     file_app.command(name="scrape", no_args_is_help=True, help="🧲 <s> Scrape a page to Markdown with Scrapling.", context_settings=SCRAPE_CONTEXT_SETTINGS)(scrape)

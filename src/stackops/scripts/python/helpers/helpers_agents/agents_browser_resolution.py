@@ -4,7 +4,8 @@ from pathlib import Path
 import platform
 import shutil
 
-from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BROWSER_PROFILES_ROOT, BrowserName, TEMP_BROWSER_PROFILES_ROOT
+from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BROWSER_PROFILES_ROOT, TEMP_BROWSER_PROFILES_ROOT
+from stackops.utils.schemas.config.browser_types import BrowserName
 from stackops.scripts.python.helpers.helpers_agents.browser_launchers.registry import get_browser_launcher
 
 

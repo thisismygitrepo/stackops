@@ -2,8 +2,12 @@ from typing import Final, Literal
 
 from stackops.utils.constants import STACKOPS_PYTHON_VERSION
 
-# Fixed sets of keywords a command takes as text and checks after it starts (`field_choice_keywords.py`).
-type KeywordChoiceSource = Literal["config_agents", "mcp_agents", "doctor_agent", "doctor_resources", "reset_resources", "agent_states", "type_check_tools"]
+# Fixed sets of keywords a command takes as text and checks after it starts, and the ones whose fallback is kept in the StackOps defaults
+# (`field_choice_keywords.py`).
+type KeywordChoiceSource = Literal[
+    "config_agents", "mcp_agents", "doctor_agent", "doctor_resources", "reset_resources", "agent_states", "type_check_tools",
+    "editors", "browsers", "profile_browsers", "chromium_browsers",
+]
 type FieldChoiceSource = (
     Literal[
         "default_cloud", "any_cloud", "backup_entries", "backup_subset_entries", "operating_systems", "projects", "browser_profiles", "browser_profile", "dotfile_groups"
@@ -62,13 +66,23 @@ FIELD_CHOICE_SOURCES: Final[dict[str, dict[str, FieldChoiceSource]]] = {
     "devops repos guard": {"cloud": "default_cloud"},
     "devops repos sync": {"which": "projects"},
     "devops config setup cloud": {"cloud": "any_cloud"},
+    "devops config edit": {"editor": "editors"},
+    "devops data edit": {"editor": "editors"},
+    "devops repos edit": {"editor": "editors"},
+    "devops software edit": {"editor": "editors"},
+    "devops scripts edit": {"editor": "editors"},
+    "terminal edit": {"editor": "editors"},
     "devops config dotfiles register": {"os_filter": "operating_systems"},
     "devops config dotfiles status": {"which": "dotfile_groups"},
     "cloud mount": {"clouds": "any_cloud"},
     "cloud copy": {"record_os": "operating_systems"},
-    "agents browser launch": {"profile": "browser_profiles"},
-    "agents browser close": {"profile": "browser_profiles"},
-    "agents browser declutter": {"profile": "browser_profile"},
+    "agents browser launch": {"browser": "browsers", "profile": "browser_profiles"},
+    "agents browser close": {"browser": "browsers", "profile": "browser_profiles"},
+    "agents browser batch-launch": {"browser": "profile_browsers"},
+    "agents browser batch-close": {"browser": "profile_browsers"},
+    "agents browser profiles": {"browser": "chromium_browsers"},
+    "agents browser declutter": {"browser": "profile_browsers", "profile": "browser_profile"},
+    "agents browser replicate": {"browser": "profile_browsers"},
     "agents init": {"agent": "config_agents"},
     "agents add-mcp": {"agents": "mcp_agents"},
     "agents doctor": {"agent": "doctor_agent", "resource": "doctor_resources"},

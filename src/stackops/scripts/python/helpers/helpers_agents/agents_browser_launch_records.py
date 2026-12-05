@@ -3,7 +3,8 @@ import json
 from pathlib import Path
 from typing import Literal, TypedDict, cast
 
-from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BROWSER_LAUNCHES_ROOT, BrowserMultiplexer, BrowserName
+from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BROWSER_LAUNCHES_ROOT, BrowserMultiplexer
+from stackops.utils.schemas.config.browser_types import BrowserName
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_detached_processes import find_browser_process_id, registered_process_is_running
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_launch_identity import browser_launch_id, browser_profile_label
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_launch_models import BrowserLaunchDetails, BrowserWindowHandle

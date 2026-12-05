@@ -23,14 +23,17 @@ const running = (task) => task.summary.exit_code === null;
 // session: the server keeps a limited stretch of output, and once the switch has dropped out of it an open editor reads as not on screen.
 const onScreen = (task) => task?.terminal?.buffer.active.type === "alternate";
 
-// Which editor a run has in the console, or null for any other run. Read from the arguments, since they are all that is known of a run restored
-// after a reload. Design choice: an edit command is known by its name in the command tree, where every `edit` opens the CLI's editor, and that
-// is Helix unless `--editor` names another. Listing the commands instead would leave a new one with Stop, which loses unsaved work.
-export function editorOf(runArguments) {
+// Which editor a run has in the console, or null for any other run. Read from the run's summary, since that is all that is known of a run
+// restored after a reload. Design choice: an edit command is known by its name in the command tree, where every `edit` opens the CLI's editor,
+// and that is the default editor of the StackOps defaults, as the server read it when the run started, unless `--editor` names another.
+// Listing the commands instead would leave a new one with Stop, which loses unsaved work. A server started before runs said their default
+// editor is one whose commands open Helix.
+export function editorOf(summary) {
+  const runArguments = summary.arguments;
   const length = runArguments.findLastIndex((_, index) => state.nodes.has(runArguments.slice(0, index + 1).join(" "))) + 1;
   const node = state.nodes.get(runArguments.slice(0, length).join(" "));
   if (node?.kind !== "command" || node.name !== "edit") return null;
-  let editor = "hx";
+  let editor = summary.default_editor ?? "hx";
   runArguments.slice(length).forEach((token, index, rest) => {
     if (token === "--editor" || token === "-e") editor = rest[index + 1];
     else if (token.startsWith("--editor=")) editor = token.slice("--editor=".length);

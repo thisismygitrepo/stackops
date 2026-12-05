@@ -2,7 +2,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, TypeAlias
 
-from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BrowserMultiplexer, BrowserName, BrowserRuntime
+from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BrowserMultiplexer, BrowserRuntime
+from stackops.utils.schemas.config.browser_types import BrowserName
 
 
 @dataclass(frozen=True)

@@ -3,8 +3,8 @@ from pathlib import Path
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import (
     TEMPORARY_BROWSER_PROFILE_ALIAS_ATTEMPTS,
     TEMPORARY_BROWSER_PROFILE_DIRECTORY_NAME,
-    BrowserName,
 )
+from stackops.utils.schemas.config.browser_types import BrowserName
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_profile_filesystem import (
     copy_directory_tree_excluding,
     path_is_filesystem_boundary,

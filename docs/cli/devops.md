@@ -280,7 +280,7 @@ Current behavior:
 - `--source workspace` or `-s w` searches `<workspace-root>/.stackops/scripts` and `.stackops/scripts` in each immediate child directory of the root that has one, labelled `workspace:<child>`. The root is the enclosing Git repository root, including from a subdirectory, or the current directory when it contains at least two immediate child Git repositories. Outside these locations, explicit `workspace` fails and `all` searches the remaining sources
 - `--interactive`, `-i` enables interactive selection, so `NAME` can be omitted
 - `--command`, `-c` runs the input as a command
-- `scripts list` prints available scripts (`--json`, `-j` for names, paths, and sources); `scripts path [NAME]` prints a resolved path or the search locations; `scripts edit NAME` opens a script from `workspace/w`, `user/u`, or `library/l`, or searches those locations with `all/a`, in the `--editor`, `-e` of choice (`hx` by default, `nano`, or `code`)
+- `scripts list` prints available scripts (`--json`, `-j` for names, paths, and sources); `scripts path [NAME]` prints a resolved path or the search locations; `scripts edit NAME` opens a script from `workspace/w`, `user/u`, or `library/l`, or searches those locations with `all/a`, in the `--editor`, `-e` of choice (`hx`, `nano`, or `code`; omitted, `default_editor` from the StackOps config, else `hx`)
 - `--subprocess`, `-S` runs shell scripts in a child Bash or PowerShell process instead of sourcing them in the caller
 - put StackOps run options before `NAME`; arguments after it are forwarded to the script
 

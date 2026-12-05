@@ -1,6 +1,7 @@
 from pathlib import Path
 
-from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BrowserName, BrowserRuntime
+from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BrowserRuntime
+from stackops.utils.schemas.config.browser_types import BrowserName
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_detached_launch import launch_detached_browser
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_launch_details import build_browser_launch_details
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_launch_lock import browser_launch_lock

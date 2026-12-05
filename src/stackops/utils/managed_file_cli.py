@@ -6,6 +6,7 @@ from typing import Literal
 import typer
 
 from stackops.utils.managed_files import ManagedFileKind
+from stackops.utils.schemas.config.editor_types import Editor
 
 
 def run_managed_file_action(*, kind: ManagedFileKind, action: Literal["path", "init", "validate"], path: Path | None) -> None:
@@ -28,23 +29,24 @@ def run_managed_file_action(*, kind: ManagedFileKind, action: Literal["path", "i
         raise typer.Exit(code=1) from error
 
 
-def run_managed_file_edit(*, kind: ManagedFileKind, path: Path | None, editor: Literal["hx", "nano", "code"], install_lsp: bool) -> None:
+def run_managed_file_edit(*, kind: ManagedFileKind, path: Path | None, editor: Editor | None, install_lsp: bool) -> None:
     from stackops.utils.cli_utils.interaction import require_interactive
 
     require_interactive("Editing a managed file; use path, init, and validate for noninteractive configuration")
+    from stackops.utils.default_editor import resolve_editor
     from stackops.utils.file_editor_cli import resolve_editor_command, run_file_editor
     from stackops.utils.managed_file_operations import initialize_managed_file, validate_managed_file
     from stackops.utils.managed_files import resolve_managed_file
 
-    if install_lsp and editor != "hx":
-        raise typer.BadParameter("--install-lsp requires --editor hx")
-
     try:
+        resolved_editor = resolve_editor(editor=editor)
+        if install_lsp and resolved_editor != "hx":
+            raise typer.BadParameter("--install-lsp requires the hx editor")
         spec, data_path = resolve_managed_file(kind=kind, path=path)
         existed = data_path.exists()
         if existed and not data_path.is_file():
             raise ValueError(f"""Configuration path is not a file: {data_path}""")
-        editor_command = resolve_editor_command(editor=editor)
+        editor_command = resolve_editor_command(editor=resolved_editor)
         if install_lsp:
             language_server = "yaml-language-server" if spec.user_path.suffix in {".yaml", ".yml"} else "vscode-json-language-server"
             if shutil.which(language_server) is None:

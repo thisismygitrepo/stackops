@@ -1089,7 +1089,7 @@
                     "def edit_software(",
                     "    path: Annotated[Path | None, typer.Option(\"--custom-path\", \"-p\", help=\"Edit the user catalog at another path.\")] = None,",
                     "    _source: Annotated[Literal[\"user\"], typer.Option(\"--source\", \"-s\", help=\"Catalog source to edit. Only user is supported.\")] = \"user\",",
-                    "    editor: Annotated[Literal[\"hx\", \"nano\", \"code\"], typer.Option(\"--editor\", \"-e\", help=\"Editor to open the catalog with.\")] = \"hx\",",
+                    "    editor: Annotated[Editor | None, typer.Option(\"--editor\", \"-e\", help=f\"Editor to open the catalog with. {DEFAULT_EDITOR_HELP}\")] = None,",
                     "    install_lsp: Annotated[bool, typer.Option(\"--install-lsp\", \"-l\", help=\"Install the required language server if missing (Helix only).\")] = False,",
                     ") -> None:"
                   ],
@@ -1142,10 +1142,10 @@
                     {
                       "name": "editor",
                       "kind": "positional_or_keyword",
-                      "type": "Literal['hx', 'nano', 'code']",
-                      "default": "hx",
+                      "type": "Editor | None",
+                      "default": null,
                       "required": false,
-                      "annotation_raw": "Annotated[Literal['hx', 'nano', 'code'], typer.Option('--editor', '-e', help='Editor to open the catalog with.')]",
+                      "annotation_raw": "Annotated[Editor | None, typer.Option('--editor', '-e', help=f'Editor to open the catalog with. {DEFAULT_EDITOR_HELP}')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -1157,8 +1157,7 @@
                         ],
                         "short_flags": [
                           "-e"
-                        ],
-                        "help": "Editor to open the catalog with."
+                        ]
                       }
                     },
                     {
@@ -2700,7 +2699,7 @@
                     "    path: Annotated[",
                     "        Path | None, typer.Option(\"--custom-path\", \"-p\", help=\"Override the user configuration file path.\"),",
                     "    ] = None,",
-                    "    editor: Annotated[Literal[\"hx\", \"nano\", \"code\"], typer.Option(\"--editor\", \"-e\", help=\"Editor to open the file with.\")] = \"hx\",",
+                    "    editor: Annotated[Editor | None, typer.Option(\"--editor\", \"-e\", help=f\"Editor to open the file with. {DEFAULT_EDITOR_HELP}\")] = None,",
                     "    install_lsp: Annotated[bool, typer.Option(\"--install-lsp\", \"-l\", help=\"Install the required language server if missing (Helix only).\")] = False,",
                     ") -> None:"
                   ],
@@ -2731,10 +2730,10 @@
                     {
                       "name": "editor",
                       "kind": "positional_or_keyword",
-                      "type": "Literal['hx', 'nano', 'code']",
-                      "default": "hx",
+                      "type": "Editor | None",
+                      "default": null,
                       "required": false,
-                      "annotation_raw": "Annotated[Literal['hx', 'nano', 'code'], typer.Option('--editor', '-e', help='Editor to open the file with.')]",
+                      "annotation_raw": "Annotated[Editor | None, typer.Option('--editor', '-e', help=f'Editor to open the file with. {DEFAULT_EDITOR_HELP}')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -2746,8 +2745,7 @@
                         ],
                         "short_flags": [
                           "-e"
-                        ],
-                        "help": "Editor to open the file with."
+                        ]
                       }
                     },
                     {
@@ -3199,8 +3197,8 @@
                     "        Path | None, typer.Option(\"--path\", \"-p\", help=\"Path to repos.json specification file.\")",
                     "    ] = None,",
                     "    editor: Annotated[",
-                    "        Literal[\"nano\", \"hx\", \"code\"], typer.Option(\"--editor\", \"-e\", help=\"Editor to open repos.json. Defaults to hx.\")",
-                    "    ] = \"hx\",",
+                    "        Editor | None, typer.Option(\"--editor\", \"-e\", help=f\"Editor to open repos.json. {DEFAULT_EDITOR_HELP}\")",
+                    "    ] = None,",
                     "    install_lsp: Annotated[bool, typer.Option(\"--install-lsp\", \"-l\", help=\"Install the required language server if missing (Helix only).\")] = False,",
                     ") -> None:"
                   ],
@@ -3231,10 +3229,10 @@
                     {
                       "name": "editor",
                       "kind": "positional_or_keyword",
-                      "type": "Literal['nano', 'hx', 'code']",
-                      "default": "hx",
+                      "type": "Editor | None",
+                      "default": null,
                       "required": false,
-                      "annotation_raw": "Annotated[Literal['nano', 'hx', 'code'], typer.Option('--editor', '-e', help='Editor to open repos.json. Defaults to hx.')]",
+                      "annotation_raw": "Annotated[Editor | None, typer.Option('--editor', '-e', help=f'Editor to open repos.json. {DEFAULT_EDITOR_HELP}')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -3246,8 +3244,7 @@
                         ],
                         "short_flags": [
                           "-e"
-                        ],
-                        "help": "Editor to open repos.json. Defaults to hx."
+                        ]
                       }
                     },
                     {
@@ -5984,7 +5981,7 @@
                     "name": "cloud",
                     "fullPath": "devops config setup cloud",
                     "shortPath": "d c s c",
-                    "help": "⛅ <c> Select an rclone remote and create or update the StackOps config and schema.",
+                    "help": "⛅ <c> Select an rclone remote, its root folder and the encryption of copies, and create or update the StackOps config and schema.",
                     "source": {
                       "file": "src/stackops/scripts/python/helpers/helpers_devops/cli_config_setup.py",
                       "module": "stackops.scripts.python.helpers.helpers_devops.cli_config_setup",
@@ -5997,7 +5994,15 @@
                         "        str | None,",
                         "        typer.Option(\"--cloud\", \"-c\", help=\"Use this existing rclone remote instead of prompting.\"),",
                         "    ] = None,",
-                        "    yes: Annotated[bool, typer.Option(\"--yes\", \"-y\", help=\"Write without confirmation. Requires --cloud.\")] = False,",
+                        "    root: Annotated[",
+                        "        str | None,",
+                        "        typer.Option(\"--root\", \"-R\", help=\"Use this folder on the remote as the root of inferred paths instead of prompting.\"),",
+                        "    ] = None,",
+                        "    encryption: Annotated[",
+                        "        EncryptionModeOrNoneChoice | None,",
+                        "        typer.Option(\"--encryption\", \"-e\", help=\"Encrypt cloud copy by default: symmetric/s, asymmetric/a, or none/n for plaintext, instead of prompting.\"),",
+                        "    ] = None,",
+                        "    yes: Annotated[bool, typer.Option(\"--yes\", \"-y\", help=\"Write without confirmation or further questions. Requires --cloud; leaves a root or encryption that is not passed as it is.\")] = False,",
                         ") -> None:"
                       ],
                       "name": "setup_cloud",
@@ -6025,12 +6030,56 @@
                           }
                         },
                         {
+                          "name": "root",
+                          "kind": "positional_or_keyword",
+                          "type": "str | None",
+                          "default": null,
+                          "required": false,
+                          "annotation_raw": "Annotated[str | None, typer.Option('--root', '-R', help='Use this folder on the remote as the root of inferred paths instead of prompting.')]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--root",
+                              "-R"
+                            ],
+                            "long_flags": [
+                              "--root"
+                            ],
+                            "short_flags": [
+                              "-R"
+                            ],
+                            "help": "Use this folder on the remote as the root of inferred paths instead of prompting."
+                          }
+                        },
+                        {
+                          "name": "encryption",
+                          "kind": "positional_or_keyword",
+                          "type": "EncryptionModeOrNoneChoice | None",
+                          "default": null,
+                          "required": false,
+                          "annotation_raw": "Annotated[EncryptionModeOrNoneChoice | None, typer.Option('--encryption', '-e', help='Encrypt cloud copy by default: symmetric/s, asymmetric/a, or none/n for plaintext, instead of prompting.')]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--encryption",
+                              "-e"
+                            ],
+                            "long_flags": [
+                              "--encryption"
+                            ],
+                            "short_flags": [
+                              "-e"
+                            ],
+                            "help": "Encrypt cloud copy by default: symmetric/s, asymmetric/a, or none/n for plaintext, instead of prompting."
+                          }
+                        },
+                        {
                           "name": "yes",
                           "kind": "positional_or_keyword",
                           "type": "bool",
                           "default": false,
                           "required": false,
-                          "annotation_raw": "Annotated[bool, typer.Option('--yes', '-y', help='Write without confirmation. Requires --cloud.')]",
+                          "annotation_raw": "Annotated[bool, typer.Option('--yes', '-y', help='Write without confirmation or further questions. Requires --cloud; leaves a root or encryption that is not passed as it is.')]",
                           "typer": {
                             "kind": "option",
                             "param_decls": [
@@ -6043,7 +6092,7 @@
                             "short_flags": [
                               "-y"
                             ],
-                            "help": "Write without confirmation. Requires --cloud."
+                            "help": "Write without confirmation or further questions. Requires --cloud; leaves a root or encryption that is not passed as it is."
                           }
                         }
                       ],
@@ -6056,7 +6105,7 @@
                       {
                         "name": "c",
                         "hidden": true,
-                        "help": "Select an rclone remote and create or update the StackOps config and schema."
+                        "help": "Select an rclone remote, its root folder and the encryption of copies, and create or update the StackOps config and schema."
                       }
                     ]
                   },
@@ -6067,8 +6116,8 @@
                     "shortPath": "d c s a",
                     "help": "🤖 <a> Select the default coding agent and save it in the StackOps config.",
                     "source": {
-                      "file": "src/stackops/scripts/python/helpers/helpers_devops/cli_config_setup.py",
-                      "module": "stackops.scripts.python.helpers.helpers_devops.cli_config_setup",
+                      "file": "src/stackops/scripts/python/helpers/helpers_devops/cli_config_setup_tools.py",
+                      "module": "stackops.scripts.python.helpers.helpers_devops.cli_config_setup_tools",
                       "callable": "setup_agent"
                     },
                     "signature": {
@@ -6288,6 +6337,122 @@
                   },
                   {
                     "kind": "command",
+                    "name": "editor",
+                    "fullPath": "devops config setup editor",
+                    "shortPath": "d c s e",
+                    "help": "📝 <e> Select the default editor and save it in the StackOps config.",
+                    "source": {
+                      "file": "src/stackops/scripts/python/helpers/helpers_devops/cli_config_setup_tools.py",
+                      "module": "stackops.scripts.python.helpers.helpers_devops.cli_config_setup_tools",
+                      "callable": "setup_editor"
+                    },
+                    "signature": {
+                      "raw_lines": [
+                        "def setup_editor(",
+                        "    editor: Annotated[",
+                        "        Editor | None,",
+                        "        typer.Option(\"--editor\", \"-e\", help=\"Use this editor instead of prompting.\"),",
+                        "    ] = None,",
+                        ") -> None:"
+                      ],
+                      "name": "setup_editor",
+                      "parameters": [
+                        {
+                          "name": "editor",
+                          "kind": "positional_or_keyword",
+                          "type": "Editor | None",
+                          "default": null,
+                          "required": false,
+                          "annotation_raw": "Annotated[Editor | None, typer.Option('--editor', '-e', help='Use this editor instead of prompting.')]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--editor",
+                              "-e"
+                            ],
+                            "long_flags": [
+                              "--editor"
+                            ],
+                            "short_flags": [
+                              "-e"
+                            ],
+                            "help": "Use this editor instead of prompting."
+                          }
+                        }
+                      ],
+                      "return": "None"
+                    },
+                    "typer": {
+                      "no_args_is_help": false
+                    },
+                    "aliases": [
+                      {
+                        "name": "e",
+                        "hidden": true,
+                        "help": "Select the default editor and save it in the StackOps config."
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "command",
+                    "name": "browser",
+                    "fullPath": "devops config setup browser",
+                    "shortPath": "d c s b",
+                    "help": "🌐 <b> Select the default browser and save it in the StackOps config.",
+                    "source": {
+                      "file": "src/stackops/scripts/python/helpers/helpers_devops/cli_config_setup_tools.py",
+                      "module": "stackops.scripts.python.helpers.helpers_devops.cli_config_setup_tools",
+                      "callable": "setup_browser"
+                    },
+                    "signature": {
+                      "raw_lines": [
+                        "def setup_browser(",
+                        "    browser: Annotated[",
+                        "        BrowserName | None,",
+                        "        typer.Option(\"--browser\", \"-b\", help=\"Use this browser instead of prompting.\"),",
+                        "    ] = None,",
+                        ") -> None:"
+                      ],
+                      "name": "setup_browser",
+                      "parameters": [
+                        {
+                          "name": "browser",
+                          "kind": "positional_or_keyword",
+                          "type": "BrowserName | None",
+                          "default": null,
+                          "required": false,
+                          "annotation_raw": "Annotated[BrowserName | None, typer.Option('--browser', '-b', help='Use this browser instead of prompting.')]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--browser",
+                              "-b"
+                            ],
+                            "long_flags": [
+                              "--browser"
+                            ],
+                            "short_flags": [
+                              "-b"
+                            ],
+                            "help": "Use this browser instead of prompting."
+                          }
+                        }
+                      ],
+                      "return": "None"
+                    },
+                    "typer": {
+                      "no_args_is_help": false
+                    },
+                    "aliases": [
+                      {
+                        "name": "b",
+                        "hidden": true,
+                        "help": "Select the default browser and save it in the StackOps config."
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "command",
                     "name": "data",
                     "fullPath": "devops config setup data",
                     "shortPath": "d c s d",
@@ -6459,7 +6624,7 @@
                     "        Path | None,",
                     "        typer.Option(\"--custom-path\", \"-p\", help=\"Edit a file of this kind at another path, e.g. a project-local .stackops/secrets/secrets.json.\"),",
                     "    ] = None,",
-                    "    editor: Annotated[Literal[\"hx\", \"nano\", \"code\"], typer.Option(\"--editor\", \"-e\", help=\"Editor to open the file with.\")] = \"hx\",",
+                    "    editor: Annotated[Editor | None, typer.Option(\"--editor\", \"-e\", help=f\"Editor to open the file with. {DEFAULT_EDITOR_HELP}\")] = None,",
                     "    install_lsp: Annotated[bool, typer.Option(\"--install-lsp\", \"-l\", help=\"Install the required language server if missing (Helix only).\")] = False,",
                     ") -> None:"
                   ],
@@ -6505,10 +6670,10 @@
                     {
                       "name": "editor",
                       "kind": "positional_or_keyword",
-                      "type": "Literal['hx', 'nano', 'code']",
-                      "default": "hx",
+                      "type": "Editor | None",
+                      "default": null,
                       "required": false,
-                      "annotation_raw": "Annotated[Literal['hx', 'nano', 'code'], typer.Option('--editor', '-e', help='Editor to open the file with.')]",
+                      "annotation_raw": "Annotated[Editor | None, typer.Option('--editor', '-e', help=f'Editor to open the file with. {DEFAULT_EDITOR_HELP}')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -6520,8 +6685,7 @@
                         ],
                         "short_flags": [
                           "-e"
-                        ],
-                        "help": "Editor to open the file with."
+                        ]
                       }
                     },
                     {
@@ -12153,7 +12317,7 @@
                     "    name: Annotated[str, typer.Argument(help=\"Local script name or file path to edit.\")] = \"\",",
                     "    source: Annotated[SCRIPT_SOURCE, typer.Option(\"--source\", \"-s\", help=\"Local source to search for the script.\")] = \"all\",",
                     "    interactive: Annotated[bool, typer.Option(\"--interactive\", \"-i\", help=\"Choose from matching scripts interactively.\")] = False,",
-                    "    editor: Annotated[Literal[\"hx\", \"nano\", \"code\"], typer.Option(\"--editor\", \"-e\", help=\"Editor to open the script with.\")] = \"hx\",",
+                    "    editor: Annotated[Editor | None, typer.Option(\"--editor\", \"-e\", help=f\"Editor to open the script with. {DEFAULT_EDITOR_HELP}\")] = None,",
                     ") -> None:"
                   ],
                   "name": "edit_script",
@@ -12228,10 +12392,10 @@
                     {
                       "name": "editor",
                       "kind": "positional_or_keyword",
-                      "type": "Literal['hx', 'nano', 'code']",
-                      "default": "hx",
+                      "type": "Editor | None",
+                      "default": null,
                       "required": false,
-                      "annotation_raw": "Annotated[Literal['hx', 'nano', 'code'], typer.Option('--editor', '-e', help='Editor to open the script with.')]",
+                      "annotation_raw": "Annotated[Editor | None, typer.Option('--editor', '-e', help=f'Editor to open the script with. {DEFAULT_EDITOR_HELP}')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -12243,8 +12407,7 @@
                         ],
                         "short_flags": [
                           "-e"
-                        ],
-                        "help": "Editor to open the script with."
+                        ]
                       }
                     }
                   ],
@@ -20213,7 +20376,7 @@
                 "    source: Annotated[str, typer.Argument(help=\"source\")],",
                 "    target: Annotated[str, typer.Argument(help=\"target\")],",
                 "    transfers: Annotated[int, typer.Option(\"--transfers\", \"-T\", help=\"Number of threads in syncing.\")] = 10,",
-                "    root: Annotated[str, typer.Option(\"--root\", \"-R\", help=\"Remote root.\")] = defaults[\"root\"],",
+                "    root: Annotated[str | None, typer.Option(\"--root\", \"-R\", help=f\"Remote root. {DEFAULT_CLOUD_ROOT_HELP}\")] = None,",
                 "    bisync: Annotated[bool, typer.Option(\"--bisync\", \"-b\", help=\"Bidirectional sync.\")] = False,",
                 "    resync: Annotated[bool, typer.Option(\"--resync\", \"-r\", help=\"Initialize or recover --bisync state. Omit for normal bidirectional syncs.\")] = False,",
                 "    delete: Annotated[",
@@ -20281,10 +20444,10 @@
                 {
                   "name": "root",
                   "kind": "positional_or_keyword",
-                  "type": "str",
-                  "default": "defaults['root']",
+                  "type": "str | None",
+                  "default": null,
                   "required": false,
-                  "annotation_raw": "Annotated[str, typer.Option('--root', '-R', help='Remote root.')]",
+                  "annotation_raw": "Annotated[str | None, typer.Option('--root', '-R', help=f'Remote root. {DEFAULT_CLOUD_ROOT_HELP}')]",
                   "typer": {
                     "kind": "option",
                     "param_decls": [
@@ -20296,8 +20459,7 @@
                     ],
                     "short_flags": [
                       "-R"
-                    ],
-                    "help": "Remote root."
+                    ]
                   }
                 },
                 {
@@ -20449,16 +20611,16 @@
                 "    record_name: Annotated[str | None, typer.Option(\"--record-name\", \"-n\", help=\"🏷 Record the upload in mapper/data.yaml with this entry name.\")] = None,",
                 "    record_os: Annotated[str, typer.Option(\"--record-os\", \"-F\", help=\"💻 OS filter for recorded uploads. Comma-separated: linux,darwin,windows. Defaults to all.\")] = \"linux,darwin,windows\",",
                 "    rel2home: Annotated[bool, typer.Option(\"--relative-to-home\", \"-r\", help=\"🏠 Relative to `myhome` folder\")] = defaults[\"rel2home\"],",
-                "    root: Annotated[str, typer.Option(\"--root\", \"-R\", help=\"🌳 Remote root.\")] = defaults[\"root\"],",
+                "    root: Annotated[str | None, typer.Option(\"--root\", \"-R\", help=f\"🌳 Remote root. {DEFAULT_CLOUD_ROOT_HELP}\")] = None,",
                 "    pwd: Annotated[str | None, typer.Option(\"--password\", \"-p\", help=\"🔒 Symmetric GPG encryption password. Implies --encryption symmetric when omitted.\")] = defaults[\"pwd\"],",
                 "    password_name: Annotated[",
                 "        str | None,",
                 "        typer.Option(\"--password-name\", \"-P\", help=\"🔐 Exact StackOps secrets login name containing PASSWORD. Implies --encryption symmetric when omitted.\"),",
                 "    ] = None,",
                 "    encryption: Annotated[",
-                "        EncryptionModeChoice | None,",
-                "        typer.Option(\"--encryption\", \"-e\", help=\"🔐 Encryption mode: symmetric/s or asymmetric/a. Defaults to symmetric with --password or --password-name, otherwise plaintext.\"),",
-                "    ] = defaults[\"encryption\"],",
+                "        EncryptionModeOrNoneChoice | None,",
+                "        typer.Option(\"--encryption\", \"-e\", help=f\"🔐 Encryption mode: symmetric/s, asymmetric/a, or none/n for plaintext. A password implies symmetric. {DEFAULT_CLOUD_ENCRYPTION_HELP}\"),",
+                "    ] = None,",
                 "    zip_: Annotated[bool, typer.Option(\"--zip\", \"-z\", help=\"📦 Compress uploads and extract downloads.\")] = defaults[\"zip\"],",
                 "    os_specific: Annotated[bool, typer.Option(\"--os-specific\", \"-O\", help=\"💻 choose path specific for this OS.\")] = defaults[\"os_specific\"],",
                 "    password_file: Annotated[Path | None, typer.Option(\"--password-file\", \"-f\", help=\"Read the encryption password from a file; '-' reads stdin.\")] = None,",
@@ -20677,10 +20839,10 @@
                 {
                   "name": "root",
                   "kind": "positional_or_keyword",
-                  "type": "str",
-                  "default": "defaults['root']",
+                  "type": "str | None",
+                  "default": null,
                   "required": false,
-                  "annotation_raw": "Annotated[str, typer.Option('--root', '-R', help='🌳 Remote root.')]",
+                  "annotation_raw": "Annotated[str | None, typer.Option('--root', '-R', help=f'🌳 Remote root. {DEFAULT_CLOUD_ROOT_HELP}')]",
                   "typer": {
                     "kind": "option",
                     "param_decls": [
@@ -20692,8 +20854,7 @@
                     ],
                     "short_flags": [
                       "-R"
-                    ],
-                    "help": "🌳 Remote root."
+                    ]
                   }
                 },
                 {
@@ -20743,10 +20904,10 @@
                 {
                   "name": "encryption",
                   "kind": "positional_or_keyword",
-                  "type": "EncryptionModeChoice | None",
-                  "default": "defaults['encryption']",
+                  "type": "EncryptionModeOrNoneChoice | None",
+                  "default": null,
                   "required": false,
-                  "annotation_raw": "Annotated[EncryptionModeChoice | None, typer.Option('--encryption', '-e', help='🔐 Encryption mode: symmetric/s or asymmetric/a. Defaults to symmetric with --password or --password-name, otherwise plaintext.')]",
+                  "annotation_raw": "Annotated[EncryptionModeOrNoneChoice | None, typer.Option('--encryption', '-e', help=f'🔐 Encryption mode: symmetric/s, asymmetric/a, or none/n for plaintext. A password implies symmetric. {DEFAULT_CLOUD_ENCRYPTION_HELP}')]",
                   "typer": {
                     "kind": "option",
                     "param_decls": [
@@ -20758,8 +20919,7 @@
                     ],
                     "short_flags": [
                       "-e"
-                    ],
-                    "help": "🔐 Encryption mode: symmetric/s or asymmetric/a. Defaults to symmetric with --password or --password-name, otherwise plaintext."
+                    ]
                   }
                 },
                 {
@@ -23000,8 +23160,8 @@
                 "        typer.Option(\"--source\", \"-s\", help=\"Config file to edit without prompting. Ignored when --custom-path is provided.\"),",
                 "    ] = None,",
                 "    editor: Annotated[",
-                "        Literal[\"hx\", \"nano\", \"code\"], typer.Option(\"--editor\", \"-e\", help=\"Editor to open the layout file with.\"),",
-                "    ] = \"hx\",",
+                "        Editor | None, typer.Option(\"--editor\", \"-e\", help=f\"Editor to open the layout file with. {DEFAULT_EDITOR_HELP}\"),",
+                "    ] = None,",
                 "    install_lsp: Annotated[bool, typer.Option(\"--install-lsp\", \"-l\", help=\"Install the required language server if missing (Helix only).\")] = False,",
                 ") -> None:"
               ],
@@ -23054,10 +23214,10 @@
                 {
                   "name": "editor",
                   "kind": "positional_or_keyword",
-                  "type": "Literal['hx', 'nano', 'code']",
-                  "default": "hx",
+                  "type": "Editor | None",
+                  "default": null,
                   "required": false,
-                  "annotation_raw": "Annotated[Literal['hx', 'nano', 'code'], typer.Option('--editor', '-e', help='Editor to open the layout file with.')]",
+                  "annotation_raw": "Annotated[Editor | None, typer.Option('--editor', '-e', help=f'Editor to open the layout file with. {DEFAULT_EDITOR_HELP}')]",
                   "typer": {
                     "kind": "option",
                     "param_decls": [
@@ -23069,8 +23229,7 @@
                     ],
                     "short_flags": [
                       "-e"
-                    ],
-                    "help": "Editor to open the layout file with."
+                    ]
                   }
                 },
                 {
@@ -24832,8 +24991,8 @@
                     "        int, typer.Option(\"--port\", \"-p\", help=\"Browser automation endpoint port; with multiple profiles, consecutive ports are used starting here.\")",
                     "    ] = DEFAULT_BROWSER_PORT,",
                     "    browser: Annotated[",
-                    "        BrowserName, typer.Option(\"--browser\", \"-b\", help=\"Browser to launch for agent automation.\", case_sensitive=False, show_choices=True)",
-                    "    ] = \"chrome\",",
+                    "        BrowserName | None, typer.Option(\"--browser\", \"-b\", help=f\"Browser to launch for agent automation. {DEFAULT_BROWSER_HELP}\", case_sensitive=False, show_choices=True)",
+                    "    ] = None,",
                     "    profile: Annotated[",
                     "        str | None,",
                     "        typer.Option(",
@@ -24895,10 +25054,10 @@
                     {
                       "name": "browser",
                       "kind": "positional_or_keyword",
-                      "type": "BrowserName",
-                      "default": "chrome",
+                      "type": "BrowserName | None",
+                      "default": null,
                       "required": false,
-                      "annotation_raw": "Annotated[BrowserName, typer.Option('--browser', '-b', help='Browser to launch for agent automation.', case_sensitive=False, show_choices=True)]",
+                      "annotation_raw": "Annotated[BrowserName | None, typer.Option('--browser', '-b', help=f'Browser to launch for agent automation. {DEFAULT_BROWSER_HELP}', case_sensitive=False, show_choices=True)]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -24910,8 +25069,7 @@
                         ],
                         "short_flags": [
                           "-b"
-                        ],
-                        "help": "Browser to launch for agent automation."
+                        ]
                       }
                     },
                     {
@@ -25101,8 +25259,8 @@
                     "        typer.Option(\"--port\", \"-p\", help=\"Port of the tracked browser automation endpoint to close. Defaults to 9331 when --profile is omitted.\"),",
                     "    ] = None,",
                     "    browser: Annotated[",
-                    "        BrowserName, typer.Option(\"--browser\", \"-b\", help=\"Browser whose tracked launch should be closed.\", case_sensitive=False, show_choices=True)",
-                    "    ] = \"chrome\",",
+                    "        BrowserName | None, typer.Option(\"--browser\", \"-b\", help=f\"Browser whose tracked launch should be closed. {DEFAULT_BROWSER_HELP}\", case_sensitive=False, show_choices=True)",
+                    "    ] = None,",
                     "    profile: Annotated[",
                     "        str | None,",
                     "        typer.Option(",
@@ -25147,10 +25305,10 @@
                     {
                       "name": "browser",
                       "kind": "positional_or_keyword",
-                      "type": "BrowserName",
-                      "default": "chrome",
+                      "type": "BrowserName | None",
+                      "default": null,
                       "required": false,
-                      "annotation_raw": "Annotated[BrowserName, typer.Option('--browser', '-b', help='Browser whose tracked launch should be closed.', case_sensitive=False, show_choices=True)]",
+                      "annotation_raw": "Annotated[BrowserName | None, typer.Option('--browser', '-b', help=f'Browser whose tracked launch should be closed. {DEFAULT_BROWSER_HELP}', case_sensitive=False, show_choices=True)]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -25162,8 +25320,7 @@
                         ],
                         "short_flags": [
                           "-b"
-                        ],
-                        "help": "Browser whose tracked launch should be closed."
+                        ]
                       }
                     },
                     {
@@ -25262,9 +25419,9 @@
                   "raw_lines": [
                     "def batch_launch(",
                     "    browser: Annotated[",
-                    "        ProfileBrowserName,",
-                    "        typer.Option(\"--browser\", \"-b\", help=\"Browser whose saved profiles should all be launched.\", case_sensitive=False, show_choices=True),",
-                    "    ] = \"chrome\",",
+                    "        ProfileBrowserName | None,",
+                    "        typer.Option(\"--browser\", \"-b\", help=f\"Browser whose saved profiles should all be launched. {DEFAULT_BROWSER_HELP}\", case_sensitive=False, show_choices=True),",
+                    "    ] = None,",
                     "    port_start: Annotated[",
                     "        int, typer.Option(\"--port-start\", \"--port\", \"-p\", help=\"Base port for profile endpoints; p1 uses this value plus 1.\")",
                     "    ] = DEFAULT_BROWSER_PROFILE_PORT_START,",
@@ -25292,10 +25449,10 @@
                     {
                       "name": "browser",
                       "kind": "positional_or_keyword",
-                      "type": "ProfileBrowserName",
-                      "default": "chrome",
+                      "type": "ProfileBrowserName | None",
+                      "default": null,
                       "required": false,
-                      "annotation_raw": "Annotated[ProfileBrowserName, typer.Option('--browser', '-b', help='Browser whose saved profiles should all be launched.', case_sensitive=False, show_choices=True)]",
+                      "annotation_raw": "Annotated[ProfileBrowserName | None, typer.Option('--browser', '-b', help=f'Browser whose saved profiles should all be launched. {DEFAULT_BROWSER_HELP}', case_sensitive=False, show_choices=True)]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -25307,8 +25464,7 @@
                         ],
                         "short_flags": [
                           "-b"
-                        ],
-                        "help": "Browser whose saved profiles should all be launched."
+                        ]
                       }
                     },
                     {
@@ -25476,11 +25632,11 @@
                   "raw_lines": [
                     "def batch_close(",
                     "    browser: Annotated[",
-                    "        ProfileBrowserName,",
+                    "        ProfileBrowserName | None,",
                     "        typer.Option(",
-                    "            \"--browser\", \"-b\", help=\"Browser whose StackOps-tracked saved-profile launches should be closed.\", case_sensitive=False, show_choices=True",
+                    "            \"--browser\", \"-b\", help=f\"Browser whose StackOps-tracked saved-profile launches should be closed. {DEFAULT_BROWSER_HELP}\", case_sensitive=False, show_choices=True",
                     "        ),",
-                    "    ] = \"chrome\",",
+                    "    ] = None,",
                     "    json_output: Annotated[bool, typer.Option(\"--json\", \"-j\", help=\"Print closed launch identities as JSON.\")] = False,",
                     ") -> None:"
                   ],
@@ -25489,10 +25645,10 @@
                     {
                       "name": "browser",
                       "kind": "positional_or_keyword",
-                      "type": "ProfileBrowserName",
-                      "default": "chrome",
+                      "type": "ProfileBrowserName | None",
+                      "default": null,
                       "required": false,
-                      "annotation_raw": "Annotated[ProfileBrowserName, typer.Option('--browser', '-b', help='Browser whose StackOps-tracked saved-profile launches should be closed.', case_sensitive=False, show_choices=True)]",
+                      "annotation_raw": "Annotated[ProfileBrowserName | None, typer.Option('--browser', '-b', help=f'Browser whose StackOps-tracked saved-profile launches should be closed. {DEFAULT_BROWSER_HELP}', case_sensitive=False, show_choices=True)]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -25504,8 +25660,7 @@
                         ],
                         "short_flags": [
                           "-b"
-                        ],
-                        "help": "Browser whose StackOps-tracked saved-profile launches should be closed."
+                        ]
                       }
                     },
                     {
@@ -25735,9 +25890,9 @@
                     "        ),",
                     "    ] = None,",
                     "    browser: Annotated[",
-                    "        ChromiumBrowserName,",
-                    "        typer.Option(\"--browser\", \"-b\", help=\"Chromium-family browser whose profiles should be listed.\", case_sensitive=False, show_choices=True),",
-                    "    ] = \"chrome\",",
+                    "        ChromiumBrowserName | None,",
+                    "        typer.Option(\"--browser\", \"-b\", help=f\"Chromium-family browser whose profiles should be listed. {DEFAULT_BROWSER_HELP}\", case_sensitive=False, show_choices=True),",
+                    "    ] = None,",
                     "    native: Annotated[",
                     "        bool,",
                     "        typer.Option(\"--native\", \"-n\", help=\"List the browser's own profiles from its normal location instead of saved StackOps profiles.\"),",
@@ -25765,10 +25920,10 @@
                     {
                       "name": "browser",
                       "kind": "positional_or_keyword",
-                      "type": "ChromiumBrowserName",
-                      "default": "chrome",
+                      "type": "ChromiumBrowserName | None",
+                      "default": null,
                       "required": false,
-                      "annotation_raw": "Annotated[ChromiumBrowserName, typer.Option('--browser', '-b', help='Chromium-family browser whose profiles should be listed.', case_sensitive=False, show_choices=True)]",
+                      "annotation_raw": "Annotated[ChromiumBrowserName | None, typer.Option('--browser', '-b', help=f'Chromium-family browser whose profiles should be listed. {DEFAULT_BROWSER_HELP}', case_sensitive=False, show_choices=True)]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -25780,8 +25935,7 @@
                         ],
                         "short_flags": [
                           "-b"
-                        ],
-                        "help": "Chromium-family browser whose profiles should be listed."
+                        ]
                       }
                     },
                     {
@@ -25861,9 +26015,9 @@
                     "        str | None, typer.Option(\"--profile\", \"-r\", help=\"StackOps profile under ~/data/browsers-profiles/<browser>/<profile>. Omit with --all.\")",
                     "    ] = None,",
                     "    browser: Annotated[",
-                    "        ProfileBrowserName,",
-                    "        typer.Option(\"--browser\", \"-b\", help=\"Browser whose profile should be decluttered.\", case_sensitive=False, show_choices=True),",
-                    "    ] = \"chrome\",",
+                    "        ProfileBrowserName | None,",
+                    "        typer.Option(\"--browser\", \"-b\", help=f\"Browser whose profile should be decluttered. {DEFAULT_BROWSER_HELP}\", case_sensitive=False, show_choices=True),",
+                    "    ] = None,",
                     "    all_profiles: Annotated[",
                     "        bool, typer.Option(\"--all\", \"-a\", help=\"Declutter every saved profile for the browser instead of one --profile.\")",
                     "    ] = False,",
@@ -25896,10 +26050,10 @@
                     {
                       "name": "browser",
                       "kind": "positional_or_keyword",
-                      "type": "ProfileBrowserName",
-                      "default": "chrome",
+                      "type": "ProfileBrowserName | None",
+                      "default": null,
                       "required": false,
-                      "annotation_raw": "Annotated[ProfileBrowserName, typer.Option('--browser', '-b', help='Browser whose profile should be decluttered.', case_sensitive=False, show_choices=True)]",
+                      "annotation_raw": "Annotated[ProfileBrowserName | None, typer.Option('--browser', '-b', help=f'Browser whose profile should be decluttered. {DEFAULT_BROWSER_HELP}', case_sensitive=False, show_choices=True)]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -25911,8 +26065,7 @@
                         ],
                         "short_flags": [
                           "-b"
-                        ],
-                        "help": "Browser whose profile should be decluttered."
+                        ]
                       }
                     },
                     {
@@ -25971,9 +26124,9 @@
                     "        str | None, typer.Option(\"--target\", \"-t\", help=\"Destination profile name or comma-separated names, e.g. work,personal. Copy count is inferred.\")",
                     "    ] = None,",
                     "    browser: Annotated[",
-                    "        ProfileBrowserName,",
-                    "        typer.Option(\"--browser\", \"-b\", help=\"Browser whose profile should be replicated.\", case_sensitive=False, show_choices=True),",
-                    "    ] = \"chrome\",",
+                    "        ProfileBrowserName | None,",
+                    "        typer.Option(\"--browser\", \"-b\", help=f\"Browser whose profile should be replicated. {DEFAULT_BROWSER_HELP}\", case_sensitive=False, show_choices=True),",
+                    "    ] = None,",
                     "    profile: Annotated[",
                     "        str | None,",
                     "        typer.Option(",
@@ -26039,10 +26192,10 @@
                     {
                       "name": "browser",
                       "kind": "positional_or_keyword",
-                      "type": "ProfileBrowserName",
-                      "default": "chrome",
+                      "type": "ProfileBrowserName | None",
+                      "default": null,
                       "required": false,
-                      "annotation_raw": "Annotated[ProfileBrowserName, typer.Option('--browser', '-b', help='Browser whose profile should be replicated.', case_sensitive=False, show_choices=True)]",
+                      "annotation_raw": "Annotated[ProfileBrowserName | None, typer.Option('--browser', '-b', help=f'Browser whose profile should be replicated. {DEFAULT_BROWSER_HELP}', case_sensitive=False, show_choices=True)]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -26054,8 +26207,7 @@
                         ],
                         "short_flags": [
                           "-b"
-                        ],
-                        "help": "Browser whose profile should be replicated."
+                        ]
                       }
                     },
                     {
@@ -28147,7 +28299,7 @@
                 "            ...,",
                 "            \"--edit\",",
                 "            \"-e\",",
-                "            help=\"Edit MCP catalogs (hx preferred, nano fallback). Choose one source interactively unless --source or --custom-path specifies it. If no MCP names are provided, exits after editing.\",",
+                "            help=\"Edit MCP catalogs (default editor preferred, nano fallback). Choose one source interactively unless --source or --custom-path specifies it. If no MCP names are provided, exits after editing.\",",
                 "        ),",
                 "    ] = False,",
                 "    list_names: Annotated[bool, typer.Option(\"--list\", \"-l\", help=\"List available MCP catalog names without installing.\")] = False,",
@@ -28265,7 +28417,7 @@
                   "type": "bool",
                   "default": false,
                   "required": false,
-                  "annotation_raw": "Annotated[bool, typer.Option(..., '--edit', '-e', help='Edit MCP catalogs (hx preferred, nano fallback). Choose one source interactively unless --source or --custom-path specifies it. If no MCP names are provided, exits after editing.')]",
+                  "annotation_raw": "Annotated[bool, typer.Option(..., '--edit', '-e', help='Edit MCP catalogs (default editor preferred, nano fallback). Choose one source interactively unless --source or --custom-path specifies it. If no MCP names are provided, exits after editing.')]",
                   "typer": {
                     "kind": "option",
                     "param_decls": [
@@ -28278,7 +28430,7 @@
                     "short_flags": [
                       "-e"
                     ],
-                    "help": "Edit MCP catalogs (hx preferred, nano fallback). Choose one source interactively unless --source or --custom-path specifies it. If no MCP names are provided, exits after editing.",
+                    "help": "Edit MCP catalogs (default editor preferred, nano fallback). Choose one source interactively unless --source or --custom-path specifies it. If no MCP names are provided, exits after editing.",
                     "default": "..."
                   }
                 },
@@ -29944,7 +30096,7 @@
                 "            ...,",
                 "            \"--edit\",",
                 "            \"-e\",",
-                "            help=\"Edit prompts YAML (hx preferred, nano fallback). Choose one source interactively unless --source or --custom-path specifies it. If no prompt/context input is provided, exits after editing.\",",
+                "            help=\"Edit prompts YAML (default editor preferred, nano fallback). Choose one source interactively unless --source or --custom-path specifies it. If no prompt/context input is provided, exits after editing.\",",
                 "        ),",
                 "    ] = False,",
                 "    list_prompts: Annotated[",
@@ -30358,7 +30510,7 @@
                   "type": "bool",
                   "default": false,
                   "required": false,
-                  "annotation_raw": "Annotated[bool, typer.Option(..., '--edit', '-e', help='Edit prompts YAML (hx preferred, nano fallback). Choose one source interactively unless --source or --custom-path specifies it. If no prompt/context input is provided, exits after editing.')]",
+                  "annotation_raw": "Annotated[bool, typer.Option(..., '--edit', '-e', help='Edit prompts YAML (default editor preferred, nano fallback). Choose one source interactively unless --source or --custom-path specifies it. If no prompt/context input is provided, exits after editing.')]",
                   "typer": {
                     "kind": "option",
                     "param_decls": [
@@ -30371,7 +30523,7 @@
                     "short_flags": [
                       "-e"
                     ],
-                    "help": "Edit prompts YAML (hx preferred, nano fallback). Choose one source interactively unless --source or --custom-path specifies it. If no prompt/context input is provided, exits after editing.",
+                    "help": "Edit prompts YAML (default editor preferred, nano fallback). Choose one source interactively unless --source or --custom-path specifies it. If no prompt/context input is provided, exits after editing.",
                     "default": "..."
                   }
                 },
@@ -34227,16 +34379,16 @@
                 "source": {
                   "file": "src/stackops/scripts/python/helpers/helpers_utils/file_utils_app.py",
                   "module": "stackops.scripts.python.helpers.helpers_utils.file_utils_app",
-                  "callable": "edit_file_with_hx"
+                  "callable": "edit_file"
                 },
                 "signature": {
                   "raw_lines": [
-                    "def edit_file_with_hx(",
+                    "def edit_file(",
                     "    path: Annotated[str | None, typer.Argument(..., help=\"The root directory of the project to edit, or a file path.\")] = None,",
-                    "    lsp: Annotated[bool, typer.Option(\"--lsp\", \"-l\", help=\"Install Python LSP tooling in the repository before opening Helix.\")] = False,",
+                    "    lsp: Annotated[bool, typer.Option(\"--lsp\", \"-l\", help=\"Install Python LSP tooling in the repository before opening Helix. Requires hx as the default editor.\")] = False,",
                     ") -> None:"
                   ],
-                  "name": "edit_file_with_hx",
+                  "name": "edit_file",
                   "parameters": [
                     {
                       "name": "path",
@@ -34260,7 +34412,7 @@
                       "type": "bool",
                       "default": false,
                       "required": false,
-                      "annotation_raw": "Annotated[bool, typer.Option('--lsp', '-l', help='Install Python LSP tooling in the repository before opening Helix.')]",
+                      "annotation_raw": "Annotated[bool, typer.Option('--lsp', '-l', help='Install Python LSP tooling in the repository before opening Helix. Requires hx as the default editor.')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -34273,7 +34425,7 @@
                         "short_flags": [
                           "-l"
                         ],
-                        "help": "Install Python LSP tooling in the repository before opening Helix."
+                        "help": "Install Python LSP tooling in the repository before opening Helix. Requires hx as the default editor."
                       }
                     }
                   ],

@@ -3,6 +3,8 @@ from typing import Annotated, Literal
 
 import typer
 
+from stackops.utils.schemas.config.editor_types import Editor
+
 ENV_SUMMARY_LIMIT = 96
 
 
@@ -141,14 +143,14 @@ def tui_env(which: Annotated[Literal["PATH", "p", "ENV", "e"], typer.Argument(he
     _run_textual_env(which=which)
 
 
-def edit_file_with_hx(path: str | None, lsp: bool) -> None:
+def edit_file(path: str | None, lsp: bool, editor: Editor) -> None:
     import os
     from shlex import quote
 
     from stackops.utils.code import exit_then_run_shell_script
 
     target_path = Path.cwd() if path is None else Path(path).expanduser().resolve()
-    command = "hx"
+    command: str = editor
     if path is not None:
         target_argument = f"""'{str(target_path).replace("'", "''")}'""" if os.name == "nt" else quote(str(target_path))
         command += f""" {target_argument}"""

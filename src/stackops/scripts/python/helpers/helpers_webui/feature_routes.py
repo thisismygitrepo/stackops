@@ -32,6 +32,10 @@ from stackops.scripts.python.helpers.helpers_webui.machine_install_routes import
 from stackops.scripts.python.helpers.helpers_webui.stackops_explore_routes import stackops_explore_routes
 from stackops.scripts.python.helpers.helpers_webui.stackops_guide_routes import stackops_guide_routes
 from stackops.scripts.python.helpers.helpers_webui.stackops_maintain_routes import stackops_maintain_routes
+from stackops.scripts.python.helpers.helpers_webui.server_restart_routes import server_restart_routes
+from stackops.scripts.python.helpers.helpers_webui.agents_fleet_routes import agents_fleet_routes
+from stackops.scripts.python.helpers.helpers_webui.sudo_prompt_routes import sudo_prompt_routes
+from stackops.scripts.python.helpers.helpers_webui.stackops_check_routes import stackops_check_routes
 
 
 # What the app view's purpose-built views read and change beyond what their commands print (`web_assets/app/scripts/features.js` lists the views).
@@ -70,4 +74,8 @@ def feature_routes() -> list[Route]:
         *stackops_explore_routes(),
         *stackops_guide_routes(),
         *stackops_maintain_routes(),
+        *server_restart_routes(),
+        *agents_fleet_routes(),
+        *sudo_prompt_routes(),
+        *stackops_check_routes(),
     ]

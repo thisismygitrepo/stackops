@@ -9,9 +9,9 @@ from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants imp
     CHROMIUM_USER_DATA_CLEANUP_PATHS,
     FIREFOX_PROFILE_CLEANUP_PATHS,
     TEMPORARY_BROWSER_PROFILE_DIRECTORY_NAME,
-    BrowserName,
     ProfileBrowserName,
 )
+from stackops.utils.schemas.config.browser_types import BrowserName
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_detached_processes import find_browser_profile_process_ids
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_launch_lock import browser_launch_lock
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_profile_filesystem import (

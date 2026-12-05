@@ -19,7 +19,7 @@ The group alias is `x`; command aliases are `run/r`, `list/l`, `path/p`, and `ed
 | `--interactive` | `-i` | Choose matching scripts interactively for run, path, or edit |
 | `--command` | `-c` | Run NAME as a shell command |
 | `--subprocess` | `-S` | Run shell scripts in a child shell instead of sourcing them |
-| `--editor` | `-e` | Editor for `edit`: `hx` (default), `nano`, or `code` |
+| `--editor` | `-e` | Editor for `edit`: `hx`, `nano`, or `code`; omitted, `default_editor` from the StackOps config, else `hx` |
 | `--json` | `-j` | For `list`: print script names, paths, and sources as JSON |
 
 Put `run` options before NAME. Arguments after NAME belong to the script.

@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from pathlib import Path
 import shutil
-from typing import Final, Literal
+from typing import Final
 
 from stackops.scripts.python.helpers.helpers_agents.mcp_types import (
     McpCatalogFile,
@@ -96,13 +96,14 @@ def ensure_mcp_catalog_exists(location: McpCatalogLocation) -> bool:
 
 
 def edit_mcp_catalog(path: Path) -> None:
+    from stackops.utils.default_editor import resolve_editor
     from stackops.utils.managed_file_cli import run_managed_file_edit
+    from stackops.utils.schemas.config.editor_types import Editor
 
-    editor: Literal["hx", "nano"] = "hx"
+    default_editor = resolve_editor(editor=None)
+    editor: Editor = default_editor if shutil.which(default_editor) is not None else "nano"
     if shutil.which(editor) is None:
-        editor = "nano"
-    if shutil.which(editor) is None:
-        raise ValueError("No supported editor found. Install 'hx' or 'nano', or run without --edit")
+        raise ValueError(f"""No supported editor found. Install '{default_editor}' or 'nano', or run without --edit""")
 
     run_managed_file_edit(kind="mcp", path=path, editor=editor, install_lsp=False)
 

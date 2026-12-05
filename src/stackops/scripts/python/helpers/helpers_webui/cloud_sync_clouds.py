@@ -6,7 +6,7 @@ from stackops.scripts.python.helpers.helpers_webui.cloud_sync_constants import L
 from stackops.scripts.python.helpers.helpers_webui.cloud_sync_rclone import RcloneJob, SyncProblem, failure_words, run_rclone
 from stackops.scripts.python.helpers.helpers_webui.cloud_sync_sides import CloudSide, side_argument
 from stackops.utils.cloud.default_remote import DefaultRcloneRemoteConfigError, read_default_rclone_remote
-from stackops.utils.cloud.defaults import read_default_cloud_config
+from stackops.utils.cloud.defaults import BUILTIN_DEFAULT_CLOUD_ROOT, resolve_cloud_root
 
 # What stands between this machine and a sync: no rclone, no cloud account in rclone, or accounts that could not be read.
 type CloudsProblem = Literal["no_rclone", "no_clouds", "unreadable"]
@@ -47,7 +47,11 @@ class CloudListing(TypedDict):
 
 
 def read_clouds() -> CloudsState:
-    state: CloudsState = {"problem": None, "detail": "", "clouds": [], "chosen": "", "root": read_default_cloud_config()["root"]}
+    state: CloudsState = {"problem": None, "detail": "", "clouds": [], "chosen": "", "root": BUILTIN_DEFAULT_CLOUD_ROOT}
+    try:
+        state["root"] = resolve_cloud_root(root=None)
+    except ValueError as error:
+        return {**state, "problem": "unreadable", "detail": str(error)}
     if shutil.which("rclone") is None:
         return {**state, "problem": "no_rclone"}
     # The long list gives each account's service and nothing else of its settings, which hold its sign-in.

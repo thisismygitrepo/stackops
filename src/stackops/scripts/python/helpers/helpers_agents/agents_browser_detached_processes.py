@@ -5,7 +5,8 @@ from typing import assert_never
 
 import psutil
 
-from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BROWSER_PROCESS_TERMINATION_TIMEOUT_SECONDS, BrowserName
+from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BROWSER_PROCESS_TERMINATION_TIMEOUT_SECONDS
+from stackops.utils.schemas.config.browser_types import BrowserName
 from stackops.scripts.python.helpers.helpers_agents.browser_launchers.registry import get_browser_launcher
 
 

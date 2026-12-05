@@ -145,7 +145,7 @@ export function createActivity() {
     let settle;
     const done = new Promise((resolve) => (settle = resolve));
     const task = {
-      id: summary.id, summary, title, emoji, quiet, pane, chip, tab, done, settle, editor: editorOf(summary.arguments), closing: null, linked: false, focusWanted: false, drops: 0,
+      id: summary.id, summary, title, emoji, quiet, pane, chip, tab, done, settle, editor: editorOf(summary), closing: null, linked: false, focusWanted: false, drops: 0,
       terminal: null, fit: null, socket: null, sendKeys: null,
     };
     closer.addEventListener("click", async () => {

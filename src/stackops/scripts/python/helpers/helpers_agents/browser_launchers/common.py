@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BrowserName
+from stackops.utils.schemas.config.browser_types import BrowserName
 
 
 def windows_app_paths(*, relative_parts: tuple[str, ...]) -> tuple[Path, ...]:

@@ -4,6 +4,8 @@ from typing import Annotated, Literal
 
 import typer
 
+from stackops.utils.default_editor import DEFAULT_EDITOR_HELP
+from stackops.utils.schemas.config.editor_types import Editor
 from stackops.utils.schemas.installer.installer_types import INSTALLER_DATA_SOURCE_MAP, InstallerDataSource
 
 
@@ -40,7 +42,7 @@ def init_software(
 def edit_software(
     path: Annotated[Path | None, typer.Option("--custom-path", "-p", help="Edit the user catalog at another path.")] = None,
     _source: Annotated[Literal["user"], typer.Option("--source", "-s", help="Catalog source to edit. Only user is supported.")] = "user",
-    editor: Annotated[Literal["hx", "nano", "code"], typer.Option("--editor", "-e", help="Editor to open the catalog with.")] = "hx",
+    editor: Annotated[Editor | None, typer.Option("--editor", "-e", help=f"Editor to open the catalog with. {DEFAULT_EDITOR_HELP}")] = None,
     install_lsp: Annotated[bool, typer.Option("--install-lsp", "-l", help="Install the required language server if missing (Helix only).")] = False,
 ) -> None:
     from stackops.utils.managed_file_cli import run_managed_file_edit

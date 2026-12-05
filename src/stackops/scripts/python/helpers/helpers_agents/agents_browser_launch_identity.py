@@ -2,7 +2,8 @@ import hashlib
 from pathlib import Path
 import re
 
-from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BROWSER_PROFILES_ROOT, BrowserName
+from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BROWSER_PROFILES_ROOT
+from stackops.utils.schemas.config.browser_types import BrowserName
 
 
 def browser_profile_label(*, browser: BrowserName, profile_path: Path | None, port: int) -> str:

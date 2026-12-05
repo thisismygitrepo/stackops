@@ -8,7 +8,7 @@ from stackops.scripts.python.helpers.helpers_webui.cloud_sync_clouds import list
 from stackops.scripts.python.helpers.helpers_webui.cloud_sync_plan import PlanRequest, parse_plan_request, read_plan
 from stackops.scripts.python.helpers.helpers_webui.cloud_sync_rclone import RcloneJob, SyncProblem, stop_rclone
 from stackops.scripts.python.helpers.helpers_webui.cloud_sync_sides import CLOUD_NAME, CloudSide, read_sides
-from stackops.utils.cloud.defaults import read_default_cloud_config
+from stackops.utils.cloud.defaults import resolve_cloud_root
 
 
 # What "Keep a folder in sync" reads before a run: the cloud accounts rclone has, what a folder of one holds, what a source and a target name,
@@ -34,11 +34,11 @@ def cloud_sync_routes() -> list[Route]:
 
     def sides(request: Request) -> JSONResponse:
         asked = request.query_params
-        return answer(
-            read_sides(
-                source=asked.get("source", ""), target=asked.get("target", ""), root=asked.get("root", read_default_cloud_config()["root"]), base_directory=asked.get("base", "~")
-            )
-        )
+        try:
+            root = resolve_cloud_root(root=asked.get("root"))
+        except ValueError as error:
+            return answer(SyncProblem(status=422, kind="failed", message=str(error)))
+        return answer(read_sides(source=asked.get("source", ""), target=asked.get("target", ""), root=root, base_directory=asked.get("base", "~")))
 
     async def preview(request: Request) -> JSONResponse:
         if request.headers.get("content-type") != "application/json":

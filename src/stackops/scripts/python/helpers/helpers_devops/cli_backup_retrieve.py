@@ -105,6 +105,7 @@ def _retrieve_from_share_url(
 
 def _run_cloud_copy(*, source_path: str, target_path: str, item: BackupItem, pwd: str | None) -> None:
     from stackops.scripts.python.helpers.helpers_cloud import cloud_copy
+    from stackops.utils.cloud.defaults import resolve_cloud_root
 
     cloud_copy.main(
         source=source_path,
@@ -117,7 +118,7 @@ def _run_cloud_copy(*, source_path: str, target_path: str, item: BackupItem, pwd
         record_name=None,
         record_os="linux,darwin,windows",
         rel2home=item["rel2home"],
-        root=cloud_copy.defaults["root"],
+        root=resolve_cloud_root(root=None),
         pwd=pwd if item["encryption"] == "symmetric" else None,
         password_name=None,
         encryption=item["encryption"],

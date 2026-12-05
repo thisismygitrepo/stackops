@@ -1,12 +1,12 @@
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Literal
-
 import typer
 
+from stackops.utils.schemas.config.editor_types import Editor
 
-def resolve_editor_command(*, editor: Literal["hx", "nano", "code"]) -> list[str]:
+
+def resolve_editor_command(*, editor: Editor) -> list[str]:
     from stackops.utils.cli_utils.interaction import require_interactive
 
     require_interactive("Opening an editor; use path/init/validate commands for file-based automation")

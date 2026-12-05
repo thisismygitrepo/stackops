@@ -176,7 +176,10 @@ def _read_source(source: FieldChoiceSource) -> FieldChoices | None:
             return _browser_profile_choices(separator="")
         case "dotfile_groups":
             return _dotfile_group_choices()
-        case "config_agents" | "mcp_agents" | "doctor_agent" | "doctor_resources" | "reset_resources" | "agent_states" | "type_check_tools":
+        case (
+            "config_agents" | "mcp_agents" | "doctor_agent" | "doctor_resources" | "reset_resources" | "agent_states" | "type_check_tools"
+            | "editors" | "browsers" | "profile_browsers" | "chromium_browsers"
+        ):
             from stackops.scripts.python.helpers.helpers_webui.field_choice_keywords import read_keyword_choices
 
             keywords = read_keyword_choices(source=source)

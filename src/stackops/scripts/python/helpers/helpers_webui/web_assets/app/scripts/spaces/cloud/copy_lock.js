@@ -83,8 +83,10 @@ export function createLock({ way, locks, start, onChange }) {
 }
 
 // What a lock adds to the command: where the password comes from, or that a key is used. `passwordPath` is where the server offers a typed
-// password to the run, and is empty when the command asks for it itself.
+// password to the run, and is empty when the command asks for it itself. No lock is said outright, so the copy stays as it is even when the
+// StackOps defaults name an encryption for copies that say nothing.
 export function lockTokens(lock, passwordPath) {
+  if (!lock) return ["--encryption", "none"];
   if (lock.method === "vault") return ["--password-name", lock.vaultName];
   if (lock.method === "key") return ["--encryption", "asymmetric"];
   return passwordPath ? ["--password-file", passwordPath] : ["--encryption", "symmetric"];

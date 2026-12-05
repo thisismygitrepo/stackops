@@ -8,6 +8,8 @@ import { STACKOPS_INSTALL_FEATURES } from "./feature_lists/stackops_install.js";
 import { STACKOPS_EXPLORE_FEATURES } from "./feature_lists/stackops_explore.js";
 import { STACKOPS_GUIDE_FEATURES } from "./feature_lists/stackops_guide.js";
 import { STACKOPS_MAINTAIN_FEATURES } from "./feature_lists/stackops_maintain.js";
+import { STACKOPS_CHECK_FEATURES } from "./feature_lists/stackops_check.js";
+import { AGENTS_FLEET_FEATURES } from "./feature_lists/agents_fleet.js";
 import { SETTINGS_FEATURES } from "./feature_lists/settings.js";
 import { DOTFILES_FEATURES } from "./feature_lists/dotfiles.js";
 import { NETWORK_FEATURES } from "./feature_lists/network.js";
@@ -52,6 +54,8 @@ const FEATURES = [
   ...STACKOPS_EXPLORE_FEATURES,
   ...STACKOPS_GUIDE_FEATURES,
   ...STACKOPS_MAINTAIN_FEATURES,
+  ...STACKOPS_CHECK_FEATURES,
+  ...AGENTS_FLEET_FEATURES,
 ];
 
 export function createGuides(context) {

@@ -235,7 +235,7 @@ def add_mcp(
             ...,
             "--edit",
             "-e",
-            help="Edit MCP catalogs (hx preferred, nano fallback). Choose one source interactively unless --source or --custom-path specifies it. If no MCP names are provided, exits after editing.",
+            help="Edit MCP catalogs (default editor preferred, nano fallback). Choose one source interactively unless --source or --custom-path specifies it. If no MCP names are provided, exits after editing.",
         ),
     ] = False,
     list_names: Annotated[bool, typer.Option("--list", "-l", help="List available MCP catalog names without installing.")] = False,
@@ -611,7 +611,7 @@ def run_prompt(
             ...,
             "--edit",
             "-e",
-            help="Edit prompts YAML (hx preferred, nano fallback). Choose one source interactively unless --source or --custom-path specifies it. If no prompt/context input is provided, exits after editing.",
+            help="Edit prompts YAML (default editor preferred, nano fallback). Choose one source interactively unless --source or --custom-path specifies it. If no prompt/context input is provided, exits after editing.",
         ),
     ] = False,
     list_prompts: Annotated[

@@ -7,8 +7,8 @@ import psutil
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import (
     BROWSER_CDP_RELAY_MODULE,
     CHROMIUM_ACTIVE_PORT_FILE_NAME,
-    BrowserName,
 )
+from stackops.utils.schemas.config.browser_types import BrowserName
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_detached_processes import (
     browser_executable_names,
     command_has_option,

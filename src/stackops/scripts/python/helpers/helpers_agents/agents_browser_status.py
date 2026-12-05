@@ -7,7 +7,8 @@ from rich.table import Table
 
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_app_window_models import BrowserAppWindow, BrowserWindowsUnavailable
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_app_windows import collect_browser_windows
-from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BrowserName, BrowserRuntime
+from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BrowserRuntime
+from stackops.utils.schemas.config.browser_types import BrowserName
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_launch_records import BrowserLaunchStatus, collect_browser_launch_status
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_process_scan import OpenBrowserProcess, collect_open_browsers
 

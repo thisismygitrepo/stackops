@@ -64,27 +64,36 @@ devops config setup [SUBCOMMAND] [ARGS]...
 
 | Command | Description |
 |---------|-------------|
-| `cloud` | Select an rclone remote and create or update the StackOps config and schema |
+| `cloud` | Select an rclone remote, its root folder and the encryption of copies, and create or update the StackOps config and schema |
 | `agent` | Select the default coding agent and save it in the StackOps config |
 | `multiplexer` | Select the default session and agent multiplexers and save them in the StackOps config |
 | `local-model` | Select the default local model and its server and save them in the StackOps config |
+| `editor` | Select the default editor and save it in the StackOps config |
+| `browser` | Select the default browser and save it in the StackOps config |
 | `data` | Interactively register a backup entry and install its YAML schema |
 | `dotfiles` | Interactively register a dotfile and install its YAML schema |
 | `layouts` | Install starter terminal layouts and their JSON schema |
 | `secrets` | Interactively create the user secrets file and schema |
 
+`cloud` writes up to three keys. `default_rclone_config` is the rclone remote used when a command names no cloud. `default_cloud_root` is the folder on that remote that `cloud sync` and `cloud copy` keep inferred paths under when `--root` is omitted, and that `devops data sync` uses; the built-in fallback is `myhome`. `default_cloud_encryption` (`symmetric` or `asymmetric`) is what `cloud copy` applies when neither `--encryption` nor a password is passed; without the key a copy is plaintext, and `cloud copy --encryption none` keeps one copy plaintext. An encrypted copy is stored as `NAME.gpg`, so the key also changes which remote file a download looks for. Asked interactively, `--root` and `--encryption` (`symmetric`/`s`, `asymmetric`/`a`, or `none`/`n`, which removes the key) skip their question; with `--yes`, a root or encryption that is not passed is left as it is.
+
 `multiplexer` writes two keys. `default_session_multiplexer` (`tmux`, `herdr`, `tuios`, `aoe`, or `zellij`) is used by `terminal run`, `run-all`, `attach`, `kill`, `trace`, `summary`, and `export` when `--backend` is omitted; the built-in fallback is `tmux`. `default_agent_multiplexer` (`tuios`, `herdr`, or `aoe`) is used by `agents status` when `--backend` is omitted; the built-in fallback is `tuios`. An explicit `--backend` always wins. Commands that support fewer multiplexers (`run-all` supports only tmux, tuios, and zellij; `export` has no aoe) reject a configured value they cannot use instead of silently switching.
 
 `local-model` writes two keys. `default_local_backend` (`ollama` or `vllm`) is used by `agents local doctor` and `discover` when `--backend` is omitted; the built-in fallback is `ollama`. `default_local_model` is your favourite model in that server's naming: an Ollama tag, or a Hugging Face model ID for vLLM. `agents local doctor` marks it, and `agents local serve` starts it when no model is named and the server is `vllm`. `default_local_model` is rejected without `default_local_backend`. Pass both `--backend`/`-b` and `--model`/`-m` to skip the prompts; the prompt lists the models the server reports, and any name is accepted, downloaded or not.
+
+`editor` writes `default_editor` (`hx`, `nano`, or `code`), which the `edit` commands (`devops config edit`, `devops data edit`, `devops repos edit`, `devops software edit`, `devops scripts edit`, `terminal edit`, `utils file edit`) and the `--edit` flag of `agents run-prompt` and `agents add-mcp` open a file with when no editor is named; the built-in fallback is `hx`. `browser` writes `default_browser` (`chrome`, `brave`, `edge`, `firefox`, or `safari`), which the `agents browser` commands use when `--browser` is omitted; the built-in fallback is `chrome`. Commands that work on saved profiles take `chrome`, `brave`, `edge`, or `firefox`, and `agents browser profiles` takes the Chromium ones; with a default they do not take, they ask for `--browser`.
 
 Examples:
 
 ```bash
 devops config setup cloud
 devops config setup cloud --cloud myremote --yes
+devops config setup cloud --cloud myremote --root myhome --encryption symmetric --yes
 devops config setup agent --agent claude
 devops config setup multiplexer --session tuios --agent herdr
 devops config setup local-model --backend ollama --model qwen3-coder:30b
+devops config setup editor --editor nano
+devops config setup browser --browser brave
 devops config setup data
 devops config setup layouts
 ```
@@ -262,7 +271,7 @@ devops config dotfiles status -w ssh,yazi -e  # just these groups, in full
 
 ### edit
 
-Open one StackOps user file in `hx`, `nano`, or `code`.
+Open one StackOps user file in `hx`, `nano`, or `code`. Omitting `--editor` uses `default_editor` from the StackOps config, else `hx`.
 
 ```bash
 devops config edit <config|layouts|dotfiles|data|secrets|repos|software|prompts|mcp> [--custom-path PATH] [--editor hx|nano|code] [--install-lsp]

@@ -1,10 +1,9 @@
 from pathlib import Path
 from tempfile import gettempdir
-from typing import Final, Literal, TypeAlias
+from typing import Final, Literal, TypeAlias, cast, get_args
 
 from stackops.utils.schemas.fire_agents.fire_agents_types import AGENTS
 
-BrowserName: TypeAlias = Literal["chrome", "brave", "edge", "firefox", "safari"]
 ProfileBrowserName: TypeAlias = Literal["chrome", "brave", "edge", "firefox"]
 ChromiumBrowserName: TypeAlias = Literal["chrome", "brave", "edge"]
 BrowserSignInState: TypeAlias = Literal["signed-in", "likely", "none", "unknown"]
@@ -19,6 +18,8 @@ BrowserTechSelection: TypeAlias = Literal[
 ]
 BrowserUseSkillTarget: TypeAlias = Literal["agents", "claude", "codex", "copilot", "cursor", "opencode"]
 
+PROFILE_BROWSER_NAMES: Final[tuple[ProfileBrowserName, ...]] = cast(tuple[ProfileBrowserName, ...], get_args(ProfileBrowserName))
+CHROMIUM_BROWSER_NAMES: Final[tuple[ChromiumBrowserName, ...]] = cast(tuple[ChromiumBrowserName, ...], get_args(ChromiumBrowserName))
 BROWSER_TECH_NAMES: Final[tuple[BrowserTechName, ...]] = (
     "agent-browser",
     "browser-use",

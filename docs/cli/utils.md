@@ -155,7 +155,7 @@ utils file [OPTIONS] COMMAND [ARGS]...
 
 Key behavior:
 
-- `edit [PATH]` opens Helix; `--lsp`/`-l` installs Python LSP tooling in the repository first.
+- `edit [PATH]` opens `default_editor` from the StackOps config, else Helix; `--lsp`/`-l` installs Python LSP tooling in the repository first and needs Helix to be that editor.
 - `download [URL]` supports `--decompress`, `--output`, `--output-dir`, and `--json`.
 - `scrape [URL] [OUTPUT_PATH]` wraps `uvx "scrapling[shell]" extract stealthy-fetch`, defaulting to `f.md`, `article` selectors, `--wait 2000`, `--timeout 60000`, and `--enable-resources`. Additional options: `--output/-o` (alternative to positional output path), `--selector/-s` (CSS selector), `--wait-selector/-W` (CSS selector to wait for), `--no-enable-resources/-e` (disable browser resources), `--package-spec/-p` (uvx package spec).
 - `merge-pdf PDFS...` requires at least two distinct input files, defaults to `merged.pdf`, refuses to overwrite an existing output, and can `--compress` the merged output.

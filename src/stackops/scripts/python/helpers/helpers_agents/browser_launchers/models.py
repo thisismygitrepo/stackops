@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, Protocol, TypeAlias
 
-from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BrowserName
+from stackops.utils.schemas.config.browser_types import BrowserName
 
 BrowserEndpointProtocol: TypeAlias = Literal["cdp", "webdriver-bidi", "webdriver"]
 BrowserProfileMode: TypeAlias = Literal["stackops-profile", "unsupported"]

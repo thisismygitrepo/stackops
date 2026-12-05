@@ -3,6 +3,9 @@ from typing import Annotated, Literal
 
 import typer
 
+from stackops.utils.default_editor import DEFAULT_EDITOR_HELP
+from stackops.utils.schemas.config.editor_types import Editor
+
 
 def list_layouts(
     layouts_file: Annotated[
@@ -136,8 +139,8 @@ def edit_layouts(
         typer.Option("--source", "-s", help="Config file to edit without prompting. Ignored when --custom-path is provided."),
     ] = None,
     editor: Annotated[
-        Literal["hx", "nano", "code"], typer.Option("--editor", "-e", help="Editor to open the layout file with."),
-    ] = "hx",
+        Editor | None, typer.Option("--editor", "-e", help=f"Editor to open the layout file with. {DEFAULT_EDITOR_HELP}"),
+    ] = None,
     install_lsp: Annotated[bool, typer.Option("--install-lsp", "-l", help="Install the required language server if missing (Helix only).")] = False,
 ) -> None:
     from stackops.utils.cli_utils.interaction import require_interactive

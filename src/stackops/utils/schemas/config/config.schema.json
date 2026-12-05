@@ -18,6 +18,16 @@
       "description": "Default rclone remote/profile name.",
       "minLength": 1
     },
+    "default_cloud_root": {
+      "type": "string",
+      "description": "Folder on the remote that cloud sync and cloud copy keep inferred paths under when --root is not passed. Built-in default: myhome.",
+      "minLength": 1
+    },
+    "default_cloud_encryption": {
+      "type": "string",
+      "description": "Encryption cloud copy applies when neither --encryption nor a password is passed. Leave out for plaintext; --encryption none overrides it for one run.",
+      "enum": ["symmetric", "asymmetric"]
+    },
     "default_agent": {
       "type": "string",
       "description": "Default agent used by agents commands when --agent is not passed.",
@@ -42,6 +52,16 @@
       "type": "string",
       "description": "Favourite local model, named the way default_local_backend names it: an Ollama tag, or a Hugging Face model ID for vLLM.",
       "minLength": 1
+    },
+    "default_editor": {
+      "type": "string",
+      "description": "Editor that edit commands open a file with when --editor is not passed.",
+      "enum": ["hx", "nano", "code"]
+    },
+    "default_browser": {
+      "type": "string",
+      "description": "Browser used by agents browser commands when --browser is not passed.",
+      "enum": ["chrome", "brave", "edge", "firefox", "safari"]
     }
   },
   "dependencies": {

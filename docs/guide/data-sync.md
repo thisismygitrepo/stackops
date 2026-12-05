@@ -213,6 +213,6 @@ The `cloud` commands use explicit CLI flags and configured defaults for transfer
 
 If a remote path starts with `:`, StackOps fills in the cloud name from the configured default cloud.
 
-`cloud copy` accepts `symmetric`/`s` and `asymmetric`/`a` for `--encryption/-e`. Password options imply symmetric mode when encryption is omitted; otherwise omitting the encryption option keeps the transfer plaintext. These staging options belong to `cloud copy`.
+`cloud copy` accepts `symmetric`/`s`, `asymmetric`/`a`, and `none`/`n` for `--encryption/-e`. Password options imply symmetric mode when encryption is omitted; otherwise omitting the encryption option uses `default_cloud_encryption` from the StackOps config, or keeps the transfer plaintext when that key is not set. `devops data sync` passes each entry's own `encryption`, so the config default never changes a recorded backup. These staging options belong to `cloud copy`.
 
 Use `devops data` when you want durable named backup sets. Use `cloud copy` or `cloud sync` when you already know the exact source and destination you want to move.

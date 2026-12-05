@@ -1,6 +1,6 @@
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, Literal, cast
+from typing import Any, cast
 import json
 
 from stackops.scripts.python.helpers.helpers_agents.agents_run_types import PROMPTS_SOURCE
@@ -272,13 +272,14 @@ Expected format:
 def edit_prompts_yaml(yaml_path: Path) -> None:
     import shutil
 
+    from stackops.utils.default_editor import resolve_editor
     from stackops.utils.managed_file_cli import run_managed_file_edit
+    from stackops.utils.schemas.config.editor_types import Editor
 
-    editor: Literal["hx", "nano"] = "hx"
+    default_editor = resolve_editor(editor=None)
+    editor: Editor = default_editor if shutil.which(default_editor) is not None else "nano"
     if shutil.which(editor) is None:
-        editor = "nano"
-    if shutil.which(editor) is None:
-        raise ValueError("No supported editor found. Install 'hx' or 'nano', or run without --edit")
+        raise ValueError(f"""No supported editor found. Install '{default_editor}' or 'nano', or run without --edit""")
 
     run_managed_file_edit(kind="prompts", path=yaml_path, editor=editor, install_lsp=False)
 

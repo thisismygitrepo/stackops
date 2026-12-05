@@ -96,7 +96,7 @@ devops repos edit
 devops repos edit --path ./repos.json --editor code
 ```
 
-The alias is `e`. `--path` (`-p`) selects another specification, matching `repos path`, `repos init`, and `repos validate`. `--editor` (`-e`) accepts `nano`, `hx`, or `code`, with `hx` as the default. VS Code waits until the file closes before validation runs. `--install-lsp` (`-l`) installs the JSON language server for Helix when it is missing.
+The alias is `e`. `--path` (`-p`) selects another specification, matching `repos path`, `repos init`, and `repos validate`. `--editor` (`-e`) accepts `nano`, `hx`, or `code`; omitted, it uses `default_editor` from the StackOps config, else `hx`. VS Code waits until the file closes before validation runs. `--install-lsp` (`-l`) installs the JSON language server for Helix when it is missing.
 
 The command validates JSON and repository fields after the editor exits. Invalid edits produce an error and a nonzero exit status. A missing specification and its schema are initialized before the editor opens.
 

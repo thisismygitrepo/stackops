@@ -1,12 +1,14 @@
 import json
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated
 
 import typer
 
 from stackops.scripts.python.helpers.helpers_search.script_help import SCRIPT_SOURCE
 from stackops.utils.cli_utils.alias_markers import apply_alias_markers
 from stackops.utils.cli_utils.ordered_group import ordered_group
+from stackops.utils.default_editor import DEFAULT_EDITOR_HELP
+from stackops.utils.schemas.config.editor_types import Editor
 
 
 def run_script(
@@ -77,9 +79,10 @@ def edit_script(
     name: Annotated[str, typer.Argument(help="Local script name or file path to edit.")] = "",
     source: Annotated[SCRIPT_SOURCE, typer.Option("--source", "-s", help="Local source to search for the script.")] = "all",
     interactive: Annotated[bool, typer.Option("--interactive", "-i", help="Choose from matching scripts interactively.")] = False,
-    editor: Annotated[Literal["hx", "nano", "code"], typer.Option("--editor", "-e", help="Editor to open the script with.")] = "hx",
+    editor: Annotated[Editor | None, typer.Option("--editor", "-e", help=f"Editor to open the script with. {DEFAULT_EDITOR_HELP}")] = None,
 ) -> None:
     from stackops.scripts.python.helpers.helpers_devops.script_resolution import resolve_script
+    from stackops.utils.default_editor import resolve_editor
     from stackops.utils.file_editor_cli import resolve_editor_command, run_file_editor
     from stackops.utils.cli_utils.interaction import require_interactive
 
@@ -87,7 +90,7 @@ def edit_script(
     if source in {"dynamic", "d"} and not Path(name).is_file():
         raise typer.BadParameter("Editing requires a local script source.", param_hint="--source")
     target = resolve_script(ctx=ctx, name=name, source=source, interactive=interactive, allow_dynamic=False)
-    editor_command = resolve_editor_command(editor=editor)
+    editor_command = resolve_editor_command(editor=resolve_editor(editor=editor))
     run_file_editor(path=target, command=editor_command)
 
 

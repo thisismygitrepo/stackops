@@ -192,7 +192,7 @@ export function createDownload({ cloud, locks, asked, start, onChange }) {
       return {
         ready: true, problem: "", verb: overwrite ? "Download and replace" : "Download", emoji: "📥", lock, recap: () => ticketOf(found),
         title: `Download ${item.name} from ${place.remote}`, running: `Downloading ${item.name} from ${place.remote}`,
-        arguments: (passwordPath) => [`${place.remote}:${joinRemote(place.folder, downloadSourceName(item.name, { unlock: unlocks, unpack: unpacks }))}`, target, unpacks && "--zip", ...(lock ? lockTokens(lock, passwordPath) : []), overwrite && "--overwrite"].filter(Boolean),
+        arguments: (passwordPath) => [`${place.remote}:${joinRemote(place.folder, downloadSourceName(item.name, { unlock: unlocks, unpack: unpacks }))}`, target, unpacks && "--zip", ...lockTokens(lock, passwordPath), overwrite && "--overwrite"].filter(Boolean),
         confirm: overwrite ? { title: `Replace ${name} on this computer?`, body: `${whole ? "The whole folder" : "The file"} at ${shownPath(target)} is deleted${whole ? ", with everything in it," : ""} and what arrives takes its place. That cannot be undone.`, confirm: "Download and replace", tone: "danger" } : null,
         done: { title: `${name} is on this computer`, path: target },
       };

@@ -7,6 +7,9 @@ from stackops.utils.schemas.config.config_types import (
     StackOpsConfig,
     StackOpsConfigStringKey,
 )
+from stackops.utils.cloud.encryption import ENCRYPTION_MODES
+from stackops.utils.schemas.config.browser_types import BROWSER_NAMES
+from stackops.utils.schemas.config.editor_types import EDITORS
 from stackops.utils.schemas.config.local_model_types import LOCAL_BACKENDS
 from stackops.utils.schemas.config.multiplexer_types import AGENT_MULTIPLEXERS, SESSION_MULTIPLEXERS
 from stackops.utils.schemas.fire_agents.fire_agents_types import AGENTS
@@ -130,6 +133,10 @@ def read_stackops_config() -> StackOpsConfig:
     }
     if "default_rclone_config" in raw_config:
         config["default_rclone_config"] = _require_string(raw_config["default_rclone_config"], "default_rclone_config")
+    if "default_cloud_root" in raw_config:
+        config["default_cloud_root"] = _require_string(raw_config["default_cloud_root"], "default_cloud_root")
+    if "default_cloud_encryption" in raw_config:
+        config["default_cloud_encryption"] = _require_choice(raw_config["default_cloud_encryption"], "default_cloud_encryption", ENCRYPTION_MODES)
     if "default_agent" in raw_config:
         config["default_agent"] = _require_choice(raw_config["default_agent"], "default_agent", cast(tuple[AGENTS, ...], get_args(AGENTS)))
     if "default_session_multiplexer" in raw_config:
@@ -142,6 +149,10 @@ def read_stackops_config() -> StackOpsConfig:
         if "default_local_backend" not in raw_config:
             raise ValueError(f"StackOps config default_local_model needs default_local_backend to say which server names it: {DOTFILES_STACKOPS_CONFIG_PATH}")
         config["default_local_model"] = _require_string(raw_config["default_local_model"], "default_local_model")
+    if "default_editor" in raw_config:
+        config["default_editor"] = _require_choice(raw_config["default_editor"], "default_editor", EDITORS)
+    if "default_browser" in raw_config:
+        config["default_browser"] = _require_choice(raw_config["default_browser"], "default_browser", BROWSER_NAMES)
     return config
 
 

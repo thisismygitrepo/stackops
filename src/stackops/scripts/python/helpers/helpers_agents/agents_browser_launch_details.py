@@ -3,8 +3,8 @@ from pathlib import Path
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import (
     REMOTE_DEBUGGING_LAN,
     REMOTE_DEBUGGING_LOCALHOST,
-    BrowserName,
 )
+from stackops.utils.schemas.config.browser_types import BrowserName
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_launch_models import BrowserLaunchDetails
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_resolution import build_browser_launch_command
 from stackops.scripts.python.helpers.helpers_agents.browser_launchers.registry import get_browser_launcher
