@@ -14516,6 +14516,7 @@
                     "    encryption: Annotated[EncryptionModeChoice | None, typer.Option(\"--encryption\", \"-e\", help=\"With --propose: symmetric/s (the default) makes up a password; asymmetric/a has the sender encrypt to this machine's GPG key instead, so nothing shown can decrypt. The sender needs that public key. Post-quantum when the key has a Kyber subkey (GnuPG 2.5+).\")] = None,",
                     "    output_json: Annotated[bool, typer.Option(\"--json\", \"-j\", help=\"With --propose: print the code, the password or the key to encrypt to, and the send command as JSON instead of a QR code.\")] = False,",
                     "    install_missing_dependencies: Annotated[bool, typer.Option(\"--install-dep\", \"-D\", help=\"Install missing dependencies\", show_default=False)] = False,",
+                    "    backend: Annotated[Literal[\"wormhole\", \"w\", \"croc\", \"c\"], typer.Option(\"--backend\", \"-b\", help=\"Backend the sender used\")] = \"croc\",",
                     "    ) -> None:"
                   ],
                   "name": "share_file_receive",
@@ -14622,6 +14623,28 @@
                         ],
                         "help": "Install missing dependencies"
                       }
+                    },
+                    {
+                      "name": "backend",
+                      "kind": "positional_or_keyword",
+                      "type": "Literal['wormhole', 'w', 'croc', 'c']",
+                      "default": "croc",
+                      "required": false,
+                      "annotation_raw": "Annotated[Literal['wormhole', 'w', 'croc', 'c'], typer.Option('--backend', '-b', help='Backend the sender used')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--backend",
+                          "-b"
+                        ],
+                        "long_flags": [
+                          "--backend"
+                        ],
+                        "short_flags": [
+                          "-b"
+                        ],
+                        "help": "Backend the sender used"
+                      }
                     }
                   ],
                   "return": "None"
@@ -14629,7 +14652,7 @@
                 "typer": {
                   "no_args_is_help": true
                 },
-                "doc": "Receive a file using croc with relay server.\nUsage examples:\n    devops network receive 7121-donor-olympic-bicycle\n    devops network receive -- --relay 10.17.62.206:443 7121-donor-olympic-bicycle\n    devops network receive -- croc --relay 10.17.62.206:443 7121-donor-olympic-bicycle\n    devops network receive --propose\n    devops network receive --propose --encryption asymmetric",
+                "doc": "Receive a file using croc (optionally through a relay server) or magic-wormhole.\nUsage examples:\n    devops network receive 7121-donor-olympic-bicycle\n    devops network receive -- --relay 10.17.62.206:443 7121-donor-olympic-bicycle\n    devops network receive -- croc --relay 10.17.62.206:443 7121-donor-olympic-bicycle\n    devops network receive --backend wormhole 7-guitarist-revenge\n    devops network receive --propose\n    devops network receive --propose --encryption asymmetric",
                 "aliases": [
                   {
                     "name": "r",

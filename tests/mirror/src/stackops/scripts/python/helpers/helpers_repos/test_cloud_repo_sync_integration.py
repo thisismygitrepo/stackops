@@ -7,6 +7,7 @@ from git.repo import Repo
 from rich.console import Console
 
 from stackops.scripts.python.helpers.helpers_repos.cloud_repo_sync_conflicts import (
+    GuardMergeConflictError,
     MergeConflict,
     MergeConflictResolutionSide,
     get_merge_conflicts,
@@ -16,6 +17,7 @@ from stackops.scripts.python.helpers.helpers_repos.cloud_repo_sync_git import Me
 from stackops.scripts.python.helpers.helpers_repos.cloud_repo_sync_integration import (
     create_integration_worktree,
     fast_forward_local_repo,
+    integrate_remote_repository,
     remove_integration_worktree,
 )
 
@@ -164,3 +166,24 @@ def test_merge_resolution_rejects_stale_conflict_metadata_without_mutating_live_
         remove_integration_worktree(local_repo=repositories.live_repo, integration_worktree=integration_worktree)
 
     assert not integration_worktree.root.exists()
+
+
+def test_stop_on_conflict_raises_actionable_error_and_keeps_live_repo(tmp_path: Path) -> None:
+    repositories = _create_diverged_repositories(tmp_path=tmp_path)
+    live_head = str(repositories.live_repo.head.commit.hexsha)
+    live_contents = _read_repository_contents(root=repositories.live_root)
+    integration_root = tmp_path.joinpath("integration")
+
+    with pytest.raises(GuardMergeConflictError) as error_info:
+        integrate_remote_repository(
+            local_repo=repositories.live_repo, repo_remote_root=repositories.remote_root, integration_root=integration_root,
+            cloud="fake-cloud", on_conflict="stop-on-conflict", console=Console(file=StringIO()),
+        )
+
+    message = str(error_info.value)
+    assert all(conflict.path in message for conflict in EXPECTED_CONFLICTS)
+    assert str(integration_root) in message
+    assert f"""devops repos guard {repositories.live_root} --on-conflict ask""" in message
+    assert integration_root.is_dir()
+    _assert_live_unchanged(repositories=repositories, expected_head=live_head, expected_contents=live_contents)
+    repositories.live_repo.git.worktree("remove", "--force", str(integration_root))

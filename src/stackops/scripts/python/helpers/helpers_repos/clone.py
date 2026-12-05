@@ -67,16 +67,20 @@ def clone_single_repo(
     message: str
     sync = repo_spec["sync"]
     if sync["mode"] == "guard":
+        from stackops.scripts.python.helpers.helpers_repos.cloud_repo_sync_conflicts import GuardMergeConflictError
         from stackops.scripts.python.helpers.helpers_repos.guard_transport import fetch_guard_repository, run_guard_repository
 
         if (checkout_branch_flag or checkout_commit_flag) and repo_path.exists():
             fetch_guard_repository(repo_root=destination, sync=sync, pwd=pwd)
         else:
-            run_guard_repository(
-                repo_root=destination, cloud=sync["cloud"], remote_path=Path(sync["remotePath"]),
-                operation="pull" if checkout_branch_flag or checkout_commit_flag else "sync", pwd=pwd, message=None,
-                on_conflict="stop-on-conflict", ignore_gitignore=sync["ignoreGitignore"], create_remote=False,
-            )
+            try:
+                run_guard_repository(
+                    repo_root=destination, cloud=sync["cloud"], remote_path=Path(sync["remotePath"]),
+                    operation="pull" if checkout_branch_flag or checkout_commit_flag else "sync", pwd=pwd, message=None,
+                    on_conflict="stop-on-conflict", ignore_gitignore=sync["ignoreGitignore"], create_remote=False,
+                )
+            except GuardMergeConflictError as error:
+                return ("failed", str(error))
         status = "synced"
         repo = GitRepo(destination)
         message = f"""Synced {destination} with encrypted storage {sync['cloud']}:{sync['remotePath']}"""

@@ -21,6 +21,15 @@ class MergeConflict:
     remote: ConflictPathState
 
 
+class GuardMergeConflictError(RuntimeError):
+    def __init__(self, repo_root: Path, conflicts: tuple[MergeConflict, ...], integration_root: Path) -> None:
+        conflict_paths = ", ".join(conflict.path for conflict in conflicts)
+        super().__init__(
+            f"""Merge conflict in {len(conflicts)} path(s): {conflict_paths}. Live repository is unchanged; isolated merge kept at {integration_root}. """
+            f"""Resolve with: devops repos guard {repo_root} --on-conflict ask (or merge-accept-remote / merge-accept-local)."""
+        )
+
+
 def get_merge_conflicts(repo: "Repo") -> tuple[MergeConflict, ...]:
     conflicts: list[MergeConflict] = []
     for path, stage_blobs in sorted(repo.index.unmerged_blobs().items()):

@@ -88,10 +88,12 @@ def ensure_git_identity(repo: "Repo", console: "Console") -> None:
 
     if _has_git_identity(repo=repo):
         return
-    console.print("Git needs your name and email before it can commit. These details will be saved only for this repository.")
     if not is_interactive():
-        console.print("Run guard in an interactive terminal to enter your Git name and email, or configure user.name and user.email for this repository.")
-        raise typer.Exit(code=1)
+        raise RuntimeError(
+            f"""Git needs your name and email before it can commit in {repo.working_dir}. """
+            """Run guard in an interactive terminal to enter them, or configure user.name and user.email for this repository."""
+        )
+    console.print("Git needs your name and email before it can commit. These details will be saved only for this repository.")
 
     values: dict[str, str] = {}
     for field, label in (("name", "Git name"), ("email", "Git email")):
@@ -105,8 +107,7 @@ def ensure_git_identity(repo: "Repo", console: "Console") -> None:
             try:
                 value = str(typer.prompt(label, default=current_value or None, type=str)).strip()
             except (typer.Abort, EOFError, KeyboardInterrupt):
-                console.print("Git identity setup cancelled. Guard stopped without creating a commit.")
-                raise typer.Exit(code=1) from None
+                raise RuntimeError("Git identity setup cancelled. Guard stopped without creating a commit.") from None
             if value and not any(character in value for character in "\0\r\n<>"):
                 values[field] = value
                 break
@@ -115,8 +116,7 @@ def ensure_git_identity(repo: "Repo", console: "Console") -> None:
     for field, value in values.items():
         repo.git.config("--local", "--replace-all", f"""user.{field}""", value)
     if not _has_git_identity(repo=repo):
-        console.print("Git still cannot use this identity. Check GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME and GIT_COMMITTER_EMAIL in your environment.")
-        raise typer.Exit(code=1)
+        raise RuntimeError("Git still cannot use this identity. Check GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME and GIT_COMMITTER_EMAIL in your environment.")
 
 
 def commit_local_changes(repo: "Repo", message: str, console: "Console") -> None:
