@@ -1,7 +1,6 @@
 import { h, icon } from "/assets/scripts/dom.js";
 import { openDialog } from "../../../overlays.js";
 import { button, glyphTile } from "../../../widgets.js";
-import { restartSteps } from "../update/steps.js";
 import { home, remoteName } from "../update/words.js";
 import { stepList } from "./dry_run.js";
 import { RESTART_AFTER_INSTALL, checkoutLine, laneOf } from "./words.js";
@@ -24,7 +23,7 @@ const lastSteps = (state, effects) => [
     tone: "", title: "Refresh StackOps's scripts and set up the shell",
     detail: `Copies the scripts and default settings that come with StackOps into ${effects ? home(effects.config_folder) : "its settings folder"}, over the copies there, and adds the line that loads StackOps to ${effects?.shell ? home(effects.shell.profile) : "your shell's startup file"} if it is missing.`,
   },
-  { tone: "you", title: "Then you restart the web UI", detail: RESTART_AFTER_INSTALL, extra: restartSteps(state) },
+  { tone: "you", title: "Then you restart the web UI", detail: RESTART_AFTER_INSTALL },
 ];
 
 // The steps of a switch, in the order `devops self install` runs them. The command has no dry run, so these are written from what it does.
@@ -93,7 +92,7 @@ export function confirmInstallFrom({ folder, steps, state, plan, ask }) {
     title: `Install StackOps from ${home(folder.path)}?`,
     lead: "StackOps then runs straight from that folder, and an edit there takes effect without installing again. It starts as soon as you confirm.",
     parts: [replacedPart(state)],
-    steps: [...steps, { tone: "you", title: "Then you restart the web UI", detail: RESTART_AFTER_INSTALL, extra: restartSteps(state) }],
+    steps: [...steps, { tone: "you", title: "Then you restart the web UI", detail: RESTART_AFTER_INSTALL }],
     remarks: folder.usual ? [] : [`Update StackOps does not follow this folder. It looks for a source folder at ${home(plan.usual.path)}, and ${plan.usual.project ? "installs from that one" : "with none there it installs the released package"} in its place.`],
     confirm: "Install from this folder",
   });

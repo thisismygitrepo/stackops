@@ -4,6 +4,7 @@ import { openPopover } from "../../overlays.js";
 import { backLink } from "../../space_kit.js";
 import { button, notice } from "../../widgets.js";
 import { blurbOf, titleOf } from "../../words.js";
+import { olderServer, orRestart } from "../../server_restart.js";
 
 export const VAULT_HASH = "#/vault";
 
@@ -50,10 +51,8 @@ export function loadProblem(error, { retry, tools, path }) {
   const stale = error.status === 404 && !error.payload;
   return notice({
     glyph: "alert", tone: "bad", title: stale ? "Restart the web UI to see this" : "This didn't load",
-    body: stale ? "This view is newer than the server that is running. Stop the web UI and start it again. Until then the command's own form works." : error.message,
-    action: h(
-      "div",
-      { class: "dialog-actions" },
+    body: stale ? `${olderServer()} Until then the command's own form works.` : error.message,
+    action: orRestart(
       button({ label: "Try again", glyph: "refresh", small: true, onclick: retry }),
       stale && button({ label: "Open the form", small: true, onclick: () => tools.open(path, { plain: true }) }),
     ),

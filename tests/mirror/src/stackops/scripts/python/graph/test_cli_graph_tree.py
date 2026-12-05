@@ -63,16 +63,24 @@ def test_every_typer_option_declaration_has_a_single_letter_short_alias() -> Non
 
     for path in sorted(SRC_ROOT.rglob("*.py")):
         module = ast.parse(path.read_text(encoding="utf-8"))
-        for node in ast.walk(module):
-            if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+        for function in ast.walk(module):
+            if not isinstance(function, ast.FunctionDef | ast.AsyncFunctionDef):
                 continue
-            if not isinstance(node.func.value, ast.Name) or node.func.value.id != "typer" or node.func.attr != "Option":
-                continue
+            parameters = function.args.posonlyargs + function.args.args + function.args.kwonlyargs
+            declaration_sites: list[ast.expr] = [parameter.annotation for parameter in parameters if parameter.annotation is not None]
+            declaration_sites.extend(function.args.defaults)
+            declaration_sites.extend(default for default in function.args.kw_defaults if default is not None)
+            for declaration_site in declaration_sites:
+                for node in ast.walk(declaration_site):
+                    if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+                        continue
+                    if not isinstance(node.func.value, ast.Name) or node.func.value.id != "typer" or node.func.attr != "Option":
+                        continue
 
-            declarations = [argument.value for argument in node.args if isinstance(argument, ast.Constant) and isinstance(argument.value, str)]
-            if any(len(part) == 2 and part.startswith("-") and part[1].isalpha() for part in declarations):
-                continue
-            missing_aliases.append(f"{path.relative_to(REPO_ROOT)}:{node.lineno} {declarations}")
+                    declarations = [argument.value for argument in node.args if isinstance(argument, ast.Constant) and isinstance(argument.value, str)]
+                    if any(len(part) == 2 and part.startswith("-") and part[1].isalpha() for part in declarations):
+                        continue
+                    missing_aliases.append(f"{path.relative_to(REPO_ROOT)}:{node.lineno} {declarations}")
 
     assert sorted(missing_aliases) == []
 

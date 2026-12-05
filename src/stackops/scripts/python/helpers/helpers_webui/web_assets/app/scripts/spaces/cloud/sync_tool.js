@@ -14,6 +14,7 @@ import { outcomeCard, runCard } from "./sync_run.js";
 import { startingModel } from "./sync_start.js";
 import { createWay } from "./sync_way.js";
 import { LEDE, agentPlace, confirmWords, countsOf, gapOf, roleOf } from "./sync_words.js";
+import { olderServer, orRestart } from "../../server_restart.js";
 
 // This view's stylesheet comes with it, on its first use, and the view waits for it so it is never drawn bare.
 const STYLES = "/assets/app/styles/cloud_sync.css";
@@ -175,7 +176,7 @@ export async function open({ activity, tools }, { preset = {} } = {}) {
       clouds = await readClouds();
     } catch (error) {
       const stale = error.status === 404 && !error.payload;
-      body.replaceChildren(notice({ glyph: "alert", tone: "bad", title: stale ? "Restart the web UI to see this" : "The cloud accounts could not be read", body: stale ? "This view is newer than the server that is running. Stop the web UI and start it again. Until then the command's own form works." : error.message, action: button({ label: "Try again", glyph: "refresh", small: true, onclick: build }) }));
+      body.replaceChildren(notice({ glyph: "alert", tone: "bad", title: stale ? "Restart the web UI to see this" : "The cloud accounts could not be read", body: stale ? `${olderServer()} Until then the command's own form works.` : error.message, action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: build })) }));
       return;
     }
     local = createLocalSide({

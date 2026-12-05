@@ -2,6 +2,7 @@ import { h, icon } from "/assets/scripts/dom.js";
 import { backLink } from "../../../space_kit.js";
 import { button, pill } from "../../../widgets.js";
 import { TUNNELS_HASH, TUNNELS_TITLE, standingOf } from "./words.js";
+import { olderServer } from "../../../server_restart.js";
 
 // What both upkeep pages open with. They are reached from the tunnels page, so that is where their way back leads.
 export function upkeepHead({ title, lede, actions }) {
@@ -31,7 +32,7 @@ export function versionPill(version, newest) {
 
 // What a failed question to the server is shown as. A server that was started before these routes existed does not know them, and only
 // a restart brings them in.
-export const sayOf = (error) => ((error.status === 404 || error.status === 405) && !error.payload?.error ? "The web UI was started before this view existed. Restart it and open this page again." : error.message);
+export const sayOf = (error) => ((error.status === 404 || error.status === 405) && !error.payload?.error ? olderServer() : error.message);
 
 // A control under its name, with a line of help. Not a `<label>`, unlike `field`: a path box holds a button of its own.
 export const group = (name, control, hint) => h("div", { class: "field" }, h("span", { class: "field-label" }, h("span", { text: name })), control, hint && h("span", { class: "field-hint", text: hint }));

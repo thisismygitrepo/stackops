@@ -1,20 +1,13 @@
 from pathlib import Path
 from platform import system
-from sys import executable as python_executable
-from typing import cast
 
 import stackops.scripts.python.helpers.helpers_agents.agents_shell as agent_shell
-from stackops.scripts.python.helpers.helpers_agents.constants import CODEX_EXEC_PERMISSION_ARGS
+from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.descriptor_models import HeadlessRequest
+from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.registry import agent_descriptor
 from stackops.utils.schemas.fire_agents.fire_agents_types import AGENTS, PROVIDER, ReasoningEffort
 from stackops.utils.sandbox.options import SandboxBackend, SandboxOptions
-from stackops.scripts.python.helpers.helpers_agents.reasoning_capabilities import copilot_reasoning_args, normalize_reasoning_effort
+from stackops.scripts.python.helpers.helpers_agents.reasoning_capabilities import normalize_reasoning_effort
 from stackops.scripts.python.helpers.helpers_agents.agents_run_types import PROMPTS_SOURCE
-
-
-def _format_shell_args(values: list[str], *, is_windows: bool) -> str:
-    if len(values) == 0:
-        return ""
-    return " " + " ".join(agent_shell.quote_for_shell(value, is_windows=is_windows) for value in values)
 
 
 def make_prompt_file(prompt: str, context: str, skill_reference: str | None) -> Path:
@@ -46,46 +39,6 @@ def _print_prompt_file_preview(prompt_file: Path) -> None:
     )
 
 
-def _build_codex_reasoning_arg(reasoning_effort: ReasoningEffort | None, is_windows: bool) -> str:
-    if reasoning_effort is None:
-        return ""
-    config_value = agent_shell.quote_for_shell(f'model_reasoning_effort="{reasoning_effort}"', is_windows=is_windows)
-    return f" -c {config_value}"
-
-
-def _build_pi_thinking_arg(reasoning_effort: ReasoningEffort | None, is_windows: bool) -> str:
-    if reasoning_effort is None:
-        return ""
-    if reasoning_effort == "none":
-        thinking_level = "off"
-    else:
-        thinking_level = reasoning_effort
-    return f" --thinking {agent_shell.quote_for_shell(thinking_level, is_windows=is_windows)}"
-
-
-def _build_copilot_reasoning_arg(reasoning_effort: ReasoningEffort | None, is_windows: bool) -> str:
-    copilot_reasoning = copilot_reasoning_args(reasoning_effort=reasoning_effort)
-    if len(copilot_reasoning) == 0:
-        return ""
-    return f" {copilot_reasoning[0]} {agent_shell.quote_for_shell(copilot_reasoning[1], is_windows=is_windows)}"
-
-
-def _build_oz_model_arg(model: str | None, is_windows: bool) -> str:
-    if model is None:
-        return ""
-    return f" --model {agent_shell.quote_for_shell(model, is_windows=is_windows)}"
-
-
-def _build_oz_mcp_args(repo_root: Path | None, is_windows: bool) -> str:
-    from stackops.scripts.python.helpers.helpers_agents.mcp_install import resolve_oz_mcp_config_paths
-
-    mcp_paths = resolve_oz_mcp_config_paths(repo_root=repo_root, home_dir=Path.home())
-    args: list[str] = []
-    for mcp_path in mcp_paths:
-        args.extend(["--mcp", str(mcp_path)])
-    return _format_shell_args(args, is_windows=is_windows)
-
-
 def _resolve_current_repo_root() -> Path | None:
     from stackops.utils.repos.project import resolve_project_root
 
@@ -103,125 +56,17 @@ def build_agent_command(
 ) -> str:
     resolved_is_windows = system() == "Windows" if is_windows is None else is_windows
     prompt_file_q = agent_shell.quote_for_shell(str(prompt_file), is_windows=resolved_is_windows)
-    agent_cli = cast(str, agent)
-    normalized_reasoning_effort = normalize_reasoning_effort(agent=agent, reasoning_effort=reasoning_effort)
-
-    if resolved_is_windows:
-        prompt_content_expr = f"(Get-Content -Raw {prompt_file_q})"
-    else:
-        prompt_content_expr = f'"$(cat {prompt_file_q})"'
-
-    match agent:
-        case "agy":
-            return f"{agent_cli} --print --dangerously-skip-permissions {prompt_content_expr}"
-        case "copilot":
-            model_arg = ""
-            if model is not None:
-                model_arg = f" --model {agent_shell.quote_for_shell(model, is_windows=resolved_is_windows)}"
-            reasoning_arg = _build_copilot_reasoning_arg(reasoning_effort=normalized_reasoning_effort, is_windows=resolved_is_windows)
-            return f"{agent_cli}{model_arg}{reasoning_arg} -p {prompt_content_expr} --yolo"
-        case "codex":
-            permission_args = _format_shell_args(list(CODEX_EXEC_PERMISSION_ARGS), is_windows=resolved_is_windows)
-            model_arg = ""
-            if model is not None:
-                model_arg = f" --model {agent_shell.quote_for_shell(model, is_windows=resolved_is_windows)}"
-            reasoning_arg = _build_codex_reasoning_arg(reasoning_effort=normalized_reasoning_effort, is_windows=resolved_is_windows)
-            if resolved_is_windows:
-                return f"""Get-Content -Raw {prompt_file_q} | {agent_cli} exec{permission_args}{model_arg}{reasoning_arg} -"""
-            return f"""{agent_cli} exec{permission_args}{model_arg}{reasoning_arg} - < {prompt_file_q}"""
-        case "forge":
-            return f"{agent_cli} -p {prompt_content_expr}"
-        case "deepseek":
-            from stackops.scripts.python.helpers.helpers_agents.deepseek_launch import (
-                build_deepseek_command, deepseek_patch_paths, render_deepseek_prompt_command,
-            )
-
-            if model is not None or provider is not None:
-                raise ValueError("DeepSeek selects its model and provider through settings.yaml or its web interface; CLI overrides are unsupported.")
-            command = build_deepseek_command(
-                profile="headless", patch_paths=deepseek_patch_paths(directory=Path.cwd()), container=False, is_windows=resolved_is_windows
-            )
-            return render_deepseek_prompt_command(command=command, prompt_file=prompt_file, is_windows=resolved_is_windows)
-        case "crush":
-            return f"{agent_cli} run {prompt_file_q}"
-        case "claude":
-            return f"{agent_cli} -p {prompt_content_expr}"
-        case "cortex":
-            from stackops.scripts.python.helpers.helpers_agents.cortex_launch import build_cortex_command, render_cortex_prompt_command
-
-            command = build_cortex_command(
-                model=model, provider=provider, reasoning_effort=normalized_reasoning_effort,
-                directory=Path.cwd(),
-            )
-            return render_cortex_prompt_command(command=command, prompt_file=prompt_file, is_windows=resolved_is_windows)
-        case "qwen":
-            return f"{agent_cli} --yolo --prompt {prompt_file_q}"
-        case "q":
-            return f"{agent_cli} chat {prompt_content_expr}"
-        case "opencode":
-            return f"{agent_cli} run {prompt_content_expr}"
-        case "kilocode":
-            return f"{agent_cli} {prompt_content_expr}"
-        case "cline":
-            from stackops.scripts.python.helpers.helpers_agents.mcp_install import resolve_agent_launch_prefix
-
-            repo_root = _resolve_current_repo_root()
-            agent_launch_prefix = resolve_agent_launch_prefix(agent=agent, repo_root=repo_root)
-            agent_launch_prefix_q = _format_shell_args(agent_launch_prefix, is_windows=resolved_is_windows)
-            return f"{agent_cli}{agent_launch_prefix_q} --yolo {prompt_content_expr}"
-        case "auggie":
-            return f"{agent_cli} --print {prompt_content_expr}"
-        case "oz":
-            model_arg = _build_oz_model_arg(model=model, is_windows=resolved_is_windows)
-            repo_root = _resolve_current_repo_root()
-            mcp_arg = _build_oz_mcp_args(repo_root=repo_root, is_windows=resolved_is_windows)
-            return f"{agent_cli} agent run{model_arg}{mcp_arg} --prompt {prompt_content_expr}"
-        case "droid":
-            return f"{agent_cli} exec -f {prompt_file_q}"
-        case "muse":
-            if provider is not None:
-                raise ValueError("Muse Code only talks to the Meta provider; --provider is unsupported.")
-            model_arg = ""
-            if model is not None:
-                model_arg = f" --model {agent_shell.quote_for_shell(model, is_windows=resolved_is_windows)}"
-            reasoning_arg = ""
-            if normalized_reasoning_effort is not None:
-                reasoning_arg = f" --reasoning-effort {agent_shell.quote_for_shell(normalized_reasoning_effort, is_windows=resolved_is_windows)}"
-            return f"{agent_cli} exec --yolo{model_arg}{reasoning_arg} --prompt-file {prompt_file_q}"
-        case "maki":
-            from stackops.scripts.python.helpers.helpers_agents.maki_launch import build_maki_command, render_maki_prompt_command
-
-            command = build_maki_command(model=model, provider=provider)
-            return render_maki_prompt_command(command=command, prompt_file=prompt_file, is_windows=resolved_is_windows)
-        case "prime-agent":
-            from stackops.scripts.python.helpers.helpers_agents.prime_agent_launch import build_prime_agent_command, render_prime_agent_prompt_command
-
-            command = build_prime_agent_command(model=model, provider=provider, reasoning_effort=normalized_reasoning_effort)
-            return render_prime_agent_prompt_command(command=command, prompt_file=prompt_file, is_windows=resolved_is_windows)
-        case "jcode":
-            from stackops.scripts.python.helpers.helpers_agents.jcode_launch import build_jcode_command, render_jcode_prompt_command
-
-            command = build_jcode_command(model=model, provider=provider, headless=True)
-            return render_jcode_prompt_command(command=command, prompt_file=prompt_file, is_windows=resolved_is_windows)
-        case "pi":
-            provider_arg = ""
-            if provider is not None:
-                provider_arg = f" --provider {agent_shell.quote_for_shell(provider, is_windows=resolved_is_windows)}"
-            model_arg = ""
-            if model is not None:
-                model_arg = f" --model {agent_shell.quote_for_shell(model, is_windows=resolved_is_windows)}"
-            thinking_arg = _build_pi_thinking_arg(reasoning_effort=normalized_reasoning_effort, is_windows=resolved_is_windows)
-            pi_command = f"{agent_cli} --mode json{provider_arg}{model_arg}{thinking_arg} -p {prompt_content_expr}"
-            monitor_path = Path(__file__).with_name("agents_run_pi_monitor.py")
-            monitor_invocation = (
-                f"{agent_shell.quote_for_shell(python_executable, is_windows=resolved_is_windows)} "
-                f"{agent_shell.quote_for_shell(str(monitor_path), is_windows=resolved_is_windows)}"
-            )
-            if resolved_is_windows:
-                return f"{pi_command} | {monitor_invocation}"
-            return f"set -o pipefail; {pi_command} | {monitor_invocation}"
-        case "cursor-agent":
-            return f"{agent_cli} -p {prompt_content_expr} --output-format text"
+    return agent_descriptor(agent=agent).headless_command(
+        HeadlessRequest(
+            prompt_file=prompt_file,
+            prompt_file_q=prompt_file_q,
+            prompt_content_expr=f"(Get-Content -Raw {prompt_file_q})" if resolved_is_windows else f'"$(cat {prompt_file_q})"',
+            reasoning_effort=normalize_reasoning_effort(agent=agent, reasoning_effort=reasoning_effort),
+            model=model,
+            provider=provider,
+            is_windows=resolved_is_windows,
+        )
+    )
 
 
 def run(

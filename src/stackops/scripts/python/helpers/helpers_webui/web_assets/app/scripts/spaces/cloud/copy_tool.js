@@ -11,6 +11,7 @@ import { remark, wayIcon } from "./copy_parts.js";
 import { followCopy, startCopy } from "./copy_run.js";
 import { createUpload } from "./copy_upload.js";
 import { PATH, STATE_PROBLEMS, lastName, readPreset } from "./copy_words.js";
+import { olderServer, orRestart } from "../../server_restart.js";
 
 // This view's stylesheet comes with the view, on its first opening, the way its script does: the app's start does not grow with it.
 const STYLES = "/assets/app/styles/cloud_copy.css";
@@ -161,8 +162,8 @@ export async function open(context, { preset = {} } = {}) {
       main.replaceChildren(
         notice({
           glyph: "alert", tone: "bad", title: stale ? "Restart the web UI to see this" : "This didn't load",
-          body: stale ? "This view is newer than the server that is running. Stop the web UI and start it again. Until then the command's own form works." : error.message,
-          action: h("div", { class: "dialog-actions" }, button({ label: "Try again", glyph: "refresh", small: true, onclick: load }), stale && button({ label: "Open the form", small: true, onclick: () => (sheet.close(), tools.open(PATH, { preset, plain: true })) })),
+          body: stale ? `${olderServer()} Until then the command's own form works.` : error.message,
+          action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: load }), stale && button({ label: "Open the form", small: true, onclick: () => (sheet.close(), tools.open(PATH, { preset, plain: true })) })),
         }),
       );
     }

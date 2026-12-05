@@ -17,11 +17,12 @@ from stackops.scripts.python.helpers.helpers_agents.agents_browser_close import 
     SavedProfileBrowserLaunches,
     SingleBrowserLaunch,
 )
-from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import REMOTE_DEBUGGING_LAN, BrowserName, BrowserRuntime, ProfileBrowserName
+from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import REMOTE_DEBUGGING_LAN, BrowserRuntime, ProfileBrowserName
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_launch_models import BrowserLaunchResult, NewBrowserLaunchResult
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_profiles import BrowserProfileDeclutterResult, BrowserProfileReplicationResult
 from stackops.utils.network.address import InterfaceIPv4Address
 from stackops.utils.network import address
+from stackops.utils.schemas.config.browser_types import BrowserName
 
 
 type LaunchCall = tuple[BrowserName, int, str | None, bool, bool, BrowserRuntime]

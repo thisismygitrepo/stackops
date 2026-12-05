@@ -3,9 +3,11 @@ from dataclasses import dataclass
 import json
 from pathlib import Path
 import shlex
-from typing import Final, Literal, TypeAlias
+from typing import Final, Literal, TypeAlias, cast, get_args
 
+from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.registry import agent_descriptor
 from stackops.scripts.python.helpers.helpers_agents.agents_skill_types import SKILL_INSTALL_COMMAND_BACKEND
+from stackops.utils.schemas.fire_agents.fire_agents_types import AGENTS
 
 SKILL_INSTALL_SCOPE: TypeAlias = Literal["workspace", "user"]
 SKILL_INSTALL_BACKEND: TypeAlias = Literal["bunx", "npx", "stackops", "s"]
@@ -161,6 +163,12 @@ def build_agent_skill_install_commands(
     *, skill_names: Sequence[str], agent_targets: Sequence[str], scope: SKILL_INSTALL_SCOPE, backend: SKILL_INSTALL_COMMAND_BACKEND, yes: bool
 ) -> tuple[tuple[str, ...], ...]:
     commands: list[tuple[str, ...]] = []
+    # StackOps agents the upstream skills CLI does not know are installed through the upstream target whose skill directories they read.
+    upstream_targets: dict[str, str] = {
+        agent: upstream_target
+        for agent in cast(tuple[AGENTS, ...], get_args(AGENTS))
+        if (upstream_target := agent_descriptor(agent=agent).add_skill_target) is not None
+    }
     for skill_name in skill_names:
         source = _OPEN_SOURCE_SKILL_SOURCES.get(skill_name)
         if source is None:
@@ -175,8 +183,7 @@ def build_agent_skill_install_commands(
             command.append("--global")
         if len(agent_targets) > 0:
             command.append("--agent")
-            # The upstream Codex target installs into the shared .agents/skills directories Maki, prime-agent and jcode read.
-            command.extend("codex" if target in ("maki", "prime-agent", "jcode") else target for target in agent_targets)
+            command.extend(upstream_targets.get(target, target) for target in agent_targets)
         commands.append(tuple(command))
     return tuple(commands)
 

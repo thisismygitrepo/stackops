@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from stackops.scripts.python.helpers.helpers_agents import agents_browser_temporary_profiles as temporary_profiles
-from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BrowserName
+from stackops.utils.schemas.config.browser_types import BrowserName
 
 
 @pytest.fixture

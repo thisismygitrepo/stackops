@@ -3,6 +3,7 @@ import { button, copyChip, glyphTile, notice, pathChip, pill } from "../../../wi
 import { relativeTime } from "../../../words.js";
 import { home } from "../update/words.js";
 import { INSTALL_PATH, checkoutLine, installBlocker, laneOf, usualTrouble } from "./words.js";
+import { orRestart } from "../../../server_restart.js";
 
 const line = (...content) => h("p", { class: "machine-install-line" }, ...content);
 const trouble = (text) => h("p", { class: "machine-install-remark warn" }, icon("alert", 15), h("span", { text }));
@@ -76,7 +77,7 @@ export function createLanes({ tools, onSwitch, onSource, onRetry }) {
     if (now === shown) return;
     shown = now;
     if (failure) {
-      body.replaceChildren(notice({ glyph: "alert", tone: "bad", title: "How StackOps can be installed here could not be read", body: `${failure.replace(/[.\s]*$/, "")}. If StackOps was just updated, restart the web UI and open this page again.`, action: button({ label: "Try again", glyph: "refresh", small: true, onclick: onRetry }) }));
+      body.replaceChildren(notice({ glyph: "alert", tone: "bad", title: "How StackOps can be installed here could not be read", body: failure, action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: onRetry })) }));
       return;
     }
     if (plan === null) {

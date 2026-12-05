@@ -1,0 +1,31 @@
+/* The restart notice (scripts/server_restart.js). Loaded the first time there is something to say, so no page waits for it. */
+
+/* In the top bar: a capsule the size of the machine and folder ones, in the colour of something that wants attention, with its button inside. */
+.restart-chip {
+  display: flex; flex: none; align-items: center; gap: 2px; max-width: 40vw; height: 38px; padding: 0 4px 0 0; font-size: 13px; font-weight: 600; color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 12%, var(--panel-solid)); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); border-radius: 12px; animation: swap-in 0.35s var(--smooth);
+}
+.restart-chip.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--panel-solid)); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+.restart-chip.calm { color: var(--ink-soft); background: var(--panel); border-color: var(--line); }
+.restart-chip-words { display: flex; align-items: center; gap: 7px; min-width: 0; height: 100%; padding: 0 8px 0 12px; border-radius: 11px; }
+.restart-chip-words span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.restart-chip-words:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.restart-chip .btn { flex: none; height: 28px; border-radius: 9px; }
+
+.tune-panel.restart-panel { width: 440px; gap: 10px; }
+.restart-panel p { font-size: 13.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.restart-panel p.restart-ends { color: var(--ink); }
+.restart-panel code { font-size: 12.5px; }
+.restart-files { display: grid; gap: 2px; padding: 8px 10px; font: 11.5px/1.5 var(--mono); color: var(--ink-soft); overflow-wrap: anywhere; background: var(--well); border-radius: 10px; }
+.restart-problem { display: grid; gap: 6px; padding: 10px 12px; background: color-mix(in srgb, var(--bad) 8%, transparent); border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent); border-radius: 12px; }
+.restart-problem strong { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--bad); }
+.restart-problem pre { max-height: 200px; padding: 8px 10px; overflow: auto; font: 11px/1.5 var(--mono); color: var(--ink-soft); white-space: pre; background: var(--panel-solid); border-radius: 8px; }
+.restart-panel .dialog-actions { margin-top: 2px; }
+
+/* What lies over the page while the server restarts. */
+.restart-veil { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.restart-veil .ring { width: 28px; height: 28px; margin-bottom: 4px; color: var(--violet); border-width: 3px; }
+
+@media (max-width: 1100px) {
+  .restart-chip-words span { display: none; }
+}

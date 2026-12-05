@@ -2,12 +2,13 @@ import { toast } from "/assets/scripts/dom.js";
 import { on, request, state } from "/assets/scripts/state.js";
 import { markStale } from "../../data.js";
 import { API, idOf } from "./words.js";
+import { olderServer } from "../../server_restart.js";
 
 const onScreen = (element) => element.isConnected && !element.closest("[hidden]");
 
 // Why a reading did not arrive, in words fit to show. A server started before this page existed has no answer for it, and says so with a 404
 // that only a restart clears up.
-export const reasonOf = (error) => (error.status === 404 ? "The StackOps server that is running is older than this page. Restart it, then open this page again." : error.message);
+export const reasonOf = (error) => (error.status === 404 ? olderServer() : error.message);
 
 // Something the overview and a view of its own both show, read once for both. What was read stops being current when any run ends and when the
 // working folder changes: it is then read again at once if a view that shows it is on screen, and on the next visit otherwise.

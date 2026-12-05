@@ -14,7 +14,7 @@ type BlockCode = Literal["", "apfs_container", "apfs_store", "unreadable", "whol
 type Encryption = Literal["", "bitlocker", "luks"]
 # Why one way of mounting cannot be used for a device.
 type WayBlock = Literal["", "other_system", "not_installed", "not_encrypted", "not_bitlocker", "encrypted", "not_elevated", "no_sudo"]
-# What a way asks for in the Activity panel when it is given no key file: the administrator password, the device's own password, the account password.
+# What a way asks for when it is given no key file: the administrator password, the device's own password, the account password.
 type Ask = Literal["admin", "device", "account"]
 
 

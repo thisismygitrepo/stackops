@@ -44,9 +44,7 @@ def isolated_tmux_server() -> Iterator[TmuxServer]:
     tmux_binary = shutil.which("tmux")
     if tmux_binary is None:
         pytest.skip("tmux is required for cloud mount integration tests")
-    temporary_root = Path(__file__).resolve().parents[8] / ".ai" / "tmp_scripts" / "cloud_mount_regression"
-    temporary_root.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix="case-", dir=temporary_root) as directory_name:
+    with TemporaryDirectory(prefix="case-") as directory_name:
         directory = Path(directory_name)
         binary_directory = directory / "bin"
         binary_directory.mkdir()

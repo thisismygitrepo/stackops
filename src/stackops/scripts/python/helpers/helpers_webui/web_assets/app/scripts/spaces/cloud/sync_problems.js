@@ -1,5 +1,6 @@
 import { tildify } from "/assets/scripts/dom.js";
 import { state } from "/assets/scripts/state.js";
+import { olderServer } from "../../server_restart.js";
 
 const NEEDS_BOTH = "Two-way sync needs both folders to be there";
 
@@ -10,7 +11,7 @@ export function failureOf(error, model, place) {
   const kind = error.payload?.kind;
   const local = tildify(model.local, state.boot.home);
   // A route that is not there at all means the page files are newer than the server that is running, which learns new routes when it starts.
-  if (error.status === 404 && !error.payload) return { glyph: "alert", tone: "bad", title: "Restart the web UI to see this", body: "This view is newer than the server that is running. Stop the web UI and start it again." };
+  if (error.status === 404 && !error.payload) return { glyph: "alert", tone: "bad", title: "Restart the web UI to see this", body: olderServer() };
   if (kind === "no_rclone") return { glyph: "plug", tone: "bad", title: "rclone is not installed", body: "The folders are compared by rclone, the program that talks to cloud storage. Install it from Apps, then compare again." };
   if (kind === "cloud_missing") return { glyph: "folder", tone: "", title: NEEDS_BOTH, body: `${place} is not there yet. Send this folder to the cloud once, then choose Both ways again.`, way: "up", wayLabel: "Send it to the cloud first" };
   if (kind === "local_missing") return { glyph: "folder", tone: "", title: NEEDS_BOTH, body: `There is no folder at ${local} yet. Bring the cloud folder here once, then choose Both ways again.`, way: "down", wayLabel: "Bring it here first" };

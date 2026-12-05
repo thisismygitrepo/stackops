@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Literal, TypedDict
 
-type UnavailableReason = Literal["permission", "wayland", "unsupported_system"]
+type UnavailableReason = Literal["permission", "wayland", "no_display", "unsupported_system"]
 type ActionStatus = Literal["done", "gone", "failed"]
 
 

@@ -2,6 +2,7 @@ import { h, icon } from "/assets/scripts/dom.js";
 import { request } from "/assets/scripts/state.js";
 import { button, field, segmented, textBox } from "../../widgets.js";
 import { API } from "./words.js";
+import { olderServer } from "../../server_restart.js";
 
 // How an encrypted copy is locked: for this machine's own GPG key, which is what the command does when it is given no password, or with a
 // password. A machine without a key of its own is left with the password, and the reason is said under the choice.
@@ -40,7 +41,7 @@ export function createLock({ ownKey, onChange }) {
       if (method !== "password") return { arguments: [], secret: null };
       const { path } = await request("POST", `${API}/secret`, { password: box.value }).catch((error) => {
         // A server started before this address existed answers that it is not there.
-        throw error.status === 404 ? new Error("The web UI that is running is older than this page. Restart it, then start this again.") : error;
+        throw error.status === 404 ? new Error(olderServer()) : error;
       });
       return { arguments: ["--password-file", path], secret: path };
     },

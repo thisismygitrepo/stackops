@@ -10,6 +10,7 @@ import { plural, titleOf } from "../../words.js";
 import { multiplexerCard } from "./multiplexer/card.js";
 import { defaultTile } from "./multiplexer/defaults.js";
 import { ADDRESS, API, LEDE, PATH, ROLES, ROLE_IDS, isReady, standingOf, wordsOf } from "./multiplexer/words.js";
+import { restartOffer } from "../../server_restart.js";
 
 const RANKS = { ready: 0, problem: 1, missing: 2, unsupported: 3 };
 const SETTINGS = { title: "the StackOps settings", kind: "config" };
@@ -94,8 +95,8 @@ export function createPart({ activity, tools }) {
     const unreadable = error.status === 422;
     const actions = h("div", { class: "dialog-actions" }, button({ label: "Try again", glyph: "refresh", small: true, onclick: () => keeper.load() }), unreadable && agentButton(activity, filePlace(SETTINGS, { notes: [`The web UI could not read this file: ${error.message}`], ideas: ["Fix what is wrong with this file"] }), { small: true }), unreadable && editButton(activity, SETTINGS, { label: "Edit the settings file", small: true }));
     // Any other failure is most often a server started before this page's routes existed, which only a restart brings in.
-    const body = unreadable ? error.message : `${error.message.replace(/[.\s]*$/, "")}. If StackOps was just updated, restart it and open this page again.`;
-    failure.replaceChildren(notice({ glyph: "alert", tone: "bad", title: unreadable ? "The StackOps settings file cannot be read" : "This didn't load", body, action: actions }));
+    if (!unreadable) actions.append(restartOffer());
+    failure.replaceChildren(notice({ glyph: "alert", tone: "bad", title: unreadable ? "The StackOps settings file cannot be read" : "This didn't load", body: error.message, action: actions }));
     defaults.hidden = listing.hidden = true;
   }
 

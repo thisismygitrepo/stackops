@@ -67,14 +67,14 @@ export const WAY_BLOCKS = {
   no_sudo: () => "Takes administrator rights, and the sudo program that asks for them is not installed.",
 };
 
-// What the person is told before mounting: what the Activity panel will ask for, or that it asks for nothing. `lock` marks a line about a prompt.
+// What the person is told before mounting: what will be asked for and where, or that nothing is asked. `lock` marks a line about a prompt.
 export function asksLine({ asks, withKey, system, elevated }) {
   const admin = asks.includes("admin");
   if (asks.includes("device")) {
     if (asks.includes("account")) return { lock: true, text: "The Activity panel opens and asks for the device's password. It may ask for your account password too." };
-    return { lock: true, text: admin ? "The Activity panel opens and asks how to unlock the device, then for your administrator password." : "The Activity panel opens and asks how to unlock the device." };
+    return { lock: true, text: admin ? "The Activity panel opens and asks how to unlock the device. A box on this page asks for your administrator password." : "The Activity panel opens and asks how to unlock the device." };
   }
-  if (admin) return { lock: true, text: "Takes administrator rights. The Activity panel opens and asks for your password." };
+  if (admin) return { lock: true, text: "Takes administrator rights. A box on this page asks for your password." };
   if (withKey) return { lock: false, text: "The key file unlocks it, so no password is asked for." };
   if (system === "Darwin") return { lock: false, text: "macOS mounts it without asking for a password." };
   if (system === "Windows") return { lock: false, text: "Windows gives it the letter straight away." };

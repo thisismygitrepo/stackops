@@ -7,6 +7,7 @@ from stackops.scripts.python.helpers.helpers_webui.machine_autostart_constants i
     EVERY_ACCOUNT_SOURCE_STARTS,
     RUN_KEY_SOURCE,
     STARTUP_FOLDER_SOURCE,
+    SYSTEMD_RUNNING_FOLDER,
     SYSTEMD_SOURCE,
 )
 from stackops.scripts.python.helpers.helpers_webui.machine_autostart_linux import read_linux_own_entries, read_linux_system_units
@@ -57,15 +58,15 @@ def _listed_picture(system: str, own_entries: list[StartupEntry], own_sources: t
     return StartupPicture(platform=system, entries=[*entries, *own_entries], notes=[])
 
 
-# Everything that starts on its own, or why it cannot be told. A system the command has no reader for is `unsupported`; a reader that
-# stopped halfway is `failed`, with what it said.
+# Everything that starts on its own, or why it cannot be told. A system the command has no reader for is `unsupported`, and so is a Linux
+# system that systemd does not run, whether or not the program is there; a reader that stopped halfway is `failed`, with what it said.
 def read_startup() -> StartupPicture | StartupProblem:
     system = platform.system()
     try:
         match system:
             case "Darwin":
                 return read_macos()
-            case "Linux" if shutil.which("systemctl") is None:
+            case "Linux" if shutil.which("systemctl") is None or not SYSTEMD_RUNNING_FOLDER.is_dir():
                 return StartupProblem(reason="unsupported", message="This system does not use systemd, which is where StackOps looks for what starts on its own.")
             case "Linux":
                 return _listed_picture(

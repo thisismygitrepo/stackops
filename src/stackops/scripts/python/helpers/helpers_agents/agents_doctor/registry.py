@@ -1,56 +1,14 @@
 from typing import Final, cast, get_args
 
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.amazon_q import DEFINITION as AMAZON_Q
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.agy import DEFINITION as AGY
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.auggie import DEFINITION as AUGGIE
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.claude import DEFINITION as CLAUDE
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.cline import DEFINITION as CLINE
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.codex import DEFINITION as CODEX
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.copilot import DEFINITION as COPILOT
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.cortex import DEFINITION as CORTEX
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.crush import DEFINITION as CRUSH
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.cursor_agent import DEFINITION as CURSOR_AGENT
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.deepseek import DEFINITION as DEEPSEEK
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.droid import DEFINITION as DROID
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.forge import DEFINITION as FORGE
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.jcode import DEFINITION as JCODE
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.kilocode import DEFINITION as KILOCODE
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.maki import DEFINITION as MAKI
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.muse import DEFINITION as MUSE
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.omp import DEFINITION as OMP
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.opencode import DEFINITION as OPENCODE
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.oz import DEFINITION as OZ
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.pi import DEFINITION as PI
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.prime_agent import DEFINITION as PRIME_AGENT
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.agents.qwen import DEFINITION as QWEN
+from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.registry import config_agent_descriptor
 from stackops.scripts.python.helpers.helpers_agents.agents_doctor.models import DoctorAgent, DoctorAgentDefinition
-from stackops.utils.schemas.fire_agents.fire_agents_types import AGENTS
+from stackops.utils.schemas.fire_agents.fire_agents_types import AGENTS, CONFIG_AGENT_VALUES
 
 
-DOCTOR_AGENT_DEFINITIONS: Final[tuple[DoctorAgentDefinition, ...]] = (
-    CODEX,
-    CORTEX,
-    DEEPSEEK,
-    PI,
-    OMP,
-    OPENCODE,
-    AGY,
-    CURSOR_AGENT,
-    CLAUDE,
-    QWEN,
-    COPILOT,
-    FORGE,
-    CRUSH,
-    AMAZON_Q,
-    KILOCODE,
-    CLINE,
-    AUGGIE,
-    OZ,
-    DROID,
-    MUSE,
-    MAKI,
-    PRIME_AGENT,
-    JCODE,
+_LEADING_DOCTOR_AGENTS: Final[tuple[DoctorAgent, ...]] = ("codex", "cortex", "deepseek", "pi", "omp", "opencode")
+_FOLLOWING_DOCTOR_AGENTS: Final[tuple[DoctorAgent, ...]] = tuple(agent for agent in CONFIG_AGENT_VALUES if agent not in _LEADING_DOCTOR_AGENTS)
+DOCTOR_AGENT_DEFINITIONS: Final[tuple[DoctorAgentDefinition, ...]] = tuple(
+    config_agent_descriptor(agent=agent).doctor_definition() for agent in (*_LEADING_DOCTOR_AGENTS, *_FOLLOWING_DOCTOR_AGENTS)
 )
 DOCTOR_DEFINITION_BY_AGENT: Final[dict[DoctorAgent, DoctorAgentDefinition]] = {
     definition.agent: definition for definition in DOCTOR_AGENT_DEFINITIONS

@@ -55,13 +55,15 @@ def _program_name(entry: WindowEntry) -> str:
         return entry.app
 
 
-# What the Windows page shows on arrival. The three ways a machine can be unable to list its windows at all are told apart before the helper
+# What the Windows page shows on arrival. The four ways a machine can be unable to list its windows at all are told apart before the helper
 # is asked, by the same tests the helper makes, because each gets a page of its own; anything else the helper refuses comes back in its words.
 def read_windows() -> WindowsView | WindowsUnavailable | WindowsProblem:
     if sys.platform not in ("darwin", "linux", "win32"):
         return {"available": False, "reason": "unsupported_system", "launcher": ""}
     if sys.platform == "linux" and (os.environ.get("WAYLAND_DISPLAY", "") != "" or os.environ.get("XDG_SESSION_TYPE", "").casefold() == "wayland"):
         return {"available": False, "reason": "wayland", "launcher": ""}
+    if sys.platform == "linux" and os.environ.get("DISPLAY", "") == "":
+        return {"available": False, "reason": "no_display", "launcher": ""}
     if sys.platform == "darwin":
         from stackops.scripts.python.helpers.helpers_webui.machine_windows_macos import launcher_app
         from stackops.scripts.python.helpers.helpers_window import window_macos_api as api

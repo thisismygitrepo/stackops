@@ -84,6 +84,9 @@ STARTUP_FOLDER_SOURCE = "Startup folder (user)"
 EVERY_ACCOUNT_SOURCE_STARTS: tuple[str, ...] = ("HKLM", "Startup folder (all users)")
 
 SYSTEMCTL_USER: tuple[str, ...] = ("systemctl", "--user")
+# The folder systemd keeps while it is what runs the computer. A system that has the program but was not started by it, such as a container,
+# has no such folder, and systemd there cannot be asked anything.
+SYSTEMD_RUNNING_FOLDER = Path("/run/systemd/system")
 UNIT_FACTS = "Id,Description,ActiveState,MainPID,ExecMainStatus,UnitFileState,FragmentPath,ExecStart"
 # Where a unit is turned on: for the person in their own folder, for every account in the system's.
 OWN_UNITS_FOLDER = Path.home() / ".config" / "systemd" / "user"

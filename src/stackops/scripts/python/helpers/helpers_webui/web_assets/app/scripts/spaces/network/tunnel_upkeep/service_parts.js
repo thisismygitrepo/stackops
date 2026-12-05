@@ -79,7 +79,7 @@ function interruptLines(standing, tunnel) {
       ? `From the moment the old service is removed until the new one has started, ${count > 0 ? `the ${addresses(count)} it publishes` : "its tunnel"} cannot be reached through this machine.`
       : "No tunnel service is running here now, so nothing is interrupted.",
     standing.running && copies > PER_COPY && `Cloudflare counts ${plural(copies, "connection")} for ${titleOf(tunnel)}. One copy holds four, so another machine runs it too, and its addresses should stay reachable meanwhile.`,
-    "The steps that touch the service run as the administrator. sudo asks for your password in the Activity panel.",
+    "The steps that touch the service run as the administrator. sudo asks for your password in a box on this page.",
   ].filter(Boolean);
 }
 

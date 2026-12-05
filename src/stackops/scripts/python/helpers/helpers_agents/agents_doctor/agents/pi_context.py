@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from stackops.scripts.python.helpers.helpers_agents.agents_doctor.models import DoctorContext, DoctorOrigin, DoctorResource
@@ -41,7 +42,14 @@ def _context_instructions(*, context: DoctorContext) -> tuple[DoctorResource, ..
     )
     names = ("AGENTS.md", "AGENTS.MD", "CLAUDE.md", "CLAUDE.MD")
     for origin, directory, detail in locations:
-        matches = tuple(directory / name for name in names if (directory / name).is_file())
+        matches: list[Path] = []
+        for name in names:
+            path = directory / name
+            if not path.is_file():
+                continue
+            if any(match.name.casefold() == name.casefold() and os.path.samestat(match.lstat(), path.lstat()) for match in matches):
+                continue
+            matches.append(path)
         for index, path in enumerate(matches):
             resources.append(
                 DoctorResource(

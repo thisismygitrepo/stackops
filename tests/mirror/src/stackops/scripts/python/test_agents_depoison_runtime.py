@@ -10,6 +10,7 @@ from typer.testing import CliRunner
 from stackops.scripts.python import agents, agents_depoison
 from stackops.scripts.python.helpers.helpers_agents.agents_doctor import tui_launch
 from stackops.scripts.python.helpers.helpers_agents.agents_doctor.cleanup_scope import CleanupScope
+from stackops.utils.cli_utils import interaction
 
 
 def test_agents_help_starts_without_tomlkit() -> None:
@@ -74,6 +75,7 @@ def test_reset_normalizes_scope_before_launching_tui(
         received_scopes.append(scope)
 
     monkeypatch.setattr(tui_launch, "launch_agent_tui", capture_launch)
+    monkeypatch.setattr(interaction, "is_interactive", lambda: True)
     result = CliRunner().invoke(agents.get_app(), ["reset", "claude", "--scope", requested_scope, "--tui"])
     assert result.exit_code == 0, result.output
     assert received_scopes == [expected_scope]

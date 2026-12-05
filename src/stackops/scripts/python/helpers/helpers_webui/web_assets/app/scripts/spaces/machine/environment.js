@@ -9,6 +9,7 @@ import { prepare } from "./environment/model.js";
 import { pathTab } from "./environment/path.js";
 import { variablesTab } from "./environment/variables.js";
 import { ADDRESS, ENVIRONMENT_HASH, PATH_HASH, TABS, TOOL_PATH } from "./environment/words.js";
+import { olderServer } from "../../server_restart.js";
 
 // This page's stylesheet comes with the page, on its first visit, the way its script does: the app's start does not grow with it. The page
 // waits for it, so it is never drawn bare.
@@ -130,7 +131,7 @@ export function createPart({ activity }) {
       for (const part of [tiles, chips, note]) part.hidden = true;
       count.textContent = "";
       // A server started before this page existed has no answer for it, and says so with a 404 that only a restart clears up.
-      const reason = error.status === 404 ? "The StackOps server that is running is older than this page. Restart it, then open this page again." : error.message;
+      const reason = error.status === 404 ? olderServer() : error.message;
       body.replaceChildren(notice({ glyph: "alert", tone: "bad", title: "The environment could not be read", body: reason, action: button({ label: "Try again", glyph: "refresh", small: true, onclick: () => keeper.load() }) }));
     }
     element.classList.remove("loading");

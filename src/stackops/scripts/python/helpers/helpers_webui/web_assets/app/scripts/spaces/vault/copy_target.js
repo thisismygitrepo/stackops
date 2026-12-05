@@ -5,6 +5,7 @@ import { formatBytes, plural, relativeTime } from "../../words.js";
 import { readTarget } from "./copy_api.js";
 import { capital, fileWords } from "./copy_words.js";
 import { mark } from "./tools_kit.js";
+import { olderServer } from "../../server_restart.js";
 
 const CHECK_DELAY_MILLISECONDS = 300;
 const NEW_FILE = "~/vault-copy.json";
@@ -102,7 +103,7 @@ export function createTargetField({ path, conflict, onChange }) {
       if (mine.signal.aborted) return;
       found = null;
       // A bare "not found" is a server that was started before this view existed.
-      trouble = error.status === 404 && !error.payload ? "Restart the web UI before copying. This view is newer than the server that is running." : error.message;
+      trouble = error.status === 404 && !error.payload ? olderServer() : error.message;
     }
     fresh = false;
     paint();

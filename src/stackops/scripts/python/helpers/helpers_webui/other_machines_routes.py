@@ -1,67 +1,45 @@
 import asyncio
-import ipaddress
 from collections.abc import Awaitable, Callable
-from typing import TypedDict, cast
-from urllib.parse import urlsplit
+from typing import TypedDict
 
 from starlette.requests import Request
-from starlette.responses import JSONResponse, Response
-from starlette.routing import Route
+from starlette.responses import JSONResponse
+from starlette.routing import BaseRoute, Route
 
-from stackops.scripts.python.helpers.helpers_webui.constants import LOOPBACK_HOSTS
+from stackops.scripts.python.helpers.helpers_webui.other_machines_closing import closing_routes
+from stackops.scripts.python.helpers.helpers_webui.other_machines_constants import MACHINE_IDLE_STOP_SECONDS
 from stackops.scripts.python.helpers.helpers_webui.other_machines_hosts import SshHost, read_ssh_hosts
-from stackops.scripts.python.helpers.helpers_webui.other_machines_links import LinkProblem, MachineLink, close_link, open_link, read_last_words
+from stackops.scripts.python.helpers.helpers_webui.other_machines_links import LinkProblem, LinkView, MachineLink, describe_link
 from stackops.scripts.python.helpers.helpers_webui.other_machines_marker import MachineSummary, OpenedFrom
 from stackops.scripts.python.helpers.helpers_webui.other_machines_prepare import MachineStep, prepare_machine
+from stackops.scripts.python.helpers.helpers_webui.other_machines_requests import LinkRefusal, SwitcherMemory, closed_for, link_answer, openable_name, opener_for
+from stackops.scripts.python.helpers.helpers_webui.other_machines_signin import sign_in_routes
+from stackops.scripts.python.helpers.helpers_webui.other_machines_stay import kept_server_routes
+from stackops.scripts.python.helpers.helpers_webui.other_machines_watch import open_link, press_reconnect
+from stackops.scripts.python.helpers.helpers_webui.runs import Run
 
 
-# One machine of the SSH config as the page lists it. `there` is who answered on it while its web UI is open from here, and `problem` is how
-# its last connection ended, if it ended on its own.
+# One machine of the SSH config as the page lists it. `there` is who answered on it when it was last connected from here, `link` is what its
+# connection is doing now, and `asks` says its sign-in asked a question before, so the next one starts in the activity terminal.
 class MachineRow(TypedDict):
     name: str
     address: str
     there: MachineSummary | None
-    problem: str | None
+    link: LinkView | None
+    asks: bool
 
 
-# Why a machine did not open, and the step the page offers to take on it before it connects again, if one would help.
-class LinkRefusal(TypedDict):
-    error: str
-    offer: MachineStep | None
+# The machine switcher at the top of the app view. Opening a machine finds or starts its own web UI over SSH and forwards a port to it; the
+# page then goes to that port, so everything it shows and runs is that machine's. The web UI there outlives the connection, and this server
+# makes the connection again when it drops (`other_machines_watch.py`). `links` holds the machines opened from this server, and `runs` its
+# activity tasks: a sign-in that asks a question is one of them (`other_machines_signin.py`). A server that was itself opened from another
+# machine also gets the routes that are about its own life (`other_machines_stay.py`).
+def other_machines_routes(links: dict[str, MachineLink], here: MachineSummary, opened_from: OpenedFrom | None, runs: dict[str, Run]) -> list[BaseRoute]:
+    memory = SwitcherMemory(locks={}, forms={}, ports={}, asks=set(), pending={}, taught=set())
 
-
-def link_answer(result: MachineLink | LinkProblem) -> JSONResponse:
-    match result:
-        case MachineLink():
-            return JSONResponse({"address": f"""{result.address}?token={result.token}"""})
-        case LinkProblem(reason="missing"):
-            return JSONResponse(LinkRefusal(error=result.message, offer="install"), status_code=502)
-        case LinkProblem(reason="outdated"):
-            return JSONResponse(LinkRefusal(error=result.message, offer="update"), status_code=502)
-        case LinkProblem():
-            return JSONResponse(LinkRefusal(error=result.message, offer=None), status_code=502)
-
-
-# The machine switcher at the top of the app view. Opening a machine starts its own web UI over SSH and forwards a port to it; the page then
-# goes to that port, so everything it shows and runs is that machine's. `links` holds the machines open from this server.
-def other_machines_routes(links: dict[str, MachineLink], here: MachineSummary, opened_from: OpenedFrom | None) -> list[Route]:
-    locks: dict[str, asyncio.Lock] = {}
-
-    # Why this server opens no machine for the browser that asks, if it does not. A tunnel ends on this machine's loopback, so only a browser on
-    # this machine reaches it: not one on another device, nor one behind a proxy on this machine, whose Host is then not a loopback name. A tunnel
-    # made on a machine that was itself opened from another one would end there, out of reach of the person's browser too.
-    def closed_for(request: Request) -> str | None:
-        if opened_from is not None:
-            return f"""This page shows {here["name"]}, opened from {opened_from["name"]}. Go back there to open another machine."""
-        from_loopback = request.client is not None and ipaddress.ip_address(request.client.host).is_loopback
-        if not from_loopback or urlsplit(f"""http://{request.headers.get("host", "")}""").hostname not in LOOPBACK_HOSTS:
-            return f"""This page is open through the network, where a browser cannot reach the tunnel to another machine. Open it at localhost on {here["name"]} to switch machines."""
-        return None
-
-    # Reading the list changes nothing, as no GET here does (`access_guard.py`). So a connection that ended on its own stays in `links` and is
-    # reported as ended until the machine is opened again or disconnected.
+    # Reading the list contacts no machine: it reads the SSH config and what this server holds.
     async def list_machines(request: Request) -> JSONResponse:
-        closed = closed_for(request)
+        closed = closed_for(request=request, here=here, opened_from=opened_from)
         hosts: list[SshHost] = [] if closed is not None else await asyncio.to_thread(read_ssh_hosts)
         listed = {host["name"] for host in hosts}
         # A machine that is open stays listed after its name leaves the SSH config, so that it can still be disconnected.
@@ -69,56 +47,41 @@ def other_machines_routes(links: dict[str, MachineLink], here: MachineSummary, o
         rows: list[MachineRow] = []
         for host in hosts:
             link = links.get(host["name"])
-            if link is None:
-                rows.append({"name": host["name"], "address": host["address"], "there": None, "problem": None})
-            elif link.session.exit_code is None:
-                rows.append({"name": host["name"], "address": host["address"], "there": link.there, "problem": None})
-            else:
-                ending = f"""The connection to {host["name"]} ended. {read_last_words(link.session.output)}""".rstrip()
-                rows.append({"name": host["name"], "address": host["address"], "there": None, "problem": ending})
-        return JSONResponse({"here": here, "closed": closed, "machines": rows})
+            rows.append(
+                {
+                    "name": host["name"], "address": host["address"], "there": None if link is None else link.there,
+                    "link": None if link is None else describe_link(link), "asks": host["name"] in memory.asks,
+                }
+            )
+        return JSONResponse({"here": here, "closed": closed, "machines": rows, "idle_stop_seconds": MACHINE_IDLE_STOP_SECONDS})
 
-    async def read_name(request: Request) -> str | JSONResponse:
-        if request.headers.get("content-type") != "application/json":
-            return JSONResponse({"error": "Send the machine's name as application/json."}, status_code=415)
-        body: object = await request.json()
-        name = cast(dict[str, object], body).get("name") if isinstance(body, dict) else None
-        if not isinstance(name, str):
-            return JSONResponse({"error": "`name` must be the machine's name in the SSH config."}, status_code=400)
-        return name
+    async def list_links(_request: Request) -> JSONResponse:
+        return JSONResponse({"links": {name: describe_link(link) for name, link in links.items()}})
 
-    async def openable_name(request: Request) -> str | JSONResponse:
-        name = await read_name(request)
-        if isinstance(name, JSONResponse):
-            return name
-        closed = closed_for(request)
-        if closed is not None:
-            return JSONResponse({"error": closed}, status_code=409)
-        # Only a name the SSH config lists is handed to SSH, never text as it came from the page.
-        if name not in links and name not in {host["name"] for host in await asyncio.to_thread(read_ssh_hosts)}:
-            return JSONResponse({"error": f"""The SSH config has no machine named {name}."""}, status_code=404)
-        return name
-
-    # The address this server has in the browser that asked: where the other machine's page sends the person back.
+    # Opens a machine, or makes its connection again: the button. A machine whose sign-in asks a question is not tried without a terminal.
     async def open_for(request: Request, name: str) -> MachineLink | LinkProblem:
-        return await open_link(links=links, name=name, here_name=here["name"], home_address=f"""http://{request.headers.get("host", "")}/""")
+        link = links.get(name)
+        if (name in memory.asks and link is None) or (link is not None and link.terminal and link.state != "connected"):
+            return LinkProblem(reason="asks", message=f"""{name} asks a question at sign-in.""", port=None)
+        if link is None:
+            return await open_link(links=links, forms=memory.forms, ports=memory.ports, name=name, opened_from=opener_for(request=request, here=here, name=name))
+        return await press_reconnect(links=links, link=link) or link
 
     async def connect(request: Request) -> JSONResponse:
-        name = await openable_name(request)
+        name = await openable_name(request=request, links=links, here=here, opened_from=opened_from)
         if isinstance(name, JSONResponse):
             return name
-        # One at a time for each machine, so a second press joins the connection the first one is making.
-        async with locks.setdefault(name, asyncio.Lock()):
+        async with memory.locks.setdefault(name, asyncio.Lock()):
             result = await open_for(request=request, name=name)
-        return link_answer(result)
+        return link_answer(name=name, result=result, asks=memory.asks)
 
     # Takes the step on the machine, then opens it. A machine the step did not make openable is not offered the same step again.
     def prepare_route(step: MachineStep) -> Callable[[Request], Awaitable[JSONResponse]]:
         async def prepare(request: Request) -> JSONResponse:
-            name = await openable_name(request)
+            name = await openable_name(request=request, links=links, here=here, opened_from=opened_from)
             if isinstance(name, JSONResponse):
                 return name
-            async with locks.setdefault(name, asyncio.Lock()):
+            async with memory.locks.setdefault(name, asyncio.Lock()):
                 problem = await prepare_machine(name=name, step=step)
                 result = problem if problem is not None else await open_for(request=request, name=name)
             match result:
@@ -127,23 +90,17 @@ def other_machines_routes(links: dict[str, MachineLink], here: MachineSummary, o
                 case LinkProblem(reason="outdated"):
                     return JSONResponse(LinkRefusal(error=f"""{name} now has the newest StackOps it can get, and that is still too old to be opened from another machine.""", offer=None), status_code=502)
                 case _:
-                    return link_answer(result)
+                    return link_answer(name=name, result=result, asks=memory.asks)
 
         return prepare
 
-    async def disconnect(request: Request) -> Response:
-        name = await read_name(request)
-        if isinstance(name, JSONResponse):
-            return name
-        link = links.pop(name, None)
-        if link is not None:
-            await close_link(link)
-        return Response(status_code=204)
-
     return [
         Route("/api/other-machines", list_machines, methods=["GET"]),
+        Route("/api/other-machines/links", list_links, methods=["GET"]),
         Route("/api/other-machines/connect", connect, methods=["POST"]),
+        *sign_in_routes(links=links, here=here, opened_from=opened_from, runs=runs, memory=memory),
         Route("/api/other-machines/install", prepare_route(step="install"), methods=["POST"]),
         Route("/api/other-machines/update", prepare_route(step="update"), methods=["POST"]),
-        Route("/api/other-machines/disconnect", disconnect, methods=["POST"]),
+        *closing_routes(links=links),
+        *kept_server_routes(opened_from=opened_from, runs=runs),
     ]

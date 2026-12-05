@@ -1,6 +1,5 @@
 import { request as send, state } from "/assets/scripts/state.js";
-
-const STALE_SERVER = "The web UI server was started before this tool was added to it. Stop it and start it again, then reload this page.";
+import { olderServer } from "../../server_restart.js";
 
 // The page's scripts are read from disk on every load, the server's own code only when it starts. So a server that has been running since
 // before these tools arrived answers their calls with "not found", and that is said in words that tell what to do about it.
@@ -8,7 +7,7 @@ async function request(method, path, body, signal) {
   try {
     return await send(method, path, body, signal);
   } catch (error) {
-    if (error.status === 404 && !error.payload) throw new Error(STALE_SERVER);
+    if (error.status === 404 && !error.payload) throw new Error(olderServer());
     throw error;
   }
 }

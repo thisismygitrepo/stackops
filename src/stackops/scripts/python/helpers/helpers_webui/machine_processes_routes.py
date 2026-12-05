@@ -33,7 +33,11 @@ def machine_processes_routes() -> list[Route]:
     async def stop(request: Request) -> JSONResponse:
         if request.headers.get("content-type") != "application/json":
             return JSONResponse({"error": "Send the processes to stop as application/json."}, status_code=415)
-        stop_request = parse_stop_request(await request.json())
+        try:
+            body: object = await request.json()
+        except ValueError:
+            return JSONResponse({"error": "The processes to stop are not valid JSON."}, status_code=400)
+        stop_request = parse_stop_request(body)
         match stop_request:
             case ProcessProblem():
                 return JSONResponse({"error": stop_request.message}, status_code=stop_request.status)

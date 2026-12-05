@@ -7,6 +7,7 @@ import pytest
 from typer.testing import CliRunner
 
 from stackops.secrets.models import SecretsFile
+from stackops.utils.cli_utils import interaction
 from stackops.utils.cloud.onedrive import cli as onedrive_cli
 
 
@@ -27,6 +28,7 @@ def test_add_prompts_for_account_details_and_accounts_lists_the_result(tmp_path:
     secrets_path = tmp_path / "secrets.json"
     _write_unrelated_secrets_file(secrets_path)
     monkeypatch.setattr(onedrive_cli, "SECRETS_DOFILE", secrets_path)
+    monkeypatch.setattr(interaction, "is_interactive", lambda: True)
     runner = CliRunner()
 
     add_result = runner.invoke(onedrive_cli.get_app(), ["add-account"], input="odp\napplication-client-id\n")

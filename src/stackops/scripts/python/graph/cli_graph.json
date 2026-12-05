@@ -309,7 +309,7 @@
                 "name": "uninstall",
                 "fullPath": "devops software uninstall",
                 "shortPath": "d w U",
-                "help": "🗑️ <U> Remove an app: delete the program file StackOps installed, or run its package manager's uninstall command.",
+                "help": "🧹 <U> Remove an app: delete the program file StackOps installed, or run its package manager's uninstall command.",
                 "source": {
                   "file": "src/stackops/scripts/python/helpers/helpers_devops/cli_software_install.py",
                   "module": "stackops.scripts.python.helpers.helpers_devops.cli_software_install",
@@ -12650,7 +12650,7 @@
                 "name": "status",
                 "fullPath": "devops security status",
                 "shortPath": "d y t",
-                "help": "🛡️ <t> Show installed apps with their latest scan verdict",
+                "help": "📊 <t> Show installed apps with their latest scan verdict",
                 "source": {
                   "file": "src/stackops/jobs/installer/checks/status_cli.py",
                   "module": "stackops.jobs.installer.checks.status_cli",
@@ -19390,6 +19390,109 @@
                   {
                     "name": "r",
                     "hidden": true
+                  }
+                ]
+              },
+              {
+                "kind": "command",
+                "name": "check-webui",
+                "fullPath": "devops self check-webui",
+                "shortPath": "d s w",
+                "help": "🩺 <w> Check that every page and view of the web UI loads.",
+                "source": {
+                  "file": "src/stackops/scripts/python/helpers/helpers_webui/webui_check_cli.py",
+                  "module": "stackops.scripts.python.helpers.helpers_webui.webui_check_cli",
+                  "callable": "check_webui"
+                },
+                "signature": {
+                  "raw_lines": [
+                    "def check_webui(",
+                    "    static_only: Annotated[bool, typer.Option(\"--static-only\", \"-s\", help=\"Read the files only: no server is started and no page is opened.\")] = False,",
+                    "    assets: Annotated[",
+                    "        Path | None, typer.Option(\"--assets\", \"-a\", help=\"Check this copy of the web assets folder instead of the installed one, before it is moved in.\")",
+                    "    ] = None,",
+                    "    json_output: Annotated[bool, typer.Option(\"--json\", \"-j\", help=\"Print the result as JSON.\")] = False,",
+                    ") -> None:"
+                  ],
+                  "name": "check_webui",
+                  "parameters": [
+                    {
+                      "name": "static_only",
+                      "kind": "positional_or_keyword",
+                      "type": "bool",
+                      "default": false,
+                      "required": false,
+                      "annotation_raw": "Annotated[bool, typer.Option('--static-only', '-s', help='Read the files only: no server is started and no page is opened.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--static-only",
+                          "-s"
+                        ],
+                        "long_flags": [
+                          "--static-only"
+                        ],
+                        "short_flags": [
+                          "-s"
+                        ],
+                        "help": "Read the files only: no server is started and no page is opened."
+                      }
+                    },
+                    {
+                      "name": "assets",
+                      "kind": "positional_or_keyword",
+                      "type": "Path | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[Path | None, typer.Option('--assets', '-a', help='Check this copy of the web assets folder instead of the installed one, before it is moved in.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--assets",
+                          "-a"
+                        ],
+                        "long_flags": [
+                          "--assets"
+                        ],
+                        "short_flags": [
+                          "-a"
+                        ],
+                        "help": "Check this copy of the web assets folder instead of the installed one, before it is moved in."
+                      }
+                    },
+                    {
+                      "name": "json_output",
+                      "kind": "positional_or_keyword",
+                      "type": "bool",
+                      "default": false,
+                      "required": false,
+                      "annotation_raw": "Annotated[bool, typer.Option('--json', '-j', help='Print the result as JSON.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--json",
+                          "-j"
+                        ],
+                        "long_flags": [
+                          "--json"
+                        ],
+                        "short_flags": [
+                          "-j"
+                        ],
+                        "help": "Print the result as JSON."
+                      }
+                    }
+                  ],
+                  "return": "None"
+                },
+                "typer": {
+                  "no_args_is_help": false
+                },
+                "aliases": [
+                  {
+                    "name": "w",
+                    "hidden": true,
+                    "help": "Check that every page and view of the web UI loads."
                   }
                 ]
               },
@@ -26329,7 +26432,7 @@
             "name": "computer",
             "fullPath": "agents computer",
             "shortPath": "a c",
-            "help": "🖥️ <c> Desktop control for agent CLIs through MCP",
+            "help": "💻 <c> Desktop control for agent CLIs through MCP",
             "source": {
               "file": "src/stackops/scripts/python/agents.py",
               "module": "stackops.scripts.python.agents",
@@ -26337,7 +26440,7 @@
               "callable": "computer_group"
             },
             "app": {
-              "help": "🖥️ <c> Desktop control for agent CLIs through MCP",
+              "help": "💻 <c> Desktop control for agent CLIs through MCP",
               "no_args_is_help": true,
               "add_help_option": true,
               "add_completion": false,
@@ -37236,6 +37339,10 @@
             "    host: Annotated[str, typer.Option(\"--host\", \"-H\", help=\"Interface to listen on. Keep the loopback default unless you trust the network.\")] = DEFAULT_HOST,",
             "    port: Annotated[int | None, typer.Option(\"--port\", \"-p\", min=0, max=65535, help=f\"Port to listen on; 0 picks a free port. Defaults to {DEFAULT_PORT} when it is free, otherwise a free port.\")] = None,",
             "    no_browser: Annotated[bool, typer.Option(\"--no-browser\", \"-n\", help=\"Print the access link without opening it in the browser.\")] = False,",
+            "    # Switcher hook: the two commands the web UI's machine switcher runs, on the machine being opened and in its own activity terminal",
+            "    # (`helpers_webui/other_machines_kept.py`, `other_machines_terminal.py`). Each takes one word made by the switcher; neither is for typing by hand.",
+            "    opened_from: Annotated[str | None, typer.Option(\"--opened-from\", \"-o\", hidden=True, help=\"For the web UI's machine switcher, on the machine being opened: find or start the web UI that outlives the SSH connection, print its access link, and stay until the connection ends.\")] = None,",
+            "    sign_in_to: Annotated[str | None, typer.Option(\"--sign-in-to\", \"-s\", hidden=True, help=\"For the web UI's machine switcher: run the SSH connection to another machine in this terminal, where its questions can be answered.\")] = None,",
             ") -> None:"
           ],
           "name": "webui",
@@ -37303,6 +37410,50 @@
                   "-n"
                 ],
                 "help": "Print the access link without opening it in the browser."
+              }
+            },
+            {
+              "name": "opened_from",
+              "kind": "positional_or_keyword",
+              "type": "str | None",
+              "default": null,
+              "required": false,
+              "annotation_raw": "Annotated[str | None, typer.Option('--opened-from', '-o', hidden=True, help=\"For the web UI's machine switcher, on the machine being opened: find or start the web UI that outlives the SSH connection, print its access link, and stay until the connection ends.\")]",
+              "typer": {
+                "kind": "option",
+                "param_decls": [
+                  "--opened-from",
+                  "-o"
+                ],
+                "long_flags": [
+                  "--opened-from"
+                ],
+                "short_flags": [
+                  "-o"
+                ],
+                "help": "For the web UI's machine switcher, on the machine being opened: find or start the web UI that outlives the SSH connection, print its access link, and stay until the connection ends."
+              }
+            },
+            {
+              "name": "sign_in_to",
+              "kind": "positional_or_keyword",
+              "type": "str | None",
+              "default": null,
+              "required": false,
+              "annotation_raw": "Annotated[str | None, typer.Option('--sign-in-to', '-s', hidden=True, help=\"For the web UI's machine switcher: run the SSH connection to another machine in this terminal, where its questions can be answered.\")]",
+              "typer": {
+                "kind": "option",
+                "param_decls": [
+                  "--sign-in-to",
+                  "-s"
+                ],
+                "long_flags": [
+                  "--sign-in-to"
+                ],
+                "short_flags": [
+                  "-s"
+                ],
+                "help": "For the web UI's machine switcher: run the SSH connection to another machine in this terminal, where its questions can be answered."
               }
             }
           ],

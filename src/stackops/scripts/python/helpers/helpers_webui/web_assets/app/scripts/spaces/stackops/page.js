@@ -11,6 +11,7 @@ const VIEWS = {
   guide: () => import("./guide.js"),
   offline: () => import("./offline.js"),
   maintain: () => import("./maintain.js"),
+  check: () => import("./check.js"),
 };
 
 // The Toolbox shows this in place of the collection's tool cards (features.js), under the collection's own title, and hands it the rest of

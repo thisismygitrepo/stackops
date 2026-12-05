@@ -7,6 +7,7 @@ import threading
 import paramiko
 import pytest
 
+from stackops.utils.cli_utils import interaction
 from stackops.utils.ssh_utils.connection_target import SSHConnectionProfile, resolve_ssh_connection_profile
 from stackops.utils.ssh_utils.host_key_verification import connect_with_verified_host_key
 
@@ -87,6 +88,7 @@ def test_unknown_host_key_rejected_before_authentication(
     loopback_server: LoopbackServer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, answer: str
 ) -> None:
     known_hosts_file = tmp_path / "known_hosts"
+    monkeypatch.setattr(interaction, "is_interactive", lambda: True)
     monkeypatch.setattr("builtins.input", lambda _prompt: answer)
     with pytest.raises(paramiko.SSHException, match="was not trusted"):
         _connect(profile=_profile(port=loopback_server.port, known_hosts_file=known_hosts_file, host_key_alias=None))

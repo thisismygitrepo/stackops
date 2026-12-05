@@ -10,6 +10,7 @@ import { explainSection } from "./shell_profile/explain.js";
 import { createGives } from "./shell_profile/gives.js";
 import { blockedRow, shellCard } from "./shell_profile/shell_card.js";
 import { PAGE_HASH, SHELLS, STATE_ADDRESS, TOOL_PATH } from "./shell_profile/words.js";
+import { olderServer } from "../../server_restart.js";
 
 // Whoever opens the tool with Nushell picked lands on that shell's card.
 export function open(_context, { preset }) {
@@ -74,7 +75,7 @@ export function createPart({ activity, tools }) {
         keeper.spoil();
         bannerHolder.replaceChildren();
         // A server started before this page existed has no answer for it. That clears up with a restart, so the notice says that and not "404".
-        const reason = error.status === 404 ? "The StackOps server that is running is older than this page. Restart it, then open this page again." : error.message;
+        const reason = error.status === 404 ? olderServer() : error.message;
         body.replaceChildren(notice({ glyph: "alert", tone: "bad", title: "This didn't load", body: reason, action: button({ label: "Try again", glyph: "refresh", small: true, onclick: () => keeper.load() }) }));
         return false;
       }

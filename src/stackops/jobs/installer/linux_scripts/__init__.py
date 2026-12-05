@@ -1,4 +1,3 @@
 NETWORK_PATH_REFERENCE = "network.sh"
 NGROK_PATH_REFERENCE = "ngrok.sh"
-Q_PATH_REFERENCE = "q.sh"
 SYSABC_MACOS_PATH_REFERENCE = "sysabc_macos.sh"

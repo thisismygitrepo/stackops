@@ -44,7 +44,7 @@ def _write_cloudflare_secrets(secrets_path: Path, api_email: str, global_email: 
 
 
 @pytest.fixture
-def captured_handoffs(monkeypatch: pytest.MonkeyPatch) -> list[SecretValueMap]:
+def captured_handoffs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[SecretValueMap]:
     handoffs: list[SecretValueMap] = []
 
     def capture_handoff(key_values: Mapping[str, object], *, verbose: bool) -> None:
@@ -52,6 +52,7 @@ def captured_handoffs(monkeypatch: pytest.MonkeyPatch) -> list[SecretValueMap]:
         handoffs.append(dict(key_values))
 
     monkeypatch.setattr(secret_actions, "write_env_handoff", capture_handoff)
+    monkeypatch.setenv("OP_PROGRAM_PATH", str(tmp_path / "shell-wrapper" / "op_program.sh"))
     return handoffs
 
 

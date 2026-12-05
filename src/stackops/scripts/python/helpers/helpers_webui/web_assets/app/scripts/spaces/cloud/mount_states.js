@@ -2,6 +2,7 @@ import { h } from "/assets/scripts/dom.js";
 import { agentButton } from "../../agent_ask.js";
 import { button, copyChip, notice, pathChip } from "../../widgets.js";
 import { PATH, PLACE, cloudIcon } from "./mount_words.js";
+import { olderServer, orRestart } from "../../server_restart.js";
 
 const ADD_REQUEST = "Walk me through adding a cloud account to rclone: ";
 const READ_REQUEST = "rclone's settings file cannot be read. Find out what is wrong with it without printing what it holds: ";
@@ -40,7 +41,7 @@ export function loadProblem(problem, { tools, retry }) {
   const stale = problem.status === 404 && !problem.payload;
   return notice({
     glyph: "alert", tone: "bad", title: stale ? "Restart the web UI to see this" : "The cloud accounts could not be read",
-    body: stale ? "This page is newer than the server that is running. Stop the web UI and start it again. Until then the command's own form works." : problem.message,
-    action: h("div", { class: "dialog-actions" }, button({ label: "Try again", glyph: "refresh", small: true, onclick: retry }), stale && button({ label: "Open the form", small: true, onclick: () => tools.open(PATH, { plain: true }) })),
+    body: stale ? `${olderServer()} Until then the command's own form works.` : problem.message,
+    action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: retry }), stale && button({ label: "Open the form", small: true, onclick: () => tools.open(PATH, { plain: true }) })),
   });
 }

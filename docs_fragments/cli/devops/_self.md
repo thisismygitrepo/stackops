@@ -19,6 +19,7 @@ Current `devops self --help` exposes:
 | `explore-cli` | Search, run, or inspect the CLI graph in terminal, DOT, Plotly, or TUI form | Always |
 | `explore-python-api` | Inspect the documented Python API graph in terminal, DOT, Plotly, or search form | Always |
 | `readme` | Render the project README in the terminal | Always |
+| `check-webui` | Check that every page and view of the web UI loads | Always |
 | `docs` | Serve the local docs preview, optionally after rebuilding | Only when `~/code/stackops` exists |
 | `build-installer` | Export installation files for an offline installer image | Always |
 | `download-installer` | Download and extract a published offline installer image | Always |
@@ -638,5 +639,31 @@ devops self readme
 ```
 
 This keeps local development checkouts authoritative while still working on machines that do not have the repo cloned.
+
+### check-webui
+
+Check that the web UI loads, page by page. It has two passes:
+
+- **Files**: every JavaScript module of the web UI parses, every name a module imports is exported by the module it comes from, and every script and stylesheet a page or a module asks for exists. The modules are read with Node.js and never run.
+- **Pages**: every page of the rail, every view a page lists, every Toolbox collection and every tool that has a view of its own is opened in a headless browser, and the links on those pages are followed one step. Each address is reported with its console errors, uncaught errors, failed requests, the app's own "did not load" notices, loading placeholders that never left, and a view that stayed empty.
+
+The pages are opened with `agent-browser` on a web UI server the check starts for itself, on a free port, with a new and empty home folder. Your settings, vault, sessions and browser profiles are not read, and no window is opened. The server, the browser and their folder are removed when the check ends, also when it fails or is stopped.
+
+```bash
+devops self check-webui
+devops self check-webui --static-only
+devops self check-webui --assets /path/to/a/copy/of/web_assets
+devops self check-webui --json
+```
+
+| Option | Short | Description |
+|--------|-------|-------------|
+| `--static-only` | `-s` | Read the files only: no server is started and no page is opened |
+| `--assets` | `-a` | Check this copy of the web assets folder instead of the installed one, before it is moved in |
+| `--json` | `-j` | Print the result as JSON |
+
+The exit code is `0` when nothing is wrong and `1` when anything is, so it can gate a commit. Without `agent-browser` the check reads the files, says that no page was opened, and exits with `1`; pass `--static-only` to check the files alone. A full check opens some 250 addresses and takes about three minutes; the files alone take about a second.
+
+The last result is kept in `~/.cache/stackops/webui-check/last.json`, and the web UI shows it under **Toolbox > StackOps itself > Web UI check**, where the check can also be started.
 
 ---

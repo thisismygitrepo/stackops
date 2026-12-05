@@ -11,15 +11,15 @@ from tempfile import TemporaryDirectory
 
 from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_constants import (
     AGENT_BY_LABEL,
-    FOLLOWUP_AGENT,
     UPDATE_COLUMNS,
 )
+from stackops.utils.schemas.fire_agents.fire_agents_types import CONFIG_AGENTS
 
 
 @dataclass(frozen=True, slots=True)
 class UpdateRecord:
     agent: str
-    followup_agent: FOLLOWUP_AGENT | None
+    followup_agent: CONFIG_AGENTS | None
     session_id: str
     topic: str
     updated_on: date

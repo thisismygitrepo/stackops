@@ -64,14 +64,17 @@ export function createSessionsSpace(context) {
     return card;
   }
 
+  const noLayouts = () => notice({ glyph: "layers", title: "No saved layouts", body: "A layout is a set of tabs and panes you can start in one click. Your layouts file starts from an example the first time you edit it.", action: h("div", { class: "dialog-actions" }, agentButton(activity, filePlace(MY_LAYOUTS, { ideas: PLACES.sessions.ideas })), editButton(activity, MY_LAYOUTS, { label: "Edit my layouts" })) });
   const layouts = createLivePanel({
     title: "Saved layouts", path: "terminal list", extra: ["--json", "--tabs"], locked: ["show_tabs", "show_stats"], surface: { source: "Which layouts to list" }, skeletonShape: "card",
+    // A machine with no layouts file yet has no layouts: the command says there is no file, which is not a failure of this page.
+    explain: (error) => (/Create a layout file at one of these paths/.test(error.message) ? noLayouts() : null),
     actions: [agentButton(activity, filePlace(MY_LAYOUTS, { ideas: PLACES.sessions.ideas }), { small: true }), editButton(activity, MY_LAYOUTS, { label: "Edit my layouts", small: true })],
     render: (data, { setCount }) => {
       const items = data?.layouts ?? [];
       setCount(items.length ? plural(items.length, "layout") : "");
       // The CLI's template command writes into the working folder, which this panel does not read; editing your layouts file is what puts one here.
-      if (items.length === 0) return notice({ glyph: "layers", title: "No saved layouts", body: "A layout is a set of tabs and panes you can start in one click. Your layouts file starts from an example the first time you edit it.", action: h("div", { class: "dialog-actions" }, agentButton(activity, filePlace(MY_LAYOUTS, { ideas: PLACES.sessions.ideas })), editButton(activity, MY_LAYOUTS, { label: "Edit my layouts" })) });
+      if (items.length === 0) return noLayouts();
       return rise(h("div", { class: "card-grid" }, items.map(layoutCard)));
     },
   });

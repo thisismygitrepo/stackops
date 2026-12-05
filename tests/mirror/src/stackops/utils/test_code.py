@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 import shlex
+import shutil
 import subprocess
 
 import pytest
@@ -25,6 +26,13 @@ def _write_worker_imports(output_path: str) -> None:
 def test_serialized_worker_imports_parent_stackops_outside_project(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    uv_binary = shutil.which("uv")
+    if uv_binary is None:
+        pytest.skip("uv is required to run the serialized worker")
+    # The generated script calls uv at its StackOps install location under the home folder.
+    home_uv = tmp_path / ".local" / "bin" / "uv"
+    home_uv.parent.mkdir(parents=True)
+    home_uv.symlink_to(uv_binary)
     output_path = tmp_path / "worker-imports.txt"
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     shell_script, _python_file = code.get_shell_script_running_lambda_function(
@@ -34,6 +42,7 @@ def test_serialized_worker_imports_parent_stackops_outside_project(
         uv_run_flags="",
     )
     worker_environment = dict(os.environ)
+    worker_environment["HOME"] = str(tmp_path)
     for variable in ("VIRTUAL_ENV", "PYTHONPATH", "UV_PROJECT_ENVIRONMENT", "UV_PYTHON"):
         worker_environment.pop(variable, None)
 

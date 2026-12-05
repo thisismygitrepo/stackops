@@ -126,7 +126,7 @@ const LOCKS = {
   // was started before it learned to, which is said, since a restart is all it takes.
   administrator: (entry, platform) =>
     platform === "macOS" || (platform === "Linux" && entry.scope === "boot" && entry.source === "systemd")
-      ? `It starts with this ${platform === "macOS" ? "Mac" : "computer"}, for every account, so turning it off takes an administrator password. The StackOps server that is running is older than this page. Restart it to see whether this entry gets a switch.`
+      ? `It starts with this ${platform === "macOS" ? "Mac" : "computer"}, for every account, so turning it off takes an administrator password. The StackOps server that is running is older than this page. Restart it with the notice at the top of the page to see whether this entry gets a switch.`
       : `It starts for every account on this computer${entry.scope === "boot" ? ", when the computer starts" : ""}. Changing that takes administrator rights, and StackOps has no switch for this kind of entry.`,
   managed: (_entry, platform) => `It belongs to the software that guards or manages this ${platform === "macOS" ? "Mac" : "computer"}, so StackOps leaves it alone.`,
   unlocated: () => "macOS does not say where this item is, which usually means the app was removed or moved. StackOps needs the location to take an item off the list, so it cannot do that here. System Settings lists it under General, Login Items & Extensions.",

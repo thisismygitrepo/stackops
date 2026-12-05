@@ -53,8 +53,12 @@ export function createActions({ view, repaint, reload, outcome }) {
           toast("This change takes an administrator password, and this connection is not encrypted. Open StackOps on the computer itself, or reach it through the machine switcher.");
           break;
         }
-        password = await askPassword({ title: action === "turn-on" ? `Turning ${entry.title} back on` : `Turning ${entry.title} off`, refused: wanted === "refused" });
-        if (password === null) break;
+        const answer = await askPassword({
+          about: `${action === "turn-on" ? `Turning ${entry.title} back on` : `Turning ${entry.title} off`} is an administrator's change.`,
+          keeps: "StackOps hands it to sudo for this one change and does not keep it.", refused: wanted === "refused",
+        });
+        if (answer.left) break;
+        password = answer.password;
       }
     }
     view.busy.delete(entry.id);

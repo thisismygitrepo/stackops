@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Literal
 
 import stackops.scripts.python.helpers.helpers_agents.agents_shell as agent_shell
+from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.registry import agent_descriptor
 from stackops.utils.schemas.fire_agents.fire_agents_types import (
     AGENTS,
     AI_SPEC,
@@ -31,16 +32,6 @@ def _format_material_reference(*, prompt_material_path: Path, repo_root: Path) -
         return str(prompt_material_path.relative_to(repo_root))
     except ValueError:
         return str(prompt_material_path)
-
-
-def _build_generic_agent_command(
-    agent: AGENTS, prompt_path: Path, reasoning_effort: ReasoningEffort | None, model: str | None, provider: PROVIDER | None, *, is_windows: bool
-) -> str:
-    from stackops.scripts.python.helpers.helpers_agents.agents_run_impl import build_agent_command
-
-    return build_agent_command(
-        agent=agent, prompt_file=prompt_path, reasoning_effort=reasoning_effort, model=model, provider=provider, is_windows=is_windows
-    )
 
 
 def _without_api_key(*, ai_spec: AI_SPEC) -> AI_SPEC:
@@ -120,7 +111,8 @@ def get_api_keys(provider: PROVIDER, *, silent_if_missing: bool = False) -> list
 
 
 def validate_agent_host(*, agent: AGENTS, host: HOST) -> None:
-    if host == "docker" and agent not in ("codex", "copilot", "cortex", "crush", "deepseek", "jcode", "maki", "pi", "prime-agent"):
+    parallel_launch = agent_descriptor(agent=agent).parallel_launch
+    if host == "docker" and (parallel_launch is None or "docker" not in parallel_launch.hosts):
         raise ValueError(f"""Launches for '{agent}' do not support the docker host. Use the local host.""")
 
 
@@ -144,11 +136,13 @@ def prep_agent_launch(
     if not isfinite(stagger_max) or stagger_max < 0:
         raise ValueError("stagger_max must be a finite number greater than or equal to 0")
 
-    if agent == "codex":
+    parallel_launch = agent_descriptor(agent=agent).parallel_launch
+    api_keys = None if parallel_launch is None else parallel_launch.api_keys
+    if api_keys is not None and api_keys.fixed_provider is not None:
         if provider is None:
-            provider = "openai"
-        elif provider != "openai":
-            raise ValueError("Codex agent only works with openai provider.")
+            provider = api_keys.fixed_provider
+        elif provider != api_keys.fixed_provider:
+            raise ValueError(f"{api_keys.display_name} agent only works with {api_keys.fixed_provider} provider.")
 
     prompt_folder = agents_dir / "prompts"
     prompt_folder.mkdir(parents=True, exist_ok=True)
@@ -169,133 +163,33 @@ def prep_agent_launch(
 
         agent_cmd_launch_path = prompt_root / agent_shell.get_agent_command_filename(idx=idx, is_windows=is_windows)
         random_sleep_time = random.uniform(0, stagger_max)
-        ai_spec: AI_SPEC
-        api_spec: API_SPEC | None
+        api_spec = API_SPEC(api_key=None, api_name="", api_label="", api_account="")
         api_key_environment_name: str | None = None
-        match agent:
-            case "cursor-agent":
-                api_spec = API_SPEC(api_key=None, api_name="", api_label="", api_account="")
-                ai_spec = AI_SPEC(provider=provider, model=model, agent=agent, machine=machine, api_spec=api_spec, reasoning_effort=reasoning_effort)
-                cmd = _build_generic_agent_command(
-                    agent=agent,
-                    prompt_path=prompt_path,
-                    reasoning_effort=reasoning_effort,
-                    model=ai_spec["model"],
-                    provider=ai_spec["provider"],
-                    is_windows=is_windows,
-                )
-            case "crush":
-                assert provider is not None, "Provider must be specified for Crush agent."
-                api_keys = get_api_keys(provider=provider)
-                api_spec = api_keys[idx % len(api_keys)] if len(api_keys) > 0 else None
-                if api_spec is None:
-                    raise ValueError(f"No API keys found for Crush. Please configure them in {dotfiles_llm_api_keys_path(provider)}")
-                ai_spec = AI_SPEC(provider=provider, model=model, agent=agent, machine=machine, api_spec=api_spec, reasoning_effort=reasoning_effort)
-                if machine == "local":
-                    cmd = _build_generic_agent_command(
-                        agent=agent,
-                        prompt_path=prompt_path,
-                        reasoning_effort=reasoning_effort,
-                        model=ai_spec["model"],
-                        provider=ai_spec["provider"],
-                        is_windows=is_windows,
-                    )
-                else:
-                    from stackops.scripts.python.helpers.helpers_agents.agentic_frameworks.fire_crush import CRUSH_API_KEY_ENV, fire_crush
+        if api_keys is not None:
+            assert provider is not None, f"Provider must be specified for {api_keys.display_name} agent."
+            configured_api_keys = get_api_keys(provider=provider, silent_if_missing=not api_keys.required)
+            if len(configured_api_keys) > 0:
+                api_spec = configured_api_keys[idx % len(configured_api_keys)]
+            elif api_keys.required:
+                raise ValueError(f"No API keys found for {api_keys.display_name}. Please configure them in {dotfiles_llm_api_keys_path(provider)}")
+            if machine in api_keys.environment_hosts:
+                api_key_environment_name = api_keys.environment_name
+        ai_spec = AI_SPEC(provider=provider, model=model, agent=agent, machine=machine, api_spec=api_spec, reasoning_effort=reasoning_effort)
+        if parallel_launch is not None and machine in parallel_launch.hosts:
+            cmd = parallel_launch.launcher(
+                ai_spec=ai_spec if api_keys is None else _without_api_key(ai_spec=ai_spec), prompt_path=prompt_path, repo_root=repo_root
+            )
+        else:
+            from stackops.scripts.python.helpers.helpers_agents.agents_run_impl import build_agent_command
 
-                    api_key_environment_name = CRUSH_API_KEY_ENV
-                    cmd = fire_crush(ai_spec=_without_api_key(ai_spec=ai_spec), prompt_path=prompt_path, repo_root=repo_root)
-            case "copilot":
-                api_spec = API_SPEC(api_key=None, api_name="", api_label="", api_account="")
-                ai_spec = AI_SPEC(provider=provider, model=model, agent=agent, machine=machine, api_spec=api_spec, reasoning_effort=reasoning_effort)
-                if machine == "local":
-                    cmd = _build_generic_agent_command(
-                        agent=agent,
-                        prompt_path=prompt_path,
-                        reasoning_effort=reasoning_effort,
-                        model=ai_spec["model"],
-                        provider=ai_spec["provider"],
-                        is_windows=is_windows,
-                    )
-                else:
-                    from stackops.scripts.python.helpers.helpers_agents.agentic_frameworks.fire_copilot import fire_copilot
-
-                    cmd = fire_copilot(ai_spec=ai_spec, prompt_path=prompt_path, repo_root=repo_root)
-            case "codex":
-                api_keys = get_api_keys(provider="openai", silent_if_missing=True)
-                api_spec = api_keys[idx % len(api_keys)] if len(api_keys) > 0 else API_SPEC(api_key=None, api_name="", api_label="", api_account="")
-                ai_spec = AI_SPEC(provider=provider, model=model, agent=agent, machine=machine, api_spec=api_spec, reasoning_effort=reasoning_effort)
-                api_key_environment_name = "CODEX_API_KEY"
-                if machine == "local":
-                    cmd = _build_generic_agent_command(
-                        agent=agent,
-                        prompt_path=prompt_path,
-                        reasoning_effort=reasoning_effort,
-                        model=ai_spec["model"],
-                        provider=ai_spec["provider"],
-                        is_windows=is_windows,
-                    )
-                else:
-                    from stackops.scripts.python.helpers.helpers_agents.agentic_frameworks.fire_codex import fire_codex
-
-                    cmd = fire_codex(ai_spec=_without_api_key(ai_spec=ai_spec), prompt_path=prompt_path, repo_root=repo_root)
-            case "pi":
-                api_spec = API_SPEC(api_key=None, api_name="", api_label="", api_account="")
-                ai_spec = AI_SPEC(provider=provider, model=model, agent=agent, machine=machine, api_spec=api_spec, reasoning_effort=reasoning_effort)
-                if machine == "local":
-                    cmd = _build_generic_agent_command(
-                        agent=agent,
-                        prompt_path=prompt_path,
-                        reasoning_effort=reasoning_effort,
-                        model=ai_spec["model"],
-                        provider=ai_spec["provider"],
-                        is_windows=is_windows,
-                    )
-                else:
-                    from stackops.scripts.python.helpers.helpers_agents.agentic_frameworks.fire_pi import fire_pi
-
-                    cmd = fire_pi(ai_spec=ai_spec, prompt_path=prompt_path, repo_root=repo_root)
-            case "cortex":
-                from stackops.scripts.python.helpers.helpers_agents.agentic_frameworks.fire_cortex import fire_cortex
-
-                api_spec = API_SPEC(api_key=None, api_name="", api_label="", api_account="")
-                ai_spec = AI_SPEC(provider=provider, model=model, agent=agent, machine=machine, api_spec=api_spec, reasoning_effort=reasoning_effort)
-                cmd = fire_cortex(ai_spec=ai_spec, prompt_path=prompt_path, repo_root=repo_root)
-            case "deepseek":
-                from stackops.scripts.python.helpers.helpers_agents.agentic_frameworks.fire_deepseek import fire_deepseek
-
-                api_spec = API_SPEC(api_key=None, api_name="", api_label="", api_account="")
-                ai_spec = AI_SPEC(provider=provider, model=model, agent=agent, machine=machine, api_spec=api_spec, reasoning_effort=reasoning_effort)
-                cmd = fire_deepseek(ai_spec=ai_spec, prompt_path=prompt_path, repo_root=repo_root)
-            case "maki":
-                from stackops.scripts.python.helpers.helpers_agents.agentic_frameworks.fire_maki import fire_maki
-
-                api_spec = API_SPEC(api_key=None, api_name="", api_label="", api_account="")
-                ai_spec = AI_SPEC(provider=provider, model=model, agent=agent, machine=machine, api_spec=api_spec, reasoning_effort=reasoning_effort)
-                cmd = fire_maki(ai_spec=ai_spec, prompt_path=prompt_path, repo_root=repo_root)
-            case "prime-agent":
-                from stackops.scripts.python.helpers.helpers_agents.agentic_frameworks.fire_prime_agent import fire_prime_agent
-
-                api_spec = API_SPEC(api_key=None, api_name="", api_label="", api_account="")
-                ai_spec = AI_SPEC(provider=provider, model=model, agent=agent, machine=machine, api_spec=api_spec, reasoning_effort=reasoning_effort)
-                cmd = fire_prime_agent(ai_spec=ai_spec, prompt_path=prompt_path, repo_root=repo_root)
-            case "jcode":
-                from stackops.scripts.python.helpers.helpers_agents.agentic_frameworks.fire_jcode import fire_jcode
-
-                api_spec = API_SPEC(api_key=None, api_name="", api_label="", api_account="")
-                ai_spec = AI_SPEC(provider=provider, model=model, agent=agent, machine=machine, api_spec=api_spec, reasoning_effort=reasoning_effort)
-                cmd = fire_jcode(ai_spec=ai_spec, prompt_path=prompt_path, repo_root=repo_root)
-            case _:
-                api_spec = API_SPEC(api_key=None, api_name="", api_label="", api_account="")
-                ai_spec = AI_SPEC(provider=provider, model=model, agent=agent, machine=machine, api_spec=api_spec, reasoning_effort=reasoning_effort)
-                cmd = _build_generic_agent_command(
-                    agent=agent,
-                    prompt_path=prompt_path,
-                    reasoning_effort=reasoning_effort,
-                    model=ai_spec["model"],
-                    provider=ai_spec["provider"],
-                    is_windows=is_windows,
-                )
+            cmd = build_agent_command(
+                agent=agent,
+                prompt_file=prompt_path,
+                reasoning_effort=reasoning_effort,
+                model=ai_spec["model"],
+                provider=ai_spec["provider"],
+                is_windows=is_windows,
+            )
 
         script_lines: list[str] = []
         if is_windows:

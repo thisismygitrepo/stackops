@@ -12,6 +12,7 @@ import { buildModel, chartPoints, isNarrowed, visibleRows } from "./model.js";
 import { createToolbar } from "./toolbar.js";
 import { renderRows } from "./tree.js";
 import { API, AREA, LANDINGS, PROGRAM, TABS, nodeAddress, tabAddress } from "./words.js";
+import { olderServer } from "../../../server_restart.js";
 
 // Every command: the whole command line to search and walk, with one command's line and options beside the list, the tree as a chart, and
 // its exports. A page and not a sheet: some 250 commands in a tree four levels deep, each with a card of its own.
@@ -133,7 +134,7 @@ export function createCommandsPage({ activity, tools }) {
       keeper.spoil();
       // What was read before stays: it changes only when StackOps does. A server started before this view existed has no answer for it, and
       // says so with a 404 that only a restart clears up.
-      if (view === null) failure = error.status === 404 ? "The StackOps server that is running is older than this page. Restart it, then open this page again." : error.message;
+      if (view === null) failure = error.status === 404 ? olderServer() : error.message;
     }
     model = buildModel(view);
     if (JSON.stringify(programs()) !== before) exportsTab.arrive({});

@@ -73,7 +73,7 @@ def test_add_skill_normalizes_install_scope(
         assert directory is None
         assert reference is False
         assert backend == "stackops"
-        assert yes is False
+        assert yes is True, "without a terminal add-skill confirms on its own"
         installed_scopes.append(scope)
         return 0
 

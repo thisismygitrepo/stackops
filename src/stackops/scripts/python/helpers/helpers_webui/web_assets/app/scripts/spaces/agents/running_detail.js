@@ -1,6 +1,6 @@
 import { h, icon } from "/assets/scripts/dom.js";
 import { toneOf } from "../../result_view.js";
-import { avatar, button, callout, copyChip, keyValue, pathChip, pill } from "../../widgets.js";
+import { avatar, callout, copyChip, keyValue, pathChip, pill } from "../../widgets.js";
 import { humanize, plural, relativeTime } from "../../words.js";
 import { renderLooseText } from "./loose_text.js";
 
@@ -10,9 +10,10 @@ const REPLY_LABEL = /^Latest retained agent reply:/;
 const KINDS = { user: "You", goal_context: "Its standing goal" };
 const NEEDS_YOU = new Set(["waiting", "blocked"]);
 
-// Pane ids repeat across sessions in some backends, so an agent's address carries both.
-export const agentHash = (agent) => `${ADDRESS}/${encodeURIComponent(agent.session)}/${encodeURIComponent(agent.window_id)}`;
-export const findAgent = (agents, [session, pane]) => agents.find((agent) => agent.session === session && agent.window_id === pane);
+// Pane ids repeat across sessions in some backends, so an agent's address carries both. An agent of another machine (fleet.js) has
+// `machine`, that machine's name in the SSH config, and its address carries it as a third part.
+export const agentHash = (agent) => `${ADDRESS}/${encodeURIComponent(agent.session)}/${encodeURIComponent(agent.window_id)}${agent.machine ? `/${encodeURIComponent(agent.machine)}` : ""}`;
+export const findAgent = (agents, [session, pane, machine = ""]) => agents.find((agent) => agent.session === session && agent.window_id === pane && (agent.machine ?? "") === machine);
 export const agentName = (agent) => agent.window_name || agent.agent_session_name || agent.harness;
 export const taskText = (agent) => agent.task.replace(TASK_LABEL, "");
 export const statusPills = (agent) => [pill(humanize(agent.status), NEEDS_YOU.has(agent.status) ? "warn" : toneOf(agent.status) || "accent"), agent.task_status && pill(humanize(agent.task_status), toneOf(agent.task_status))];
@@ -23,7 +24,7 @@ function pendingQuestion(prompt) {
   return lines || prompt.message || prompt.reason || "It says it needs an answer, but the question itself could not be read.";
 }
 
-const part = (title, when, ...content) => h("section", { class: "agent-part" }, h("header", {}, h("h3", { text: title }), when && h("span", { class: "dim", title: when, text: relativeTime(when) })), ...content);
+export const part = (title, when, ...content) => h("section", { class: "agent-part" }, h("header", {}, h("h3", { text: title }), when && h("span", { class: "dim", title: when, text: relativeTime(when) })), ...content);
 
 // Built only when opened: a long session keeps hundreds of lines. `opened` outlives a repaint, so a refresh leaves an open fold open.
 export function fold(opened, title, size, build) {
@@ -39,13 +40,17 @@ function said(message) {
 }
 
 // One running agent, swapped in where the cards were, drawn from what the list already downloaded. Its header is styled by the classes of Health's one-agent header.
-export function renderAgent({ agent, opened, onAsk }) {
+// `controls` are the buttons at the right of its top row: the one that asks it for an update and, for an agent of another machine, the
+// one that opens that machine. `update` is what came of asking an agent of another machine, shown here since the Activity panel runs
+// commands of this machine only.
+export function renderAgent({ agent, opened, controls, update }) {
   const { history, process } = agent;
   const question = pendingQuestion(agent.prompt);
   const first = history.messages.find((message) => KINDS[message.kind]);
   const later = history.messages.filter((message) => message !== first);
   const limits = [...new Set([...agent.limitations, ...history.limitations, ...process.limitations])];
   const facts = [
+    ["Machine", agent.machine],
     ["Folder", agent.cwd && pathChip(agent.cwd)],
     ["Where", [agent.session, agent.workspace_name, agent.tab_name].filter(Boolean).join(" › ")],
     ["Pane", copyChip(agent.window_id)],
@@ -59,7 +64,7 @@ export function renderAgent({ agent, opened, onAsk }) {
       { class: "health-nav" },
       h("a", { class: "btn small", href: ADDRESS }, icon("back", 14), h("span", { text: "All agents" })),
       h("span", { class: "spacer" }),
-      button({ label: "Ask for an update", glyph: "chat", small: true, title: "Ask this agent what it is doing, without interrupting its work", onclick: onAsk }),
+      controls,
     ),
     h(
       "header",
@@ -69,6 +74,7 @@ export function renderAgent({ agent, opened, onAsk }) {
       keyValue(facts),
     ),
     question && callout({ tone: "warn", title: "Waiting on you", extra: h("pre", { class: "agent-question", text: question }) }),
+    update,
     part("The task", first?.timestamp, renderLooseText(first ? first.text : taskText(agent), "")),
     history.latest_reply
       ? part("Its latest reply", history.latest_reply_at, renderLooseText(history.latest_reply, ""))

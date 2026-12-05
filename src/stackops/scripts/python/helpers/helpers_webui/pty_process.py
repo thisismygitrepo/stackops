@@ -14,6 +14,14 @@ POSIX_TRAMPOLINE = (
 )
 
 
+# How the program has set its terminal for typing. `hidden` is true while what is typed does not show, as at a password prompt.
+# `line_kill` is the key that throws away a half-typed line, empty where the terminal has none.
+@dataclass(frozen=True)
+class TypingState:
+    hidden: bool
+    line_kill: bytes
+
+
 @dataclass(frozen=True)
 class PtyHandle:
     pump: Callable[[Callable[[bytes], None]], int]
@@ -21,6 +29,7 @@ class PtyHandle:
     resize: Callable[[int, int], None]
     stop: Callable[[bool], None]
     close: Callable[[], None]
+    typing: Callable[[], TypingState]
 
 
 def spawn_pty(argv: list[str], working_directory: str, environment: dict[str, str], rows: int, columns: int) -> PtyHandle:
@@ -95,7 +104,14 @@ def _spawn_posix_pty(argv: list[str], working_directory: str, environment: dict[
         loop.remove_writer(master_fd)
         os.close(master_fd)
 
-    return PtyHandle(pump=pump, write=write, resize=resize, stop=stop, close=close)
+    # Read from the terminal itself, so it is what the program reading from it has set at this moment.
+    def typing() -> TypingState:
+        attributes = termios.tcgetattr(master_fd)
+        kill: bytes = attributes[6][termios.VKILL]
+        # A terminal with no such key holds a zero byte there on Linux and 0xff on macOS.
+        return TypingState(hidden=attributes[3] & termios.ECHO == 0, line_kill=b"" if kill in (b"\x00", b"\xff") else kill)
+
+    return PtyHandle(pump=pump, write=write, resize=resize, stop=stop, close=close, typing=typing)
 
 
 def _spawn_windows_pty(argv: list[str], working_directory: str, environment: dict[str, str], rows: int, columns: int) -> PtyHandle:
@@ -125,4 +141,8 @@ def _spawn_windows_pty(argv: list[str], working_directory: str, environment: dic
     def close() -> None:
         process.close(force=True)
 
-    return PtyHandle(pump=pump, write=write, resize=resize, stop=stop, close=close)
+    # A Windows console does not say whether typing shows, and nothing here types a password into one.
+    def typing() -> TypingState:
+        return TypingState(hidden=False, line_kill=b"")
+
+    return PtyHandle(pump=pump, write=write, resize=resize, stop=stop, close=close, typing=typing)

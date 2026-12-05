@@ -15,7 +15,6 @@ export const PARTS = ["release", "files", "images"];
 export const partAddress = (...more) => addressOf("maintain", ...more);
 export const GET_SOURCE = "#/machine/update/source";
 export const INSTALL_FROM = "#/machine/update/install";
-export const UPDATE_PAGE = "#/machine/update";
 export const VAULT_PAGE = "#/vault";
 export const VAULT_ADD = "devops vault add";
 export const DOCKER_APP = "#/apps/docker";

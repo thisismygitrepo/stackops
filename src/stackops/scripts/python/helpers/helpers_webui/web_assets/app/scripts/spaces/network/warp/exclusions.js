@@ -1,9 +1,11 @@
 import { h, icon } from "/assets/scripts/dom.js";
+import { state as app } from "/assets/scripts/state.js";
 import { confirmAction } from "../../../overlays.js";
 import { button, copyChip, field, notice, pill, searchInput, segmented, skeleton } from "../../../widgets.js";
 import { card, cardHead, fill, reason } from "../kit.js";
 import { PATHS } from "../words.js";
 import { createAddressBox } from "./kit.js";
+import { restartOffer } from "../../../server_restart.js";
 
 const KINDS = [["private", "Home and office networks", "Home or office network"], ["local", "This machine and its link", "This machine or its link"], ["special", "Special ranges", "Special range"], ["public", "Internet addresses", "Internet address"]];
 const KIND_WORDS = Object.fromEntries(KINDS.map(([id, , one]) => [id, one]));
@@ -114,7 +116,7 @@ export function createExclusionsCard({ tools, launch }) {
     const named = send.length === 1 ? send[0] : `${send.length} addresses`;
     const agreed = await confirmAction({
       title: `Keep ${named} out of WARP?`,
-      body: `${send.length === 1 ? "" : `${send.join(", ")}. `}This adds ${send.length === 1 ? "it" : "them"} to WARP's list and then switches WARP off and on again. That takes a few seconds and can drop connections that are open, and WARP ends up on, also if it is off now. The command asks for your password in the Activity panel.`,
+      body: `${send.length === 1 ? "" : `${send.join(", ")}. `}This adds ${send.length === 1 ? "it" : "them"} to WARP's list and then switches WARP off and on again. That takes a few seconds and can drop connections that are open, and WARP ends up on, also if it is off now. The command asks for your password in ${app.boot.platform === "Windows" ? "the Activity panel" : "a box on this page"}.`,
       confirm: "Keep out",
     });
     if (!agreed) return;
@@ -137,7 +139,7 @@ export function createExclusionsCard({ tools, launch }) {
       adding.hidden = true;
       go.hidden = true;
       notes.replaceChildren();
-      fill(rows, h("li", {}, reason(`The list could not be read: ${error.message.replace(/[.\s]*$/, "")}. If StackOps was just updated, restart the web UI and open this page again.`)));
+      fill(rows, h("li", {}, reason(`The list could not be read: ${error.message}`), restartOffer()));
     },
     adopt(preset) {
       if (preset?.ip) box.set(String(preset.ip));

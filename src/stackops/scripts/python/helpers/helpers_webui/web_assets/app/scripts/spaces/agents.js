@@ -12,7 +12,7 @@ const SECTIONS = [["running", "Running"], ["prompts", "Prompts"], ["health", "He
 const PLACES = {
   running: {
     title: "Running agents", commands: ["agents status", "agents"],
-    about: "The coding agents running in this machine's terminal sessions and what each is doing, with ways to start a chat, hand one a prompt, or ask one a side question.",
+    about: "The coding agents running in this machine's terminal sessions and what each is doing, with ways to start a chat, hand one a prompt, or ask one a side question. The list also holds the agents of the other machines the person switched on under Other machines, each read over SSH with `stackops agents status --json` and marked with its machine.",
     ideas: ["Which of my agents are waiting for me?"],
   },
   prompts: {

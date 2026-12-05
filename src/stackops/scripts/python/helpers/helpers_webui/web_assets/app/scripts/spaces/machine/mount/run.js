@@ -17,7 +17,7 @@ function reasonIn(text) {
   return reason.length > REASON_LIMIT ? `${reason.slice(0, REASON_LIMIT)}…` : reason;
 }
 
-// Mounts as a task in the Activity panel, which is where a password is typed, then reads the devices again to say how it went. The panel only
+// Mounts as a task in the Activity panel, which is where a device's password is typed, then reads the devices again to say how it went. The panel only
 // opens by itself when something will be asked for. A task that runs out of sight does not tell the other pages to read again when it ends,
 // so that is done here. `onPhase` gets the run when it starts and again when it is over; `read` reads the list.
 // It counts as mounted when the command says so or the list shows it: what is inside an encrypted device is mounted under another name, so the
@@ -32,7 +32,7 @@ export async function runMount({ activity, device, plan, read, onPhase }) {
     toast(error.message);
     return;
   }
-  const run = { phase: "mounting", id: task.id, name, asks, result: "", place: "", reason: "", finishedAt: 0 };
+  const run = { phase: "mounting", id: task.id, name, asks, admin: plan.asks.includes("admin"), result: "", place: "", reason: "", finishedAt: 0 };
   onPhase(run);
   const outcome = await task.done;
   if (!asks) markStale();

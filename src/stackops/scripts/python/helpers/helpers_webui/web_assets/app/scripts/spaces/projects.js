@@ -88,15 +88,18 @@ export function createProjectsSpace(context) {
     );
   }
 
+  const noProjects = () => notice({ glyph: "branch", title: "No projects yet", body: "Register the repositories on this machine to track and sync them.", action: toolButton(tools, "devops repos register", { label: "Register projects", tone: "primary" }) });
   const panel = createLivePanel({
     title: "Your projects", path: "devops repos list", extra: ["--json"], surface: { guarded: "Guarded only" }, skeletonShape: "card",
+    // A machine with no list of projects yet has none: the command says the file is missing, which is not a failure of this page.
+    explain: (error) => (/Repository specification file not found/.test(error.message) ? noProjects() : null),
     actions: [agentButton(activity, filePlace(PROJECT_LIST, { ideas: PLACES.projects.ideas }), { small: true }), editButton(activity, PROJECT_LIST, { label: "Edit list", small: true })],
     render: (repos, { setCount }) => {
       const copies = Array.isArray(repos) ? repos.filter((repo) => repo.sync.mode === "guard").length : 0;
       say(guardCard, copies > 0 ? `${copies} of your projects ${copies === 1 ? "has" : "have"} an encrypted copy.` : GUARD_BLURB);
       if (!Array.isArray(repos) || repos.length === 0) {
         setCount("");
-        return notice({ glyph: "branch", title: "No projects yet", body: "Register the repositories on this machine to track and sync them.", action: toolButton(tools, "devops repos register", { label: "Register projects", tone: "primary" }) });
+        return noProjects();
       }
       const changed = repos.filter((repo) => repo.state === "Changed").length;
       const guarded = repos.filter((repo) => repo.sync.mode === "guard").length;

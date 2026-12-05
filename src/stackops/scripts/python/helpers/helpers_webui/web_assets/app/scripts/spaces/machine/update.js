@@ -13,6 +13,7 @@ import { PART_HASHES } from "./install/words.js";
 import { confirmUpdate, runBanner, snapshot } from "./update/run.js";
 import { blockerOf, cautionOf, verdictOf } from "./update/verdict.js";
 import { UPDATE_HASH, UPDATE_PATH, UPDATE_TITLE, optionsFrom, readEffects, readLatest, readState, runArguments } from "./update/words.js";
+import { orRestart } from "../../server_restart.js";
 
 let page = null;
 let arrival = {};
@@ -97,7 +98,7 @@ function createUpdatePage({ activity, tools }, preset) {
     body.hidden = state === null;
     problem.replaceChildren(
       ...(failure
-        ? [notice({ glyph: "alert", tone: "bad", title: "This machine's install could not be read", body: `${failure.replace(/[.\s]*$/, "")}. If StackOps was just updated, restart the web UI and open this page again.`, action: button({ label: "Try again", glyph: "refresh", small: true, onclick: () => load(false) }) })]
+        ? [notice({ glyph: "alert", tone: "bad", title: "This machine's install could not be read", body: failure, action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: () => load(false) })) })]
         : []),
     );
     if (state === null) return;
@@ -106,7 +107,7 @@ function createUpdatePage({ activity, tools }, preset) {
     news.paint({ state, latest });
     facts.paint({ state, latest });
     // The banner is only drawn again when what it says changed, so it does not replay its entrance each time a lookup arrives.
-    const bannerNow = JSON.stringify([run, state.restart_needed, state.restart_command]);
+    const bannerNow = JSON.stringify([run, state.restart_needed]);
     if (bannerNow === bannerShown) return;
     bannerShown = bannerNow;
     const onReveal = () => activity.reveal(run.id);

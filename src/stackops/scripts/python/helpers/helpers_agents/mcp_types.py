@@ -4,6 +4,7 @@ from typing import Literal, TypeAlias, TypedDict
 
 MCP_CATALOG_SCOPE: TypeAlias = Literal["workspace", "user", "library", "custom-file"]
 MCP_CATALOG_SOURCE: TypeAlias = Literal["all", "a", "workspace", "w", "user", "u", "library", "l"]
+MCP_INSTALL_SCOPE: TypeAlias = Literal["workspace", "user"]
 MCP_TRANSPORT: TypeAlias = Literal["stdio", "http"]
 
 

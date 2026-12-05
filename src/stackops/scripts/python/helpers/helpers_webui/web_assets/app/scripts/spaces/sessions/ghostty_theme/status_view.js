@@ -3,6 +3,7 @@ import { state } from "/assets/scripts/state.js";
 import { software } from "../../../data.js";
 import { button, keyValue, notice, pill } from "../../../widgets.js";
 import { APP_NAME, DOWNLOAD_ADDRESS, isUnset, themeWords } from "./words.js";
+import { olderServer, orRestart } from "../../../server_restart.js";
 
 // The way to get Ghostty: its page in Apps when the catalog can install it on this system, and Ghostty's own download page when it cannot.
 // The catalog takes a moment to read, so the button arrives after the words around it.
@@ -46,7 +47,7 @@ export function statusView(status) {
 // A server that was running before this sheet existed has no answer for it, which is the one failure with a known way out.
 export function statusFailure(error, retry) {
   if (error.status === 404) {
-    return notice({ glyph: "refresh", title: "StackOps needs a restart for this", body: "StackOps was updated while it was running, and this sheet needs the new version. Restart StackOps, then open this again." });
+    return notice({ glyph: "refresh", title: "StackOps needs a restart for this", body: olderServer(), action: orRestart() });
   }
   return notice({ glyph: "alert", tone: "bad", title: "Could not check for Ghostty", body: error.message, action: button({ label: "Try again", glyph: "refresh", small: true, onclick: retry }) });
 }

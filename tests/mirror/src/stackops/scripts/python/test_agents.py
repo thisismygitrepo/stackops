@@ -21,7 +21,7 @@ from stackops.utils.schemas.fire_agents.fire_agents_types import CONFIG_AGENTS
         (("-c", "-i", "-a"), (False, False, False)),
     ],
 )
-@pytest.mark.parametrize("command_name", ["init", "c"])
+@pytest.mark.parametrize("command_name", ["init", "n"])
 def test_init_forwards_default_inclusions_and_opt_outs(
     command_name: str,
     extra_arguments: Sequence[str],

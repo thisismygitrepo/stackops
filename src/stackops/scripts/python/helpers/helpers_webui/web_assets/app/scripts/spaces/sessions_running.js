@@ -2,6 +2,7 @@ import { h, icon, tildify, toast } from "/assets/scripts/dom.js";
 import { state } from "/assets/scripts/state.js";
 import { markStale, query } from "../data.js";
 import { createLivePanel } from "../live_panel.js";
+import { missingProgram } from "../missing_program.js";
 import { rise } from "../motion.js";
 import { confirmAction } from "../overlays.js";
 import { avatar, button, copyChip, iconButton, notice, pill, skeleton } from "../widgets.js";
@@ -186,6 +187,8 @@ export function createRunningPanel({ activity }) {
 
   const panel = createLivePanel({
     title: "Running now", path: "terminal summary", extra: ["--json"], locked: ["session", "choose_session", "show_tabs"],
+    // A machine without the program that keeps its sessions has none running: the panel names the program and where to get it.
+    explain: (error) => missingProgram(error, "Sessions are kept by a program for the terminal, and the one this machine uses is not here."),
     render: (data, { setCount }) => {
       const sessions = data?.sessions ?? [];
       setCount(sessions.length ? `${plural(sessions.length, "session")} · ${data.backend}` : "");

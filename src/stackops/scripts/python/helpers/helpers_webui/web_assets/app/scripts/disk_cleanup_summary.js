@@ -1,4 +1,5 @@
 import { formatClock, h, icon } from "/assets/scripts/dom.js";
+import { state } from "/assets/scripts/state.js";
 import { clockText, sizeText } from "./disk_cleanup_words.js";
 import { countUp } from "./motion.js";
 import { button, glyphTile, iconButton, pill } from "./widgets.js";
@@ -91,7 +92,7 @@ export function cleanupBanner(run, { onReveal, onDismiss }) {
       "section",
       { class: "cleanup-banner working" },
       h("span", { class: "task-mark" }, h("i", { class: "ring" })),
-      h("div", { class: "cleanup-banner-text" }, h("h2", { text: cleaning ? `Cleaning ${plural(run.items.length, "place")}…` : "Checking what was freed…" }), h("p", { text: cleaning ? "It runs in the console. If it asks for a password, type it there." : "Measuring the cleaned places again." })),
+      h("div", { class: "cleanup-banner-text" }, h("h2", { text: cleaning ? `Cleaning ${plural(run.items.length, "place")}…` : "Checking what was freed…" }), h("p", { text: cleaning ? `It runs in the console. ${state.boot.platform === "Windows" ? "If it asks for a password, type it there." : "If it needs your administrator password, a box on this page asks for it."}` : "Measuring the cleaned places again." })),
       button({ label: "Show progress", glyph: "terminal", small: true, onclick: onReveal }),
       iconButton("close", "Stop waiting for it", onDismiss),
     );

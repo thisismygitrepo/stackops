@@ -1,4 +1,5 @@
 import http.client
+import sys
 from pathlib import Path
 
 import psutil
@@ -30,6 +31,17 @@ def owner_is_alive(owner: DashboardOwner) -> bool:
 
 
 def listener_pids(port: int) -> set[int | None]:
+    if sys.platform == "darwin":
+        # psutil's system-wide scan needs root on macOS, so scan the processes this user may inspect.
+        pids: set[int | None] = set()
+        for process in psutil.process_iter():
+            try:
+                process_connections = process.net_connections(kind="tcp")
+            except psutil.Error:
+                continue
+            if any(connection.status == psutil.CONN_LISTEN and connection.laddr and connection.laddr.port == port for connection in process_connections):
+                pids.add(process.pid)
+        return pids
     connections = psutil.net_connections(kind="tcp")
     return {
         connection.pid for connection in connections

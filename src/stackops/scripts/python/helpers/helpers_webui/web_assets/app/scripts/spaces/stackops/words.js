@@ -23,6 +23,7 @@ export const AREAS = [
     id: "maintain", emoji: "🛠️", title: "Release and build", blurb: "For whoever maintains StackOps: cut a release, rebuild the generated files, build the images.",
     commands: [`${GROUP} release`, `${GROUP} build-docker`, `${GROUP} build-graph`, ...["cli-graph", "charts", "skill-refs"].map((name) => `${GROUP} build-assets ${name}`)],
   },
+  { id: "check", emoji: "🩺", title: "Web UI check", blurb: "Open every page and view of this web UI in a hidden browser, and see what did not load.", commands: [`${GROUP} check-webui`] },
 ];
 
 export const addressOf = (id, ...more) => [PAGE_ADDRESS, id, ...more.map(encodeURIComponent)].join("/");

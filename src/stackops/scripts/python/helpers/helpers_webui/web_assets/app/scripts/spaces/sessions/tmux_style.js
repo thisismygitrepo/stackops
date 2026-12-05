@@ -14,6 +14,7 @@ import { createChanges, installWords } from "./tmux_style/changes.js";
 import { createOptionForm } from "./tmux_style/option.js";
 import { standingRows } from "./tmux_style/standing.js";
 import { ADDRESS, API, FRAMEWORK_GUIDE, GROUP, JOBS, JOB_IDS, PLACE_IDS, STATUS_PATH, blockersOf, placeName, short } from "./tmux_style/words.js";
+import { olderServer } from "../../server_restart.js";
 
 // This page's stylesheet comes with the page on its first visit, the way its script does, and the page waits for it so it is never drawn bare.
 const STYLES = "/assets/app/styles/terminal_tmux.css";
@@ -149,7 +150,7 @@ export function createPart({ activity, tools }) {
 
   function fail(error) {
     // A server that was running before this page existed has no answer for it, which only a restart brings in.
-    const body = error.status === 404 ? "The StackOps server that is running is older than this page. Restart it, then open this page again." : error.message;
+    const body = error.status === 404 ? olderServer() : error.message;
     failure.replaceChildren(notice({ glyph: "alert", tone: "bad", title: "This didn't load", body, action: button({ label: "Try again", glyph: "refresh", small: true, onclick: () => keeper.load() }) }));
     for (const part of parts) part.hidden = true;
   }

@@ -1,9 +1,11 @@
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal, TypeAlias, assert_never
+from typing import cast, get_args
 
 import typer
 
+from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.descriptor_models import T3Driver
+from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.registry import agent_descriptor
 from stackops.scripts.python.helpers.helpers_agents.agents_t3_mcp import (
     JsonObject,
     T3McpSession,
@@ -15,36 +17,11 @@ from stackops.scripts.python.helpers.helpers_agents.agents_t3_mcp import (
 from stackops.scripts.python.helpers.helpers_agents.constants import T3_PLACEHOLDER_THREAD_TITLE, T3_REASONING_OPTION_IDS, T3_RUNTIME_MODE, T3_SERVER_URL
 from stackops.utils.schemas.fire_agents.fire_agents_types import AGENTS, HOST, PROVIDER, ReasoningEffort
 
-T3Driver: TypeAlias = Literal["claudeAgent", "codex", "cursor", "opencode", "pi", "muse", "antigravity"]
-
-
 @dataclass(frozen=True)
 class T3LaunchTarget:
     driver: T3Driver
     model: str
     reasoning_effort: ReasoningEffort | None
-
-
-def _t3_driver(agent: AGENTS) -> T3Driver | None:
-    match agent:
-        case "claude":
-            return "claudeAgent"
-        case "codex":
-            return "codex"
-        case "cursor-agent":
-            return "cursor"
-        case "opencode":
-            return "opencode"
-        case "pi":
-            return "pi"
-        case "muse":
-            return "muse"
-        case "agy":
-            return "antigravity"
-        case "qwen" | "copilot" | "cortex" | "deepseek" | "forge" | "crush" | "q" | "kilocode" | "cline" | "auggie" | "oz" | "droid" | "maki" | "prime-agent" | "jcode":
-            return None
-        case _:
-            assert_never(agent)
 
 
 def resolve_t3_launch_target(
@@ -56,9 +33,15 @@ def resolve_t3_launch_target(
         raise ValueError("The t3 backend uses the provider configured in T3 Code; remove --provider.")
     if model is None:
         raise ValueError("The t3 backend requires --model: T3 Code needs an explicit model id for the selected agent.")
-    driver = _t3_driver(agent=agent)
+    driver = agent_descriptor(agent=agent).t3_driver
     if driver is None:
-        raise ValueError(f"""T3 Code has no provider for agent '{agent}'. Use claude, codex, cursor-agent, opencode, pi, muse or agy.""")
+        supported = [
+            candidate
+            for supported_driver in cast(tuple[T3Driver, ...], get_args(T3Driver))
+            for candidate in cast(tuple[AGENTS, ...], get_args(AGENTS))
+            if agent_descriptor(agent=candidate).t3_driver == supported_driver
+        ]
+        raise ValueError(f"""T3 Code has no provider for agent '{agent}'. Use {", ".join(supported[:-1])} or {supported[-1]}.""")
     return T3LaunchTarget(driver=driver, model=model, reasoning_effort=reasoning_effort)
 
 

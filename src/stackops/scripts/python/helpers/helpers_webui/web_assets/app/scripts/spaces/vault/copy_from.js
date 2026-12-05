@@ -5,6 +5,7 @@ import { segmented } from "../../widgets.js";
 import { readSource } from "./copy_api.js";
 import { CUSTOM } from "./copy_words.js";
 import { kindOf, placeLabel } from "./words.js";
+import { olderServer } from "../../server_restart.js";
 
 const SOURCES = { workspace: "workspace", w: "workspace", user: "user", u: "user" };
 const CHECK_DELAY_MILLISECONDS = 300;
@@ -36,7 +37,7 @@ export function createFromPicker({ preset, onPick }) {
       answer = await readSource(field.input.value.trim(), mine.signal);
     } catch (error) {
       if (mine.signal.aborted) return;
-      answer = { ...BLANK, path: field.input.value.trim(), problem: error.status === 404 && !error.payload ? "Restart the web UI to copy from a file of your own. This view is newer than the server that is running." : error.message };
+      answer = { ...BLANK, path: field.input.value.trim(), problem: error.status === 404 && !error.payload ? olderServer() : error.message };
     }
     if (mine.signal.aborted) return;
     custom = answer;

@@ -76,7 +76,7 @@ function quickControl(spec, caption, values, changed) {
 // `render` is also handed `options`, the choices that are set by parameter name, for a view whose wording depends on one.
 // `surface` names the choices that matter enough to sit in the panel's head, each with the words to show for it; Options holds the rest, and
 // is left out when nothing is left for it.
-export function createLivePanel({ title, path, extra = [], locked = [], surface = {}, render, onFail, actions = [], skeletonShape = "row", tunable = true, lasting = false }) {
+export function createLivePanel({ title, path, extra = [], locked = [], surface = {}, render, explain, onFail, actions = [], skeletonShape = "row", tunable = true, lasting = false }) {
   const badge = h("b", { hidden: true });
   // The panel comes back the way it was left; the badge on Options shows that something is set.
   const memoryId = `${path}|${title}`;
@@ -122,7 +122,7 @@ export function createLivePanel({ title, path, extra = [], locked = [], surface 
   }
 
   const panel = createPanel({
-    title, onFail, skeletonShape, lasting, actions: [quick, ...actions, tunable && tuneButton],
+    title, explain, onFail, skeletonShape, lasting, actions: [quick, ...actions, tunable && tuneButton],
     load: async (fresh) => {
       // Remembered options only become arguments once the command's parameters are known, so a panel with some asks for those first. One with
       // a choice in its head asks too, without keeping the first answer waiting for it.

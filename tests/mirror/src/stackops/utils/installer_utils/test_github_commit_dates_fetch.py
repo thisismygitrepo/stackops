@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from io import StringIO
 
@@ -8,13 +9,28 @@ from stackops.utils.installer_utils import github_commit_dates_fetch
 from stackops.utils.installer_utils.github_commit_dates_report import RepositoryCommitDateFailure
 
 
-def test_fetch_last_commit_date_parses_and_normalizes_utc(monkeypatch: pytest.MonkeyPatch) -> None:
-    def return_offset_timestamp(args: list[str], failure_message: str) -> str:
-        assert args[0] == "api"
-        assert failure_message == "Failed to fetch the latest commit for owner/repository."
-        return "2026-08-15T14:30:00+02:00"
+@dataclass(frozen=True)
+class CommitFeedResponse:
+    content: bytes
 
-    monkeypatch.setattr(github_commit_dates_fetch, "run_gh", return_offset_timestamp)
+    def raise_for_status(self) -> None:
+        return None
+
+
+def _install_commit_feed(monkeypatch: pytest.MonkeyPatch, timestamp: str) -> None:
+    def get_commit_feed(url: str, headers: dict[str, str], timeout: int) -> CommitFeedResponse:
+        assert url == "https://github.com/owner/repository/commits.atom"
+        assert headers == {"Accept": "application/atom+xml"}
+        assert timeout == 30
+        return CommitFeedResponse(
+            content=f"""<feed xmlns="http://www.w3.org/2005/Atom"><entry><updated>{timestamp}</updated></entry></feed>""".encode()
+        )
+
+    monkeypatch.setattr(github_commit_dates_fetch.requests, "get", get_commit_feed)
+
+
+def test_fetch_last_commit_date_parses_and_normalizes_utc(monkeypatch: pytest.MonkeyPatch) -> None:
+    _install_commit_feed(monkeypatch=monkeypatch, timestamp="2026-08-15T14:30:00+02:00")
 
     last_commit_at = github_commit_dates_fetch.fetch_last_commit_date("owner/repository")
 
@@ -24,12 +40,7 @@ def test_fetch_last_commit_date_parses_and_normalizes_utc(monkeypatch: pytest.Mo
 
 @pytest.mark.parametrize("timestamp", ("not-a-timestamp", "2026-08-15T12:30:00"))
 def test_fetch_last_commit_date_rejects_invalid_or_naive_timestamps(timestamp: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    def return_invalid_timestamp(args: list[str], failure_message: str) -> str:
-        assert args[0] == "api"
-        assert failure_message == "Failed to fetch the latest commit for owner/repository."
-        return timestamp
-
-    monkeypatch.setattr(github_commit_dates_fetch, "run_gh", return_invalid_timestamp)
+    _install_commit_feed(monkeypatch=monkeypatch, timestamp=timestamp)
 
     with pytest.raises(RuntimeError, match="invalid commit timestamp|without a UTC offset"):
         github_commit_dates_fetch.fetch_last_commit_date("owner/repository")

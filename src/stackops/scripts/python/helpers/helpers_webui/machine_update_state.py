@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Literal, TypedDict
 
 from stackops.scripts.python.helpers.helpers_webui.machine_update_checkout import CheckoutView, read_checkout, read_local_history
-from stackops.scripts.python.helpers.helpers_webui.machine_update_install import InstallView, ToolsFolder, read_install, restart_command, running_environment, tool_environment
+from stackops.scripts.python.helpers.helpers_webui.machine_update_install import InstallView, ToolsFolder, read_install, running_environment, tool_environment
 from stackops.scripts.python.helpers.helpers_webui.machine_update_latest import BranchAnswer, IndexAnswer, LatestView, latest_commits, latest_release, no_answer
 
 
@@ -33,7 +33,6 @@ class UpdateState(TypedDict):
     started_at: float
     started_version: str
     restart_needed: bool
-    restart_command: str
     checkout: CheckoutView | None
 
 
@@ -64,7 +63,6 @@ def read_update_state(memory: UpdateMemory) -> UpdateState:
         "started_at": memory.started_at,
         "started_version": memory.started_version,
         "restart_needed": installed is not None and (installed["installed_at"] > memory.started_at or (served_by_installed and installed["version"] != memory.started_version)),
-        "restart_command": restart_command(),
         "checkout": None if root is None else read_checkout(root=root),
     }
 

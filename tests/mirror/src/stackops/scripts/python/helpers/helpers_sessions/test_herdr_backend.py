@@ -43,7 +43,7 @@ def _install_json_responses(*, monkeypatch: pytest.MonkeyPatch, payloads: dict[C
             raise AssertionError(f"Unexpected Herdr command: {command}")
         return payload
 
-    monkeypatch.setattr(_herdr_backend, "_run_json_command", run_json_command)
+    monkeypatch.setattr(_herdr_backend, "run_json_command", run_json_command)
     return calls
 
 

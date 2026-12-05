@@ -15,6 +15,7 @@ import { createSaveForm } from "./versions/save_form.js";
 import { KINDS, SORTS, matches, sorters } from "./versions/words.js";
 import { createWorkspaceBar } from "./versions/workspace.js";
 import { PATHS, PROJECTS_HASH, VERSIONS_HASH, countRepositories, loadStyles, shownPath } from "./words.js";
+import { orRestart } from "../../server_restart.js";
 
 await loadStyles("projects_versions");
 
@@ -139,7 +140,7 @@ function createVersionsPage(context, given) {
   // `typed` says the workspace is being typed, so the box is left as the person has it.
   function paint(typed) {
     problem.replaceChildren(
-      ...(failure ? [notice({ glyph: "alert", tone: "bad", title: "The versions could not be read", body: `${failure.replace(/[.\s]*$/, "")}. If StackOps was just updated, restart the web UI and open this page again.`, action: button({ label: "Try again", glyph: "refresh", small: true, onclick: () => load() }) })] : []),
+      ...(failure ? [notice({ glyph: "alert", tone: "bad", title: "The versions could not be read", body: failure, action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: () => load() })) })] : []),
     );
     if (!view) return list.replaceChildren(...(failure ? [] : skeleton(3, "row")));
     workspace.paint(view, typed);

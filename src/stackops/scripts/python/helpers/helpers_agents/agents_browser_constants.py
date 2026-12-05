@@ -2,8 +2,6 @@ from pathlib import Path
 from tempfile import gettempdir
 from typing import Final, Literal, TypeAlias, cast, get_args
 
-from stackops.utils.schemas.fire_agents.fire_agents_types import AGENTS
-
 ProfileBrowserName: TypeAlias = Literal["chrome", "brave", "edge", "firefox"]
 ChromiumBrowserName: TypeAlias = Literal["chrome", "brave", "edge"]
 BrowserSignInState: TypeAlias = Literal["signed-in", "likely", "none", "unknown"]
@@ -30,13 +28,6 @@ BROWSER_TECH_NAMES: Final[tuple[BrowserTechName, ...]] = (
     "omp",
 )
 BROWSER_TECH_NAMES_WITHOUT_AGENT: Final[frozenset[BrowserTechName]] = frozenset({"omp"})
-BROWSER_USE_SKILL_TARGET_BY_STACKOPS_AGENT: Final[dict[AGENTS, BrowserUseSkillTarget]] = {
-    "claude": "claude",
-    "codex": "codex",
-    "copilot": "copilot",
-    "cursor-agent": "cursor",
-    "opencode": "opencode",
-}
 
 DEFAULT_BROWSER_PORT: Final[int] = 9331
 DEFAULT_BROWSER_PROFILE_PORT_START: Final[int] = 60000
@@ -123,26 +114,3 @@ KNOWN_SERVICE_SIGN_IN_COOKIE_NAMES: Final[dict[str, frozenset[str]]] = {
 }
 REMOTE_DEBUGGING_LOCALHOST: Final[str] = "127.0.0.1"
 REMOTE_DEBUGGING_LAN: Final[str] = "0.0.0.0"
-BROWSER_SKILLS_CLI_AGENT_BY_STACKOPS_AGENT: Final[dict[AGENTS, str]] = {
-    "agy": "antigravity-cli",
-    "cursor-agent": "cursor",
-    "claude": "claude-code",
-    "qwen": "qwen-code",
-    "copilot": "github-copilot",
-    "codex": "codex",
-    "forge": "forgecode",
-    "cortex": "cortex",
-    "deepseek": "universal",
-    "crush": "crush",
-    "opencode": "opencode",
-    "kilocode": "kilo",
-    "cline": "cline",
-    "auggie": "augment",
-    "oz": "warp",
-    "droid": "droid",
-    "pi": "pi",
-    "muse": "universal",
-    "maki": "codex",
-    "prime-agent": "codex",
-    "jcode": "codex",
-}

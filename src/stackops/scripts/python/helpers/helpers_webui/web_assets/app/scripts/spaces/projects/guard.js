@@ -9,6 +9,7 @@ import { createPlan } from "./guard/plan.js";
 import { actionOf, runGuard } from "./guard/run.js";
 import { createStatus } from "./guard/status.js";
 import { GUARD_HASH, PATHS, PROJECTS_HASH, loadStyles } from "./words.js";
+import { orRestart } from "../../server_restart.js";
 
 await loadStyles("projects_guard");
 
@@ -77,7 +78,7 @@ function createGuardPage(context, given) {
   function paint() {
     const need = state && NEEDS.find(([holds]) => holds(state));
     needs.replaceChildren(
-      ...(failure ? [notice({ glyph: "alert", tone: "bad", title: "This page could not be read", body: `${failure.replace(/[.\s]*$/, "")}. If StackOps was just updated, restart the web UI and open this page again.`, action: button({ label: "Try again", glyph: "refresh", small: true, onclick: () => load() }) })] : []),
+      ...(failure ? [notice({ glyph: "alert", tone: "bad", title: "This page could not be read", body: failure, action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: () => load() })) })] : []),
       ...(need ? [h("div", { class: "projects-guard-need" }, icon("alert", 18), h("div", {}, h("strong", { text: need[1] }), h("span", { text: need[2] || state.clouds_detail })), need[3] && h("a", { class: "btn small", href: "#/apps" }, "Open Apps"))] : []),
     );
     status.paint({ target, copy });

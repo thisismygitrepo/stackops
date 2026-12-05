@@ -29,7 +29,7 @@ def test_valid_multi_pane_tab_is_loaded(tmp_path: Path) -> None:
     [
         ({"tabName": "dev", "startDir": "/work", "command": "ls"}, "'panes' must be a non-empty list"),
         ({"tabName": "dev", "panes": []}, "'panes' must be a non-empty list"),
-        ({"tabName": "dev", "panes": [{"paneName": "a", "startDir": "/work"}]}, "'command' must be a string"),
+        ({"tabName": "dev", "panes": [{"paneName": "a", "startDir": "/work"}]}, "missing 'command'; the pane has keys"),
         ({"tabName": "dev", "panes": [_pane("a"), _pane("a")]}, "duplicate paneName"),
         ({"tabName": "dev", "arrangement": "diagonal", "panes": [_pane("a")]}, "'arrangement' must be one of"),
     ],
@@ -47,7 +47,7 @@ def test_invalid_tabs_are_rejected(tmp_path: Path, tab: dict[str, object], messa
         ('version: "0.1"\nlayouts: []\n', """'version' must be the quoted string "0.2", got '0.1'"""),
         (
             'version: "0.2"\nlayouts:\n  - layoutName: demo\n    layoutTabs:\n      - tabName: dev\n        panes:\n          - {paneName: a, startDir: ~, command: ls}\n',
-            "'startDir' must be a string, got None",
+            "'startDir' is null",
         ),
         ('version: "0.2"\nlayouts: [\n', "Invalid YAML in layout file"),
     ],

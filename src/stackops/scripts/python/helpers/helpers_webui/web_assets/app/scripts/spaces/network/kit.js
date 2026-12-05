@@ -1,6 +1,7 @@
 import { h, icon } from "/assets/scripts/dom.js";
 import { backLink } from "../../space_kit.js";
 import { button, notice } from "../../widgets.js";
+import { orRestart } from "../../server_restart.js";
 
 // The parts every view of the Network page is built from. Their rules are in network.css under the same names.
 export function partHead({ title, lede, actions }) {
@@ -24,8 +25,8 @@ export const reason = (text) => h("p", { class: "network-reason" }, icon("info",
 export function failNotice(error, retry) {
   return notice({
     glyph: "alert", tone: "bad", title: "This didn't load",
-    body: `${error.message.replace(/[.\s]*$/, "")}. If StackOps was just updated, restart the web UI and open this page again.`,
-    action: button({ label: "Try again", glyph: "refresh", small: true, onclick: retry }),
+    body: error.message,
+    action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: retry })),
   });
 }
 

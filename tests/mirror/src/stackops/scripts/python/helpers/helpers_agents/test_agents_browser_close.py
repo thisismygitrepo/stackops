@@ -5,9 +5,9 @@ import pytest
 
 from stackops.scripts.python.helpers.helpers_agents import agents_browser_close, agents_browser_lifecycle
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_close import ClosedBrowserLaunch
-from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BrowserName
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_launch_models import BrowserWindowHandle
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_launch_records import BrowserLaunchRecord
+from stackops.utils.schemas.config.browser_types import BrowserName
 
 
 def _record(

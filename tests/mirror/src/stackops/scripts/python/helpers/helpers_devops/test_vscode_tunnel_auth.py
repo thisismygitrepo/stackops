@@ -24,11 +24,15 @@ def test_get_vscode_tunnel_provider_uses_matching_cli_data_dir(
     command_output: str,
     expected_provider: vscode_tunnel_auth.VscodeTunnelProvider,
 ) -> None:
-    def run_command(command: list[str], *, capture_output: bool, text: bool, check: bool) -> subprocess.CompletedProcess[str]:
+    def run_command(
+        command: list[str], *, stdin: int, capture_output: bool, text: bool, check: bool, timeout: float
+    ) -> subprocess.CompletedProcess[str]:
         assert command == expected_command
+        assert stdin == subprocess.DEVNULL
         assert capture_output is True
         assert text is True
         assert check is False
+        assert timeout == 15
         return subprocess.CompletedProcess(command, 0, stdout=command_output, stderr="")
 
     monkeypatch.setattr(vscode_tunnel_auth.subprocess, "run", run_command)
@@ -37,8 +41,10 @@ def test_get_vscode_tunnel_provider_uses_matching_cli_data_dir(
 
 
 def test_get_vscode_tunnel_provider_recognizes_logged_out_launcher_exit_code(monkeypatch: pytest.MonkeyPatch) -> None:
-    def run_command(command: list[str], *, capture_output: bool, text: bool, check: bool) -> subprocess.CompletedProcess[str]:
-        _ = capture_output, text, check
+    def run_command(
+        command: list[str], *, stdin: int, capture_output: bool, text: bool, check: bool, timeout: float
+    ) -> subprocess.CompletedProcess[str]:
+        _ = stdin, capture_output, text, check, timeout
         return subprocess.CompletedProcess(command, 0, stdout="not logged in\n", stderr="")
 
     monkeypatch.setattr(vscode_tunnel_auth.subprocess, "run", run_command)
@@ -47,8 +53,10 @@ def test_get_vscode_tunnel_provider_recognizes_logged_out_launcher_exit_code(mon
 
 
 def test_get_vscode_tunnel_provider_rejects_unverifiable_identity(monkeypatch: pytest.MonkeyPatch) -> None:
-    def run_command(command: list[str], *, capture_output: bool, text: bool, check: bool) -> subprocess.CompletedProcess[str]:
-        _ = capture_output, text, check
+    def run_command(
+        command: list[str], *, stdin: int, capture_output: bool, text: bool, check: bool, timeout: float
+    ) -> subprocess.CompletedProcess[str]:
+        _ = stdin, capture_output, text, check, timeout
         return subprocess.CompletedProcess(command, 0, stdout="logged in\n", stderr="")
 
     monkeypatch.setattr(vscode_tunnel_auth.subprocess, "run", run_command)

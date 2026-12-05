@@ -13,6 +13,7 @@ import { createRunner } from "./maintain/run.js";
 import { createStanding } from "./maintain/standing.js";
 import { GET_SOURCE, PARTS, readDocker, readFiles, readLatest, readRelease, readSignIns, readState } from "./maintain/words.js";
 import { areaOf } from "./words.js";
+import { orRestart } from "../../server_restart.js";
 
 // The view's stylesheet comes with the view, on its first visit, the way its script does. The view waits for it, so it is never drawn bare.
 const STYLES = "/assets/app/styles/stackops_maintain.css";
@@ -85,7 +86,7 @@ export function createPart({ activity, tools }) {
   function paint() {
     const { state, failures } = data;
     problem.replaceChildren(
-      ...(failures.state ? [notice({ glyph: "alert", tone: "bad", title: "The source folder could not be read", body: `${failures.state.replace(/[.\s]*$/, "")}. If StackOps was just updated, restart the web UI and open this page again.`, action: button({ label: "Try again", glyph: "refresh", small: true, onclick: () => load(false) }) })] : []),
+      ...(failures.state ? [notice({ glyph: "alert", tone: "bad", title: "The source folder could not be read", body: failures.state, action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: () => load(false) })) })] : []),
     );
     waiting.hidden = state !== null || failures.state !== "";
     absent.hidden = !state || state.present;

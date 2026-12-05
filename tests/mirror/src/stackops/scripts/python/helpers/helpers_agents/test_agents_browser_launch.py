@@ -5,8 +5,8 @@ from typing import Never
 import pytest
 
 from stackops.scripts.python.helpers.helpers_agents import agents_browser_launch as browser_launch
-from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BrowserName
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_launch_models import BrowserLaunchDetails
+from stackops.utils.schemas.config.browser_types import BrowserName
 
 
 def test_temporary_launch_uses_copy_and_removes_it_when_launch_fails(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

@@ -13,6 +13,7 @@ import { renderRows } from "./list.js";
 import { buildModel, chartPoints, isNarrowed, visibleRows } from "./model.js";
 import { createToolbar } from "./toolbar.js";
 import { API, AREA, LANDINGS, PACKAGE, TABS, countEntries, entryAddress, kindOf, tabAddress } from "./words.js";
+import { olderServer } from "../../../server_restart.js";
 
 const ROW_STEP = 300;
 
@@ -163,7 +164,7 @@ export function createPythonApiPage({ activity, tools }) {
     } catch (error) {
       keeper.spoil();
       // A server started before this view existed has no answer for it, and says so with a 404 that only a restart clears up.
-      failure = error.status === 404 ? "The StackOps server that is running is older than this page. Restart it, then open this page again." : error.message;
+      failure = error.status === 404 ? olderServer() : error.message;
       const again = button({ label: "Try again", glyph: "refresh", small: true, onclick: () => keeper.load() });
       // A list that was read before stays on the page, under a line that says it is not the latest.
       problem.replaceChildren(

@@ -15,6 +15,7 @@ import { createList } from "./rows.js";
 import { createSummary } from "./summary.js";
 import { createToolbar } from "./toolbar.js";
 import { COMMAND, GROUPINGS, KINDS, ORDERS, SCOPES, systemName } from "./words.js";
+import { olderServer, orRestart } from "../../../server_restart.js";
 
 const MEMORY_ID = "machine autostart";
 // How old the list may be when the page is come back to before it is read again without being asked.
@@ -122,7 +123,7 @@ export function createStartupPage({ activity, tools }, takeArrival) {
     const plain = button({ label: "Open the plain list", glyph: "terminal", small: true, onclick: () => tools.open(COMMAND, { plain: true }) });
     if (problem.kind === "unavailable") return notice({ glyph: "power", title: "What starts on its own cannot be read on this system", body: problem.message, action: again });
     // The running server is older than this page: it has no such address yet.
-    if (problem.status === 404) return notice({ glyph: "refresh", title: "StackOps needs a restart to show this page", body: "This page is newer than the StackOps server that is running. Restart StackOps, then open the page again. Until then the plain list still works.", action: h("div", { class: "dialog-actions" }, plain, again) });
+    if (problem.status === 404) return notice({ glyph: "refresh", title: "StackOps needs a restart to show this page", body: `${olderServer()} Until then the plain list still works.`, action: orRestart(plain, again) });
     return notice({ glyph: "alert", tone: "bad", title: "The startup programs could not be read", body: problem.message, action: h("div", { class: "dialog-actions" }, plain, again) });
   }
 

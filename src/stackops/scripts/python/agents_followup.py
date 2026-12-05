@@ -1,25 +1,20 @@
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
-from typing import Literal
 
 import typer
 
-from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_constants import (
-    AGENT_DISPLAY_NAME,
-    FOLLOWUP_AGENT,
-    NON_RESUMABLE_SESSION_IDS,
-)
+from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.descriptor_models import FOLLOWUP_ACTION
+from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.registry import config_agent_descriptor
+from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_constants import AGENT_DISPLAY_NAME, NON_RESUMABLE_SESSION_IDS
 from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_records import read_second_brain_updates
 from stackops.utils.options_utils.options import choose_from_options
-
-
-type FOLLOWUP_ACTION = Literal["resume", "fork"]
+from stackops.utils.schemas.fire_agents.fire_agents_types import CONFIG_AGENTS
 
 
 @dataclass(frozen=True, slots=True)
 class FollowupSession:
-    agent: FOLLOWUP_AGENT
+    agent: CONFIG_AGENTS
     session_id: str
     topic: str
     updated_on: date
@@ -31,7 +26,7 @@ def load_followup_sessions(*, second_brain_root: Path) -> list[FollowupSession]:
     if len(update_files) == 0:
         raise ValueError(f"No update.csv files found under the Second Brain directory: {second_brain_root}")
 
-    sessions_by_identity: dict[tuple[FOLLOWUP_AGENT, str], FollowupSession] = {}
+    sessions_by_identity: dict[tuple[CONFIG_AGENTS, str], FollowupSession] = {}
     for update_file in update_files:
         if update_file.error is not None:
             typer.echo(f"""Warning: Skipping {update_file.path}: {update_file.error}""", err=True)
@@ -93,38 +88,9 @@ def choose_followup_session(*, second_brain_root: Path) -> FollowupSession:
 
 
 def build_followup_command(*, session: FollowupSession, action: FOLLOWUP_ACTION, initial_prompt: str | None) -> list[str]:
-    if action == "fork" and session.agent not in ("codex", "claude", "pi", "opencode", "omp"):
-        raise ValueError(f"Forking follow-up sessions is not supported for {AGENT_DISPLAY_NAME[session.agent]}.")
-
-    match session.agent:
-        case "codex":
-            command = ["codex", action, "--dangerously-bypass-approvals-and-sandbox", session.session_id]
-        case "claude":
-            command = ["claude", "--resume", session.session_id]
-            if action == "fork":
-                command.append("--fork-session")
-        case "copilot":
-            command = ["copilot", "--yolo", f"--resume={session.session_id}"]
-        case "pi":
-            command = ["pi", "--fork" if action == "fork" else "--session", session.session_id]
-        case "opencode":
-            command = ["opencode", "--session", session.session_id]
-            if action == "fork":
-                command.append("--fork")
-        case "omp":
-            command = ["omp", "--fork" if action == "fork" else "--resume", session.session_id]
-        case "jcode":
-            if initial_prompt is not None:
-                raise ValueError("jcode's terminal interface does not accept an initial CLI prompt; enter it in the resumed session.")
-            command = ["jcode", "--resume", session.session_id]
-
-    if initial_prompt is not None:
-        if session.agent == "copilot":
-            command.extend(["--interactive", initial_prompt])
-        elif session.agent == "opencode":
-            command.extend(["--prompt", initial_prompt])
-        elif session.agent == "claude":
-            command.extend(["--", initial_prompt])
-        else:
-            command.append(initial_prompt)
-    return command
+    followup = config_agent_descriptor(agent=session.agent).followup
+    if followup is None:
+        raise ValueError(f"""Follow-up sessions are not supported for {session.agent}.""")
+    if action == "fork" and not followup.fork:
+        raise ValueError(f"Forking follow-up sessions is not supported for {followup.display_name}.")
+    return followup.build_command(session_id=session.session_id, action=action, initial_prompt=initial_prompt)

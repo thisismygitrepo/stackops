@@ -8,7 +8,7 @@ export function mountBanner(run, { onReveal, onDismiss }) {
       "section",
       { class: "mount-banner working" },
       h("span", { class: "task-mark" }, h("i", { class: "ring" })),
-      h("div", { class: "mount-banner-text" }, h("h2", { text: `Mounting ${run.name}…` }), h("p", { text: run.asks ? "It runs in the Activity panel. If it asks for a password, type it there." : "It runs in the Activity panel and takes a moment." })),
+      h("div", { class: "mount-banner-text" }, h("h2", { text: `Mounting ${run.name}…` }), h("p", { text: run.asks ? `It runs in the Activity panel. ${run.admin ? "A box on this page asks for your administrator password. Any other password is typed in the panel." : "If it asks for a password, type it there."}` : "It runs in the Activity panel and takes a moment." })),
       button({ label: "Show progress", glyph: "terminal", small: true, onclick: onReveal }),
       iconButton("close", "Stop waiting for it", onDismiss),
     );

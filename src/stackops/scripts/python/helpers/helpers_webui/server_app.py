@@ -37,6 +37,7 @@ from stackops.scripts.python.helpers.helpers_webui.run_requests import (
 from stackops.scripts.python.helpers.helpers_webui.run_socket import relay_run
 from stackops.scripts.python.helpers.helpers_webui.runs import RunRegistry, describe_run, shutdown_runs, start_run, stop_run
 from stackops.scripts.python.helpers.helpers_webui.scripts_routes import scripts_routes
+from stackops.scripts.python.helpers.helpers_webui.server_restart_control import RestartControl, ServerStart
 from stackops.scripts.python.helpers.helpers_webui.software_catalog import load_software_catalog
 from stackops.scripts.python.helpers.helpers_webui.software_versions import LatestRelease, SoftwareVersion, VersionProblem, check_software_version
 from stackops.scripts.python.helpers.helpers_webui.text_files import FileProblem, TextFile, read_text_file, write_text_file
@@ -50,7 +51,7 @@ WEB_ASSETS_ROOT = Path(__file__).with_name("web_assets")
 REPORT_NAME_PATTERN = re.compile(r"[A-Za-z0-9_-]+\.html")
 
 
-def create_app(token: str, cookie_name: str, stackops_executable: str, working_directory: str, opened_from: OpenedFrom | None) -> ASGIApp:
+def create_app(token: str, cookie_name: str, stackops_executable: str, working_directory: str, opened_from: OpenedFrom | None, start: ServerStart) -> ASGIApp:
     # On Windows the registry can map .js to text/plain, and a browser refuses to run a module served that way. A no-op on macOS and Linux.
     mimetypes.add_type("text/javascript", ".js")
     mimetypes.add_type("text/css", ".css")
@@ -113,7 +114,11 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
     async def create_run(request: Request) -> JSONResponse:
         if request.headers.get("content-type") != "application/json":
             return JSONResponse({"error": "Send the run request as application/json."}, status_code=415)
-        run_request = parse_run_request(await request.json())
+        try:
+            run_body: object = await request.json()
+        except ValueError:
+            return JSONResponse({"error": "The run request is not valid JSON."}, status_code=400)
+        run_request = parse_run_request(run_body)
         match run_request:
             case RequestProblem():
                 return JSONResponse({"error": run_request.message}, status_code=400)
@@ -131,7 +136,11 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
     async def capture(request: Request) -> JSONResponse:
         if request.headers.get("content-type") != "application/json":
             return JSONResponse({"error": "Send the capture request as application/json."}, status_code=415)
-        capture_request = parse_capture_request(await request.json())
+        try:
+            capture_body: object = await request.json()
+        except ValueError:
+            return JSONResponse({"error": "The capture request is not valid JSON."}, status_code=400)
+        capture_request = parse_capture_request(capture_body)
         match capture_request:
             case RequestProblem():
                 return JSONResponse({"error": capture_request.message}, status_code=400)
@@ -215,6 +224,10 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
             return Response(status_code=304, headers=headers)
         return FileResponse(resolve_vendor_asset(name), media_type=asset.media_type, headers=headers)
 
+    def stop_running_tasks() -> None:
+        for run in registry.runs.values():
+            stop_run(run)
+
     @asynccontextmanager
     async def lifespan(_app: Starlette) -> AsyncGenerator[None]:
         yield
@@ -238,7 +251,9 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
             *vault_routes(working_directory=working_directory),
             *scripts_routes(working_directory=working_directory),
             *feature_routes(),
-            *other_machines_routes(links=machine_links, here=here, opened_from=opened_from),
+            # Switcher hook: the machine switcher reads the activity tasks. A sign-in that asks a question runs as one, and a web UI opened from
+            # another machine stops itself once none of them is running and no page is open (`other_machines_routes.py`, `other_machines_stay.py`).
+            *other_machines_routes(links=machine_links, here=here, opened_from=opened_from, runs=registry.runs),
             Route("/api/runs", list_runs, methods=["GET"]),
             Route("/api/runs", create_run, methods=["POST"]),
             Route("/api/runs/{run_id}/stop", stop_run_endpoint, methods=["POST"]),
@@ -250,4 +265,17 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
         ],
         lifespan=lifespan,
     )
+    # What the restart routes work with (`server_restart_routes.py`): how this server started, and the tasks and other machines that end with it.
+    app.state.server_restart = RestartControl(
+        start=start,
+        count_running_tasks=lambda: sum(run.outcome is None for run in registry.runs.values()),
+        stop_running_tasks=stop_running_tasks,
+        count_open_machines=lambda: sum(link.session.exit_code is None for link in machine_links.values()),
+        phase="idle",
+        problem=None,
+        flow=None,
+        scan=None,
+    )
+    # The administrator password routes (`sudo_prompt_routes.py`) find a task by its id through this.
+    app.state.run_registry = registry
     return guard_access(app=app, token=token, cookie_name=cookie_name)

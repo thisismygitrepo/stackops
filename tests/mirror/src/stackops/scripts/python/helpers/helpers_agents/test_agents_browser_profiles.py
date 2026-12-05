@@ -5,7 +5,7 @@ import pytest
 
 from stackops.scripts.python.helpers.helpers_agents import agents_browser_profile_listing, agents_browser_profiles as profiles
 from stackops.scripts.python.helpers.helpers_agents import agents_browser_resolution
-from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import BrowserName
+from stackops.utils.schemas.config.browser_types import BrowserName
 
 
 @pytest.fixture

@@ -5,6 +5,9 @@ const TERMINAL_FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sa
 const TERMINAL_STYLES = "/vendor/xterm.css";
 const ECHO_PREFIX = [0x1b, 0x5b, 0x32, 0x6d, 0x24, 0x20];
 const LINK_PATTERN = /https?:\/\/[^\s"'<>]+[^\s"'<>.,;:!?)\]]/g;
+// The number of the control sequence the server puts into a run's output where sudo's password question starts or ends
+// (`sudo_prompt_constants.py`). A terminal shows nothing for it.
+const ADMIN_ASK_SEQUENCE = 7717;
 let terminalLibrary = null;
 
 // The terminal's stylesheet is fetched with its library, on first use, so that no page waits for it before its first paint.
@@ -65,7 +68,9 @@ function linkProvider(terminal) {
 // Shows one run live inside `pane` and forwards typing to it. Both views use it. `echo` keeps the run's opening line, its command; `fitNow` sizes
 // the console to its pane; `onSummary` gets the run's final state; `onDrop` is called when the connection ends before that. The `sendKeys` it
 // returns hands keys to the run as if they were typed, for a control that presses them for the person, and says whether they went out.
-export async function openConsole({ pane, runId, echo, fitNow, onSummary, onDrop }) {
+// `onAdminAsk` is told each time the run's question for an administrator password starts or ends, in step with the output around it;
+// the app view asks in a box then (activity_password.js). The developer view gives none and leaves the question to the terminal.
+export async function openConsole({ pane, runId, echo, fitNow, onSummary, onDrop, onAdminAsk }) {
   let library;
   try {
     library = await loadTerminalLibrary();
@@ -81,6 +86,10 @@ export async function openConsole({ pane, runId, echo, fitNow, onSummary, onDrop
   terminal.loadAddon(fit);
   terminal.registerLinkProvider(linkProvider(terminal));
   terminal.open(pane);
+  terminal.parser.registerOscHandler(ADMIN_ASK_SEQUENCE, () => {
+    onAdminAsk?.();
+    return true;
+  });
   const socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/runs/${runId}`);
   socket.binaryType = "arraybuffer";
   const send = (message) => socket.readyState === WebSocket.OPEN && (socket.send(JSON.stringify(message)), true);

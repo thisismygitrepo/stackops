@@ -2,6 +2,7 @@ import { debounce, h, icon, toast } from "/assets/scripts/dom.js";
 import { api, emit, state } from "/assets/scripts/state.js";
 import { closeEditor, createEditorBar, editorOf } from "./activity_editor.js";
 import { createHero, isOneOf, statusOf } from "./activity_hero.js";
+import { createAdminAsks } from "./activity_password.js";
 import { CHAT_RUNS } from "./catalog.js";
 import { openConsole } from "./console_session.js";
 import { markStale } from "./data.js";
@@ -27,6 +28,7 @@ export function createActivity() {
     runAgain: (task) => start({ title: task.title, emoji: task.emoji, arguments: task.summary.arguments, interactive: task.summary.interactive, reveal: true, workingDirectory: task.summary.working_directory }).catch((error) => toast(error.message)),
   });
   const editorBar = createEditorBar();
+  const adminAsks = createAdminAsks({ reveal: (id) => reveal(id) });
   const consoles = h("div", { class: "task-consoles" });
   const sizeButton = iconButton("expand", "Fill the window", () => setMode(element.dataset.mode === "max" ? "open" : "max"));
   const clearButton = iconButton("trash", "Clear finished tasks", () => remove(...visible().filter((task) => task.summary.exit_code !== null).map((task) => task.id)));
@@ -98,9 +100,11 @@ export function createActivity() {
     task.linked = true;
     const session = await openConsole({
       pane: task.pane, runId: task.id, echo: false, fitNow: () => fit(task),
+      onAdminAsk: () => adminAsks.look(task),
       onSummary: (summary) => {
         const wasRunning = task.summary.exit_code === null;
         Object.assign(task.summary, summary);
+        adminAsks.forget(task);
         paint();
         task.settle(task.summary);
         emit("runs");
@@ -173,6 +177,7 @@ export function createActivity() {
     for (const task of gone) {
       // Removing a running task stops it, and its connection is closed here before the end can be reported: whatever waits for it is told now.
       if (task.summary.exit_code === null) task.settle({ ...task.summary, exit_code: -1, stopped: true, finished_at: Date.now() / 1000 });
+      adminAsks.forget(task);
       task.socket?.close();
       task.terminal?.dispose();
       task.chip.remove();

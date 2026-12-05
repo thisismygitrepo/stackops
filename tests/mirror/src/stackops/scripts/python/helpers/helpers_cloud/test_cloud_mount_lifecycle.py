@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import psutil
 import pytest
 
 from stackops.scripts.python.helpers.helpers_cloud.cloud_mount_tmux import build_mount_pane_command
@@ -37,10 +38,10 @@ def _wait_until(condition: Callable[[], bool]) -> None:
 
 def _process_exists(pid: int) -> bool:
     try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
+        # An exited process that nothing has reaped yet still answers a signal; a container's PID 1 may never reap it.
+        return psutil.Process(pid).status() != psutil.STATUS_ZOMBIE
+    except psutil.NoSuchProcess:
         return False
-    return True
 
 
 @pytest.fixture
@@ -48,9 +49,7 @@ def lifecycle_server() -> Iterator[LifecycleServer]:
     tmux_binary = shutil.which("tmux")
     if tmux_binary is None or not Path("/bin/bash").exists():
         pytest.skip("tmux and Bash are required for mount lifecycle tests")
-    temporary_root = Path(__file__).resolve().parents[8] / ".ai" / "tmp_scripts" / "rclone_lifecycle"
-    temporary_root.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix="regression-", dir=temporary_root) as directory_name:
+    with TemporaryDirectory(prefix="regression-") as directory_name:
         directory = Path(directory_name)
         server = LifecycleServer(
             directory=directory,

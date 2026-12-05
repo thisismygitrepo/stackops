@@ -5,7 +5,7 @@ import shlex
 import threading
 import time
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TypedDict
 from uuid import uuid4
 
@@ -19,6 +19,8 @@ from stackops.scripts.python.helpers.helpers_webui.constants import (
     TERMINAL_RESTORE_SEQUENCE,
 )
 from stackops.scripts.python.helpers.helpers_webui.pty_process import PtyHandle, spawn_pty
+from stackops.scripts.python.helpers.helpers_webui.sudo_prompt_constants import SUDO_NUDGE, SUDO_PROMPT_VARIABLE
+from stackops.scripts.python.helpers.helpers_webui.sudo_prompt_watch import SudoWatch, new_sudo_watch, watch_input, watch_output
 from stackops.utils.default_editor import resolve_editor
 from stackops.utils.source_of_truth import HTML_REPORTS_ROOT, LIBRARY_ROOT
 
@@ -47,6 +49,8 @@ class Run:
     # defaults file fails its check; the command then stops before any editor opens.
     default_editor: str
     handle: PtyHandle
+    # Whether the run's sudo is asking for a password, for the page to ask in a box. None on Windows, where no run is watched.
+    sudo: SudoWatch | None
     pump_thread: threading.Thread
     scrollback: deque[bytes]
     scrollback_bytes: int
@@ -98,21 +102,39 @@ def build_run_environment(interactive: bool) -> dict[str, str]:
 def start_run(registry: RunRegistry, arguments: tuple[str, ...], working_directory: str, rows: int, columns: int, interactive: bool) -> Run:
     loop = asyncio.get_running_loop()
     environment = build_run_environment(interactive=interactive)
+    # The run's sudo is given a prompt made for this run, so its question is told from any other and the page can ask for the password
+    # in a box (`sudo_prompt_watch.py`). Not on Windows, where elevation is not sudo's.
+    sudo = None if platform.system() == "Windows" else new_sudo_watch()
+    if sudo is not None:
+        environment[SUDO_PROMPT_VARIABLE] = sudo.prompt
     started_at = time.time()
     # Some commands finish by leaving a script for the shell wrapper to run once they exit (attach, end session, shell scripts), so a run goes
     # through that wrapper as it does in a terminal. Design choice: not on Windows, where the PowerShell wrapper does not pass the exit code back
     # and every run would report success; those commands still fail there.
     command = [registry.stackops_executable, *arguments]
     argv = command if platform.system() == "Windows" else ["bash", str(POSIX_SHELL_WRAPPER), *command]
-    handle = spawn_pty(argv=argv, working_directory=working_directory, environment=environment, rows=rows, columns=columns)
+    terminal = spawn_pty(argv=argv, working_directory=working_directory, environment=environment, rows=rows, columns=columns)
+
+    # Everything typed into the run passes here, from a person in the terminal or from the page for them, so the watcher hears of an
+    # answer either way and the pages are told that the question is over.
+    def write(data: bytes) -> None:
+        terminal.write(data)
+        if sudo is not None and watch_input(sudo, data):
+            _publish_output(run, SUDO_NUDGE)
+
+    handle = replace(terminal, write=write)
     run_id = uuid4().hex[:12]
     try:
         default_editor: str = resolve_editor(editor=None)
     except (OSError, ValueError):
         default_editor = ""
 
+    # On the event loop, which is where the watcher's state is read and changed.
+    def show(chunk: bytes) -> None:
+        _publish_output(run, chunk if sudo is None else watch_output(sudo, chunk, terminal.typing))
+
     def publish(chunk: bytes) -> None:
-        loop.call_soon_threadsafe(_publish_output, run, chunk)
+        loop.call_soon_threadsafe(show, chunk)
 
     def pump() -> None:
         exit_code = handle.pump(publish)
@@ -127,6 +149,7 @@ def start_run(registry: RunRegistry, arguments: tuple[str, ...], working_directo
         started_at=started_at,
         default_editor=default_editor,
         handle=handle,
+        sudo=sudo,
         pump_thread=threading.Thread(target=pump, name=f"""stackops-webui-run-{run_id}""", daemon=True),
         scrollback=deque(),
         scrollback_bytes=0,

@@ -106,7 +106,7 @@ SHUTDOWN_JOIN_SECONDS: Final[float] = 2.0
 # How long a stopping server waits for requests in flight before it cancels them; a cancelled capture kills its command.
 GRACEFUL_SHUTDOWN_SECONDS: Final[int] = 3
 
-# Other machines, opened from the page: SSH starts that machine's own web UI and forwards one port to it (`other_machines_links.py`).
+# Other machines, opened from the page: SSH finds or starts that machine's own web UI and forwards one port to it (`other_machines_links.py`).
 # Switching is offered only to a browser on this machine that reached the server at one of these names: the forwarded ports listen on this
 # machine's loopback, out of reach of any other browser.
 LOOPBACK_HOSTS: Final[frozenset[str]] = frozenset({"127.0.0.1", "::1", "localhost"})
@@ -129,9 +129,6 @@ MACHINE_PROBLEM_LINES: Final[int] = 3
 MACHINE_INSTALL_COMMAND: Final[str] = f"""command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh && uv tool install --upgrade --python {STACKOPS_PYTHON_VERSION} stackops"""
 MACHINE_UPDATE_COMMAND: Final[str] = "devops self update"
 MACHINE_PREPARE_SECONDS: Final[float] = 600.0
-# The terminal SSH runs in. Wide, so that nothing the other machine prints is wrapped before it is read here.
-MACHINE_TERMINAL_ROWS: Final[int] = 24
-MACHINE_TERMINAL_COLUMNS: Final[int] = 200
 # SSH signs in without a prompt or fails: this server has no terminal to ask in. The keep-alive ends a tunnel whose machine went away.
 # Three options undo what a person's SSH config may set for a host, each of which would break the connection made here: a shared connection
 # would keep the tunnel open after this one ends, a preset remote command refuses the one given here, and a forward of their own whose port

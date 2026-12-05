@@ -78,7 +78,7 @@ export function actionText(target) {
   return [`Deletes ${plural(count, "item")} from this machine.`];
 }
 
-export const adminHow = (platform) => (platform === "Windows" ? "That only works when StackOps was started from an administrator window; otherwise that part is skipped." : "The console asks for your password when it gets there.");
+export const adminHow = (platform) => (platform === "Windows" ? "That only works when StackOps was started from an administrator window; otherwise that part is skipped." : "A box on this page asks for your password when it gets there.");
 export const adminText = (platform) => `Needs administrator rights. ${adminHow(platform)}`;
 
 export function quietReason(target) {

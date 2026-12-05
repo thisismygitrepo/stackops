@@ -10,6 +10,7 @@ import { createList } from "./activity_list.js";
 import { catalogCounts, longestQuiet, narrow, prepare, sortRows } from "./activity_model.js";
 import { createToolbar } from "./activity_toolbar.js";
 import { ACTIVITY_HASH, ADDRESS, CATALOG_CHOICES, MY_CATALOG, MY_CATALOG_HASH, REFRESH_PATH, REPORT_PATH, SORTS, catalogOf } from "./activity_words.js";
+import { olderServer } from "../../server_restart.js";
 
 // The stylesheet comes with the view, on its first visit, the way its script does. The view waits for it, so it is never drawn bare.
 const STYLES = "/assets/app/styles/app_activity.css";
@@ -119,7 +120,7 @@ function createActivity({ activity, tools, openApp }) {
     } catch (error) {
       if (mine !== ticket) return null;
       // A page that is newer than the server it talks to: the script is served as it is on disk, and the server knows what it knew at its start.
-      failure = error.status === 404 ? "The StackOps server that is running is older than this page. Restart the web UI, then open this page again." : error.message;
+      failure = error.status === 404 ? olderServer() : error.message;
       keeper.spoil();
       paint();
       return null;

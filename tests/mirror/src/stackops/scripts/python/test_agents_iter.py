@@ -7,6 +7,7 @@ from typer.testing import CliRunner
 
 from stackops.scripts.python import agents_iter
 from stackops.scripts.python.helpers.helpers_agents import agents_iter_rich_output
+from stackops.utils.cli_utils import interaction
 
 
 type CloseCall = tuple[str | None, bool, bool, bool, int, bool, int]
@@ -48,6 +49,11 @@ def command_calls(monkeypatch: pytest.MonkeyPatch) -> CommandCalls:
     return calls
 
 
+@pytest.fixture
+def interactive_terminal(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(interaction, "is_interactive", lambda: True)
+
+
 def test_close_help_exposes_optional_workspace_and_scope_options() -> None:
     result = CliRunner().invoke(agents_iter.get_app(), ["close", "--help"], terminal_width=160)
 
@@ -72,6 +78,7 @@ def test_close_all_forwards_scope_and_runtime_options(command_calls: CommandCall
     assert command_calls["close"] == [(None, True, False, True, 1, True, 7)]
 
 
+@pytest.mark.usefixtures("interactive_terminal")
 @pytest.mark.parametrize("interactive_option", ("--interactive", "-i"))
 def test_close_forwards_interactive_scope(interactive_option: str, command_calls: CommandCalls) -> None:
     result = CliRunner().invoke(agents_iter.get_app(), ["close", interactive_option])
@@ -80,6 +87,7 @@ def test_close_forwards_interactive_scope(interactive_option: str, command_calls
     assert command_calls["close"] == [(None, False, True, False, 3, False, 300)]
 
 
+@pytest.mark.usefixtures("interactive_terminal")
 @pytest.mark.parametrize("scope_arguments", ((), ("w7", "--all"), ("w7", "--interactive"), ("--all", "--interactive")))
 def test_close_rejects_missing_or_conflicting_scope(scope_arguments: tuple[str, ...], command_calls: CommandCalls) -> None:
     result = CliRunner().invoke(agents_iter.get_app(), ["close", *scope_arguments])
@@ -100,6 +108,7 @@ def test_status_and_clean_help_expose_optional_workspace_and_scope_options(comma
     assert command_option in result.output
 
 
+@pytest.mark.usefixtures("interactive_terminal")
 @pytest.mark.parametrize(
     ("arguments", "expected_call"),
     (
@@ -119,6 +128,7 @@ def test_status_forwards_each_workspace_scope(
     assert command_calls["status"] == [expected_call]
 
 
+@pytest.mark.usefixtures("interactive_terminal")
 @pytest.mark.parametrize(
     ("arguments", "expected_call"),
     (
@@ -144,6 +154,7 @@ def test_clean_forwards_each_workspace_scope(
     assert command_calls["clean"] == [(tmp_path, *expected_call)]
 
 
+@pytest.mark.usefixtures("interactive_terminal")
 @pytest.mark.parametrize("command_name", ("status", "clean"))
 @pytest.mark.parametrize("scope_arguments", ((), ("w7", "--all"), ("w7", "--interactive"), ("--all", "--interactive")))
 def test_status_and_clean_reject_missing_or_conflicting_scope(

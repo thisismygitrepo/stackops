@@ -12,6 +12,7 @@ import { recall, remember } from "./memory.js";
 import { replay } from "./motion.js";
 import { backLink } from "./space_kit.js";
 import { button, notice, searchInput, segmented } from "./widgets.js";
+import { orRestart } from "./server_restart.js";
 
 const MEMORY_ID = "machine cleanup";
 
@@ -137,7 +138,7 @@ export function createDiskCleanup({ activity }) {
       ),
     );
     const failure = scanner.failure();
-    problemHolder.replaceChildren(...(failure ? [notice({ glyph: "alert", tone: "bad", title: "The scan could not start", body: `${failure.replace(/[.\s]*$/, "")}. If StackOps was just updated, restart it and open this page again.`, action: button({ label: "Try again", glyph: "refresh", small: true, onclick: () => scan() }) })] : []));
+    problemHolder.replaceChildren(...(failure ? [notice({ glyph: "alert", tone: "bad", title: "The scan could not start", body: failure, action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: () => scan() })) })] : []));
     for (const part of [summary.element, tools, list.element]) part.hidden = failure !== "";
     badge.hidden = changedOptions(options) === 0;
     badge.textContent = String(changedOptions(options));

@@ -1,5 +1,4 @@
 import json
-import shlex
 import shutil
 import subprocess
 from dataclasses import dataclass
@@ -15,7 +14,6 @@ from stackops.scripts.python.helpers.helpers_webui.machine_update_constants impo
 # What uv writes into the folder of every tool it installs. A folder that holds one is a uv tool.
 TOOL_RECEIPT = "uv-receipt.toml"
 ENVIRONMENT_MARKER = "pyvenv.cfg"
-WEBUI_COMMAND = "webui"
 
 # Where a copy came from: the package index, a folder installed so that edits to it take effect at once, a folder copied in, a git address, or a file.
 type InstallSource = Literal["index", "checkout", "folder", "repository", "archive"]
@@ -100,19 +98,3 @@ def read_install(environment: Path) -> InstallView | None:
         "installed_at": records[0].joinpath("METADATA").stat().st_mtime,
         "uv_tool": environment.joinpath(TOOL_RECEIPT).is_file(),
     }
-
-
-# The command that starts this web UI again the way it was started: the nearest process above this one that was given `webui` as a word. It is
-# written with the `stackops` on the PATH, which is the copy the update replaces. Not exhaustive by choice: a server started some other way gets
-# the plain command.
-def restart_command() -> str:
-    import psutil
-
-    for ancestor in psutil.Process().parents():
-        try:
-            words = ancestor.cmdline()
-        except psutil.Error:
-            continue
-        if WEBUI_COMMAND in words[1:]:
-            return shlex.join([PACKAGE_NAME, *words[words.index(WEBUI_COMMAND, 1) :]])
-    return f"""{PACKAGE_NAME} {WEBUI_COMMAND}"""

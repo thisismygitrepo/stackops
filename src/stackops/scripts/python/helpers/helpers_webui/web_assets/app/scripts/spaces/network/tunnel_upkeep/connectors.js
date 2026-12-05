@@ -18,7 +18,7 @@ import { DEFAULTS, PICKED_KEY, UPKEEP_API, UPKEEP_HASHES, listed, tuning } from 
 
 const TITLE = "Update the connectors";
 const RUN_WORDS = {
-  running: "The update is running, one machine after the other. The Activity panel shows where it is, and is where sudo asks for a password.",
+  running: "The update is running, one machine after the other. The Activity panel shows where it is. sudo on another machine asks for its password there, sudo on this machine in a box on this page.",
   done: "The update ran through on every machine, and each tunnel service is running again.",
   failed: "The update stopped with a problem. The Activity panel shows on which machine. The machines after it were not touched.",
   stopped: "The update was stopped. A machine it was working on may be half done, so read what the machines run.",
@@ -167,7 +167,7 @@ function createConnectorsPage({ activity, tools }, preset) {
     const names = [...(view.withLocal ? ["this machine"] : []), ...view.picked];
     const sure = await confirmAction({
       title: `Update cloudflared on ${names.length === 1 ? names[0] : plural(names.length, "machine")}?`,
-      body: `${names.length === 1 ? "" : `In this order: ${listed(names)}. `}${names.length === 1 ? "Its" : "Each one's"} tunnel service restarts, which drops that machine's tunnel connections for a few seconds. A tunnel that runs on one machine only cannot be reached meanwhile. sudo on ${names.length === 1 ? "the machine" : "each machine"} asks for its password in the Activity panel.`,
+      body: `${names.length === 1 ? "" : `In this order: ${listed(names)}. `}${names.length === 1 ? "Its" : "Each one's"} tunnel service restarts, which drops that machine's tunnel connections for a few seconds. A tunnel that runs on one machine only cannot be reached meanwhile. ${view.withLocal ? `sudo on this machine asks for its password in a box on this page${view.picked.length === 0 ? "" : `, sudo on ${view.picked.length === 1 ? "the other machine" : "each other machine"} in the Activity panel`}.` : `sudo on ${names.length === 1 ? "the machine" : "each machine"} asks for its password in the Activity panel.`}`,
       confirm: "Update", tone: "primary",
     });
     if (!sure) return;

@@ -7,6 +7,7 @@ import { createMachineChip } from "./other_machines.js";
 import { openPopover } from "./overlays.js";
 import { noteRecentPath } from "./path_picker/api.js";
 import { createPathField } from "./path_picker/field.js";
+import { createRestartChip } from "./server_restart.js";
 import { button } from "./widgets.js";
 
 const FOLDER_PURPOSE = "working-folder";
@@ -76,9 +77,10 @@ export function createShell({ openSearch, activity }) {
     h("span", { text: "Search apps, tools, and pages" }),
     h("kbd", { text: navigator.platform.startsWith("Mac") ? "⌘K" : "Ctrl K" }),
   );
+  // The restart notice leads the row, and is there only while the server is older than its code (server_restart.js).
   // The machine comes before the folder: the folder is one of that machine's.
   // The light and dark button closes the row at the right edge, where its place does not move with the folder's name.
-  const topbar = h("header", { class: "topbar" }, searchButton, h("span", { class: "spacer" }), createMachineChip(), folderButton, activity.indicator, createThemeButton("theme-toggle", 17));
+  const topbar = h("header", { class: "topbar" }, searchButton, h("span", { class: "spacer" }), createRestartChip(), createMachineChip(activity), folderButton, activity.indicator, createThemeButton("theme-toggle", 17));
 
   function setActive(spaceId) {
     for (const [id, item] of items) item.setAttribute("aria-current", String(id === spaceId));

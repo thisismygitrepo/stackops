@@ -38,4 +38,4 @@ export const pushCount = (checkout) => checkout.ahead + (dirtyCount(checkout) > 
 export const isWindowsTool = (state) => app.boot.platform === "Windows" && Boolean(state.installed?.uv_tool);
 
 // What the update leaves for the person to do: the server that draws this page goes on running what it loaded when it started.
-export const RESTART_LEDE = "This page comes from the program that was running before the update, and it keeps showing the old version until that program is stopped and started again.";
+export const RESTART_LEDE = "This page comes from the program that was running before the update, and it keeps showing the old version until that program restarts. One button on this page does that, and this address and your sign-in stay.";

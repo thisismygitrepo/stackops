@@ -1,17 +1,11 @@
 import { h } from "/assets/scripts/dom.js";
-import { copyChip } from "../../../widgets.js";
 import { plural } from "../../../words.js";
 import { RESTART_LEDE, dirtyCount, home, pushCount, remoteName } from "./words.js";
+import { restartOffer } from "../../../server_restart.js";
 
-// What to do once an update has run, with the command that starts this web UI again the way it was started.
-export function restartSteps(state) {
-  return h(
-    "ol",
-    { class: "machine-update-restart" },
-    h("li", {}, "Go to the terminal the web UI was started from and press ", h("kbd", { text: "Ctrl" }), " ", h("kbd", { text: "C" }), "."),
-    h("li", {}, "Start it again with ", copyChip(state.restart_command)),
-    h("li", { text: "Open the link it prints. The link you are on now stops working, because every start makes a new one." }),
-  );
+// What to do once an update or an install has run: the restart every page shares (server_restart.js). It also brings up the notice in the top bar.
+export function restartSteps() {
+  return h("div", {}, restartOffer("StackOps was installed again after this web UI server started."));
 }
 
 // What "Commit and push my changes first" does to the source folder as it is right now, in the order it does it.
@@ -51,6 +45,6 @@ export function stepsOf(state, effects, options) {
     const shell = effects?.shell;
     steps.push({ tone: "", title: "Set up the shell's startup file", detail: !shell ? "Adds the line that loads StackOps, if it is missing." : shell.loaded ? `${home(shell.profile)} already loads StackOps, so nothing changes.` : `Adds one line to ${home(shell.profile)}.` });
   }
-  steps.push({ tone: "you", title: "Then you restart the web UI", detail: RESTART_LEDE, extra: restartSteps(state) });
+  steps.push({ tone: "you", title: "Then you restart the web UI", detail: RESTART_LEDE });
   return steps;
 }

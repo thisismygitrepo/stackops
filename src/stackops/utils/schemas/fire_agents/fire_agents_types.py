@@ -30,6 +30,9 @@ CONFIG_AGENT_VALUES: Final[tuple[CONFIG_AGENTS, ...]] = (
     *cast(tuple[AGENTS, ...], get_args(AGENTS)),
     "omp",
 )
+INTERACTIVE_AGENT: TypeAlias = Literal[
+    "codex", "x", "copilot", "c", "cortex", "pi", "p", "opencode", "oc", "omp", "o", "deepseek", "dsh", "maki", "prime-agent", "pa", "jcode", "j"
+]
 HOST: TypeAlias = Literal["local", "docker"]
 PROVIDER: TypeAlias = Literal[
     "azure",

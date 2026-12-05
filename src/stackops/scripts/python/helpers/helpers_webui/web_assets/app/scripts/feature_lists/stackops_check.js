@@ -1,2 +1,4 @@
-// The view of the web UI check (a `devops self` command), in the shape features.js describes. Filled in by the view's own work.
-export const STACKOPS_CHECK_FEATURES = [];
+// The view of the web UI check (`devops self check-webui`), in the shape features.js describes. `load` paths are relative to this folder.
+// It is a view of the StackOps itself page (spaces/stackops/page.js): opening the command goes to that view's address. The module that does
+// it is small, so a search hit does not fetch the whole view before the address changes.
+export const STACKOPS_CHECK_FEATURES = [{ path: "devops self check-webui", load: () => import("../spaces/stackops/check/tool.js") }];

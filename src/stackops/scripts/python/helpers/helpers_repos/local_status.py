@@ -3,9 +3,6 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
-from git.exc import InvalidGitRepositoryError, NoSuchPathError
-from git.repo import Repo
-
 
 type RepositoryState = Literal["Missing", "Not a Git repo", "Clean", "Changed", "Bare"]
 type ChangeKind = Literal["m", "n", "d", "r", "u"]
@@ -21,6 +18,9 @@ class LocalRepositoryStatus:
 
 
 def inspect_local_repository(destination: Path) -> LocalRepositoryStatus:
+    from git.exc import InvalidGitRepositoryError, NoSuchPathError
+    from git.repo import Repo
+
     path = destination.expanduser().absolute()
     try:
         with Repo(path, search_parent_directories=False) as repository:

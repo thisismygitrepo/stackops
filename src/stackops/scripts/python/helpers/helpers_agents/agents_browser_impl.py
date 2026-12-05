@@ -4,14 +4,13 @@ from pathlib import Path
 import subprocess
 from typing import assert_never
 
+from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.registry import agent_descriptor
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import (
     AGENT_BROWSER_INSTALLER_NAME,
     AGENT_BROWSER_ROOT,
     AGENT_BROWSER_SKILL_REPO,
     BROWSER_USE_INSTALLER_NAME,
-    BROWSER_USE_SKILL_TARGET_BY_STACKOPS_AGENT,
     BROWSER_MCP_ROOT,
-    BROWSER_SKILLS_CLI_AGENT_BY_STACKOPS_AGENT,
     BROWSER_TECH_ROOT,
     BrowserTechName,
     OMP_INSTALLER_NAME,
@@ -43,7 +42,7 @@ class BrowserTechInstallResult:
 
 
 def _resolve_browser_skills_cli_agent(*, agent: AGENTS) -> str:
-    resolved_agent = BROWSER_SKILLS_CLI_AGENT_BY_STACKOPS_AGENT.get(agent)
+    resolved_agent = agent_descriptor(agent=agent).browser_skills_agent
     if resolved_agent is None:
         raise ValueError(f"The upstream skills CLI does not support the StackOps agent '{agent}'")
     return resolved_agent
@@ -69,8 +68,7 @@ def install_browser_use_skill(*, agent: AGENTS) -> BrowserSkillInstallResult:
     from stackops.utils.installer_utils.installer_cli import main_installer_cli
 
     main_installer_cli(which=BROWSER_USE_INSTALLER_NAME, group=False, interactive=False, update=True, version=None, ctx=None)
-    skill_target = BROWSER_USE_SKILL_TARGET_BY_STACKOPS_AGENT.get(agent, "agents")
-    command = (BROWSER_USE_INSTALLER_NAME, "skill", "install", "--target", skill_target, "--no-install")
+    command = (BROWSER_USE_INSTALLER_NAME, "skill", "install", "--target", agent_descriptor(agent=agent).browser_use_skill_target, "--no-install")
     _run_required_command(command=command, cwd=install_root)
     return BrowserSkillInstallResult(install_root=install_root, command=command)
 

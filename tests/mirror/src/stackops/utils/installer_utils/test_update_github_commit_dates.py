@@ -46,17 +46,13 @@ def test_update_saves_installer_metadata_and_unique_repository_csv(tmp_path: Pat
     )
     report_path = tmp_path.joinpath("profile", "records", "github_commit_dates.csv")
     output = StringIO()
-    render_console = Console(file=output, width=160, color_system=None)
-
-    def authenticate() -> None:
-        assert installer_data_path.is_file()
+    render_console = Console(file=output, width=400, color_system=None)
 
     def fetch_dates(repositories_by_key: dict[str, str], console: Console) -> CommitDateFetchResult:
         assert repositories_by_key == {"owner/repository": "Owner/Repository"}
         assert console is render_console
         return CommitDateFetchResult(commit_dates_by_repository_key={"owner/repository": datetime(2026, 8, 15, 12, 30, 45, tzinfo=UTC)}, failures=())
 
-    monkeypatch.setattr(update_github_commit_dates, "ensure_github_authentication", authenticate)
     monkeypatch.setattr(update_github_commit_dates, "fetch_commit_dates", fetch_dates)
 
     update_result = update_github_commit_dates.update_installer_commit_dates(
@@ -92,9 +88,6 @@ def test_all_fetches_failing_leaves_outputs_untouched(tmp_path: Path, monkeypatc
     report_path = tmp_path.joinpath("reports", "github_commit_dates.csv")
     render_console = Console(file=StringIO(), width=120, color_system=None)
 
-    def authenticate() -> None:
-        assert installer_data_path.is_file()
-
     def fail_fetch(repositories_by_key: dict[str, str], console: Console) -> CommitDateFetchResult:
         assert repositories_by_key == {"owner/repository": "owner/repository"}
         assert console is render_console
@@ -103,7 +96,6 @@ def test_all_fetches_failing_leaves_outputs_untouched(tmp_path: Path, monkeypatc
             failures=(RepositoryCommitDateFailure(repository="owner/repository", error_message="GitHub unavailable"),),
         )
 
-    monkeypatch.setattr(update_github_commit_dates, "ensure_github_authentication", authenticate)
     monkeypatch.setattr(update_github_commit_dates, "fetch_commit_dates", fail_fetch)
 
     with pytest.raises(RuntimeError, match="Failed to fetch all 1 GitHub repositories"):
@@ -126,9 +118,6 @@ def test_partial_fetch_saves_successes_and_preserves_failed_metadata(tmp_path: P
     output = StringIO()
     render_console = Console(file=output, width=160, color_system=None)
 
-    def authenticate() -> None:
-        assert installer_data_path.is_file()
-
     def fetch_dates(repositories_by_key: dict[str, str], console: Console) -> CommitDateFetchResult:
         assert repositories_by_key == {"owner/available": "owner/available", "owner/blocked": "owner/blocked"}
         assert console is render_console
@@ -137,7 +126,6 @@ def test_partial_fetch_saves_successes_and_preserves_failed_metadata(tmp_path: P
             failures=(RepositoryCommitDateFailure(repository="owner/blocked", error_message="Repository access blocked"),),
         )
 
-    monkeypatch.setattr(update_github_commit_dates, "ensure_github_authentication", authenticate)
     monkeypatch.setattr(update_github_commit_dates, "fetch_commit_dates", fetch_dates)
 
     update_result = update_github_commit_dates.update_installer_commit_dates(

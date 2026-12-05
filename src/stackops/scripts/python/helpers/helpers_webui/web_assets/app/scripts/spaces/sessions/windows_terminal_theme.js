@@ -5,6 +5,7 @@ import { button, callout, keyValue, notice, pathChip, pill, sectionHead, skeleto
 import { titleOf } from "../../words.js";
 import { createByName, fillFoot, getIt, loadStyles, pickerSection, sheetHead } from "./pwsh_theme/parts.js";
 import { DOWNLOAD_PAGE, PREFIX, STATE_ADDRESS, TOOL_COMMAND, TOOL_PATH, TOOL_TOKENS, inUse, loss, obstacle, remarks } from "./windows_terminal_theme/words.js";
+import { olderServer } from "../../server_restart.js";
 
 await loadStyles("/assets/app/styles/terminal_winterm.css");
 
@@ -84,7 +85,7 @@ export function open({ activity, tools }, { preset = {} }) {
     } catch (error) {
       if (!alive) return;
       // A server that was running before this sheet existed has no answer for it, which only a restart brings in.
-      const body = error.status === 404 ? "StackOps was updated while it was running, and this sheet needs the new version. Restart StackOps, then open this again." : error.message;
+      const body = error.status === 404 ? olderServer() : error.message;
       standing.replaceChildren(notice({ glyph: "alert", tone: "bad", title: "This didn't load", body, action: button({ label: "Try again", glyph: "refresh", small: true, onclick: load }) }));
       return;
     }

@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from pathlib import Path
-from typing import NoReturn
+from typing import IO, NoReturn
 
 import pytest
 import typer
@@ -36,19 +36,15 @@ def docker_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_build_without_publish_does_not_resolve_credentials(docker_repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     invocations: list[DockerInvocation] = []
 
-    def run_docker_script(command: list[str], *, cwd: Path, env: dict[str, str], check: bool) -> ProcessResult:
+    def run_docker_script(command: list[str], *, cwd: Path, env: dict[str, str], stdout: IO[str] | None, check: bool) -> ProcessResult:
+        assert stdout is None
         invocations.append(DockerInvocation(command=tuple(command), cwd=cwd, environment=dict(env), check=check))
         return ProcessResult(returncode=0)
-
-    def decline_publish(_prompt: str, *, default: bool) -> bool:
-        assert default is False
-        return False
 
     def reject_credential_resolution(**_selectors: object) -> NoReturn:
         raise AssertionError("Docker credentials must not be resolved for a local-only build.")
 
     monkeypatch.setattr(cli_self_info.subprocess, "run", run_docker_script)
-    monkeypatch.setattr(cli_self_info.typer, "confirm", decline_publish)
     monkeypatch.setattr(cli_self_docker, "resolve_docker_credentials", reject_credential_resolution)
 
     cli_self_info.build_docker(
@@ -60,6 +56,8 @@ def test_build_without_publish_does_not_resolve_credentials(docker_repo: Path, m
         docker_scopes=None,
         docker_token_key=None,
         docker_secrets_path=docker_repo / "missing-secrets.json",
+        publish=False,
+        json_output=False,
     )
 
     assert len(invocations) == 1
@@ -73,7 +71,7 @@ def test_build_without_publish_does_not_resolve_credentials(docker_repo: Path, m
     assert "DOCKER_LOGIN_TOKEN_ENV_VAR" not in build_invocation.environment
 
 
-def test_publish_resolves_credentials_after_successful_build_and_confirmation(docker_repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_publish_resolves_credentials_before_building_and_publishing(docker_repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     events: list[str] = []
     invocations: list[DockerInvocation] = []
     credentials = cli_self_docker.DockerCredentials(
@@ -84,23 +82,18 @@ def test_publish_resolves_credentials_after_successful_build_and_confirmation(do
         key_values={"DOCKER_TOKEN": "secret-token", "DOCKER_METADATA": {"scope": "push"}},
     )
 
-    def run_docker_script(command: list[str], *, cwd: Path, env: dict[str, str], check: bool) -> ProcessResult:
+    def run_docker_script(command: list[str], *, cwd: Path, env: dict[str, str], stdout: IO[str] | None, check: bool) -> ProcessResult:
+        assert stdout is None
         action = env["STACKOPS_DOCKER_ACTION"]
         events.append(action)
         invocations.append(DockerInvocation(command=tuple(command), cwd=cwd, environment=dict(env), check=check))
         return ProcessResult(returncode=0)
-
-    def confirm_publish(_prompt: str, *, default: bool) -> bool:
-        assert default is False
-        events.append("confirm")
-        return True
 
     def resolve_credentials(**_selectors: object) -> cli_self_docker.DockerCredentials:
         events.append("credentials")
         return credentials
 
     monkeypatch.setattr(cli_self_info.subprocess, "run", run_docker_script)
-    monkeypatch.setattr(cli_self_info.typer, "confirm", confirm_publish)
     monkeypatch.setattr(cli_self_docker, "resolve_docker_credentials", resolve_credentials)
 
     cli_self_info.build_docker(
@@ -112,9 +105,11 @@ def test_publish_resolves_credentials_after_successful_build_and_confirmation(do
         docker_scopes=None,
         docker_token_key=None,
         docker_secrets_path=docker_repo / "secrets.json",
+        publish=True,
+        json_output=False,
     )
 
-    assert events == ["build", "confirm", "credentials", "publish"]
+    assert events == ["credentials", "build", "publish"]
     assert len(invocations) == 2
     assert "DOCKER_TOKEN" not in invocations[0].environment
     publish_environment = invocations[1].environment
@@ -124,23 +119,23 @@ def test_publish_resolves_credentials_after_successful_build_and_confirmation(do
     assert publish_environment["DOCKER_METADATA"] == '{"scope":"push"}'
 
 
-def test_failed_build_does_not_prompt_or_resolve_credentials(docker_repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    def fail_build(_command: list[str], *, cwd: Path, env: dict[str, str], check: bool) -> ProcessResult:
+def test_failed_build_does_not_publish(docker_repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    credentials = cli_self_docker.DockerCredentials(
+        login_name="docker", secret_name="docker-hub", username="aalsaffa", token_env_key="DOCKER_TOKEN", key_values={"DOCKER_TOKEN": "secret-token"}
+    )
+
+    def fail_build(_command: list[str], *, cwd: Path, env: dict[str, str], stdout: IO[str] | None, check: bool) -> ProcessResult:
         assert cwd == docker_repo
-        assert env["STACKOPS_DOCKER_ACTION"] == "build"
+        assert env["STACKOPS_DOCKER_ACTION"] == "build", "A failed build must not be followed by a registry upload."
+        assert stdout is None
         assert check is False
         return ProcessResult(returncode=17)
 
-    def reject_confirmation(_prompt: str, *, default: bool) -> NoReturn:
-        _ = default
-        raise AssertionError("A failed build must not prompt for registry upload.")
-
-    def reject_credential_resolution(**_selectors: object) -> NoReturn:
-        raise AssertionError("A failed build must not resolve Docker credentials.")
+    def resolve_credentials(**_selectors: object) -> cli_self_docker.DockerCredentials:
+        return credentials
 
     monkeypatch.setattr(cli_self_info.subprocess, "run", fail_build)
-    monkeypatch.setattr(cli_self_info.typer, "confirm", reject_confirmation)
-    monkeypatch.setattr(cli_self_docker, "resolve_docker_credentials", reject_credential_resolution)
+    monkeypatch.setattr(cli_self_docker, "resolve_docker_credentials", resolve_credentials)
 
     with pytest.raises(typer.Exit) as raised_exit:
         cli_self_info.build_docker(
@@ -151,7 +146,9 @@ def test_failed_build_does_not_prompt_or_resolve_credentials(docker_repo: Path, 
             docker_secret_tags=None,
             docker_scopes=None,
             docker_token_key=None,
-            docker_secrets_path=docker_repo / "missing-secrets.json",
+            docker_secrets_path=docker_repo / "secrets.json",
+            publish=True,
+            json_output=False,
         )
 
     assert raised_exit.value.exit_code == 17

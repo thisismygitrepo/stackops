@@ -112,8 +112,20 @@ def webui(
     host: Annotated[str, typer.Option("--host", "-H", help="Interface to listen on. Keep the loopback default unless you trust the network.")] = DEFAULT_HOST,
     port: Annotated[int | None, typer.Option("--port", "-p", min=0, max=65535, help=f"Port to listen on; 0 picks a free port. Defaults to {DEFAULT_PORT} when it is free, otherwise a free port.")] = None,
     no_browser: Annotated[bool, typer.Option("--no-browser", "-n", help="Print the access link without opening it in the browser.")] = False,
+    # Switcher hook: the two commands the web UI's machine switcher runs, on the machine being opened and in its own activity terminal
+    # (`helpers_webui/other_machines_kept.py`, `other_machines_terminal.py`). Each takes one word made by the switcher; neither is for typing by hand.
+    opened_from: Annotated[str | None, typer.Option("--opened-from", "-o", hidden=True, help="For the web UI's machine switcher, on the machine being opened: find or start the web UI that outlives the SSH connection, print its access link, and stay until the connection ends.")] = None,
+    sign_in_to: Annotated[str | None, typer.Option("--sign-in-to", "-s", hidden=True, help="For the web UI's machine switcher: run the SSH connection to another machine in this terminal, where its questions can be answered.")] = None,
 ) -> None:
     """🌐 <w> Web UI for commands, dashboards, and terminals."""
+    if opened_from is not None:
+        from stackops.scripts.python.helpers.helpers_webui.other_machines_kept import attach_kept_server
+
+        raise typer.Exit(code=attach_kept_server(marker=opened_from))
+    if sign_in_to is not None:
+        from stackops.scripts.python.helpers.helpers_webui.other_machines_terminal import run_terminal_ssh
+
+        raise typer.Exit(code=run_terminal_ssh(marker=sign_in_to))
     from stackops.scripts.python.helpers.helpers_webui.cli_webui import webui as webui_impl
     from stackops.utils.cli_utils.interaction import is_interactive
 

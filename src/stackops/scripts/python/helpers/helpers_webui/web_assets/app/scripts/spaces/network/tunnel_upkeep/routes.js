@@ -17,7 +17,7 @@ import { DEFAULTS, UPKEEP_API, UPKEEP_HASHES, listed, tuning } from "./words.js"
 const TITLE = "Copy routes to another machine";
 const TYPING_PAUSE_MILLISECONDS = 350;
 const RUN_WORDS = {
-  running: "The copy is running. The Activity panel shows where it is, and is where sudo asks for a password.",
+  running: "The copy is running. The Activity panel shows where it is. sudo on another machine asks for its password there, sudo on this machine in a box on this page.",
   done: "The routes are written and the tunnel service on the other machine is running again.",
   failed: "The copy stopped with a problem. When the new file was refused or the service did not come back, the old file was put back. The Activity panel shows what happened.",
   stopped: "The copy was stopped. Look at what would change again to see how the other machine's file stands.",
@@ -158,7 +158,7 @@ function createRoutesPage({ activity, tools }, preset) {
     const names = view.found.routes.map((route) => route.hostname).filter((name) => view.ticked.has(name));
     const sure = await confirmAction({
       title: `Copy ${names.length === 1 ? names[0] : `${names.length} routes`} to ${target.name()}?`,
-      body: `This rewrites ${to.path} on ${target.name()} and restarts its tunnel service, which drops that machine's tunnel connections for a few seconds. sudo there asks for its password in the Activity panel.`,
+      body: `This rewrites ${to.path} on ${target.name()} and restarts its tunnel service, which drops that machine's tunnel connections for a few seconds. ${to.host ? "sudo there asks for its password in the Activity panel." : "sudo asks for your password in a box on this page."}`,
       confirm: "Copy and restart", tone: "primary",
     });
     if (!sure) return;

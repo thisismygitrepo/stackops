@@ -1,4 +1,5 @@
 import { formatClock, h, icon } from "/assets/scripts/dom.js";
+import { state as app } from "/assets/scripts/state.js";
 import { button, iconButton, pathChip } from "../../../widgets.js";
 import { banner, bannerText } from "../update/run.js";
 import { restartSteps } from "../update/steps.js";
@@ -38,7 +39,7 @@ export function installBanner({ run, state, onReveal, onDismiss, onInstallFrom }
   const words = WORDS[run.kind];
   const reveal = (label) => button({ label, glyph: "terminal", small: true, onclick: onReveal });
   if (run.phase === "running") {
-    return banner("working", h("span", { class: "task-mark" }, h("i", { class: "ring" })), bannerText(words.working(run), h("p", { text: "It runs in the Activity panel. If it asks for a password or a passphrase, type it there." })), reveal("Show progress"));
+    return banner("working", h("span", { class: "task-mark" }, h("i", { class: "ring" })), bannerText(words.working(run), h("p", { text: app.boot.platform === "Windows" ? "It runs in the Activity panel. If it asks for a password or a passphrase, type it there." : "It runs in the Activity panel. If it needs your administrator password, a box on this page asks for it. Any other password or passphrase is typed in the panel." })), reveal("Show progress"));
   }
   const dismiss = iconButton("close", "Dismiss", onDismiss);
   const finished = h("small", { class: "dim", text: `Finished at ${formatClock(run.finishedAt)}` });

@@ -34,7 +34,7 @@ export function commandSteps({ root, wsl, selinux, file }, port) {
   return [
     root
       ? { title: "Asks for nothing", detail: "StackOps runs as root here, so no password is needed." }
-      : { title: "Asks for your password", detail: "In the Activity panel, for sudo. Everything after that runs as the administrator." },
+      : { title: "Asks for your password", detail: "In a box on this page, for sudo. Everything after that runs as the administrator." },
     {
       title: "Checks before it touches anything",
       detail: `Port ${port} has to be free, and the firewall on this machine has to let it in already. ${also.length ? `${also.join(", and ")}. ` : ""}When a check fails it stops there and names the command that puts it right.`,

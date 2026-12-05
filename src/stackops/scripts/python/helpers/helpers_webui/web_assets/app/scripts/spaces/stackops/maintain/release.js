@@ -5,7 +5,8 @@ import { plural } from "../../../words.js";
 import { dirtyCount, home } from "../../machine/update/words.js";
 import { confirmPublish } from "./release_confirm.js";
 import { runStrip } from "./run.js";
-import { RELEASE_TOOL, UPDATE_PAGE, describeVersion, sectionTitle } from "./words.js";
+import { RELEASE_TOOL, describeVersion, sectionTitle } from "./words.js";
+import { restartOffer } from "../../../server_restart.js";
 
 const KEY = "release";
 const PATH = RELEASE_TOOL.join(" ");
@@ -56,7 +57,7 @@ export function createRelease({ activity, tools, runner, refresh, read }) {
   function tell(before, after, run) {
     if (after.version === before.version) return `The version is still ${after.version}.`;
     const kept = after.head !== before.head ? "The release was committed and pushed." : `${plural(after.dirty, "file")} now wait${after.dirty === 1 ? "s" : ""} to be committed.`;
-    return `The version went from ${before.version} to ${after.version}. ${kept}${run.exitCode === 0 ? " The tool was installed again, so restart the web UI to run it." : ""}`;
+    return `The version went from ${before.version} to ${after.version}. ${kept}${run.exitCode === 0 ? " The tool was installed again, and the web UI runs it after a restart." : ""}`;
   }
 
   async function release(publish) {
@@ -129,7 +130,7 @@ export function createRelease({ activity, tools, runner, refresh, read }) {
     body.replaceChildren(
       ...[
         strip,
-        installed && h("p", { class: "stackops-maintain-after" }, icon("power", 15), h("span", {}, "The steps to restart the web UI are on ", h("a", { class: "link", href: UPDATE_PAGE, text: "Update StackOps" }), ".")),
+        installed && h("p", { class: "stackops-maintain-after" }, icon("power", 15), h("span", { text: "The web UI runs the new version after a restart." }), restartOffer("StackOps was installed again after this web UI server started.")),
         why && h("div", { class: "stackops-maintain-reason" }, icon("alert", 18), h("div", {}, h("strong", { text: "A release cannot be made from here" }), h("p", { text: why }))),
         pending && h("div", { class: "stackops-maintain-reason" }, icon("alert", 18), h("div", {}, h("strong", { text: `${state.version} is in the folder, not committed` }), h("p", { text: `A bump was already run and its files are waiting. Commit and push them yourself. Publishing from here wants a folder with nothing waiting, and it would move on to ${plan.next_version}.` }))),
         offered &&

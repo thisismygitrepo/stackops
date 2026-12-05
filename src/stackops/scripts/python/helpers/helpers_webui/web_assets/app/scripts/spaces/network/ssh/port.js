@@ -6,6 +6,7 @@ import { button, copyChip, field, pill, skeleton, textBox } from "../../../widge
 import { card, cardHead, fill, reason, stepList } from "../kit.js";
 import { PATHS } from "../words.js";
 import { changesByHand, commandSteps, sourceWords, unsupportedWords } from "./port_words.js";
+import { restartOffer } from "../../../server_restart.js";
 
 const TOOLS_API = "/api/network/tools";
 const PROBE_MILLISECONDS = 300;
@@ -140,7 +141,7 @@ export function createPortCard({ activity, tools, onChanged }) {
     const from = current().join(", ");
     const agreed = await confirmAction({
       title: from ? `Move SSH from port ${from} to ${port}?` : `Move SSH to port ${port}?`,
-      body: `This rewrites the SSH server's settings and restarts it. After that, machines reach this one on port ${port} only${from ? `, and connections to ${from} are refused` : ""}. Saved hosts and port forwards that name the old port stop working until you change them, and a router or cloud firewall that lets only the old port through will shut you out. ${reading.root ? "" : "The command asks for your password in the Activity panel."}`.trim(),
+      body: `This rewrites the SSH server's settings and restarts it. After that, machines reach this one on port ${port} only${from ? `, and connections to ${from} are refused` : ""}. Saved hosts and port forwards that name the old port stop working until you change them, and a router or cloud firewall that lets only the old port through will shut you out. ${reading.root ? "" : "The command asks for your password in a box on this page."}`.trim(),
       confirm: "Change the port", tone: "danger",
     });
     if (!agreed) return;
@@ -188,7 +189,7 @@ export function createPortCard({ activity, tools, onChanged }) {
       state.replaceChildren();
       form.hidden = true;
       go.hidden = true;
-      fill(now, reason(`The port could not be read: ${error.message.replace(/[.\s]*$/, "")}. If StackOps was just updated, restart the web UI and open this page again.`));
+      fill(now, reason(`The port could not be read: ${error.message}`), restartOffer());
     },
     setReach(next) {
       reach = next;

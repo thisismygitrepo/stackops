@@ -1,0 +1,47 @@
+/* Web UI check, a view of the StackOps itself page (scripts/spaces/stackops/check.js and check/): the two buttons that run the check, and
+   what its last run found, problems first. Loaded with the view, the first time it is opened. */
+.stackops-check { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.stackops-check > .view-head { margin-bottom: 0; }
+.stackops-check-above { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.stackops-check-above:empty { display: none; }
+
+/* Why a button is greyed, and anything else worth a line: always on show, under the buttons. */
+.stackops-check-remark { display: flex; align-items: flex-start; gap: 8px; max-width: 96ch; font-size: 13px; color: var(--ink-soft); }
+.stackops-check-remark > svg { flex: none; margin-top: 2px; color: var(--ink-faint); }
+.stackops-check-remark.warn > svg { color: var(--warn); }
+.stackops-check-remark > span { min-width: 0; overflow-wrap: anywhere; }
+
+/* A check that is running, or one that ended without a result. */
+.stackops-check-strip { display: flex; align-items: center; gap: 12px; padding: 11px 14px; background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 16px; animation: swap-in 0.32s var(--smooth); }
+.stackops-check-strip.working { border-color: color-mix(in srgb, var(--violet) 45%, transparent); }
+.stackops-check-strip > .ring { flex: none; color: var(--violet); }
+.stackops-check-strip > svg { flex: none; color: var(--warn); }
+.stackops-check-strip > div { display: grid; flex: 1; gap: 1px; min-width: 0; }
+.stackops-check-strip strong { font-weight: 650; }
+.stackops-check-strip p { font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.stackops-check-strip > .btn { flex: none; }
+
+/* The last result: how it went, the problems, then what was checked. */
+.stackops-check-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); }
+.stackops-check-result > header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.stackops-check-result > header > svg { flex: none; color: var(--ink-faint); }
+.stackops-check-result.good > header > svg { color: var(--good); }
+.stackops-check-result.bad > header > svg { color: var(--bad); }
+.stackops-check-result.warn > header > svg { color: var(--warn); }
+.stackops-check-result > header h3 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.stackops-check-result > header .dim { flex-basis: 100%; font-size: 13px; }
+.stackops-check-problems { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.stackops-check-problem { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px 14px; background: color-mix(in srgb, var(--bad) 4%, var(--panel-solid)); border: 1px solid color-mix(in srgb, var(--bad) 30%, var(--line)); border-radius: 16px; }
+.stackops-check-problem > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.stackops-check-problem > header .dim { font-size: 12.5px; }
+.stackops-check-problem > p { font-size: 13.5px; overflow-wrap: anywhere; }
+.stackops-check-places { display: flex; flex-wrap: wrap; gap: 3px 14px; font: 12.5px var(--mono); overflow-wrap: anywhere; }
+.stackops-check-tallies { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.stackops-check-tally { --tone: var(--ink-faint); display: grid; padding: 10px 12px; color: var(--ink-soft); background: var(--well); border: 1px solid transparent; border-radius: 14px; }
+.stackops-check-tally.good { --tone: var(--good); }
+.stackops-check-tally.bad { --tone: var(--bad); }
+.stackops-check-tally.good, .stackops-check-tally.bad { background: color-mix(in srgb, var(--tone) 9%, transparent); border-color: color-mix(in srgb, var(--tone) 28%, transparent); }
+.stackops-check-tally strong { font-size: 22px; font-weight: 750; letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); }
+.stackops-check-tally span { font-size: 12px; }
+.stackops-check-folder { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 13px; color: var(--ink-soft); }
+.stackops-check-folder .copy-chip { margin-left: 0; }

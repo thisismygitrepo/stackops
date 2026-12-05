@@ -8,6 +8,7 @@ from typer.testing import CliRunner
 from stackops.scripts.python import agents
 from stackops.scripts.python.helpers.helpers_agents import agents_run_context, agents_run_skill
 from stackops.utils import code
+from stackops.utils.cli_utils import interaction
 
 
 @pytest.mark.parametrize("command_name", ["run-prompt", "r"])
@@ -41,6 +42,8 @@ Keep this intact."""
     arguments = [command_name, "--agent", "codex", "--reasoning", "high", "--context", context, "--skill", "review"]
     if interactive_option is not None:
         arguments.append(interactive_option)
+        monkeypatch.setattr(interaction, "is_interactive", lambda: True)
+        monkeypatch.setattr(agents, "is_interactive", lambda: True)
     if second_brain:
         arguments.append("--second-brain")
     arguments.extend(["--", *prompt_parts])
@@ -89,6 +92,8 @@ def test_interactive_unsupported_agent_fails_before_selecting_context(agent: str
     shell_handoff = Mock(side_effect=AssertionError("An unsupported interactive agent must not launch"))
     monkeypatch.setattr(agents_run_context, "resolve_prompts_yaml_paths", context_picker)
     monkeypatch.setattr(code, "exit_then_run_shell_script", shell_handoff)
+    monkeypatch.setattr(interaction, "is_interactive", lambda: True)
+    monkeypatch.setattr(agents, "is_interactive", lambda: True)
 
     result = CliRunner().invoke(agents.get_app(), ["r", "-i", "--agent", agent, "hello"])
 

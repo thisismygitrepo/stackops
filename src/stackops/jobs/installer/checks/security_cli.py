@@ -134,7 +134,7 @@ def get_app() -> typer.Typer:
                       add_help_option=True, add_completion=False, context_settings={"help_option_names": ["-h", "--help"]})
     app.command(name="scan", help=SCAN_HELP, no_args_is_help=True)(scan)
     app.command(name="s", help=SCAN_HELP, hidden=True, no_args_is_help=True)(scan)
-    app.command(name="status", help="🛡️ <t> Show installed apps with their latest scan verdict")(status)
+    app.command(name="status", help="📊 <t> Show installed apps with their latest scan verdict")(status)
     app.command(name="t", hidden=True)(status)
     app.command(name="list", help="📋 <l> List installed apps")(list_apps)
     app.command(name="l", hidden=True)(list_apps)

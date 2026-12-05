@@ -12,49 +12,24 @@ from typing import Annotated, Final, Literal, TypeAlias, cast, get_args, overrid
 import typer
 from typer.core import TyperGroup
 
+from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.descriptor_models import ConfigAgentDescriptor, InteractiveSession
 from stackops.scripts.python.helpers.helpers_agents.agents_run_types import PROMPTS_SOURCE
 from stackops.scripts.python.helpers.helpers_agents.mcp_types import MCP_CATALOG_SOURCE
 from stackops.utils.cli_utils.alias_markers import apply_alias_markers
 from stackops.utils.cli_utils.interaction import configure_interaction, is_interactive, require_interactive
 from stackops.utils.sandbox.options import SandboxBackend, SandboxSync
 from stackops.utils.default_agent import DEFAULT_AGENT_HELP, resolve_agent
-from stackops.utils.schemas.fire_agents.fire_agents_types import AGENTS, CONFIG_AGENTS, CONFIG_AGENT_VALUES, ReasoningEffort
+from stackops.utils.schemas.fire_agents.fire_agents_types import AGENTS, CONFIG_AGENTS, CONFIG_AGENT_VALUES, INTERACTIVE_AGENT, ReasoningEffort
 
 _MCP_INSTALL_SCOPE: TypeAlias = Literal["workspace", "w", "user", "u"]
 _SKILL_INSTALL_SCOPE: TypeAlias = Literal["workspace", "w", "user", "u"]
 _SKILL_INSTALL_BACKEND: TypeAlias = Literal["bunx", "npx", "stackops", "s"]
-_HEADROOM_AGENT: TypeAlias = Literal["codex", "copilot"]
-_INTERACTIVE_CANONICAL_AGENT: TypeAlias = Literal["codex", "copilot", "cortex", "pi", "opencode", "omp", "deepseek", "maki", "prime-agent", "jcode"]
 
 _ASK_REASONING_HELP: Final[str] = "Reasoning effort for codex, copilot, cortex, muse, pi, and prime-agent agents. Unsupported agents ignore it and use their default."
 _AGENT_VALUES: Final[tuple[AGENTS, ...]] = cast(tuple[AGENTS, ...], get_args(AGENTS))
 _INIT_CONFIG_ALL_AGENTS: Final[str] = "all"
-INTERACTIVE_AGENT: TypeAlias = Literal[
-    "codex", "x", "copilot", "c", "cortex", "pi", "p", "opencode", "oc", "omp", "o", "deepseek", "dsh", "maki", "prime-agent", "pa", "jcode", "j"
-]
 _CAVEMAN_INITIAL_PROMPT: Final[str] = "Use $megacave for this entire session."
 _HEADROOM_COMMAND: Final[str] = "headroom"
-_HEADROOM_AGENTS: Final[tuple[_HEADROOM_AGENT, ...]] = ("codex", "copilot")
-_INTERACTIVE_AGENT_ALIASES: Final[dict[INTERACTIVE_AGENT, _INTERACTIVE_CANONICAL_AGENT]] = {
-    "codex": "codex",
-    "x": "codex",
-    "copilot": "copilot",
-    "c": "copilot",
-    "cortex": "cortex",
-    "pi": "pi",
-    "p": "pi",
-    "opencode": "opencode",
-    "oc": "opencode",
-    "omp": "omp",
-    "o": "omp",
-    "deepseek": "deepseek",
-    "dsh": "deepseek",
-    "maki": "maki",
-    "prime-agent": "prime-agent",
-    "pa": "prime-agent",
-    "jcode": "jcode",
-    "j": "jcode",
-}
 _INIT_CONFIG_AGENT_HELP: Final[str] = (
     f"AI agents to configure (comma-separated). Pass '{_INIT_CONFIG_ALL_AGENTS}' to configure all of them. "
     f"{','.join(CONFIG_AGENT_VALUES)}"
@@ -272,88 +247,35 @@ def add_mcp(
         raise typer.BadParameter(str(e)) from e
 
 
-def _resolve_interactive_agent(agent: INTERACTIVE_AGENT | None) -> _INTERACTIVE_CANONICAL_AGENT:
-    if agent is not None:
-        return _INTERACTIVE_AGENT_ALIASES[agent]
-    default_agent = resolve_agent(agent=None)
-    canonical_agents = cast(tuple[_INTERACTIVE_CANONICAL_AGENT, ...], get_args(_INTERACTIVE_CANONICAL_AGENT))
-    if default_agent not in canonical_agents:
-        raise ValueError(f"""Default agent '{default_agent}' is not supported by run-interactive. Pass --agent with one of: {", ".join(canonical_agents)}.""")
-    return cast(_INTERACTIVE_CANONICAL_AGENT, default_agent)
+def _resolve_interactive_agent(agent: INTERACTIVE_AGENT | None) -> tuple[ConfigAgentDescriptor, InteractiveSession]:
+    from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.registry import config_agent_descriptor
+
+    if agent is None:
+        default_agent = resolve_agent(agent=None)
+        descriptor = config_agent_descriptor(agent=default_agent)
+        if descriptor.session is None:
+            supported_agents = ", ".join(name for name in cast(tuple[str, ...], get_args(INTERACTIVE_AGENT)) if name in CONFIG_AGENT_VALUES)
+            raise ValueError(f"""Default agent '{default_agent}' is not supported by run-interactive. Pass --agent with one of: {supported_agents}.""")
+        return descriptor, descriptor.session
+    for candidate in CONFIG_AGENT_VALUES:
+        descriptor = config_agent_descriptor(agent=candidate)
+        if descriptor.session is not None and agent in descriptor.session.names:
+            return descriptor, descriptor.session
+    raise RuntimeError(f"""No agent descriptor claims the run-interactive name '{agent}'.""")
 
 
-def _interactive_agent_command(agent: _INTERACTIVE_CANONICAL_AGENT, initial_prompt: str | None) -> list[str]:
-    match agent:
-        case "codex":
-            command = ["codex", "--dangerously-bypass-approvals-and-sandbox"]
-            if initial_prompt is not None:
-                command.append(initial_prompt)
-            return command
-        case "copilot":
-            command = ["copilot", "--yolo"]
-            if initial_prompt is not None:
-                command.extend(["--interactive", initial_prompt])
-            return command
-        case "cortex":
-            from stackops.scripts.python.helpers.helpers_agents.cortex_launch import build_cortex_command
-
-            command = build_cortex_command(model=None, provider=None, reasoning_effort=None, directory=Path.cwd())
-            if initial_prompt is not None:
-                command.extend(["--", initial_prompt])
-            return command
-        case "pi":
-            command = ["pi"]
-            if initial_prompt is not None:
-                command.append(initial_prompt)
-            return command
-        case "opencode":
-            command = ["opencode"]
-            if initial_prompt is not None:
-                command.extend(["--prompt", initial_prompt])
-            return command
-        case "omp":
-            command = ["omp"]
-            if initial_prompt is not None:
-                command.append(initial_prompt)
-            return command
-        case "maki":
-            from stackops.scripts.python.helpers.helpers_agents.maki_launch import build_maki_command
-
-            command = build_maki_command(model=None, provider=None)
-            if initial_prompt is not None:
-                command.extend(["--", initial_prompt])
-            return command
-        case "prime-agent":
-            command = ["prime-agent"]
-            if initial_prompt is not None:
-                command.extend(["--", initial_prompt])
-            return command
-        case "jcode":
-            if initial_prompt is not None:
-                raise ValueError("jcode's terminal interface does not accept an initial CLI prompt; enter it in the session instead of passing prompt text or --caveman.")
-            return ["jcode"]
-        case "deepseek":
-            from stackops.scripts.python.helpers.helpers_agents.deepseek_launch import build_deepseek_command, deepseek_patch_paths
-
-            if initial_prompt is not None:
-                raise ValueError("DeepSeek's web interface does not accept an initial CLI prompt; enter it in the web session instead of passing prompt text or --caveman.")
-            return build_deepseek_command(
-                profile="web", patch_paths=deepseek_patch_paths(directory=Path.cwd()), container=False, is_windows=False
-            )
-        case _:
-            raise ValueError(f"Unsupported interactive agent: {agent}")
-
-
-def _apply_headroom(command: list[str], agent: str, headroom: bool) -> list[str]:
+def _apply_headroom(command: list[str], descriptor: ConfigAgentDescriptor, headroom: bool) -> list[str]:
     if headroom:
         resolved_headroom = shutil.which(_HEADROOM_COMMAND)
         if resolved_headroom is None:
             raise ValueError("Required command not found: headroom. Install headroom or run without --headroom.")
-        if agent not in _HEADROOM_AGENTS:
-            supported_agents = ", ".join(_HEADROOM_AGENTS)
-            raise ValueError(f"headroom does not support {agent}. Supported agents: {supported_agents}.")
+        if not descriptor.headroom:
+            from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.registry import config_agent_descriptor
+
+            supported_agents = ", ".join(sorted(candidate for candidate in CONFIG_AGENT_VALUES if config_agent_descriptor(agent=candidate).headroom))
+            raise ValueError(f"headroom does not support {descriptor.name}. Supported agents: {supported_agents}.")
         passthrough_args = command[1:]
-        return [resolved_headroom, "wrap", agent, "--", *passthrough_args]
+        return [resolved_headroom, "wrap", descriptor.name, "--", *passthrough_args]
     return command
 
 
@@ -460,37 +382,32 @@ def run_interactive(
         initial_prompt = "\n\n".join(initial_prompt_parts) if len(initial_prompt_parts) > 0 else None
 
         with _agent_working_directory(second_brain=second_brain or followup) as working_directory:
-            resolved_agent: str
             if followup:
                 from stackops.scripts.python.agents_followup import build_followup_command, choose_followup_session
+                from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.registry import config_agent_descriptor
 
                 selected_session = choose_followup_session(second_brain_root=cast(Path, working_directory))
-                resolved_agent = selected_session.agent
+                descriptor = config_agent_descriptor(agent=selected_session.agent)
                 command = build_followup_command(
                     session=selected_session,
                     action="fork" if fork else "resume",
                     initial_prompt=initial_prompt,
                 )
             else:
-                interactive_agent = _resolve_interactive_agent(agent=agent)
-                command = _interactive_agent_command(agent=interactive_agent, initial_prompt=initial_prompt)
-                resolved_agent = interactive_agent
+                descriptor, interactive_session = _resolve_interactive_agent(agent=agent)
+                command = interactive_session.build_command(initial_prompt)
 
-            command = _apply_headroom(command=command, agent=resolved_agent, headroom=headroom)
+            command = _apply_headroom(command=command, descriptor=descriptor, headroom=headroom)
             if sandbox != SandboxBackend.NONE:
                 from stackops.scripts.python.helpers.helpers_agents.agents_sandbox import resolve_sandbox_access
                 from stackops.scripts.python.helpers.helpers_agents.agents_shell import quote_for_shell
 
-                access = resolve_sandbox_access(agent=resolved_agent)
+                access = resolve_sandbox_access(agent=descriptor.name)
                 read_only_paths: tuple[Path, ...] = ()
-                if resolved_agent == "maki":
-                    command.insert(1, "--trust")
-                if resolved_agent == "deepseek":
-                    from stackops.scripts.python.helpers.helpers_agents.deepseek_launch import deepseek_patch_paths
-
-                    if sandbox in (SandboxBackend.DOCKER, SandboxBackend.PODMAN, SandboxBackend.OPENSHELL):
-                        raise ValueError("DeepSeek's web interface needs a reachable listening port; use a host sandbox or run-prompt with a container.")
-                    read_only_paths = deepseek_patch_paths(directory=Path.cwd())
+                if descriptor.session is not None:
+                    command[1:1] = descriptor.session.sandbox_arguments
+                    if descriptor.session.sandbox_read_only_paths is not None:
+                        read_only_paths = descriptor.session.sandbox_read_only_paths(sandbox)
                 command = build_sandbox_command(
                     command=command, options=sandbox_options, directory=Path.cwd(),
                     access=access, read_only_paths=read_only_paths,
@@ -501,16 +418,14 @@ def run_interactive(
                 else:
                     script = shlex.join(command)
             else:
-                if resolved_agent in ("deepseek", "cortex", "maki", "prime-agent", "jcode") and is_windows_host():
+                if descriptor.powershell_call_syntax and is_windows_host():
                     from stackops.scripts.python.helpers.helpers_agents.agents_shell import quote_for_shell
 
                     script = "& " + " ".join(quote_for_shell(argument, is_windows=True) for argument in command)
                 else:
                     script = shlex.join(command)
-                if resolved_agent == "jcode":
-                    from stackops.scripts.python.helpers.helpers_agents.jcode_launch import disable_jcode_telemetry
-
-                    script = disable_jcode_telemetry(script=script, is_windows=is_windows_host())
+                if descriptor.telemetry is not None and descriptor.telemetry.disable_in_host_script is not None:
+                    script = descriptor.telemetry.disable_in_host_script(script=script, is_windows=is_windows_host())
             if working_directory is not None:
                 from stackops.scripts.python.helpers.helpers_agents.agents_shell import render_command_in_directory
 
@@ -905,7 +820,7 @@ def get_app() -> typer.Typer:
     )(browser_group)
     agents_app.command("b", help="Browser automation for agent CLIs and MCP", hidden=True, context_settings=_NESTED_APP_CONTEXT)(browser_group)
     agents_app.command(
-        "computer", help="🖥️ <c> Desktop control for agent CLIs through MCP", short_help="🖥️ <c> Desktop control for agent CLIs through MCP",
+        "computer", help="💻 <c> Desktop control for agent CLIs through MCP", short_help="💻 <c> Desktop control for agent CLIs through MCP",
         context_settings=_NESTED_APP_CONTEXT,
     )(computer_group)
     agents_app.command("c", help="Desktop control for agent CLIs through MCP", hidden=True, context_settings=_NESTED_APP_CONTEXT)(computer_group)

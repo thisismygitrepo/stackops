@@ -2,6 +2,7 @@ import pytest
 from typer.testing import CliRunner
 
 from stackops.scripts.python.helpers.helpers_devops import cli_nw, vscode_tunnel_auth
+from stackops.utils.cli_utils import interaction
 
 
 @pytest.mark.parametrize("action", ["run", "install-service"])
@@ -16,6 +17,7 @@ def test_vscode_tunnel_actions_show_credential_context(monkeypatch: pytest.Monke
     def capture_script(script: str) -> None:
         executed_scripts.append(script)
 
+    monkeypatch.setattr(interaction, "is_interactive", lambda: True)
     monkeypatch.setattr(vscode_tunnel_auth, "print_vscode_tunnel_credential_context", capture_credential_context)
     monkeypatch.setattr("stackops.utils.code.exit_then_run_shell_script", capture_script)
 

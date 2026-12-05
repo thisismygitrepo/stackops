@@ -215,6 +215,7 @@ def get_app() -> typer.Typer:
     from stackops.scripts.python.helpers.helpers_devops.cli_self_release import release
     from stackops.scripts.python.helpers.helpers_devops.cli_status import status
     from stackops.scripts.python.helpers.helpers_devops.stackops_release import is_stackops_repository
+    from stackops.scripts.python.helpers.helpers_webui.webui_check_cli import check_webui
 
     cli_app = typer.Typer(
         help="🔄 <s> self operations subcommands", no_args_is_help=True, add_help_option=True, add_completion=False,
@@ -248,6 +249,8 @@ def get_app() -> typer.Typer:
 
     cli_app.command(name="readme", no_args_is_help=False, help="📚 <r> render readme markdown in terminal.")(readme)
     cli_app.command(name="r", no_args_is_help=False, hidden=True)(readme)
+    cli_app.command(name="check-webui", no_args_is_help=False, help="🩺 <w> Check that every page and view of the web UI loads.")(check_webui)
+    cli_app.command(name="w", no_args_is_help=False, help="Check that every page and view of the web UI loads.", hidden=True)(check_webui)
 
     from stackops.scripts.python.helpers.helpers_devops import cli_self_repo
 

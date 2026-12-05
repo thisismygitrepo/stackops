@@ -10,7 +10,7 @@ export const CLONE_PATH = CLONE_TOOL.join(" ");
 export const PART_HASHES = { install: "#/machine/update/install", source: "#/machine/update/source" };
 
 // What an install leaves for the person to do, in the words the update uses for the same thing.
-export const RESTART_AFTER_INSTALL = "This page comes from the program that was running before the install, and it keeps running that copy until the program is stopped and started again.";
+export const RESTART_AFTER_INSTALL = "This page comes from the program that was running before the install, and it keeps running that copy until the program restarts. One button on this page does that, and this address and your sign-in stay.";
 
 // What the page reads for the two tools (machine_install_routes.py). None of these changes anything.
 const API = "/api/machine/install";

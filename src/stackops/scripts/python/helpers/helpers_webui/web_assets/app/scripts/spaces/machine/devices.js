@@ -11,6 +11,7 @@ import { groupsOf, rowsOf } from "./devices/model.js";
 import { hideTip } from "./devices/space_map.js";
 import { createDeviceSummary } from "./devices/summary.js";
 import { DEVICES_HASH, LIST_COMMAND, MOUNT_COMMAND, ORDERS, PLACES, PLACE_ORDER, STATES } from "./devices/words.js";
+import { orRestart } from "../../server_restart.js";
 
 const MEMORY_ID = "machine devices";
 const WATCH_MILLISECONDS = 4000;
@@ -109,7 +110,7 @@ export function createPart({ activity, tools }) {
       const missing = problem.reason === "tool_missing";
       return notice({ glyph: "database", title: missing ? "A program this page needs is not installed" : "Disks cannot be listed on this system", body: `${problem.message}${missing ? " Install it, then try again." : ""}`, action: again });
     }
-    return notice({ glyph: "alert", tone: "bad", title: "The disks could not be read", body: `${problem.message.replace(/[.\s]*$/, "")}. If StackOps was just updated, restart it and open this page again.`, action: h("div", { class: "dialog-actions" }, plain, again) });
+    return notice({ glyph: "alert", tone: "bad", title: "The disks could not be read", body: problem.message, action: orRestart(plain, again) });
   }
 
   function paint(entering = false) {

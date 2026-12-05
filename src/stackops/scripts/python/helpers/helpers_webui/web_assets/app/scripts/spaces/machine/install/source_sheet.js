@@ -8,6 +8,7 @@ import { readDryRun, stepList } from "./dry_run.js";
 import { choiceFrom, choiceTrouble, createSourceForm } from "./source_form.js";
 import { createSwitches } from "./source_switches.js";
 import { CLONE_PATH, cloneArguments, readFolder, readPlan, readRefs } from "./words.js";
+import { orRestart } from "../../../server_restart.js";
 
 const DRY_RUN_PAUSE_MILLISECONDS = 200;
 const NO_REFS = { trouble: "no_answer", default_branch: "", branches: [], tags: [], more_tags: 0 };
@@ -42,7 +43,7 @@ export function openSourceSheet({ preset, activity, tools, isBusy, onStart }) {
       const [state, plan] = await Promise.all([readState(), readPlan()]);
       build(state, plan);
     } catch (error) {
-      content.replaceChildren(notice({ glyph: "alert", tone: "bad", title: "This machine could not be read", body: `${error.message.replace(/[.\s]*$/, "")}. If StackOps was just updated, restart the web UI and open this again.`, action: button({ label: "Try again", glyph: "refresh", small: true, onclick: load }) }));
+      content.replaceChildren(notice({ glyph: "alert", tone: "bad", title: "This machine could not be read", body: error.message, action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: load })) }));
     }
   }
 

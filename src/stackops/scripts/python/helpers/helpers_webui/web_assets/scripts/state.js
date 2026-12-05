@@ -51,7 +51,7 @@ export function parseRoute() {
 }
 
 // On a page that shows another machine (other_machines.js), a server that does not answer and a sign-in that no longer holds mean one thing: the connection that showed it is gone.
-const connectionGone = () => state.boot?.opened_from && `The connection to ${state.boot.opened_from.machine} is gone. Go back to ${state.boot.opened_from.name} and open ${state.boot.opened_from.machine} again.`;
+const connectionGone = () => state.boot?.opened_from && `The connection to ${state.boot.opened_from.machine} is down. The capsule at the top right says what is being done about it.`;
 
 // Every failure is thrown with a sentence fit to show as it is, and nothing is shown from here: the caller decides where it appears, once.
 // An answer that is not OK also carries `status`, its HTTP status number, and `payload`, what the server sent with it. A call cancelled through

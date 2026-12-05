@@ -55,11 +55,11 @@ function show({ activity, tools }) {
     const count = (standing.settings?.routes ?? []).filter((route) => route.hostname).length;
     const sure = await confirmAction({
       title: `Reinstall the tunnel service on ${state.boot.host || "this machine"}?`,
-      body: `${standing.running ? `Its tunnel${count > 0 ? ` and the ${count} public address${count === 1 ? "" : "es"} it publishes go` : " goes"} down until the new service has started. ` : ""}The service's settings in ${DEFAULTS.settings} are replaced by a copy of ~/.cloudflared/config.yml. sudo asks for your password in the Activity panel.`,
+      body: `${standing.running ? `Its tunnel${count > 0 ? ` and the ${count} public address${count === 1 ? "" : "es"} it publishes go` : " goes"} down until the new service has started. ` : ""}The service's settings in ${DEFAULTS.settings} are replaced by a copy of ~/.cloudflared/config.yml. sudo asks for your password in a box on this page.`,
       confirm: "Reinstall it", tone: "danger",
     });
     if (!sure) return;
-    // The sheet goes before the run starts: while it is open the Activity panel takes no keys, and sudo's question has to be answered there.
+    // The sheet goes before the run starts: while it is open the Activity panel takes no keys, and sudo's question may be answered there instead of in the box.
     sheet.close();
     activity.start({ title, emoji: node.icon || "🔄", arguments: [...PATHS.reinstallService.split(" "), "--yes"], interactive: true, reveal: true }).catch((error) => toast(error.message));
   }

@@ -1,29 +1,19 @@
 from collections.abc import MutableMapping
 import json
-import os
 from pathlib import Path
-from platform import system
 import re
-from typing import Final, Literal, cast, get_args
+from typing import Final, cast, get_args
 
 import tomlkit
 
 from stackops.utils.schemas.fire_agents.fire_agents_types import AGENTS
-from stackops.scripts.python.helpers.helpers_agents.cortex_paths import resolve_cortex_home
-from stackops.scripts.python.helpers.helpers_agents.deepseek_mcp import write_deepseek_mcp_config
-from stackops.scripts.python.helpers.helpers_agents.jcode_mcp import write_jcode_mcp_config
-from stackops.scripts.python.helpers.helpers_agents.jcode_paths import resolve_jcode_home
-from stackops.scripts.python.helpers.helpers_agents.maki_mcp import write_maki_mcp_config
-from stackops.scripts.python.helpers.helpers_agents.maki_paths import resolve_maki_config_directory
-from stackops.scripts.python.helpers.helpers_agents.prime_agent_mcp import write_prime_agent_mcp_config
-from stackops.scripts.python.helpers.helpers_agents.prime_agent_paths import resolve_prime_agent_directory
+from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.registry import agent_descriptor
 from stackops.scripts.python.helpers.helpers_agents.mcp_catalog import collect_available_mcp_names, resolve_requested_mcp_servers
-from stackops.scripts.python.helpers.helpers_agents.mcp_types import McpCatalogLocation, ResolvedMcpServer
+from stackops.scripts.python.helpers.helpers_agents.mcp_types import MCP_INSTALL_SCOPE, McpCatalogLocation, ResolvedMcpServer
 from stackops.utils.files.read import remove_c_style_comments
 from stackops.utils.repos.constants import PROJECT_ROOT_REQUIREMENT
 
 
-MCP_INSTALL_SCOPE = Literal["workspace", "user"]
 MCP_PREVIEW_SIZE_PERCENT: Final[float] = 70.0
 
 _AGENT_VALUES: Final[tuple[AGENTS, ...]] = cast(tuple[AGENTS, ...], get_args(AGENTS))
@@ -35,7 +25,9 @@ _OZ_MCP_SUPPORTED_FIELDS: Final[frozenset[str]] = frozenset({"warp_id", "command
 
 def parse_requested_agents(raw_value: str, scope: MCP_INSTALL_SCOPE) -> tuple[AGENTS, ...]:
     if raw_value.strip() == "":
-        return tuple(agent for agent in _AGENT_VALUES if scope == "user" or agent not in ("muse", "prime-agent"))
+        return tuple(
+            agent for agent in _AGENT_VALUES if scope == "user" or not isinstance(agent_descriptor(agent=agent).mcp.workspace_path, str)
+        )
 
     parts = [part.strip() for part in raw_value.split(",")]
     if any(part == "" for part in parts):
@@ -121,41 +113,7 @@ def install_resolved_mcp_servers(
     home_dir: Path,
 ) -> Path:
     path = resolve_install_path(agent=agent, scope=scope, repo_root=repo_root, home_dir=home_dir)
-    match agent:
-        case "agy":
-            _write_antigravity_mcp_config(path=path, resolved_servers=resolved_servers)
-        case "codex":
-            _write_codex_config(path=path, resolved_servers=resolved_servers)
-        case "copilot":
-            _write_copilot_cli_config(path=path, resolved_servers=resolved_servers)
-        case "cortex":
-            _write_cortex_mcp_config(path=path, scope=scope, resolved_servers=resolved_servers)
-        case "claude" | "cursor-agent" | "forge" | "kilocode":
-            _write_mcp_servers_file(path=path, resolved_servers=resolved_servers)
-        case "oz":
-            _write_oz_mcp_file(path=path, resolved_servers=resolved_servers)
-        case "qwen":
-            _write_settings_with_mcp_servers(path=path, resolved_servers=resolved_servers, ensure_mcp_enabled=True)
-        case "q" | "auggie" | "droid":
-            _write_settings_with_mcp_servers(path=path, resolved_servers=resolved_servers, ensure_mcp_enabled=False)
-        case "opencode":
-            _write_opencode_config(path=path, resolved_servers=resolved_servers)
-        case "cline":
-            _write_cline_mcp_settings(path=path, resolved_servers=resolved_servers)
-        case "crush":
-            _write_crush_config(path=path, resolved_servers=resolved_servers)
-        case "pi":
-            _write_pi_mcp_adapter_config(path=path, resolved_servers=resolved_servers)
-        case "muse":
-            _write_muse_settings(path=path, resolved_servers=resolved_servers)
-        case "deepseek":
-            write_deepseek_mcp_config(path=path, resolved_servers=resolved_servers)
-        case "maki":
-            write_maki_mcp_config(path=path, resolved_servers=resolved_servers)
-        case "prime-agent":
-            write_prime_agent_mcp_config(path=path, resolved_servers=resolved_servers)
-        case "jcode":
-            write_jcode_mcp_config(path=path, resolved_servers=resolved_servers)
+    agent_descriptor(agent=agent).mcp.write(path=path, scope=scope, resolved_servers=resolved_servers)
     return path
 
 
@@ -166,113 +124,14 @@ def resolve_install_path(
     repo_root: Path | None,
     home_dir: Path,
 ) -> Path:
+    mcp = agent_descriptor(agent=agent).mcp
     if scope == "workspace":
         if repo_root is None:
             raise ValueError(f"""Workspace MCP installation requires {PROJECT_ROOT_REQUIREMENT}""")
-        match agent:
-            case "agy":
-                return repo_root / ".agents" / "mcp_config.json"
-            case "codex":
-                return repo_root / ".codex" / "config.toml"
-            case "cortex":
-                return repo_root / ".cortex" / "mcp.json"
-            case "copilot":
-                return repo_root / ".mcp.json"
-            case "claude":
-                return repo_root / ".mcp.json"
-            case "forge":
-                return repo_root / ".mcp.json"
-            case "cursor-agent":
-                return repo_root / ".cursor" / "mcp.json"
-            case "qwen":
-                return repo_root / ".qwen" / "settings.json"
-            case "q":
-                return repo_root / ".amazonq" / "settings.json"
-            case "opencode":
-                return repo_root / ".opencode" / "opencode.jsonc"
-            case "kilocode":
-                return repo_root / ".kilocode" / "mcp.json"
-            case "cline":
-                return repo_root / ".cline" / "data" / "settings" / "cline_mcp_settings.json"
-            case "auggie":
-                return repo_root / ".augment" / "settings.json"
-            case "oz":
-                return repo_root / ".warp" / "mcp.json"
-            case "droid":
-                return repo_root / ".factory" / "settings.json"
-            case "crush":
-                return repo_root / ".crush.json"
-            case "pi":
-                return repo_root / ".pi" / "mcp.json"
-            case "muse":
-                raise ValueError("Muse Code documents MCP servers only in its user settings file; install with --scope user")
-            case "deepseek":
-                return repo_root / ".dsh" / "cordis.patch.yml"
-            case "maki":
-                return repo_root / ".maki" / "mcp.toml"
-            case "prime-agent":
-                raise ValueError("prime-agent ignores mcpServers in project settings; install with --scope user")
-            case "jcode":
-                return repo_root / ".jcode" / "mcp.json"
-
-    match agent:
-        case "agy":
-            return home_dir / ".gemini" / "antigravity-cli" / "mcp_config.json"
-        case "codex":
-            return home_dir / ".codex" / "config.toml"
-        case "cortex":
-            return resolve_cortex_home(home_dir=home_dir) / "mcp.json"
-        case "copilot":
-            return _resolve_copilot_cli_user_config_path(home_dir=home_dir)
-        case "claude":
-            return home_dir / ".claude.json"
-        case "forge":
-            return home_dir / "forge" / ".mcp.json"
-        case "cursor-agent":
-            return home_dir / ".cursor" / "mcp.json"
-        case "qwen":
-            return home_dir / ".qwen" / "settings.json"
-        case "q":
-            return home_dir / ".config" / "amazon-q" / "settings.json"
-        case "opencode":
-            return home_dir / ".config" / "opencode" / "opencode.jsonc"
-        case "kilocode":
-            return home_dir / ".config" / "kilocode" / "mcp.json"
-        case "cline":
-            return home_dir / ".cline" / "data" / "settings" / "cline_mcp_settings.json"
-        case "auggie":
-            return home_dir / ".augment" / "settings.json"
-        case "oz":
-            if system() == "Windows":
-                return home_dir / "AppData" / "Roaming" / "stackops" / "agents" / "oz" / "mcp.json"
-            return home_dir / ".config" / "stackops" / "agents" / "oz" / "mcp.json"
-        case "droid":
-            return home_dir / ".factory" / "settings.json"
-        case "crush":
-            if system() == "Windows":
-                return home_dir / "AppData" / "Local" / "crush" / "crush.json"
-            return home_dir / ".config" / "crush" / "crush.json"
-        case "pi":
-            return home_dir / ".pi" / "agent" / "mcp.json"
-        case "muse":
-            return home_dir / ".config" / "muse" / "settings.json"
-        case "deepseek":
-            configured_home = os.environ.get("DSH_HOME", "").strip()
-            dsh_home = Path(configured_home).expanduser() if configured_home else home_dir / ".dsh"
-            return dsh_home / "cordis.patch.yml"
-        case "maki":
-            return resolve_maki_config_directory(home_dir=home_dir) / "mcp.toml"
-        case "prime-agent":
-            return resolve_prime_agent_directory(home_dir=home_dir) / "settings.json"
-        case "jcode":
-            return resolve_jcode_home(home_dir=home_dir) / "mcp.json"
-
-
-def _resolve_copilot_cli_user_config_path(*, home_dir: Path) -> Path:
-    copilot_home = os.environ.get("COPILOT_HOME")
-    if copilot_home is not None and copilot_home.strip() != "":
-        return Path(copilot_home).expanduser() / "mcp-config.json"
-    return home_dir / ".copilot" / "mcp-config.json"
+        if isinstance(mcp.workspace_path, str):
+            raise ValueError(mcp.workspace_path)
+        return mcp.workspace_path(repo_root)
+    return mcp.user_path(home_dir)
 
 
 def _load_json_object(*, path: Path) -> dict[str, object]:
@@ -335,7 +194,7 @@ def _resolved_server_to_generic_entry(*, resolved_server: ResolvedMcpServer) -> 
     return entry
 
 
-def _write_mcp_servers_file(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
+def write_mcp_servers_file(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
     root = _load_json_object(path=path)
     mcp_servers = _ensure_object_member(root=root, key="mcpServers", path=path)
     for resolved_server in resolved_servers:
@@ -343,7 +202,7 @@ def _write_mcp_servers_file(*, path: Path, resolved_servers: tuple[ResolvedMcpSe
     _write_json_object(path=path, root=root)
 
 
-def _write_cortex_mcp_config(*, path: Path, scope: MCP_INSTALL_SCOPE, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
+def write_cortex_mcp_config(*, path: Path, scope: MCP_INSTALL_SCOPE, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
     root = _load_json_object(path=path)
     mcp_servers = _ensure_object_member(root=root, key="mcpServers", path=path)
     disabled_path = path.with_name("mcp-disabled.json")
@@ -425,7 +284,7 @@ def _resolved_server_to_oz_entry(*, resolved_server: ResolvedMcpServer) -> dict[
     return entry
 
 
-def _write_oz_mcp_file(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
+def write_oz_mcp_file(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
     root = _load_oz_mcp_root(path=path)
     for resolved_server in resolved_servers:
         root[resolved_server["name"]] = _resolved_server_to_oz_entry(resolved_server=resolved_server)
@@ -470,7 +329,7 @@ def _resolved_server_to_muse_entry(*, resolved_server: ResolvedMcpServer) -> dic
     return entry
 
 
-def _write_muse_settings(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
+def write_muse_settings(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
     root = _load_json_object(path=path)
     if "schema_version" not in root:
         root["schema_version"] = 1
@@ -505,7 +364,7 @@ def _resolved_server_to_antigravity_entry(*, resolved_server: ResolvedMcpServer)
     return entry
 
 
-def _write_antigravity_mcp_config(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
+def write_antigravity_mcp_config(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
     root = _load_json_object(path=path)
     mcp_servers = _ensure_object_member(root=root, key="mcpServers", path=path)
     for resolved_server in resolved_servers:
@@ -539,7 +398,7 @@ def _resolved_server_to_pi_entry(*, resolved_server: ResolvedMcpServer) -> dict[
     return entry
 
 
-def _write_pi_mcp_adapter_config(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
+def write_pi_mcp_adapter_config(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
     root = _load_json_object(path=path)
     mcp_servers = _ensure_object_member(root=root, key="mcpServers", path=path)
     for resolved_server in resolved_servers:
@@ -547,7 +406,7 @@ def _write_pi_mcp_adapter_config(*, path: Path, resolved_servers: tuple[Resolved
     _write_json_object(path=path, root=root)
 
 
-def _write_settings_with_mcp_servers(
+def write_settings_with_mcp_servers(
     *,
     path: Path,
     resolved_servers: tuple[ResolvedMcpServer, ...],
@@ -595,7 +454,7 @@ def _resolved_server_to_copilot_cli_entry(*, resolved_server: ResolvedMcpServer)
     return entry
 
 
-def _write_copilot_cli_config(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
+def write_copilot_cli_config(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
     root = _load_json_object(path=path)
     mcp_servers = _ensure_object_member(root=root, key="mcpServers", path=path)
     for resolved_server in resolved_servers:
@@ -633,7 +492,7 @@ def _resolved_server_to_cline_entry(*, resolved_server: ResolvedMcpServer) -> di
     return entry
 
 
-def _write_cline_mcp_settings(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
+def write_cline_mcp_settings(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
     root = _load_json_object(path=path)
     mcp_servers = _ensure_object_member(root=root, key="mcpServers", path=path)
     for resolved_server in resolved_servers:
@@ -671,7 +530,7 @@ def _resolved_server_to_opencode_entry(*, resolved_server: ResolvedMcpServer) ->
     return entry
 
 
-def _write_opencode_config(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
+def write_opencode_config(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
     root = _load_json_object(path=path)
     mcp = _ensure_object_member(root=root, key="mcp", path=path)
     for resolved_server in resolved_servers:
@@ -710,7 +569,7 @@ def _resolved_server_to_crush_entry(*, resolved_server: ResolvedMcpServer) -> di
     return entry
 
 
-def _write_crush_config(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
+def write_crush_config(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
     root = _load_json_object(path=path)
     mcp = _ensure_object_member(root=root, key="mcp", path=path)
     for resolved_server in resolved_servers:
@@ -718,7 +577,7 @@ def _write_crush_config(*, path: Path, resolved_servers: tuple[ResolvedMcpServer
     _write_json_object(path=path, root=root)
 
 
-def _write_codex_config(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
+def write_codex_config(*, path: Path, resolved_servers: tuple[ResolvedMcpServer, ...]) -> None:
     if path.exists() and not path.is_file():
         raise ValueError(f"Config path exists but is not a file: {path}")
 

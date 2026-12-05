@@ -1,9 +1,11 @@
 import glob
 import re
+import subprocess
 from pathlib import Path
 from typing import TypedDict
 
-from stackops.scripts.python.helpers.helpers_webui.constants import MACHINE_NAME_PATTERN, SSH_CONFIG_INCLUDE_DEPTH, SSH_GIT_HOSTS
+from stackops.scripts.python.helpers.helpers_webui.constants import MACHINE_CHECK_SECONDS, MACHINE_NAME_PATTERN, SSH_CONFIG_INCLUDE_DEPTH, SSH_GIT_HOSTS
+from stackops.utils.ssh_utils.open_ssh_config import parse_open_ssh_config
 
 CONFIG_LINE = re.compile(r"([A-Za-z]+)[ \t]*=?[ \t]*(.*)")
 CONFIG_WORD = re.compile(r'"([^"]*)"|(\S+)')
@@ -17,6 +19,14 @@ class SshHost(TypedDict):
 class HostBlock(TypedDict):
     names: list[str]
     settings: dict[str, str]
+
+
+# How SSH gets to a machine, as its settings resolve: the machines it goes through first, and whether any connection on the way is made by a
+# command of the person's own. Such a command can do anything each time it runs (one opens a sign-in page in the browser), so a machine
+# reached through one is only ever contacted on a press of a button.
+class HostRoute(TypedDict):
+    jumps: list[str]
+    proxy_command: bool
 
 
 # The machines the SSH config names, in its order. Design choice: the file is read here and not asked of `ssh -G`, which answers for one name
@@ -64,3 +74,37 @@ def read_ssh_hosts() -> list[SshHost]:
         for name in names[:1] if address != "" and "%" not in address else names:
             hosts.setdefault(name, {"name": name, "address": address})
     return list(hosts.values())
+
+
+# Asks `ssh -G`, which resolves the settings for one name and connects to nothing. Settings that cannot be read count as a route with a
+# command on it: the careful answer, which leaves every connection to the person.
+def read_host_route(ssh: str, environment: dict[str, str], name: str) -> HostRoute:
+    route: HostRoute = {"jumps": [], "proxy_command": False}
+    pending = [name]
+    seen: set[str] = set()
+    while pending:
+        host = pending.pop()
+        if host in seen:
+            continue
+        seen.add(host)
+        # A jump written in a way this does not hand to SSH (an IPv6 address in brackets) is not asked about, and counts the careful way.
+        if re.fullmatch(MACHINE_NAME_PATTERN, host) is None:
+            route["proxy_command"] = True
+            continue
+        try:
+            resolved = subprocess.run([ssh, "-G", "-T", "--", host], env=environment, capture_output=True, encoding="utf-8", errors="replace", timeout=MACHINE_CHECK_SECONDS, check=False)
+            options = parse_open_ssh_config(config_text=resolved.stdout) if resolved.returncode == 0 else None
+        except (subprocess.TimeoutExpired, ValueError):
+            options = None
+        if options is None:
+            route["proxy_command"] = True
+            continue
+        if str(options.get("proxycommand", "none")).lower() != "none":
+            route["proxy_command"] = True
+        jumps = str(options.get("proxyjump", "none"))
+        for jump in [] if jumps.lower() == "none" else jumps.split(","):
+            # A jump is written [user@]host[:port] or as an ssh:// address; the host is the part SSH has settings for.
+            jump_host = jump.strip().removeprefix("ssh://").rpartition("@")[2].partition(":")[0].partition("/")[0]
+            route["jumps"].append(jump_host)
+            pending.append(jump_host)
+    return route

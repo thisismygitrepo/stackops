@@ -48,6 +48,11 @@ export function createLoopsArea({ tools }, { setStatus, failStatus, ask }) {
       return { loops: Array.isArray(status.value.json) ? status.value.json : [], leftovers: leftovers.status === "fulfilled" ? (leftovers.value.json?.removed_runs?.length ?? 0) : 0 };
     },
     explain: (error) => {
+      // Herdr is installed and is not running: no loop can be running, which is how things stand and not a failure of this view.
+      if (/server_not_running/.test(error.message)) {
+        setStatus("Nothing running", "");
+        return notice({ glyph: "lanes", title: "No loops are running", body: "A loop runs inside Herdr, and Herdr is not running on this machine. A loop you start shows up here." });
+      }
       if (!/herdr/i.test(error.message) || !/not found/i.test(error.message)) return null;
       setStatus("Loops need Herdr", "");
       return notice({

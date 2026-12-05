@@ -1,11 +1,13 @@
 import { h } from "/assets/scripts/dom.js";
 import { button, glyphTile, notice, skeleton } from "../../../widgets.js";
+import { olderServer, orRestart } from "../../../server_restart.js";
 
 const UNSUPPORTED = {
   wayland: {
     title: "This desktop runs Wayland",
     body: "On Linux this works with an X11 desktop only. Wayland does not let one program list or move the windows of another. Many systems offer an X11 session, often called Xorg, on the sign-in screen.",
   },
+  no_display: { title: "No desktop to list windows on", body: "This StackOps runs without a graphical desktop, as on a server or in a container, so it has no windows to list. On Linux this works when StackOps is started from a terminal on an X11 desktop." },
   unsupported_system: { title: "Not available on this system", body: "Listing and moving windows works on macOS, on Windows, and on Linux with an X11 desktop." },
 };
 
@@ -44,8 +46,8 @@ export function stateView(state, { onOpenSettings, onCheck, onPlain }) {
   if (state.kind === "unavailable") return notice({ glyph: "monitor", ...UNSUPPORTED[state.reason] });
   if (state.missing) {
     return notice({
-      glyph: "refresh", title: "Restart StackOps to use this page", body: "This page is newer than the StackOps server that is running. Stop the server, start it again, then reload this page.",
-      action: button({ label: "Use the plain form for now", small: true, onclick: onPlain }),
+      glyph: "refresh", title: "Restart StackOps to use this page", body: olderServer(),
+      action: orRestart(button({ label: "Use the plain form for now", small: true, onclick: onPlain })),
     });
   }
   return notice({ glyph: "alert", tone: "bad", title: "The windows could not be listed", body: state.message, action: button({ label: "Try again", glyph: "refresh", small: true, onclick: onCheck }) });

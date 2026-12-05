@@ -28,7 +28,7 @@ export async function removeApp(app, activity) {
       { small: true },
     ),
     body: app.removal_command
-      ? `This runs “${app.removal_command}” on this machine. It shows in Activity, where you can answer what it asks, such as your password. Settings and data the app keeps elsewhere stay. You can install it again from here.`
+      ? `This runs “${app.removal_command}” on this machine. It shows in Activity, where you can answer what it asks${state.boot.platform === "Windows" ? ", such as your password" : ". If it needs your administrator password, a box on this page asks for it"}. Settings and data the app keeps elsewhere stay. You can install it again from here.`
       : `${tildify(app.binary, home)} is deleted from this machine. Settings and data the app keeps elsewhere stay. You can install it again from here.`,
   });
   if (!sure) return false;
