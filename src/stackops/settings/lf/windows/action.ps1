@@ -77,5 +77,5 @@ switch ($Action) {
     "__YAZI_SELECTED__"
 ) + $selectedPaths
 
-& uv run --isolated --no-project --python 3.14 --with stackops $scriptPath @markedArguments
+& uv run --isolated --no-project --python 3.15 --with stackops $scriptPath @markedArguments
 exit $LASTEXITCODE

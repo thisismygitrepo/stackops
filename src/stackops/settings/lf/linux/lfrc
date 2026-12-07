@@ -82,28 +82,28 @@ cmd quick-look &{{
 
 cmd fullscreen-preview ${{
     set -f
-    uv run --isolated --no-project --python 3.14 --with stackops \
+    uv run --isolated --no-project --python 3.15 --with stackops \
         "$HOME/.config/stackops/settings/yazi/scripts/fullscreen_preview.py" \
         __YAZI_HOVERED__ "$f" __YAZI_SELECTED__ $fs
 }}
 
 cmd interactive-view ${{
     set -f
-    uv run --isolated --no-project --python 3.14 --with stackops \
+    uv run --isolated --no-project --python 3.15 --with stackops \
         "$HOME/.config/stackops/settings/yazi/scripts/interactive_view.py" \
         __YAZI_HOVERED__ "$f" __YAZI_SELECTED__ $fs
 }}
 
 cmd open-default ${{
     set -f
-    uv run --isolated --no-project --python 3.14 --with stackops \
+    uv run --isolated --no-project --python 3.15 --with stackops \
         "$HOME/.config/stackops/settings/yazi/scripts/open_default_app.py" \
         __YAZI_HOVERED__ "$f" __YAZI_SELECTED__ $fs
 }}
 
 cmd compress-selected ${{
     set -f
-    uv run --isolated --no-project --python 3.14 --with stackops \
+    uv run --isolated --no-project --python 3.15 --with stackops \
         "$HOME/.config/stackops/settings/yazi/scripts/compress_selected.py" \
         __YAZI_HOVERED__ "$f" __YAZI_SELECTED__ $fs
 }}
@@ -155,11 +155,11 @@ map oa $gpg --output "$f.gpg" --default-recipient-self --encrypt "$f"
 map oS decrypt
 map oA decrypt
 
-map go $uv run --isolated --no-project --python 3.14 --with stackops "$HOME/.config/stackops/settings/yazi/scripts/open_db_readonly.py" "$f"
-map gu $uv run --isolated --no-project --python 3.14 --with stackops "$HOME/.config/stackops/settings/yazi/scripts/open_db_readonly.py" --ui "$f"
+map go $uv run --isolated --no-project --python 3.15 --with stackops "$HOME/.config/stackops/settings/yazi/scripts/open_db_readonly.py" "$f"
+map gu $uv run --isolated --no-project --python 3.15 --with stackops "$HOME/.config/stackops/settings/yazi/scripts/open_db_readonly.py" --ui "$f"
 
 map y :copy-paths; copy
-map ct $uv run --isolated --no-project --python 3.14 --with stackops "$HOME/.config/stackops/settings/yazi/scripts/copy_file_content.py" "$f"
+map ct $uv run --isolated --no-project --python 3.15 --with stackops "$HOME/.config/stackops/settings/yazi/scripts/copy_file_content.py" "$f"
 
 map x cut
 map c

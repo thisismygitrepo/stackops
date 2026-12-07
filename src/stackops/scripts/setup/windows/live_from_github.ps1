@@ -11,7 +11,7 @@ function Invoke-StackopsUvx {
         [string[]]$Arguments
     )
 
-    & "$HOME\.local\bin\uvx.exe" --python 3.14 --from $script:StackopsFrom @Arguments
+    & "$HOME\.local\bin\uvx.exe" --python 3.15 --from $script:StackopsFrom @Arguments
 }
 
 function stackops { Invoke-StackopsUvx stackops @args }

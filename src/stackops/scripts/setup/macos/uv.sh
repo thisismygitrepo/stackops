@@ -26,11 +26,11 @@ else
     echo "🔧 uv available: $(command -v uv)"
 fi
 
-# Example uv usage: ensure Python 3.14 is available (adjust as needed)
+# Example uv usage: ensure Python 3.15 is available (adjust as needed)
 if command -v uv &> /dev/null; then
-    echo "📥 Ensuring Python 3.14 via uv (if supported)"
+    echo "📥 Ensuring Python 3.15 via uv (if supported)"
     # uv may manage various runtimes; this is an example command and will be skipped gracefully if unsupported
-    uv python install 3.14 || true
+    uv python install 3.15 || true
 fi
 
 echo "✅ uv setup complete"

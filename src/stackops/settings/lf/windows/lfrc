@@ -86,11 +86,11 @@ map oa $gpg --output "$($Env:f).gpg" --default-recipient-self --encrypt "$Env:f"
 map oS decrypt
 map oA decrypt
 
-map go $uv run --isolated --no-project --python 3.14 --with stackops "$Env:USERPROFILE/.config/stackops/settings/yazi/scripts/open_db_readonly.py" "$Env:f"
-map gu $uv run --isolated --no-project --python 3.14 --with stackops "$Env:USERPROFILE/.config/stackops/settings/yazi/scripts/open_db_readonly.py" --ui "$Env:f"
+map go $uv run --isolated --no-project --python 3.15 --with stackops "$Env:USERPROFILE/.config/stackops/settings/yazi/scripts/open_db_readonly.py" "$Env:f"
+map gu $uv run --isolated --no-project --python 3.15 --with stackops "$Env:USERPROFILE/.config/stackops/settings/yazi/scripts/open_db_readonly.py" --ui "$Env:f"
 
 map y :copy-paths; copy
-map ct $uv run --isolated --no-project --python 3.14 --with stackops "$Env:USERPROFILE/.config/stackops/settings/yazi/scripts/copy_file_content.py" "$Env:f"
+map ct $uv run --isolated --no-project --python 3.15 --with stackops "$Env:USERPROFILE/.config/stackops/settings/yazi/scripts/copy_file_content.py" "$Env:f"
 
 map x cut
 map c

@@ -54,7 +54,7 @@ desc = "Read with vscode"
 
 [[mgr.prepend_keymap]]
 on   = ["R", "o"]
-run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.14 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/open_default_app.py" __YAZI_HOVERED__ %h __YAZI_SELECTED__ %s'
+run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.15 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/open_default_app.py" __YAZI_HOVERED__ %h __YAZI_SELECTED__ %s'
 desc = "Read with OS default app"
 
 [[mgr.prepend_keymap]]
@@ -98,35 +98,35 @@ run  = 'shell --block -- hx %h'
 desc = "edit the file with helix"
 [[mgr.prepend_keymap]]
 on   = "v"
-run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.14 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/fullscreen_preview.py" __YAZI_HOVERED__ %h __YAZI_SELECTED__ %s'
+run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.15 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/fullscreen_preview.py" __YAZI_HOVERED__ %h __YAZI_SELECTED__ %s'
 desc = "Open a standalone fullscreen preview"
 [[mgr.prepend_keymap]]
 on   = "V"
-run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.14 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/interactive_view.py" __YAZI_HOVERED__ %h __YAZI_SELECTED__ %s'
+run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.15 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/interactive_view.py" __YAZI_HOVERED__ %h __YAZI_SELECTED__ %s'
 desc = "Open an interactive file-specific viewer, serving HTML over the network"
 [[mgr.prepend_keymap]]
 on   = ["B", "f"]
-run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.14 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/serve_directory.py" filebrowser local'
+run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.15 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/serve_directory.py" filebrowser local'
 desc = "Browse with filebrowser"
 [[mgr.prepend_keymap]]
 on   = ["B", "m"]
-run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.14 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/serve_directory.py" miniserve local'
+run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.15 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/serve_directory.py" miniserve local'
 desc = "Browse with miniserve"
 [[mgr.prepend_keymap]]
 on   = ["B", "c"]
-run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.14 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/serve_directory.py" copyparty local'
+run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.15 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/serve_directory.py" copyparty local'
 desc = "Browse with copyparty"
 [[mgr.prepend_keymap]]
 on   = ["B", "F"]
-run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.14 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/serve_directory.py" filebrowser network'
+run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.15 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/serve_directory.py" filebrowser network'
 desc = "Browse with filebrowser (LAN)"
 [[mgr.prepend_keymap]]
 on   = ["B", "M"]
-run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.14 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/serve_directory.py" miniserve network'
+run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.15 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/serve_directory.py" miniserve network'
 desc = "Browse with miniserve (LAN)"
 [[mgr.prepend_keymap]]
 on   = ["B", "C"]
-run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.14 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/serve_directory.py" copyparty network'
+run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.15 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/serve_directory.py" copyparty network'
 desc = "Browse with copyparty (LAN)"
 [[mgr.prepend_keymap]]
 on   = "n"
@@ -135,7 +135,7 @@ desc = "nano the file to edit"
 
 [[mgr.prepend_keymap]]
 on   = ["o", "c"]
-run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.14 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/compress_selected.py" __YAZI_HOVERED__ %h __YAZI_SELECTED__ %s'
+run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.15 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/compress_selected.py" __YAZI_HOVERED__ %h __YAZI_SELECTED__ %s'
 desc = "compress with ouch"
 
 [[mgr.prepend_keymap]]
@@ -180,12 +180,12 @@ desc = "Scroll one column to the right"
 
 [[mgr.prepend_keymap]]
 on = ["g", "o"]
-run = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.14 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/open_db_readonly.py" %h'
+run = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.15 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/open_db_readonly.py" %h'
 desc = "open with duckdb (read-only)"
 
 [[mgr.prepend_keymap]]
 on = ["g", "u"]
-run = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.14 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/open_db_readonly.py" --ui %h'
+run = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.15 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/open_db_readonly.py" --ui %h'
 desc = "open with duckdb ui (read-only target)"
 
 [[mgr.prepend_keymap]]
@@ -211,5 +211,5 @@ desc = "Symbol search"
 
 [[mgr.append_keymap]]
 on   = ["c", "t"]
-run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.14 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/copy_file_content.py" %h'
+run  = 'shell --block -- powershell -NoLogo -NoProfile -Command uv run --isolated --no-project --python 3.15 --with stackops "$HOME/AppData/Roaming/yazi/config/scripts/copy_file_content.py" %h'
 desc = "Copy file content"

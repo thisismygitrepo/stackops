@@ -1,6 +1,6 @@
 # Installation
 
-StackOps requires Python 3.14 (the package declares `>=3.14,<=3.15`) and is easiest to install with [uv](https://docs.astral.sh/uv/).
+StackOps runs on Python 3.14 and 3.15 (the package declares `>=3.14,<3.16`; the installers use 3.15) and is easiest to install with [uv](https://docs.astral.sh/uv/).
 
 ## Install with uv
 
@@ -35,7 +35,7 @@ StackOps requires Python 3.14 (the package declares `>=3.14,<=3.15`) and is easi
 ### 2. Install StackOps
 
 ```bash
-uv tool install --upgrade --python 3.14 stackops
+uv tool install --upgrade --python 3.15 stackops
 ```
 
 This installs nine commands: `devops`, `cloud`, `terminal`, `agents`, `utils`, `fire`, `preview`, `seek`, and `stackops`. Open the command index with:

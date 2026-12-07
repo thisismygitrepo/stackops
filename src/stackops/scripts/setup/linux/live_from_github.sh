@@ -8,7 +8,7 @@
 STACKOPS_FROM="git+https://github.com/thisismygitrepo/stackops"
 
 _stackops_uvx() {
-    "$HOME/.local/bin/uvx" --python 3.14 --from "$STACKOPS_FROM" "$@"
+    "$HOME/.local/bin/uvx" --python 3.15 --from "$STACKOPS_FROM" "$@"
 }
 
 stackops() { _stackops_uvx stackops "$@"; }

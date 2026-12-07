@@ -5,7 +5,7 @@
 irm "https://raw.githubusercontent.com/thisismygitrepo/stackops/main/src/stackops/scripts/setup/windows/uv.ps1" | iex
 # irm "https://raw.githubusercontent.com/thisismygitrepo/stackops/main/src/stackops/scripts/windows/wrap_stackops.ps1" | iex
 
-uv tool install --upgrade --python 3.14 stackops
+uv tool install --upgrade --python 3.15 stackops
 
 devops software install --group sysabc
 # sysabc installed Git, PowerShell, GnuPG and bun, whose PATH entries only reach new shells

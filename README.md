@@ -7,7 +7,7 @@
 <p>
   <a href="https://thisismygitrepo.github.io/stackops/"><img alt="Docs" src="https://img.shields.io/badge/docs-online-2f6f6f"></a>
   <a href="https://pypi.org/project/stackops/"><img alt="PyPI package" src="https://img.shields.io/pypi/v/stackops?color=2f6f6f"></a>
-  <img alt="Python 3.14" src="https://img.shields.io/badge/python-3.14-3776AB">
+  <img alt="Python 3.14 | 3.15" src="https://img.shields.io/badge/python-3.14%20%7C%203.15-3776AB">
   <img alt="Installed with uv" src="https://img.shields.io/badge/install-uv-f05d23">
 </p>
 
@@ -34,7 +34,7 @@ Choose your platform and expand only the commands you need.
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
-uv tool install --upgrade --python 3.14 stackops
+uv tool install --upgrade --python 3.15 stackops
 stackops --help
 ```
 
@@ -45,7 +45,7 @@ stackops --help
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
-uv tool install --upgrade --python 3.14 stackops
+uv tool install --upgrade --python 3.15 stackops
 stackops --help
 ```
 
@@ -56,7 +56,7 @@ stackops --help
 
 ```powershell
 powershell -ExecutionPolicy Bypass -c "irm https://astral.sh/uv/install.ps1 | iex"
-uv tool install --upgrade --python 3.14 stackops
+uv tool install --upgrade --python 3.15 stackops
 stackops --help
 ```
 
