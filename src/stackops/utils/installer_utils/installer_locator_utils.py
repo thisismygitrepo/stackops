@@ -273,8 +273,8 @@ def find_move_delete_linux(downloaded: Path, tool_name: str | None, delete: bool
         print(f"🏷️  Renaming '{exe.name}' to '{rename_to}'")
         exe = path_core.with_name(exe, name=rename_to, inplace=True)
 
-    print("🔐 Setting executable permissions (chmod 777)...")
-    exe.chmod(0o777)
+    print("🔐 Setting executable permissions (chmod 755)...")
+    exe.chmod(0o755)
 
     print(f"📦 Moving executable to: {LINUX_INSTALL_PATH}")
     # exe.move(folder=LINUX_INSTALL_PATH, overwrite=False)
