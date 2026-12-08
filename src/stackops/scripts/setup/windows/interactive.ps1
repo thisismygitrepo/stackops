@@ -7,14 +7,14 @@ irm "https://raw.githubusercontent.com/thisismygitrepo/stackops/main/src/stackop
 # live from github version
 # function stackops { & "$HOME\.local\bin\uvx.exe" --python 3.15 --from "git+https://github.com/thisismygitrepo/stackops" stackops $args }
 
-function devops   { & "$HOME\.local\bin\uvx.exe" --python 3.15 --from "stackops>=26.12.1" devops $args }
-function cloud    { & "$HOME\.local\bin\uvx.exe" --python 3.15 --from "stackops>=26.12.1" cloud $args }
-function agents   { & "$HOME\.local\bin\uvx.exe" --python 3.15 --from "stackops>=26.12.1" agents $args }
-function fire     { & "$HOME\.local\bin\uvx.exe" --python 3.15 --from "stackops>=26.12.1" fire $args }
-function preview { & "$HOME\.local\bin\uvx.exe" --python 3.15 --from "stackops>=26.12.1" preview $args }
-function utils    { & "$HOME\.local\bin\uvx.exe" --python 3.15 --from "stackops>=26.12.1" utils $args }
-function terminal { & "$HOME\.local\bin\uvx.exe" --python 3.15 --from "stackops>=26.12.1" terminal $args }
-function seek     { & "$HOME\.local\bin\uvx.exe" --python 3.15 --from "stackops>=26.12.1" seek @args }
+function devops   { & "$HOME\.local\bin\uvx.exe" --python 3.15 --from "stackops>=26.12.2" devops $args }
+function cloud    { & "$HOME\.local\bin\uvx.exe" --python 3.15 --from "stackops>=26.12.2" cloud $args }
+function agents   { & "$HOME\.local\bin\uvx.exe" --python 3.15 --from "stackops>=26.12.2" agents $args }
+function fire     { & "$HOME\.local\bin\uvx.exe" --python 3.15 --from "stackops>=26.12.2" fire $args }
+function preview { & "$HOME\.local\bin\uvx.exe" --python 3.15 --from "stackops>=26.12.2" preview $args }
+function utils    { & "$HOME\.local\bin\uvx.exe" --python 3.15 --from "stackops>=26.12.2" utils $args }
+function terminal { & "$HOME\.local\bin\uvx.exe" --python 3.15 --from "stackops>=26.12.2" terminal $args }
+function seek     { & "$HOME\.local\bin\uvx.exe" --python 3.15 --from "stackops>=26.12.2" seek @args }
 
 function d { wrap_in_shell_script devops @args }
 function c { wrap_in_shell_script cloud @args }
