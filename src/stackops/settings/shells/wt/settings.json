@@ -36,7 +36,6 @@
             "keys": "ctrl+shift+l"
         }
     ],
-    "launchMode": "fullscreen",
     "newTabMenu": [
         {
             "type": "remainingProfiles"
