@@ -264,4 +264,8 @@ def add_skill(
     commands = build_agent_skill_install_commands(
         skill_names=resolved_skill_names, agent_targets=agent_targets, scope=scope, backend=resolved_backend, yes=yes
     )
+    if scope == "user" and "freehand" in agent_targets:
+        from stackops.scripts.python.helpers.helpers_agents.freehand_paths import link_freehand_user_skills
+
+        link_freehand_user_skills(home_dir=Path.home())
     return run_agent_skill_install_commands(install_root=install_root, commands=commands)

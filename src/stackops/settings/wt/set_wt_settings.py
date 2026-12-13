@@ -57,7 +57,6 @@ def set_wt_settings(nerd_font: bool = True) -> None:
     console.print()
     console.print("⚙️  Updating default terminal settings...")
     data["startOnUserLogin"] = True
-    data["launchMode"] = "fullscreen"
     data["theme"] = "dark"
     data["focusFollowMouse"] = True
     data["copyOnSelect"] = True

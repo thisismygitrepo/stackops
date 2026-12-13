@@ -24,6 +24,7 @@ AGENTS: TypeAlias = Literal[
     "maki",
     "prime-agent",
     "jcode",
+    "freehand",
 ]
 CONFIG_AGENTS: TypeAlias = AGENTS | Literal["omp"]
 CONFIG_AGENT_VALUES: Final[tuple[CONFIG_AGENTS, ...]] = (
@@ -31,7 +32,8 @@ CONFIG_AGENT_VALUES: Final[tuple[CONFIG_AGENTS, ...]] = (
     "omp",
 )
 INTERACTIVE_AGENT: TypeAlias = Literal[
-    "codex", "x", "copilot", "c", "cortex", "pi", "p", "opencode", "oc", "omp", "o", "deepseek", "dsh", "maki", "prime-agent", "pa", "jcode", "j"
+    "codex", "x", "copilot", "c", "cortex", "pi", "p", "opencode", "oc", "omp", "o", "deepseek", "dsh", "maki", "prime-agent", "pa", "jcode", "j",
+    "freehand", "fh"
 ]
 HOST: TypeAlias = Literal["local", "docker"]
 PROVIDER: TypeAlias = Literal[

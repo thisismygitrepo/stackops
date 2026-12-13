@@ -36,6 +36,7 @@ AGENTS = [
     "muse",
     "prime-agent",
     "jcode",
+    "freehand",
     "dmux",
     "pi",
     "omp",

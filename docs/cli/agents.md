@@ -125,7 +125,7 @@ agents second-brain prune --apply
 - `--agent`/`-a`
 - `--interactive`/`-i` to start the selected agent's native chat with the prepared prompt and continue with follow-up messages
 - `--non-interactive`/`-B` to never open a picker or editor: missing context is empty and unknown context names fail. It is automatic without a terminal and cannot be combined with `--interactive` or `--edit`
-- `--reasoning`/`-r` (`none`, `low`, `medium`, `high`, `xhigh`) for codex, copilot, cortex, pi, muse, and prime-agent agents; unsupported agents ignore it
+- `--reasoning`/`-r` (`none`, `low`, `medium`, `high`, `xhigh`) for codex, copilot, cortex, pi, muse, prime-agent, and freehand agents; unsupported agents ignore it
 - `--context`/`-c` or `--context-path`/`-C`
 - `--custom-path`/`-y` plus `--context-name`/`-n` to read one explicit prompts YAML file, overriding `--source`
 - `--group`/`-g` to select only YAML prompts whose group matches exactly
@@ -141,7 +141,7 @@ agents second-brain prune --apply
 For `run-prompt`, omitting `--agent` uses `default_agent` from the StackOps config, else `codex`. `--source workspace` selects `<workspace-root>/.stackops/agents/prompts.yaml`. The workspace root is the enclosing Git repository root, or the current directory when it contains at least two immediate child Git repositories. It also reads `.stackops/agents/prompts.yaml` from each immediate child directory of the root that has one, labelled `workspace:<child>`; templates are only created at the root. Selecting `workspace` requires one of these roots, while `all` includes the workspace file when a root is available, followed by user and library files. Use `--custom-path` to select an explicit file in any directory.
 Shell metacharacters such as `|`, `>`, `$`, and `*` are still interpreted by your shell before StackOps receives the prompt.
 
-Interactive mode sends the same prompt, context, and skill reference as the first message, then leaves the agent's chat open. It supports `agy`, `cursor-agent`, `claude`, `qwen`, `copilot`, `codex`, `cortex`, `opencode`, `auggie`, `droid`, `pi`, `muse`, `maki`, and `prime-agent`. Other agents, including `jcode`, report an error before preparing context. Reasoning, Second Brain, and sandbox options still apply; `docker`, `podman`, and `openshell` sandboxes allocate a terminal. Without `--interactive`, the existing prompt-running behavior is unchanged.
+Interactive mode sends the same prompt, context, and skill reference as the first message, then leaves the agent's chat open. It supports `agy`, `cursor-agent`, `claude`, `qwen`, `copilot`, `codex`, `cortex`, `opencode`, `auggie`, `droid`, `pi`, `muse`, `maki`, `prime-agent`, and `freehand`. Other agents, including `jcode`, report an error before preparing context. Reasoning, Second Brain, and sandbox options still apply; `docker`, `podman`, and `openshell` sandboxes allocate a terminal. Without `--interactive`, the existing prompt-running behavior is unchanged.
 
 Context selection works the same in either mode. Pass `--context ""` to run without context or a YAML picker. Use `agents i` to open an empty chat without preparing a prompt.
 
@@ -163,7 +163,7 @@ agents run-prompt --show-format
 
 `run-interactive` launches an agent directly with sensible defaults. Optional positional text is passed to the agent as its initial prompt; use `--` before text that looks like an option. Current options:
 
-- `--agent`/`-a` accepts `codex`/`x`, `copilot`/`c`, `cortex`, `pi`/`p`, `opencode`/`oc`, `omp`/`o`, `maki`, `prime-agent`/`pa`, `jcode`/`j`, or `deepseek`/`dsh`; omitted, it uses `default_agent` from the StackOps config, else `codex`, and fails when that default is not one of these
+- `--agent`/`-a` accepts `codex`/`x`, `copilot`/`c`, `cortex`, `pi`/`p`, `opencode`/`oc`, `omp`/`o`, `maki`, `prime-agent`/`pa`, `jcode`/`j`, `freehand`/`fh`, or `deepseek`/`dsh`; omitted, it uses `default_agent` from the StackOps config, else `codex`, and fails when that default is not one of these
 - `--caveman`/`-c` starts the session with megacave Wenyan compression, ahead of any prompt text
 - `--headroom`/`-H` launches `codex` or `copilot` through headroom
 - `--followup`/`-f` chooses a session recorded in Second Brain `update.csv` files and resumes it; add `--fork`/`-F` to fork it into a new session instead
@@ -184,11 +184,13 @@ agents run-interactive --agent copilot --caveman -- "--help output is wrong"
 
 Every `jcode` launch from StackOps, in any command, sets `JCODE_NO_TELEMETRY=1`, which turns off its usage telemetry for that run.
 
+`freehand` has no sandbox and no approval prompt of its own: every command its model runs has your permissions, so add `--sandbox` for code you do not trust. It loads a repository's `AGENTS.md` and project skills only in a folder recorded as trusted. `agents init freehand` records the repository, and Freehand itself asks the first time you open a chat in a folder; until then a prompt run prints a notice and continues without them. A `--reasoning` level that its model does not take stops it before the run starts. Where a launch names a model provider, StackOps passes Freehand that service's API kind, address and key variable. Every provider except `openai` and `anthropic` then needs a model as well; Azure needs `AZURE_OPENAI_BASE_URL` or `AZURE_OPENAI_RESOURCE_NAME`, and Bedrock needs `AWS_REGION` or `AWS_DEFAULT_REGION`. `opencode` and `opencode-go` are refused, because they put each model behind a different API that the model name does not show. It sends no telemetry and does not run on native Windows.
+
 `ask` is the lighter-weight direct path. Current behavior to keep in mind:
 
 - omitting `--agent` uses `default_agent` from the StackOps config, else `codex`
 - `--reasoning`/`-r` accepts `none`, `low`, `medium`, `high`, `xhigh`, matching `run-prompt`
-- reasoning is supported for `codex`, `copilot`, `cortex`, `pi`, `muse`, and `prime-agent`; unsupported agents or levels use their default
+- reasoning is supported for `codex`, `copilot`, `cortex`, `pi`, `muse`, `prime-agent`, and `freehand`; unsupported agents or levels use their default
 - prompt tokens are always prompt text; reasoning requires `--reasoning`
 - `--prompt-path`/`-f` appends the file contents into the final prompt with explicit file boundary markers
 - `--quiet`/`-q` skips the Rich preflight summary and streams agent output directly
@@ -209,7 +211,7 @@ agents ask --quiet "summarize the current directory"
 
 ## Repository and MCP helpers
 
-`init` requires an agent argument and copies the latest Agent-Ops skill bundled with StackOps into `.agents/skills/agent-ops` by default. Pass `--no-agent-ops-skill`/`-a` to skip that copy. It also adds private config files and instructions unless `--no-add-config`/`-c` or `--no-add-instructions`/`-i` is passed; `--include-scripts`/`-s`, `--add-vscode-tasks`/`-l`, and `--add-gitignore`/`-g` add the shared `.ai` scaffold, the VS Code lint/type-check task, and `.gitignore` entries. `--root`/`-R` selects the repository and defaults to the current directory. Pass `all` to configure every supported agent, or pass a comma-separated list. A newly created `.pi/settings.json` or `.omp/config.yml` enables the agent's native retry for transient API failures with `maxRetries: 10` and a base delay of 2 s (Pi) or 0.5 s (OMP); an existing file keeps its own retry settings. For `jcode` the private config is `~/.jcode/no_telemetry` (inside `JCODE_HOME` when that is set), its permanent telemetry opt-out. It is the one file `init` writes outside the repository, because jcode has no repository setting for telemetry.
+`init` requires an agent argument and copies the latest Agent-Ops skill bundled with StackOps into `.agents/skills/agent-ops` by default. Pass `--no-agent-ops-skill`/`-a` to skip that copy. It also adds private config files and instructions unless `--no-add-config`/`-c` or `--no-add-instructions`/`-i` is passed; `--include-scripts`/`-s`, `--add-vscode-tasks`/`-l`, and `--add-gitignore`/`-g` add the shared `.ai` scaffold, the VS Code lint/type-check task, and `.gitignore` entries. `--root`/`-R` selects the repository and defaults to the current directory. Pass `all` to configure every supported agent, or pass a comma-separated list. A newly created `.pi/settings.json` or `.omp/config.yml` enables the agent's native retry for transient API failures with `maxRetries: 10` and a base delay of 2 s (Pi) or 0.5 s (OMP); an existing file keeps its own retry settings. For `jcode` the private config is `~/.jcode/no_telemetry` (inside `JCODE_HOME` when that is set), its permanent telemetry opt-out. For `freehand` the private config is an entry under `projects` in `~/.freehand/config.json` (inside `FREEHAND_HOME` when that is set) that records the repository as trusted, so that Freehand loads its `AGENTS.md` and skills; an answer already recorded there, trusted or not, is kept. These two are the only files `init` writes outside the repository, because neither agent has a repository setting for them.
 
 ```bash
 agents init all --root .
@@ -231,6 +233,7 @@ agents init codex --root . -a
 - `agy` means Google Antigravity CLI. Workspace MCP config is written to `.agents/mcp_config.json`; user MCP config is written to `~/.gemini/antigravity-cli/mcp_config.json`
 - `oz` means Warp Oz CLI. Workspace MCP config is written to `.warp/mcp.json` in Oz's direct `--mcp` file shape, and StackOps passes that file to `oz agent run --mcp` when it exists.
 - `pi` workspace MCP config is written to `.pi/mcp.json`; user MCP config is written to `~/.pi/agent/mcp.json`
+- `freehand` takes MCP servers only from its user settings, so it needs `--scope user`: they are written under `mcp_servers` in `~/.freehand/config.json` (inside `FREEHAND_HOME` when that is set). It reaches a server through its `freehand mcp` command, not as a model tool
 - `agent-browser`, `agent-skills`, `archify`, `caveman`, `grill-with-docs`, `last30days`, `agent-ops`, and `stackops` are skills/plugins; install them with `add-skill`
 - PostgreSQL is available as `postgres`; replace the generated `DATABASE_URI` value before use
 
@@ -342,6 +345,8 @@ agents local serve -- --max-model-len 8192
 ## `add-skill`
 
 `add-skill` uses the StackOps backend by default, copying bundled skills directly into `<install-root>/.agents/skills/<skill>` for workspace installs. `--scope` accepts `workspace/w` (the default) or `user/u`. `--directory` selects a directory and defaults to the current directory. The StackOps backend uses its enclosing Git repository root when available; otherwise it installs into the selected directory, without requiring child Git repositories. If the StackOps backend cannot handle the request, it reports the reason and falls back to the existing `bunx skills@latest add` path. Use `--backend bunx` to run the upstream skills CLI directly, or `--backend npx` to run `npx skills@latest add` instead. These backends run from the selected directory. The shipped source aliases include `agent-browser`, `agent-skills`, `archify`, `caveman`, `grill-with-docs`, `last30days`, `agent-ops`, and `stackops`; `--list`/`-l` prints the full catalog (`--json`/`-j` as JSON). Several names can be passed comma-separated, and omitting the skill name opens an interactive `group:name` multi-select picker. `--group`/`-g` filters the picker, the list, and the reference by exact group; `--reference`/`-r` writes a Markdown table of the supported skills into the selected directory instead of installing; `--yes`/`-y` passes `--yes` to the upstream skills CLI. Unknown skill names exit with an error instead of searching for alternatives. `--agent` is passed through to the skills CLI without StackOps mapping for `bunx`/`npx`; the StackOps backend installs into the shared workspace skill directory. Use `agents browser install` for the browser-specific installer and MCP setup notes.
+
+`freehand` reads the shared workspace directory `.agents/skills` in a folder recorded as trusted. At user level it reads only `~/.freehand/skills`, while a `--scope user` install lands in the shared `~/.agents/skills`. `add-skill --agent freehand --scope user` therefore links `~/.freehand/skills` to the shared directory first, and stops with an explanation when Freehand already has a skill folder of its own there.
 
 ```bash
 agents add-skill --list
