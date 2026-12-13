@@ -183,6 +183,8 @@ findBugsOrImprovementRoom:
     - Give each fix agent the caveat below. It is a second look that guards against hallucinations from the analysis agent, which was handling too much and may have missed details:
 
       > Please fix this only if you think it is genuinely a bug or room for improvement; if you disagree, leave it as is. Also take complexity and speed into consideration: if the solution adds too much complexity, we skip it, and if it slows things down significantly, we skip it too. We are not super fussy about correctness; we care more about practicality, performance, and maintainability. Where needed, write a comment saying this is a design choice and we are aware of its implications, or that this is not strictly correct but we chose it for reasons X and Y.
+    - The default is to do everything on the repo itself, in current branch, all agents work on it simulataneously, no worktrees no branches, unless there are instructions to behave differently.
+
 
     Agent multiplexer:
     ------------------
