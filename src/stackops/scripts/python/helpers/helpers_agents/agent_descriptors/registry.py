@@ -14,6 +14,7 @@ from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.deepseek i
 from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.descriptor_models import AgentDescriptor, ConfigAgentDescriptor
 from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.droid import DESCRIPTOR as DROID
 from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.forge import DESCRIPTOR as FORGE
+from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.freehand import DESCRIPTOR as FREEHAND
 from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.jcode import DESCRIPTOR as JCODE
 from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.kilocode import DESCRIPTOR as KILOCODE
 from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.maki import DESCRIPTOR as MAKI
@@ -73,6 +74,8 @@ def agent_descriptor(*, agent: AGENTS) -> AgentDescriptor:
             return PRIME_AGENT
         case "jcode":
             return JCODE
+        case "freehand":
+            return FREEHAND
         case _:
             assert_never(agent)
 

@@ -15,7 +15,7 @@ def build_interactive_prompt_command(
     if interactive_prompt is None:
         raise ValueError(
             f"""--interactive is not supported for agent '{agent}'. """
-            "Choose codex, copilot, cortex, pi, prime-agent, muse, maki, opencode, agy, qwen, claude, cursor-agent, auggie, or droid, or omit --interactive."
+            "Choose codex, copilot, cortex, pi, prime-agent, freehand, muse, maki, opencode, agy, qwen, claude, cursor-agent, auggie, or droid, or omit --interactive."
         )
     if isinstance(interactive_prompt, str):
         raise ValueError(interactive_prompt)

@@ -23,6 +23,7 @@ DOCTOR_AGENT_ALIASES: Final[dict[str, DoctorAgent]] = {
     "deepseek-harness": "deepseek",
     "dsh": "deepseek",
     "factory-droid": "droid",
+    "fh": "freehand",
     "github-copilot": "copilot",
     "kilo": "kilocode",
     "muse-code": "muse",

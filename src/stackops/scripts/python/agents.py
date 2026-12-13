@@ -291,7 +291,7 @@ def run_interactive(
         INTERACTIVE_AGENT | None,
         typer.Option(
             ..., "--agent", "-a",
-            help=f"Agent to launch: codex/x, copilot/c, cortex, pi/p, opencode/oc, omp/o, maki, prime-agent/pa, jcode/j, or deepseek/dsh (web interface). {DEFAULT_AGENT_HELP}",
+            help=f"Agent to launch: codex/x, copilot/c, cortex, pi/p, opencode/oc, omp/o, maki, prime-agent/pa, jcode/j, freehand/fh, or deepseek/dsh (web interface). {DEFAULT_AGENT_HELP}",
         ),
     ] = None,
     second_brain: Annotated[
