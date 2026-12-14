@@ -23,6 +23,7 @@ from urllib.parse import quote, urlencode
 
 import typer
 from rich.console import Console
+from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn, TimeElapsedColumn
 from rich.table import Table
 
 from stackops.utils.installer_utils.installer_locator_utils import check_tool_exists
@@ -821,6 +822,37 @@ def account_token_env(account: str) -> dict[str, str]:
     return {**env, "GH_TOKEN": result.stdout.strip()}
 
 
+def load_all_quotas(year: int, month: int, show_progress: bool) -> list[AccountQuotaSummary]:
+    summaries: list[AccountQuotaSummary] = []
+    filters = CodespaceFilters(repo=None, repo_owner=None, limit=DEFAULT_LIST_LIMIT)
+    console = Console(stderr=True)
+    with Progress(
+        SpinnerColumn(),
+        BarColumn(bar_width=24),
+        TimeElapsedColumn(),
+        TextColumn("{task.description}", markup=False),
+        console=console,
+        disable=not show_progress or not console.is_interactive,
+        transient=True,
+    ) as progress:
+        task = progress.add_task("Reading GitHub accounts", total=None)
+        logins = [
+            login
+            for record in saved_account_records()
+            if item_text(record, "state") == "success" and (login := item_text(record, "login"))
+        ]
+        progress.update(task, total=len(logins))
+        for index, login in enumerate(logins, start=1):
+            progress.update(task, description=f"Fetching quota {index}/{len(logins)} · {login}", refresh=True)
+            with GH_ENV.set(account_token_env(account=login)):
+                account = load_billing_account()
+                usage = load_codespaces_usage(login=account.login, year=year, month=month)
+                active_codespaces = len(load_codespaces(filters=filters))
+                summaries.append(AccountQuotaSummary(account=account, usage=usage, active_codespaces=active_codespaces))
+            progress.advance(task)
+    return summaries
+
+
 def quota_payload(account: BillingAccount, year: int, month: int, usage: CodespacesUsage, active_codespaces: int | None) -> dict[str, object]:
     quota = included_quota(plan=account.plan)
     used_core_hours = sum(entry.cores * entry.hours for entry in usage.compute)
@@ -1382,18 +1414,7 @@ def quota_cmd(
     resolved_month = month if month is not None else now.month
     if all_accounts:
         try:
-            accounts = saved_account_records()
-            summaries: list[AccountQuotaSummary] = []
-            filters = CodespaceFilters(repo=None, repo_owner=None, limit=DEFAULT_LIST_LIMIT)
-            for record in accounts:
-                login = item_text(record, "login")
-                if not login or item_text(record, "state") != "success":
-                    continue
-                with GH_ENV.set(account_token_env(account=login)):
-                    account = load_billing_account()
-                    usage = load_codespaces_usage(login=account.login, year=resolved_year, month=resolved_month)
-                    active_codespaces = len(load_codespaces(filters=filters))
-                    summaries.append(AccountQuotaSummary(account=account, usage=usage, active_codespaces=active_codespaces))
+            summaries = load_all_quotas(year=resolved_year, month=resolved_month, show_progress=output_format == "table")
         except GhcError as error:
             abort(str(error), 1)
         match output_format:

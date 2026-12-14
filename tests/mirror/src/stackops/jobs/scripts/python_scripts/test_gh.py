@@ -183,9 +183,12 @@ def test_remote_exec_wrapper_sources_standalone_shell_script(tmp_path: Path) -> 
     assert result.stdout == "sourced"
 
 
-@pytest.mark.parametrize("output_format", ["json", "table"])
-def test_quota_all_accounts_aggregates_saved_logins(monkeypatch: pytest.MonkeyPatch, output_format: str) -> None:
+@pytest.mark.parametrize(("output_format", "interactive"), [("json", True), ("table", False), ("table", True)])
+def test_quota_all_accounts_aggregates_saved_logins(monkeypatch: pytest.MonkeyPatch, output_format: str, interactive: bool) -> None:
     monkeypatch.setenv("COLUMNS", "120")
+    monkeypatch.setenv("TERM", "xterm-256color")
+    monkeypatch.setenv("TTY_COMPATIBLE", "1" if interactive else "0")
+    monkeypatch.setenv("TTY_INTERACTIVE", "1" if interactive else "0")
     monkeypatch.setattr(
         gh,
         "saved_account_records",
@@ -218,10 +221,18 @@ def test_quota_all_accounts_aggregates_saved_logins(monkeypatch: pytest.MonkeyPa
     result = CliRunner().invoke(gh.app, ["quota", "--all", "--year", "2026", "--month", "12", "--format", output_format])
     assert result.exit_code == 0, result.output
     assert "tok-" not in result.output
+    assert "Fetching quota" not in result.stdout
+    if interactive and output_format == "table":
+        assert "Reading GitHub accounts" in result.stderr
+        assert "Fetching quota 1/2 · alpha" in result.stderr
+        assert "Fetching quota 2/2 · beta" in result.stderr
+        assert "broken" not in result.stderr
+    else:
+        assert result.stderr == ""
     if output_format == "table":
-        assert "% left" in result.output
+        assert "% left" in result.stdout
         for login, percent in (("alpha", "91.7%"), ("beta", "100.0%"), ("TOTAL", "96.7%")):
-            assert percent in next(line for line in result.output.splitlines() if login in line)
+            assert percent in next(line for line in result.stdout.splitlines() if login in line)
         return
     assert '"login": "alpha"' in result.output
     assert '"compute_remaining_core_hours": 110.0' in result.output
