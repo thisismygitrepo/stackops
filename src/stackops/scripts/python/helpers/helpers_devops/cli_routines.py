@@ -111,7 +111,7 @@ def get_app() -> typer.Typer:
     )
     app.command("setup", help="🧰 <s> Install Dagu if it is missing and create its workflow folder. Does not start Dagu.")(setup_routines)
     app.command("s", hidden=True)(setup_routines)
-    app.command("status", help="📊 <t> Show whether Dagu is installed and running, and where its workflow folder stands.")(routines_status)
+    app.command("status", help="📊 <t> Show whether Dagu is installed and running, where its workflow folder stands, and the routines in it.")(routines_status)
     app.command("t", hidden=True)(routines_status)
     app.command("new", no_args_is_help=True, help="🆕 <n> Write a starter workflow file that runs a prompt, a script or a layout.")(new_routine)
     app.command("n", no_args_is_help=True, hidden=True)(new_routine)

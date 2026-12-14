@@ -1,16 +1,29 @@
 from typing import Final, Literal, TypeAlias
 
 RoutineKind: TypeAlias = Literal["prompt", "script", "layout"]
+ROUTINE_KINDS: Final[tuple[RoutineKind, ...]] = ("prompt", "script", "layout")
 # Where the workflow folder stands: linked to its copy in the dotfiles, a folder of this machine only, missing here while the dotfiles
 # hold a copy, or nowhere yet.
 FolderStanding: TypeAlias = Literal["linked", "local", "stored", "absent"]
+# Where a routine runs: kept to this machine or to another one by the guard a starter carries, on every machine that reads its file, or
+# under conditions of its own that StackOps does not read.
+RoutineReach: TypeAlias = Literal["this_machine", "another_machine", "every_machine", "own_conditions"]
 
 DAGU_PROGRAM: Final = "dagu"
 # The entry of the bundled dotfiles catalog that names Dagu's workflow folder and where the dotfiles keep it.
 DAGU_MAPPER_GROUP: Final = "dagu"
 DAGU_MAPPER_ENTRY: Final = "dags"
+# The catalog entry of Dagu's own settings file, which names where its web page is served when that is not the default.
+DAGU_SETTINGS_MAPPER_ENTRY: Final = "config"
+DAGU_DEFAULT_HOST: Final = "127.0.0.1"
+DAGU_DEFAULT_PORT: Final = 8080
 # The Dagu commands that run workflows when their time comes. A Dagu started any other way runs none by itself.
 DAGU_SCHEDULER_COMMANDS: Final[frozenset[str]] = frozenset({"start-all", "scheduler"})
+# The Dagu commands that serve its web page, where runs and their history are shown.
+DAGU_WEB_COMMANDS: Final[frozenset[str]] = frozenset({"start-all", "server"})
+# What a starter's guard expects of `hostname`: the machine's name, alone or followed by a domain.
+MACHINE_GUARD_EVAL: Final = "`hostname`"
+MACHINE_GUARD_EXPECTED_PATTERN: Final = r"re:\^(?P<machine>[A-Za-z0-9_-]+)\(\\\.\.\*\)\?\$"
 # Dagu fills an empty workflow folder with examples the first time any of its commands runs, unless told not to.
 DAGU_QUIET_ENVIRONMENT: Final[dict[str, str]] = {"DAGU_SKIP_EXAMPLES": "true"}
 WORKFLOW_SUFFIXES: Final[frozenset[str]] = frozenset({".yaml", ".yml"})
