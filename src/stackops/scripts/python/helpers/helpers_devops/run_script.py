@@ -91,6 +91,13 @@ def run_py_script(
         from stackops.utils.code import exit_then_run_shell_script
 
         exit_then_run_shell_script(script=_append_forwarded_args(shell_script=name, forwarded_args=forwarded_args), strict=False)
+
+    try:
+        Path.cwd()
+    except FileNotFoundError as error:
+        typer.echo("The shell's working directory no longer exists. Run 'cd ~' or change to an existing project directory, then retry.", err=True)
+        raise typer.Exit(code=1) from error
+
     from stackops.scripts.python.helpers.helpers_devops.script_resolution import resolve_script
 
     target_file = resolve_script(ctx=ctx, name=name, source=source, interactive=interactive, allow_dynamic=True)

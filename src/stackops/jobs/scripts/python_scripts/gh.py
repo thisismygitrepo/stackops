@@ -8,11 +8,14 @@
 """requirements: stackops"""
 
 import json
+import os
 import re
 import shlex
 import subprocess
 import sys
 from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -21,6 +24,7 @@ from urllib.parse import quote, urlencode
 
 import typer
 from rich.console import Console
+from rich.progress import BarColumn, Progress, SpinnerColumn, TextColumn, TimeElapsedColumn
 from rich.table import Table
 
 from stackops.utils.installer_utils.installer_locator_utils import check_tool_exists
@@ -52,7 +56,7 @@ CODESPACES_COMPUTE_UNIT_TYPE: Final[str] = "Hours"
 # GitHub labels storage rows either way, but both are priced per GB-month.
 CODESPACES_STORAGE_UNIT_TYPES: Final[frozenset[str]] = frozenset({"GigabyteMonths", "GigabyteHours"})
 QUOTA_MACHINE_CORES: Final[tuple[int, ...]] = (2, 4, 8, 16, 32)
-USER_SCOPE_HINT: Final[str] = "Billing data needs the 'user' token scope. Run: gh auth refresh -h github.com -s user"
+GH_ENV: Final[ContextVar[Mapping[str, str] | None]] = ContextVar("gh_env", default=None)
 SSH_TRANSPORT_SUBCOMMANDS: Final[frozenset[str]] = frozenset({"cp", "ssh"})
 MISSING_SSH_SERVER_ERROR_MARKERS: Final[tuple[str, ...]] = (
     "failed to start ssh server",
@@ -181,10 +185,18 @@ def codespace_ssh_server_hint() -> str:
     )
 
 
+def saved_login_env() -> dict[str, str]:
+    env = os.environ.copy()
+    env.pop("GH_TOKEN", None)
+    env.pop("GITHUB_TOKEN", None)
+    env["GH_HOST"] = "github.com"
+    return env
+
+
 def run_gh_capture(args: Sequence[str]) -> str:
     command = ["gh", *args]
     try:
-        result = subprocess.run(command, check=False, capture_output=True, text=True)
+        result = subprocess.run(command, check=False, capture_output=True, text=True, env=GH_ENV.get())
     except FileNotFoundError as error:
         raise GhcError("gh CLI was not found on PATH.") from error
     if result.returncode != 0:
@@ -198,7 +210,7 @@ def run_gh_capture(args: Sequence[str]) -> str:
 def run_gh_stream(args: Sequence[str]) -> None:
     command = ["gh", *args]
     try:
-        result = subprocess.run(command, check=False)
+        result = subprocess.run(command, check=False, env=GH_ENV.get())
     except FileNotFoundError:
         abort("gh CLI was not found on PATH.", 127)
     if result.returncode != 0:
@@ -210,7 +222,7 @@ def run_gh_stream(args: Sequence[str]) -> None:
 def run_gh_stream_with_input(args: Sequence[str], input_data: bytes) -> None:
     command = ["gh", *args]
     try:
-        result = subprocess.run(command, input=input_data, check=False)
+        result = subprocess.run(command, input=input_data, check=False, env=GH_ENV.get())
     except FileNotFoundError:
         abort("gh CLI was not found on PATH.", 127)
     if result.returncode != 0:
@@ -601,7 +613,10 @@ def load_billing_account() -> BillingAccount:
         raise GhcError("gh returned a user without a login.")
     plan_value = user.get("plan")
     if not isinstance(plan_value, Mapping):
-        raise GhcError(f"GitHub did not return your plan. {USER_SCOPE_HINT}")
+        raise GhcError(
+            f"GitHub did not return the plan for {login}. Billing data needs the 'user' token scope. "
+            f"With {login} active in gh, run gh auth refresh -h github.com -s user"
+        )
     plan_name = value_to_text(plan_value.get("name"))
     match plan_name:
         case "free" | "pro":
@@ -770,13 +785,225 @@ def render_quota(account: BillingAccount, year: int, month: int, usage: Codespac
     console.print(f"Billed beyond included quota: ${usage.net_amount:.2f}")
 
 
+QuotaOutputFormat: TypeAlias = Literal["table", "json"]
+
+
+@dataclass(frozen=True, slots=True)
+class AccountQuotaSummary:
+    account: BillingAccount
+    usage: CodespacesUsage
+    active_codespaces: int
+
+
+def saved_account_records() -> list[dict[str, object]]:
+    args = [
+        "auth",
+        "status",
+        "--hostname",
+        "github.com",
+        "--json",
+        "hosts",
+        "--jq",
+        '.hosts["github.com"] // [] | map({login, active, state, scopes})',
+    ]
+    with GH_ENV.set(saved_login_env()):
+        return decode_json_list(stdout=run_gh_capture(args=args))
+
+
+def account_token_env(account: str) -> dict[str, str]:
+    env = saved_login_env()
+    try:
+        result = subprocess.run(
+            ["gh", "auth", "token", "--hostname", "github.com", f"--user={account}"], env=env, capture_output=True, text=True, check=False
+        )
+    except FileNotFoundError as error:
+        raise GhcError("gh CLI was not found on PATH.") from error
+    if result.returncode != 0 or not result.stdout.strip():
+        raise GhcError(f"No usable github.com login for '{account}'. Check gh auth status.")
+    return {**env, "GH_TOKEN": result.stdout.strip()}
+
+
+def load_account_quota(login: str, year: int, month: int) -> AccountQuotaSummary:
+    filters = CodespaceFilters(repo=None, repo_owner=None, limit=DEFAULT_LIST_LIMIT)
+    with GH_ENV.set(account_token_env(account=login)):
+        account = load_billing_account()
+        usage = load_codespaces_usage(login=account.login, year=year, month=month)
+        active_codespaces = len(load_codespaces(filters=filters))
+    return AccountQuotaSummary(account=account, usage=usage, active_codespaces=active_codespaces)
+
+
+def load_all_quotas(year: int, month: int, show_progress: bool) -> list[AccountQuotaSummary]:
+    console = Console(stderr=True)
+    with Progress(
+        SpinnerColumn(),
+        BarColumn(bar_width=24),
+        TimeElapsedColumn(),
+        TextColumn("{task.description}", markup=False),
+        console=console,
+        disable=not show_progress or not console.is_interactive,
+        transient=True,
+    ) as progress:
+        task = progress.add_task("Reading GitHub accounts", total=None)
+        logins = [
+            login
+            for record in saved_account_records()
+            if item_text(record, "state") == "success" and (login := item_text(record, "login"))
+        ]
+        if not logins:
+            return []
+        progress.update(task, total=len(logins), description=f"Fetching quotas · 0/{len(logins)}", refresh=True)
+        summaries: dict[str, AccountQuotaSummary] = {}
+        executor = ThreadPoolExecutor(max_workers=10)
+        try:
+            jobs = {executor.submit(load_account_quota, login=login, year=year, month=month): login for login in logins}
+            for job in as_completed(jobs):
+                login = jobs[job]
+                try:
+                    summaries[login] = job.result()
+                except GhcError as error:
+                    raise GhcError(f"{login}: {error}") from error
+                progress.update(task, advance=1, description=f"Fetched {len(summaries)}/{len(logins)} · {login}", refresh=True)
+        finally:
+            executor.shutdown(wait=True, cancel_futures=True)
+    return [summaries[login] for login in logins]
+
+
+def quota_payload(account: BillingAccount, year: int, month: int, usage: CodespacesUsage, active_codespaces: int | None) -> dict[str, object]:
+    quota = included_quota(plan=account.plan)
+    used_core_hours = sum(entry.cores * entry.hours for entry in usage.compute)
+    remaining_core_hours = max(quota.core_hours - used_core_hours, 0.0)
+    payload: dict[str, object] = {
+        "login": account.login,
+        "plan": account.plan,
+        "year": year,
+        "month": month,
+        "compute_used_core_hours": round(used_core_hours, 4),
+        "compute_included_core_hours": quota.core_hours,
+        "compute_remaining_core_hours": round(remaining_core_hours, 4),
+        "storage_used_gb_months": round(usage.storage_gb_months, 4),
+        "storage_included_gb_months": quota.storage_gb_months,
+        "storage_remaining_gb_months": round(max(quota.storage_gb_months - usage.storage_gb_months, 0.0), 4),
+        "billed_usd": round(usage.net_amount, 4),
+        "compute_by_machine": [{"cores": entry.cores, "hours": round(entry.hours, 4), "core_hours": round(entry.cores * entry.hours, 4)} for entry in usage.compute],
+    }
+    if active_codespaces is not None:
+        payload["active_codespaces"] = active_codespaces
+    return payload
+
+
+def render_all_quotas(summaries: Sequence[AccountQuotaSummary], year: int, month: int) -> None:
+    console = Console()
+    table = Table(title=f"Codespaces usage {year}-{month:02d} (all accounts)")
+    for column in ("Account", "Plan", "Used ch", "Incl ch", "Rem ch", "% left", "4-core hrs", "Storage GB-mo", "Billed", "Codespaces"):
+        table.add_column(column)
+    total_used = 0.0
+    total_included = 0.0
+    total_remaining = 0.0
+    total_billed = 0.0
+    total_codespaces = 0
+    for item in summaries:
+        quota = included_quota(plan=item.account.plan)
+        used = sum(entry.cores * entry.hours for entry in item.usage.compute)
+        remaining = max(quota.core_hours - used, 0.0)
+        total_used += used
+        total_included += quota.core_hours
+        total_remaining += remaining
+        total_billed += item.usage.net_amount
+        total_codespaces += item.active_codespaces
+        table.add_row(
+            item.account.login,
+            item.account.plan,
+            f"{used:.2f}",
+            f"{quota.core_hours:.0f}",
+            f"{remaining:.2f}",
+            f"{remaining / quota.core_hours:.1%}",
+            f"{remaining / 4.0:.1f}",
+            f"{item.usage.storage_gb_months:.2f}/{quota.storage_gb_months:.0f}",
+            f"${item.usage.net_amount:.2f}",
+            str(item.active_codespaces),
+        )
+    table.add_section()
+    table.add_row(
+        "TOTAL",
+        "-",
+        f"{total_used:.2f}",
+        f"{total_included:.0f}",
+        f"{total_remaining:.2f}",
+        f"{total_remaining / total_included:.1%}" if total_included else "-",
+        f"{total_remaining / 4.0:.1f}",
+        "-",
+        f"${total_billed:.2f}",
+        str(total_codespaces),
+    )
+    console.print(table)
+
+
+def render_all_codespaces_table(rows: Sequence[tuple[str, CodespaceSummary]]) -> None:
+    table = Table(title="Codespaces (all accounts)")
+    for column in ("Account", "State", "Repository", "Display", "Name", "Machine", "Last Used"):
+        table.add_column(column)
+    for account_name, summary in rows:
+        table.add_row(
+            account_name,
+            summary.state or "-",
+            summary.repository or "-",
+            summary.display_name or "-",
+            summary.name,
+            summary.machine or "-",
+            summary.last_used_at or "-",
+        )
+    Console().print(table)
+
+
+def accounts_cmd() -> None:
+    try:
+        accounts = saved_account_records()
+    except GhcError as error:
+        abort(str(error), 1)
+    if not accounts:
+        typer.echo("No saved github.com accounts. Run gh auth login.")
+        return
+    table = Table("Login", "Active", "Status", "codespace scope", "user scope", title="Saved github.com accounts")
+    for account in accounts:
+        scopes = {scope.strip() for scope in item_text(account, "scopes").split(",") if scope.strip()}
+        table.add_row(
+            item_text(account, "login"),
+            "yes" if account.get("active") is True else "",
+            item_text(account, "state"),
+            *("yes" if scope in scopes else "no" if scopes else "-" for scope in ("codespace", "user")),
+        )
+    Console().print(table)
+
+
 def list_cmd(
     repo: Annotated[str | None, typer.Option("--repo", "-R", help="Filter by repository, owner/name.")] = None,
     repo_owner: Annotated[str | None, typer.Option("--repo-owner", "-O", help="Filter by repository owner.")] = None,
     limit: Annotated[int, typer.Option("--limit", "-L", min=1, help="Maximum codespaces to list.")] = DEFAULT_LIST_LIMIT,
+    all_accounts: Annotated[bool, typer.Option("--all-accounts", "-A", help="List codespaces across every saved github.com login.")] = False,
     output_format: Annotated[OutputFormat, typer.Option("--format", "-f", help="Output format.", case_sensitive=False)] = "table",
 ) -> None:
     filters = CodespaceFilters(repo=repo, repo_owner=repo_owner, limit=limit)
+    if all_accounts:
+        try:
+            accounts = saved_account_records()
+            rows: list[tuple[str, CodespaceSummary]] = []
+            for account in accounts:
+                login = item_text(account, "login")
+                if not login or item_text(account, "state") != "success":
+                    continue
+                with GH_ENV.set(account_token_env(account=login)):
+                    for summary in load_codespaces(filters=filters):
+                        rows.append((login, summary))
+        except GhcError as error:
+            abort(str(error), 1)
+        match output_format:
+            case "json":
+                typer.echo(json.dumps([{"account": login, **summary.raw} for login, summary in rows], indent=2, sort_keys=True, ensure_ascii=False, default=str))
+            case "names":
+                typer.echo("\n".join(f"{login}:{summary.name}" for login, summary in rows))
+            case "table":
+                render_all_codespaces_table(rows=rows)
+        return
     try:
         summaries = load_codespaces(filters=filters)
     except GhcError as error:
@@ -1194,16 +1421,40 @@ def config_cmd(
 def quota_cmd(
     year: Annotated[int | None, typer.Option("--year", "-y", min=2020, help="Billing year. Defaults to the current UTC year.")] = None,
     month: Annotated[int | None, typer.Option("--month", "-m", min=1, max=12, help="Billing month. Defaults to the current UTC month.")] = None,
+    all_accounts: Annotated[bool, typer.Option("--all", "-a", help="Show usage across every saved github.com login.")] = False,
+    output_format: Annotated[QuotaOutputFormat, typer.Option("--format", "-f", help="Output format.", case_sensitive=False)] = "table",
 ) -> None:
     now = datetime.now(tz=UTC)
     resolved_year = year if year is not None else now.year
     resolved_month = month if month is not None else now.month
+    if all_accounts:
+        try:
+            summaries = load_all_quotas(year=resolved_year, month=resolved_month, show_progress=output_format == "table")
+        except GhcError as error:
+            abort(str(error), 1)
+        match output_format:
+            case "json":
+                typer.echo(
+                    json.dumps(
+                        [quota_payload(account=item.account, year=resolved_year, month=resolved_month, usage=item.usage, active_codespaces=item.active_codespaces) for item in summaries],
+                        indent=2,
+                        sort_keys=True,
+                        ensure_ascii=False,
+                    )
+                )
+            case "table":
+                render_all_quotas(summaries=summaries, year=resolved_year, month=resolved_month)
+        return
     try:
         account = load_billing_account()
         usage = load_codespaces_usage(login=account.login, year=resolved_year, month=resolved_month)
     except GhcError as error:
         abort(str(error), 1)
-    render_quota(account=account, year=resolved_year, month=resolved_month, usage=usage)
+    match output_format:
+        case "json":
+            typer.echo(json.dumps(quota_payload(account=account, year=resolved_year, month=resolved_month, usage=usage, active_codespaces=None), indent=2, sort_keys=True, ensure_ascii=False))
+        case "table":
+            render_quota(account=account, year=resolved_year, month=resolved_month, usage=usage)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1217,6 +1468,14 @@ class CommandSpec:
 
 
 COMMAND_SPECS: Final[tuple[CommandSpec, ...]] = (
+    CommandSpec(
+        name="accounts",
+        alias="a",
+        callback=accounts_cmd,
+        help_text="List saved github.com logins and the OAuth scopes used by Codespaces and quota.",
+        short_help="List GitHub accounts",
+        passes_extra_args=False,
+    ),
     CommandSpec(name="list", alias="l", callback=list_cmd, help_text="List codespaces with table, JSON, or names output.", short_help="List codespaces", passes_extra_args=False),
     CommandSpec(
         name="machines",
@@ -1269,9 +1528,26 @@ COMMAND_SPECS: Final[tuple[CommandSpec, ...]] = (
 app = typer.Typer(
     add_completion=False,
     no_args_is_help=True,
+    pretty_exceptions_show_locals=False,
     help="Convenient GitHub Codespaces CLI over gh.",
     context_settings={"help_option_names": ["-h", "--help"]},
 )
+
+
+@app.callback()
+def select_account(
+    ctx: typer.Context,
+    account: Annotated[str | None, typer.Option("--account", metavar="USER", help="Use a saved github.com login only for this command.")] = None,
+) -> None:
+    if account is None:
+        return
+    if not account.strip():
+        abort("--account requires a GitHub username.", 2)
+    try:
+        env = account_token_env(account=account)
+    except GhcError as error:
+        abort(str(error), 127 if "not found on PATH" in str(error) else 1)
+    ctx.with_resource(GH_ENV.set(env))
 
 
 def register_commands() -> None:
