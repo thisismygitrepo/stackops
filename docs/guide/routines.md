@@ -11,7 +11,7 @@ StackOps has no scheduler and no run history of its own for these. [Dagu](https:
 | Part | Done by |
 | --- | --- |
 | Installing Dagu and creating its workflow folder | `devops routines setup` |
-| Showing whether Dagu is installed and running, and where the workflow folder stands | `devops routines status` |
+| Showing whether Dagu is installed and running, where the workflow folder stands, and which routines are registered | `devops routines status` |
 | Writing a starter workflow file for a prompt, a script or a layout | `devops routines new` |
 | Schedules, running now, stopping, timeouts, retries, history, logs and the web page | Dagu itself: `dagu --help` |
 | Keeping the workflow folder in your dotfiles | `devops config dotfiles collect` and `sync` |
@@ -31,6 +31,19 @@ dagu start-all
 ```
 
 `setup` installs Dagu when it is missing and creates the workflow folder, `~/.config/dagu/dags`. `new` writes `morning-inbox.yaml` there. `dagu start` runs it once now, and `dagu start-all` starts Dagu's scheduler and web page.
+
+---
+
+## In the web UI
+
+Machine › Routines (`#/machine/routines`) shows the same things on one page:
+
+- four cards for how Dagu stands: installed, running, its workflow folder, and whether that folder is kept in your dotfiles. A card with something to put right carries the button for it, which runs the command a terminal would (`devops routines setup`, or the `devops config dotfiles` command that applies)
+- the registered routines, one row each: its schedule, what it runs, and the machine it is kept to, with Edit for its file
+- New routine: pick a saved prompt, a script or a layout from what the machine has, then its name, when it runs and where
+- a link to Dagu's own page for what ran, how long it took and its output, and one to each routine there, once Dagu is running
+
+The page has no button that starts Dagu, for the reason in the next section.
 
 ---
 

@@ -13458,7 +13458,7 @@
                 "name": "status",
                 "fullPath": "devops routines status",
                 "shortPath": "d o t",
-                "help": "📊 <t> Show whether Dagu is installed and running, and where its workflow folder stands.",
+                "help": "📊 <t> Show whether Dagu is installed and running, where its workflow folder stands, and the routines in it.",
                 "source": {
                   "file": "src/stackops/scripts/python/helpers/helpers_devops/cli_routines.py",
                   "module": "stackops.scripts.python.helpers.helpers_devops.cli_routines",

@@ -29,6 +29,8 @@ export const TOOL_TITLES = {
   utils: "Utilities", "utils machine": "Machine", "utils file": "Files", "utils pyproject": "Python projects", fire: "Launch", seek: "Find in files",
   "devops software install": "Install apps", "devops software uninstall": "Delete apps", "devops self update": "Update StackOps", "devops self status": "Machine status",
   "devops network show-address": "Network addresses", "devops network share-server": "Share a folder", "devops network share-terminal": "Share this terminal",
+  "devops routines": "Routines", "devops routines status": "Routines", "devops routines setup": "Set up routines", "devops routines new": "New routine",
+  "devops routines path": "Routines folder",
   "utils machine clean-drive": "Free up disk space", "utils machine kill-process": "Processes", "utils machine autostart": "Startup programs",
   "utils machine autostart-add": "Add a startup entry", "utils machine autostart-remove": "Remove a startup entry", "utils machine autostart-apply": "Apply your startup list",
   "utils machine specs": "Machine specs", "agents run-prompt": "Run a prompt", "agents run-interactive": "Start a chat", "agents add-skill": "Add a skill",
@@ -166,6 +168,10 @@ export const TOOL_BLURBS = {
   "utils machine window": "See every open window by app and screen. Bring one to the front, minimize it or close it.",
   "devops self update": "See what is installed, what is newer, and update in one click.",
   "utils machine environment": "The variables a task starts with, and the folders this machine searches for programs, in lookup order.",
+  "devops routines status": "Your saved prompts, scripts and layouts, run on a schedule by Dagu: what is registered, whether Dagu is set up and running, and a new one in a few clicks.",
+  "devops routines setup": "Install Dagu, the program that runs routines, and create its workflow folder. It is not started.",
+  "devops routines new": "Pick a saved prompt, a script or a layout, say when and where it runs, and have its routine written.",
+  "devops routines path": "Where Dagu keeps its workflow files, and where your dotfiles keep them.",
   "devops software report": "Every app whose project is on GitHub, by the date of its last commit. Narrow it to the ones installed here, or quiet for over a year.",
   "devops software update-attrs": "Ask GitHub again when each project last changed, and save the dates that Project activity shows.",
   "devops repos version declare": "Record where every repository in a folder stands now, under a name and a note.",
@@ -233,7 +239,7 @@ export const LIVE_PATHS = new Set([
   "devops self explore-python-api search", "cloud onedrive status", "cloud onedrive accounts", "cloud onedrive list", "cloud onedrive config-path", "terminal list", "terminal path",
   "terminal validate", "terminal summary", "agents browser status", "agents browser profiles", "agents computer status", "agents iter status", "agents second-brain status",
   "agents local doctor", "agents local discover", "agents config path", "agents config validate", "agents doctor", "agents status", "utils machine specs", "utils machine list-devices",
-  "utils machine autostart",
+  "utils machine autostart", "devops routines status", "devops routines path",
 ]);
 
 // What a read-only tool starts with when the CLI insists on a choice without marking it as required. Keyed by parameter name; a switch is "on".

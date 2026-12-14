@@ -93,6 +93,8 @@ const SHOWN = [
   { at: "#/network/tunnel-connectors", opens: ["devops network cloudflare update-connectors"] },
   { at: "#/network/tunnel-routes", opens: ["devops network cloudflare sync-routes"] },
   { at: "#/machine", does: ["devops self status"] },
+  // Routines are Dagu's to run; the page shows how it stands, lists what is registered and writes a new one.
+  { at: "#/machine/routines", groups: ["devops routines"], opens: ["devops routines status", "devops routines setup", "devops routines new", "devops routines path"] },
   { at: "#/machine/update", opens: ["devops self update"] },
   // Where this copy of StackOps comes from, and getting its source: parts of the same page.
   { at: "#/machine/update/install", opens: ["devops self install"] },

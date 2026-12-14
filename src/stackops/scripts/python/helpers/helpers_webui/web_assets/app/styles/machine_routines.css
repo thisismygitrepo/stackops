@@ -1,0 +1,65 @@
+/* Machine › Routines: four cards that say how Dagu stands, the registered routines as rows, and where Dagu shows what ran. */
+.machine-routines.loading .view-actions .btn:first-of-type + .btn svg { animation: spin 0.9s linear infinite; }
+.routines-waiting { display: grid; gap: 12px; }
+.routines-standing { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+.routines-state { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 10px 12px; padding: 16px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+.routines-state-glyph { display: grid; place-items: center; width: 36px; height: 36px; color: var(--ink-soft); background: var(--well); border-radius: 12px; }
+.routines-state.good .routines-state-glyph { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+.routines-state.warn .routines-state-glyph { color: var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); }
+.routines-state.bad .routines-state-glyph { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.routines-state-text { display: grid; gap: 4px; min-width: 0; }
+.routines-state-text strong { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+.routines-state-text p { font-size: 13px; line-height: 1.5; color: var(--ink-soft); overflow-wrap: anywhere; }
+.routines-state-text .copy-chip { justify-self: start; max-width: 100%; margin-left: 0; overflow: hidden; }
+.routines-state-text .copy-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.routines-state-text p .copy-chip { color: var(--violet); }
+.routines-state-action { grid-column: 2; justify-self: start; }
+.routines-said { margin-top: 16px; padding: 11px 16px; font-size: 13.5px; color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); border-radius: 14px; }
+
+/* A routine: its name and what it runs, when and where it runs, and what can be done with it. */
+.routines-list { display: grid; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
+.routines-list > li + li { border-top: 1px solid var(--line); }
+.routine-row { display: grid; grid-template-columns: minmax(0, 1fr) 190px 176px; align-items: center; gap: 12px 22px; padding: 14px 18px; }
+.routine-row.elsewhere .routine-main { opacity: 0.62; }
+.routine-main { display: grid; gap: 4px; min-width: 0; }
+.routine-name { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.routine-name strong { overflow: hidden; font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
+.routine-blurb { font-size: 13px; line-height: 1.45; color: var(--ink-soft); overflow-wrap: anywhere; }
+.routine-command { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; }
+.routine-command .copy-chip { margin-left: 0; overflow: hidden; }
+.routine-command .copy-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.routine-facts { display: grid; justify-items: start; gap: 6px; }
+.routine-when { display: inline-flex; align-items: center; gap: 7px; font: 600 12.5px var(--mono); color: var(--ink); }
+.routine-when svg { color: var(--violet); }
+.routine-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.routines-runs { display: grid; justify-items: start; gap: 12px; padding: 18px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+.routines-runs p { font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
+.routines-runs p .copy-chip { margin-left: 0; color: var(--violet); }
+
+/* The dialog a routine is written from: what it runs, picked from a list, then its name, when and where. */
+.dialog.routines-new { display: flex; flex-direction: column; width: min(640px, 100%); max-height: 90vh; margin-top: -4vh; }
+.dialog.routines-new .dialog-body { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow-y: auto; }
+.routines-new-head { display: grid; gap: 4px; padding: 22px 22px 14px; }
+.routines-new-head h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+.routines-new-head p { font-size: 13.5px; color: var(--ink-soft); }
+.routines-new-tools { display: grid; gap: 10px; padding: 0 22px 12px; }
+.routines-new-tools .segmented { justify-self: start; }
+.routines-new-tools .search-input { width: 100%; }
+.dialog.routines-new .routines-new-list { flex: none; max-height: 232px; min-height: 64px; margin: 0 14px 0 16px; padding: 2px 6px 2px 2px; overflow-y: auto; }
+.routines-new-blank:not(:empty) { padding: 0 22px 8px; }
+.routines-new-options { display: grid; gap: 14px; padding: 16px 22px 0; }
+.routines-new-options .segmented { justify-self: start; }
+.routines-new-options .field-hint:empty { display: none; }
+.routines-new-options .field.invalid .field-hint { color: var(--bad); }
+.routines-new-when { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.routines-new-time { width: 124px; }
+.routines-new-cron { width: min(220px, 100%); font-family: var(--mono); }
+.routines-new-hint { padding: 14px 22px 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); overflow-wrap: anywhere; }
+.routines-new-hint:empty { display: none; }
+.dialog-actions.routines-new-actions { align-items: center; margin-top: 0; padding: 16px 22px 20px; }
+
+@media (max-width: 860px) {
+  .routine-row { grid-template-columns: minmax(0, 1fr); }
+  .routine-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .routine-actions { justify-content: flex-start; }
+}

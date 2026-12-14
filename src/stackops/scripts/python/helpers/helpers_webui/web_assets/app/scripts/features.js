@@ -38,6 +38,10 @@ const FEATURES = [
   { path: "utils machine window", space: "machine", part: "windows", load: () => import("./spaces/machine/windows.js") },
   { path: "devops self update", space: "machine", part: "update", load: () => import("./spaces/machine/update.js") },
   { path: "utils machine environment", space: "machine", part: "environment", load: () => import("./spaces/machine/environment.js") },
+  { path: "devops routines status", space: "machine", part: "routines", load: () => import("./spaces/machine/routines.js") },
+  { path: "devops routines setup", load: () => import("./spaces/machine/routines.js") },
+  { path: "devops routines path", load: () => import("./spaces/machine/routines.js") },
+  { path: "devops routines new", load: () => import("./spaces/machine/routines_new.js") },
   // One list per page, each kept by itself in feature_lists/.
   ...SETTINGS_FEATURES,
   ...DOTFILES_FEATURES,
