@@ -847,7 +847,7 @@ def quota_payload(account: BillingAccount, year: int, month: int, usage: Codespa
 def render_all_quotas(summaries: Sequence[AccountQuotaSummary], year: int, month: int) -> None:
     console = Console()
     table = Table(title=f"Codespaces usage {year}-{month:02d} (all accounts)")
-    for column in ("Account", "Plan", "Used ch", "Incl ch", "Rem ch", "4-core hrs", "Storage GB-mo", "Billed", "Codespaces"):
+    for column in ("Account", "Plan", "Used ch", "Incl ch", "Rem ch", "% left", "4-core hrs", "Storage GB-mo", "Billed", "Codespaces"):
         table.add_column(column)
     total_used = 0.0
     total_included = 0.0
@@ -869,6 +869,7 @@ def render_all_quotas(summaries: Sequence[AccountQuotaSummary], year: int, month
             f"{used:.2f}",
             f"{quota.core_hours:.0f}",
             f"{remaining:.2f}",
+            f"{remaining / quota.core_hours:.1%}",
             f"{remaining / 4.0:.1f}",
             f"{item.usage.storage_gb_months:.2f}/{quota.storage_gb_months:.0f}",
             f"${item.usage.net_amount:.2f}",
@@ -881,6 +882,7 @@ def render_all_quotas(summaries: Sequence[AccountQuotaSummary], year: int, month
         f"{total_used:.2f}",
         f"{total_included:.0f}",
         f"{total_remaining:.2f}",
+        f"{total_remaining / total_included:.1%}" if total_included else "-",
         f"{total_remaining / 4.0:.1f}",
         "-",
         f"${total_billed:.2f}",

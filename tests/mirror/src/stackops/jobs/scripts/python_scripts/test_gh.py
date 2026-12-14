@@ -183,7 +183,9 @@ def test_remote_exec_wrapper_sources_standalone_shell_script(tmp_path: Path) -> 
     assert result.stdout == "sourced"
 
 
-def test_quota_all_accounts_json_aggregates_saved_logins(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("output_format", ["json", "table"])
+def test_quota_all_accounts_aggregates_saved_logins(monkeypatch: pytest.MonkeyPatch, output_format: str) -> None:
+    monkeypatch.setenv("COLUMNS", "120")
     monkeypatch.setattr(
         gh,
         "saved_account_records",
@@ -213,9 +215,14 @@ def test_quota_all_accounts_json_aggregates_saved_logins(monkeypatch: pytest.Mon
     )
     monkeypatch.setattr(gh, "load_codespaces", Mock(side_effect=[[], []]))
 
-    result = CliRunner().invoke(gh.app, ["quota", "--all", "--year", "2026", "--month", "12", "--format", "json"])
+    result = CliRunner().invoke(gh.app, ["quota", "--all", "--year", "2026", "--month", "12", "--format", output_format])
     assert result.exit_code == 0, result.output
     assert "tok-" not in result.output
+    if output_format == "table":
+        assert "% left" in result.output
+        for login, percent in (("alpha", "91.7%"), ("beta", "100.0%"), ("TOTAL", "96.7%")):
+            assert percent in next(line for line in result.output.splitlines() if login in line)
+        return
     assert '"login": "alpha"' in result.output
     assert '"compute_remaining_core_hours": 110.0' in result.output
     assert '"login": "beta"' in result.output
