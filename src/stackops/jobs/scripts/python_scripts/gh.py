@@ -14,6 +14,7 @@ import shlex
 import subprocess
 import sys
 from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -822,9 +823,16 @@ def account_token_env(account: str) -> dict[str, str]:
     return {**env, "GH_TOKEN": result.stdout.strip()}
 
 
-def load_all_quotas(year: int, month: int, show_progress: bool) -> list[AccountQuotaSummary]:
-    summaries: list[AccountQuotaSummary] = []
+def load_account_quota(login: str, year: int, month: int) -> AccountQuotaSummary:
     filters = CodespaceFilters(repo=None, repo_owner=None, limit=DEFAULT_LIST_LIMIT)
+    with GH_ENV.set(account_token_env(account=login)):
+        account = load_billing_account()
+        usage = load_codespaces_usage(login=account.login, year=year, month=month)
+        active_codespaces = len(load_codespaces(filters=filters))
+    return AccountQuotaSummary(account=account, usage=usage, active_codespaces=active_codespaces)
+
+
+def load_all_quotas(year: int, month: int, show_progress: bool) -> list[AccountQuotaSummary]:
     console = Console(stderr=True)
     with Progress(
         SpinnerColumn(),
@@ -841,16 +849,23 @@ def load_all_quotas(year: int, month: int, show_progress: bool) -> list[AccountQ
             for record in saved_account_records()
             if item_text(record, "state") == "success" and (login := item_text(record, "login"))
         ]
-        progress.update(task, total=len(logins))
-        for index, login in enumerate(logins, start=1):
-            progress.update(task, description=f"Fetching quota {index}/{len(logins)} · {login}", refresh=True)
-            with GH_ENV.set(account_token_env(account=login)):
-                account = load_billing_account()
-                usage = load_codespaces_usage(login=account.login, year=year, month=month)
-                active_codespaces = len(load_codespaces(filters=filters))
-                summaries.append(AccountQuotaSummary(account=account, usage=usage, active_codespaces=active_codespaces))
-            progress.advance(task)
-    return summaries
+        if not logins:
+            return []
+        progress.update(task, total=len(logins), description=f"Fetching quotas · 0/{len(logins)}", refresh=True)
+        summaries: dict[str, AccountQuotaSummary] = {}
+        executor = ThreadPoolExecutor(max_workers=10)
+        try:
+            jobs = {executor.submit(load_account_quota, login=login, year=year, month=month): login for login in logins}
+            for job in as_completed(jobs):
+                login = jobs[job]
+                try:
+                    summaries[login] = job.result()
+                except GhcError as error:
+                    raise GhcError(f"{login}: {error}") from error
+                progress.update(task, advance=1, description=f"Fetched {len(summaries)}/{len(logins)} · {login}", refresh=True)
+        finally:
+            executor.shutdown(wait=True, cancel_futures=True)
+    return [summaries[login] for login in logins]
 
 
 def quota_payload(account: BillingAccount, year: int, month: int, usage: CodespacesUsage, active_codespaces: int | None) -> dict[str, object]:

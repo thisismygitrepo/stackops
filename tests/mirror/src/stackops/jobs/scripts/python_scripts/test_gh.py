@@ -2,6 +2,7 @@ import os
 import shlex
 import subprocess
 from pathlib import Path
+from threading import Barrier
 from unittest.mock import Mock
 
 import pytest
@@ -201,31 +202,39 @@ def test_quota_all_accounts_aggregates_saved_logins(monkeypatch: pytest.MonkeyPa
         ),
     )
     monkeypatch.setattr(gh, "account_token_env", Mock(side_effect=lambda account: {"GH_TOKEN": f"tok-{account}"}))
-    monkeypatch.setattr(
-        gh,
-        "load_billing_account",
-        Mock(side_effect=[gh.BillingAccount(login="alpha", plan="free"), gh.BillingAccount(login="beta", plan="pro")]),
-    )
-    monkeypatch.setattr(
-        gh,
-        "load_codespaces_usage",
-        Mock(
-            side_effect=[
-                gh.CodespacesUsage(compute=[gh.ComputeUsage(cores=4, hours=2.5)], storage_gb_months=0.5, net_amount=0.0),
-                gh.CodespacesUsage(compute=[], storage_gb_months=0.0, net_amount=0.0),
-            ]
-        ),
-    )
-    monkeypatch.setattr(gh, "load_codespaces", Mock(side_effect=[[], []]))
+    both_fetching = Barrier(2, timeout=5)
+    accounts = {
+        "tok-alpha": gh.BillingAccount(login="alpha", plan="free"),
+        "tok-beta": gh.BillingAccount(login="beta", plan="pro"),
+    }
+
+    def load_billing_account() -> gh.BillingAccount:
+        both_fetching.wait()
+        env = gh.GH_ENV.get()
+        assert env is not None
+        return accounts[env["GH_TOKEN"]]
+
+    def load_codespaces_usage(login: str, year: int, month: int) -> gh.CodespacesUsage:
+        assert gh.GH_ENV.get() == {"GH_TOKEN": f"tok-{login}"}
+        assert (year, month) == (2026, 12)
+        if login == "alpha":
+            return gh.CodespacesUsage(compute=[gh.ComputeUsage(cores=4, hours=2.5)], storage_gb_months=0.5, net_amount=0.0)
+        return gh.CodespacesUsage(compute=[], storage_gb_months=0.0, net_amount=0.0)
+
+    monkeypatch.setattr(gh, "load_billing_account", load_billing_account)
+    monkeypatch.setattr(gh, "load_codespaces_usage", load_codespaces_usage)
+    monkeypatch.setattr(gh, "load_codespaces", Mock(return_value=[]))
 
     result = CliRunner().invoke(gh.app, ["quota", "--all", "--year", "2026", "--month", "12", "--format", output_format])
     assert result.exit_code == 0, result.output
     assert "tok-" not in result.output
-    assert "Fetching quota" not in result.stdout
+    assert result.stdout.index("alpha") < result.stdout.index("beta")
+    assert "Fetching quotas" not in result.stdout and "Fetched" not in result.stdout
     if interactive and output_format == "table":
         assert "Reading GitHub accounts" in result.stderr
-        assert "Fetching quota 1/2 · alpha" in result.stderr
-        assert "Fetching quota 2/2 · beta" in result.stderr
+        assert "Fetching quotas · 0/2" in result.stderr
+        assert "Fetched 1/2" in result.stderr and "Fetched 2/2" in result.stderr
+        assert "· alpha" in result.stderr and "· beta" in result.stderr
         assert "broken" not in result.stderr
     else:
         assert result.stderr == ""
