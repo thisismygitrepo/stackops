@@ -13,7 +13,7 @@ For day-to-day use, prefer the standalone command when you already know which to
 
 | Command | Purpose |
 | --- | --- |
-| [`devops`](devops.md) | Package installation, repo automation, config sync, data sync, secrets, security scans, self-management, networking, and script execution |
+| [`devops`](devops.md) | Package installation, repo automation, config sync, data sync, secrets, security scans, self-management, networking, script execution, and routines |
 | [`terminal`](terminal.md) | Terminal session and layout management |
 | [`agents`](agents.md) | AI agent scaffolding, MCP catalog installs, and prompt runs |
 | [`utils`](utils.md) | General-purpose utility commands |

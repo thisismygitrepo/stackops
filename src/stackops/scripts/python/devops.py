@@ -117,6 +117,13 @@ def vault(ctx: typer.Context) -> None:
     _run_nested_app(ctx, cli_config_secrets.get_app)
 
 
+def routines(ctx: typer.Context) -> None:
+    """⏰ <o> Routines and workflows, run by Dagu."""
+    from stackops.scripts.python.helpers.helpers_devops import cli_routines
+
+    _run_nested_app(ctx, cli_routines.get_app)
+
+
 def get_app() -> typer.Typer:
     from stackops.utils.cli_utils.interaction import configure_interaction
     from stackops.utils.constants import AGENT_SKILL_HINT
@@ -154,6 +161,9 @@ def get_app() -> typer.Typer:
 
     cli_app.command("security", help="🔐 <y> Security related CLI tools.", context_settings=ctx_settings)(security)
     cli_app.command("y", hidden=True, context_settings=ctx_settings)(security)
+
+    cli_app.command("routines", help="⏰ <o> Routines and workflows, run by Dagu", context_settings=ctx_settings)(routines)
+    cli_app.command("o", hidden=True, context_settings=ctx_settings)(routines)
 
     cli_app.command("network", help="🌐 <n> Network management", context_settings=ctx_settings)(network)
     cli_app.command("n", hidden=True, context_settings=ctx_settings)(network)

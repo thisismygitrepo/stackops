@@ -55,8 +55,12 @@ def list_session_names() -> list[str]:
 
 
 def _json_entries(args: list[str]) -> list[dict[str, object]]:
+    output = run_zellij(args)
+    if output.strip() == "":
+        # Zellij 0.46 answers with no output at all while a session is still starting: nothing to list yet.
+        return []
     try:
-        payload: object = json.loads(run_zellij(args))
+        payload: object = json.loads(output)
     except json.JSONDecodeError as error:
         raise ValueError("Zellij returned invalid JSON.") from error
     if not isinstance(payload, list) or any(not isinstance(entry, dict) for entry in payload):

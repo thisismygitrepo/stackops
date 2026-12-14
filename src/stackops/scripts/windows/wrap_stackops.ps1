@@ -24,33 +24,27 @@ function wrap_in_shell_script {
 
     # Define the output path
     $commandPrefix = [System.IO.Path]::GetFileNameWithoutExtension($Command).ToLowerInvariant() -replace '[^a-z0-9_]', '_'
-    $env:OP_PROGRAM_PATH = "$HOME/tmp_results/tmp_scripts/stackops/${commandPrefix}_${randomName}.ps1"
+    $handoffPath = "$HOME/tmp_results/tmp_scripts/stackops/${commandPrefix}_${randomName}.ps1"
 
-    # Run the specified command with its arguments
+    # Run the specified command with its arguments. Only the command is told where to leave its handoff script: kept in the
+    # environment while that script runs, the path would also reach whatever the script starts (a terminal session, an agent)
+    # and stay in the environment of its shells.
+    $env:OP_PROGRAM_PATH = $handoffPath
     & $Command @Arguments
+    Remove-Item Env:\OP_PROGRAM_PATH -ErrorAction SilentlyContinue
 
     # Check if the file exists
-    if (Test-Path $env:OP_PROGRAM_PATH) {
+    if (Test-Path $handoffPath) {
         if ($env:STACKOPS_VERBOSE -eq "1") {
-            Write-Host "🚀 Taking over from python script @ $env:OP_PROGRAM_PATH"
+            Write-Host "🚀 Taking over from python script @ $handoffPath"
         }
-        & $env:OP_PROGRAM_PATH
+        & $handoffPath
         # Write-Host "✅ '$Command' execution completed."
 
     } else {
         # Write-Host "✅ '$Command' execution completed."
         Write-Host " "
     }
-
-    # Clean up the temporary environment variable so it doesn't leak to other processes/sessions
-    try {
-        Remove-Item Env:\OP_PROGRAM_PATH -ErrorAction SilentlyContinue
-    } catch {
-        # best-effort cleanup; ignore any errors
-    }
-
-    # Also explicitly clear the variable in the current process
-    $env:OP_PROGRAM_PATH = $null
 }
 
 # Call the function with any arguments passed to the script

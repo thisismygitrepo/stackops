@@ -18,23 +18,23 @@ wrap_in_shell_script() {
   command_prefix=$(printf '%s' "$command_prefix" | LC_ALL=C tr '[:upper:]' '[:lower:]' | LC_ALL=C sed 's/[^a-z0-9_]/_/g')
   local RANDOM_NAME=$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 12)
   local OP_DIR="$HOME/tmp_results/tmp_scripts/stackops"
-  local OP_PROGRAM_PATH="$OP_DIR/${command_prefix}_${RANDOM_NAME}.sh"
+  local handoff_path="$OP_DIR/${command_prefix}_${RANDOM_NAME}.sh"
   local command_exit_code
   local exit_code
-  export OP_PROGRAM_PATH
   # local timestamp=$(date -u +"%Y-%m-%d %H:%M:%SZ")
   # printf "%b\n" "${BOLD}${BLUE}🛠️  stackops — running ${command}${RESET}"
   # printf "%b\n" "${BLUE}Timestamp:${RESET} ${timestamp}"
-  # printf "%b\n" "${BLUE}Op program path:${RESET} ${OP_PROGRAM_PATH}"
-  # Forward arguments to the command
-  "$command" "$@"
+  # printf "%b\n" "${BLUE}Op program path:${RESET} ${handoff_path}"
+  # Forward arguments to the command. Only the command is told where to leave its handoff script: exported for longer, the path would
+  # also reach whatever that script starts (a terminal session, an agent) and stay in the environment of its shells.
+  OP_PROGRAM_PATH="$handoff_path" "$command" "$@"
   command_exit_code=$?
-  if [[ -f "$OP_PROGRAM_PATH" ]]; then
+  if [[ -f "$handoff_path" ]]; then
     if [[ "${STACKOPS_VERBOSE:-}" == "1" ]]; then
-      printf "%b\n" "🚀 Taking over from python script @ ${OP_PROGRAM_PATH}${RESET}"
+      printf "%b\n" "🚀 Taking over from python script @ ${handoff_path}${RESET}"
     fi
     # printf "%b\n" "${GREEN}▶ Running...${RESET}"
-    . "$OP_PROGRAM_PATH"
+    . "$handoff_path"
     exit_code=$?
     # if [[ $exit_code -eq 0 ]]; then
       # printf "%b\n" "${GREEN}✅ '${command}' execution completed.${RESET}"

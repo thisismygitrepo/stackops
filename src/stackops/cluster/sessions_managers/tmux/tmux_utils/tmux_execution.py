@@ -5,6 +5,7 @@ import shlex
 import subprocess
 
 from stackops.cluster.sessions_managers.tmux.tmux_utils.tmux_common import shell_quote
+from stackops.utils.cli_utils.interaction import terminal_session_environment
 
 
 _TMUX_ATTACH_OR_SWITCH_PREFIX = 'if [ -n "${TMUX:-}" ]; then '
@@ -133,6 +134,7 @@ def _run_tmux_command(
         text=True,
         timeout=resolved_timeout,
         check=False,
+        env=terminal_session_environment(),
     )
     if result.returncode != 0:
         _raise_tmux_command_failure(command=command, result=result)
@@ -222,6 +224,7 @@ def _new_tmux_session(
             timeout_seconds=timeout_seconds,
         ),
         check=False,
+        env=terminal_session_environment(),
     )
 
 

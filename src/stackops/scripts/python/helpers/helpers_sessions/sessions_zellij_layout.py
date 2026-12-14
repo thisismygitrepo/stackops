@@ -1,8 +1,5 @@
 import math
-from pathlib import Path
-from tempfile import TemporaryDirectory
 import time
-from uuid import uuid4
 
 from stackops.cluster.sessions_managers.session_exit_mode import SessionExitMode
 from stackops.scripts.python.helpers.helpers_sessions._zellij_backend_models import PaneEntry, TabEntry
@@ -82,23 +79,16 @@ def wait_for_session(session_name: str) -> list[TabEntry]:
 
 
 def launch_session(session_name: str, layout: LayoutConfig, exit_mode: SessionExitMode) -> list[PaneEntry]:
-    bootstrap_name = f"""stackops-starting-{uuid4().hex}"""
-    with TemporaryDirectory(prefix="stackops-zellij-") as directory:
-        layout_path = Path(directory) / "layout.kdl"
-        layout_path.write_text(f"""layout {{
-    tab name={_kdl_string(bootstrap_name)} {{
-        pane command="bash" {{ args "--noprofile" "--norc" "-i"; }}
-    }}
-}}
-""", encoding="utf-8")
-        run_zellij(["--new-session-with-layout", str(layout_path), "attach", "--create-background", "--", session_name])
-        bootstrap_tabs = wait_for_session(session_name)
-    panes: list[PaneEntry] = []
-    for tab in layout["layoutTabs"]:
-        panes.extend(launch_tab(session_name=session_name, tab=tab, exit_mode=exit_mode))
-    for bootstrap_tab in bootstrap_tabs:
-        if bootstrap_tab.name == bootstrap_name:
-            run_zellij(["--session", session_name, "action", "close-tab", "--tab-id", str(bootstrap_tab.tab_id)])
+    # Zellij 0.46 drops a tab added to a session no client is attached to, takes a background session's layout only as a string, and reads
+    # what follows `--` as the first pane's command. So a new session is created with its whole layout in one call.
+    run_zellij(["--layout-string", layout_kdl(layout=layout, exit_mode=exit_mode), "attach", "--create-background", session_name])
+    deadline = time.monotonic() + STARTUP_TIMEOUT_SECONDS
+    wait_for_session(session_name)
+    expected_panes = {(tab["tabName"], pane["paneName"]) for tab in layout["layoutTabs"] for pane in tab["panes"]}
+    panes = list_pane_entries(session_name)
+    while not expected_panes <= {(pane.tab_name, pane.title) for pane in panes} and time.monotonic() < deadline:
+        time.sleep(STARTUP_POLL_SECONDS)
+        panes = list_pane_entries(session_name)
     return panes
 
 
@@ -108,4 +98,11 @@ def launch_tab(session_name: str, tab: TabConfig, exit_mode: SessionExitMode) ->
         "--session", session_name, "action", "new-tab", "--no-focus", "--layout-string",
         layout_kdl(layout={"layoutName": session_name, "layoutTabs": [tab]}, exit_mode=exit_mode),
     ])
-    return [pane for pane in list_pane_entries(session_name) if pane.pane_id not in existing_pane_ids]
+    panes = [pane for pane in list_pane_entries(session_name) if pane.pane_id not in existing_pane_ids]
+    if not panes:
+        client_rows = (line.split() for line in run_zellij(["--session", session_name, "action", "list-clients"]).splitlines())
+        if not any(fields and fields[0].isdigit() for fields in client_rows):
+            raise ValueError(
+                f"""Zellij did not add tab '{tab['tabName']}' to session '{session_name}': Zellij 0.46 adds a tab only to a session that has a client attached. Attach to it (zellij attach {session_name}) and run this again."""
+            )
+    return panes

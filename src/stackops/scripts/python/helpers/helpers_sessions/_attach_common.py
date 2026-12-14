@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Literal, TypeAlias, overload
 
 from stackops.utils.cli_utils.command_lookup import check_tool_exists
+from stackops.utils.cli_utils.interaction import terminal_session_environment
 from stackops.utils.options_utils.options import choose_from_options
 
 NEW_SESSION_LABEL = "NEW SESSION"
@@ -45,7 +46,7 @@ def natural_sort_key(text: str) -> list[int | str]:
 
 
 def run_command(args: list[str], timeout: float = 5.0) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=False)
+    return subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=False, env=terminal_session_environment())
 
 
 def quote(value: str | Path) -> str:

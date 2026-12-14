@@ -21,6 +21,7 @@ nav = [
     { "Package Management" = "guide/packages.md" },
     { "Configuration Management" = "guide/configuration.md" },
     { "Data Sync" = "guide/data-sync.md" },
+    { "Routines and Workflows" = "guide/routines.md" },
   ] },
   { "CLI Reference" = [
     "cli/index.md",

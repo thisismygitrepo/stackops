@@ -155,7 +155,9 @@ The implementation dispatches to Windows- or Unix-specific Television helpers. U
 
 ## Interaction guards
 
-`is_interactive()` is `True` only when stdin and stdout are both terminals and `STACKOPS_NON_INTERACTIVE` is not `1`, `true`, or `yes`. `require_interactive(action)` raises a usage error naming `action` otherwise. `configure_interaction(ctx, non_interactive)` is the Typer callback behind `--non-interactive`: when the flag is set or the session is not interactive, it sets `STACKOPS_NON_INTERACTIVE=1`, `GIT_TERMINAL_PROMPT=0`, and `GCM_INTERACTIVE=never` until the command finishes.
+`is_interactive()` is `True` only when stdin and stdout are both terminals and `STACKOPS_NON_INTERACTIVE` is not `1`, `true`, or `yes`. `require_interactive(action)` raises a usage error naming `action` and the cause (`describe_non_interactive_cause()`: no terminal, or non-interactive mode) otherwise. `configure_interaction(ctx, non_interactive)` is the Typer callback behind `--non-interactive`: when the flag is set or the session is not interactive, it sets `STACKOPS_NON_INTERACTIVE=1`, `GIT_TERMINAL_PROMPT=0`, and `GCM_INTERACTIVE=never` until the command finishes.
+
+Those variables describe one command, so they are kept out of the terminal sessions that command starts: `terminal_session_environment()` returns the environment without them and without `OP_PROGRAM_PATH`, and the tmux, Zellij, TUIOS and AoE launchers start their sessions with it (Herdr panes take their environment from the Herdr server, which StackOps does not start). A layout started by a launch agent or another non-interactive command therefore still gets shells that can prompt.
 
 ::: stackops.utils.cli_utils.interaction
     options:

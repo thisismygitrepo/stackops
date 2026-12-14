@@ -13404,6 +13404,313 @@
           },
           {
             "kind": "group",
+            "name": "routines",
+            "fullPath": "devops routines",
+            "shortPath": "d o",
+            "help": "⏰ <o> Routines and workflows, run by Dagu",
+            "source": {
+              "file": "src/stackops/scripts/python/devops.py",
+              "module": "stackops.scripts.python.devops",
+              "dispatches_to": "stackops.scripts.python.helpers.helpers_devops.cli_routines.get_app",
+              "callable": "routines"
+            },
+            "app": {
+              "cls": "ordered_group(('setup', 'status', 'new', 'path'))",
+              "help": "Routines and workflows: scripts, prompts and layouts that run on a schedule. Dagu runs them, and StackOps is only a front for it: these commands install Dagu, show how it stands and write starter workflow files. Running, stopping, history and the web page are Dagu's own (`dagu --help`). StackOps does not start Dagu or keep it running: that is yours to set up, through your startup.yaml, a service of your operating system, or by hand.",
+              "no_args_is_help": true,
+              "add_completion": false,
+              "context_settings": {
+                "help_option_names": [
+                  "-h",
+                  "--help"
+                ]
+              }
+            },
+            "children": [
+              {
+                "kind": "command",
+                "name": "setup",
+                "fullPath": "devops routines setup",
+                "shortPath": "d o s",
+                "help": "🧰 <s> Install Dagu if it is missing and create its workflow folder. Does not start Dagu.",
+                "source": {
+                  "file": "src/stackops/scripts/python/helpers/helpers_devops/cli_routines.py",
+                  "module": "stackops.scripts.python.helpers.helpers_devops.cli_routines",
+                  "callable": "setup_routines"
+                },
+                "signature": {
+                  "raw_lines": [
+                    "def setup_routines() -> None:"
+                  ],
+                  "name": "setup_routines",
+                  "parameters": [],
+                  "return": "None"
+                },
+                "aliases": [
+                  {
+                    "name": "s",
+                    "hidden": true
+                  }
+                ]
+              },
+              {
+                "kind": "command",
+                "name": "status",
+                "fullPath": "devops routines status",
+                "shortPath": "d o t",
+                "help": "📊 <t> Show whether Dagu is installed and running, and where its workflow folder stands.",
+                "source": {
+                  "file": "src/stackops/scripts/python/helpers/helpers_devops/cli_routines.py",
+                  "module": "stackops.scripts.python.helpers.helpers_devops.cli_routines",
+                  "callable": "routines_status"
+                },
+                "signature": {
+                  "raw_lines": [
+                    "def routines_status(",
+                    "    json_output: Annotated[bool, typer.Option(\"--json\", \"-j\", help=\"Print the standing as JSON.\")] = False,",
+                    ") -> None:"
+                  ],
+                  "name": "routines_status",
+                  "parameters": [
+                    {
+                      "name": "json_output",
+                      "kind": "positional_or_keyword",
+                      "type": "bool",
+                      "default": false,
+                      "required": false,
+                      "annotation_raw": "Annotated[bool, typer.Option('--json', '-j', help='Print the standing as JSON.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--json",
+                          "-j"
+                        ],
+                        "long_flags": [
+                          "--json"
+                        ],
+                        "short_flags": [
+                          "-j"
+                        ],
+                        "help": "Print the standing as JSON."
+                      }
+                    }
+                  ],
+                  "return": "None"
+                },
+                "aliases": [
+                  {
+                    "name": "t",
+                    "hidden": true
+                  }
+                ]
+              },
+              {
+                "kind": "command",
+                "name": "new",
+                "fullPath": "devops routines new",
+                "shortPath": "d o n",
+                "help": "🆕 <n> Write a starter workflow file that runs a prompt, a script or a layout.",
+                "source": {
+                  "file": "src/stackops/scripts/python/helpers/helpers_devops/cli_routines.py",
+                  "module": "stackops.scripts.python.helpers.helpers_devops.cli_routines",
+                  "callable": "new_routine"
+                },
+                "signature": {
+                  "raw_lines": [
+                    "def new_routine(",
+                    "    ctx: typer.Context,",
+                    "    name: Annotated[str, typer.Argument(help=\"Name of the routine. Its workflow file is NAME.yaml in Dagu's workflow folder.\")],",
+                    "    kind: Annotated[",
+                    "        RoutineKind,",
+                    "        typer.Option(",
+                    "            \"--kind\",",
+                    "            \"-k\",",
+                    "            help=\"What the routine runs: a saved prompt (through `agents run-prompt`), one of your scripts, or a terminal layout of your dotfiles.\",",
+                    "        ),",
+                    "    ] = \"prompt\",",
+                    "    target: Annotated[str | None, typer.Option(\"--target\", \"-t\", help=\"The prompt or layout to run, by name, or the script, by name or file path as `devops scripts run` takes it. Defaults to NAME.\")] = None,",
+                    "    schedule: Annotated[",
+                    "        str | None,",
+                    "        typer.Option(",
+                    "            \"--schedule\",",
+                    "            \"-s\",",
+                    "            help='When it runs: a cron expression such as \"30 7 * * 1-5\", or a word such as @daily or \"@every 2h\". Without it the starter has no schedule and only runs when started by hand.',",
+                    "        ),",
+                    "    ] = None,",
+                    "    any_machine: Annotated[",
+                    "        bool, typer.Option(\"--any-machine\", \"-a\", help=\"Leave out the guard that keeps the routine to this machine, so it runs on every machine that reads the file.\"),",
+                    "    ] = False,",
+                    ") -> None:"
+                  ],
+                  "name": "new_routine",
+                  "parameters": [
+                    {
+                      "name": "ctx",
+                      "kind": "positional_or_keyword",
+                      "type": "typer.Context",
+                      "default": null,
+                      "required": true,
+                      "annotation_raw": "typer.Context"
+                    },
+                    {
+                      "name": "name",
+                      "kind": "positional_or_keyword",
+                      "type": "str",
+                      "default": null,
+                      "required": true,
+                      "annotation_raw": "Annotated[str, typer.Argument(help=\"Name of the routine. Its workflow file is NAME.yaml in Dagu's workflow folder.\")]",
+                      "typer": {
+                        "kind": "argument",
+                        "param_decls": [],
+                        "long_flags": [],
+                        "short_flags": [],
+                        "help": "Name of the routine. Its workflow file is NAME.yaml in Dagu's workflow folder."
+                      }
+                    },
+                    {
+                      "name": "kind",
+                      "kind": "positional_or_keyword",
+                      "type": "RoutineKind",
+                      "default": "prompt",
+                      "required": false,
+                      "annotation_raw": "Annotated[RoutineKind, typer.Option('--kind', '-k', help='What the routine runs: a saved prompt (through `agents run-prompt`), one of your scripts, or a terminal layout of your dotfiles.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--kind",
+                          "-k"
+                        ],
+                        "long_flags": [
+                          "--kind"
+                        ],
+                        "short_flags": [
+                          "-k"
+                        ],
+                        "help": "What the routine runs: a saved prompt (through `agents run-prompt`), one of your scripts, or a terminal layout of your dotfiles."
+                      }
+                    },
+                    {
+                      "name": "target",
+                      "kind": "positional_or_keyword",
+                      "type": "str | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[str | None, typer.Option('--target', '-t', help='The prompt or layout to run, by name, or the script, by name or file path as `devops scripts run` takes it. Defaults to NAME.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--target",
+                          "-t"
+                        ],
+                        "long_flags": [
+                          "--target"
+                        ],
+                        "short_flags": [
+                          "-t"
+                        ],
+                        "help": "The prompt or layout to run, by name, or the script, by name or file path as `devops scripts run` takes it. Defaults to NAME."
+                      }
+                    },
+                    {
+                      "name": "schedule",
+                      "kind": "positional_or_keyword",
+                      "type": "str | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[str | None, typer.Option('--schedule', '-s', help='When it runs: a cron expression such as \"30 7 * * 1-5\", or a word such as @daily or \"@every 2h\". Without it the starter has no schedule and only runs when started by hand.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--schedule",
+                          "-s"
+                        ],
+                        "long_flags": [
+                          "--schedule"
+                        ],
+                        "short_flags": [
+                          "-s"
+                        ],
+                        "help": "When it runs: a cron expression such as \"30 7 * * 1-5\", or a word such as @daily or \"@every 2h\". Without it the starter has no schedule and only runs when started by hand."
+                      }
+                    },
+                    {
+                      "name": "any_machine",
+                      "kind": "positional_or_keyword",
+                      "type": "bool",
+                      "default": false,
+                      "required": false,
+                      "annotation_raw": "Annotated[bool, typer.Option('--any-machine', '-a', help='Leave out the guard that keeps the routine to this machine, so it runs on every machine that reads the file.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--any-machine",
+                          "-a"
+                        ],
+                        "long_flags": [
+                          "--any-machine"
+                        ],
+                        "short_flags": [
+                          "-a"
+                        ],
+                        "help": "Leave out the guard that keeps the routine to this machine, so it runs on every machine that reads the file."
+                      }
+                    }
+                  ],
+                  "return": "None"
+                },
+                "typer": {
+                  "no_args_is_help": true
+                },
+                "aliases": [
+                  {
+                    "name": "n",
+                    "hidden": true
+                  }
+                ]
+              },
+              {
+                "kind": "command",
+                "name": "path",
+                "fullPath": "devops routines path",
+                "shortPath": "d o p",
+                "help": "📍 <p> Print the workflow folder and its place in the dotfiles as JSON.",
+                "source": {
+                  "file": "src/stackops/scripts/python/helpers/helpers_devops/cli_routines.py",
+                  "module": "stackops.scripts.python.helpers.helpers_devops.cli_routines",
+                  "callable": "routines_path"
+                },
+                "signature": {
+                  "raw_lines": [
+                    "def routines_path() -> None:"
+                  ],
+                  "name": "routines_path",
+                  "parameters": [],
+                  "return": "None"
+                },
+                "aliases": [
+                  {
+                    "name": "p",
+                    "hidden": true
+                  }
+                ]
+              }
+            ],
+            "command_context_settings": {
+              "allow_extra_args": true,
+              "allow_interspersed_args": true,
+              "ignore_unknown_options": true,
+              "help_option_names": []
+            },
+            "doc": "⏰ <o> Routines and workflows, run by Dagu.",
+            "aliases": [
+              {
+                "name": "o",
+                "hidden": true
+              }
+            ]
+          },
+          {
+            "kind": "group",
             "name": "network",
             "fullPath": "devops network",
             "shortPath": "d n",

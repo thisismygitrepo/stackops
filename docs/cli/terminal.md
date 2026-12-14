@@ -1,6 +1,6 @@
 # terminal
 
-The Herdr backend supports only the latest Herdr CLI and server. See the [Herdr CLI reference](https://herdr.dev/docs/cli-reference/) for current command syntax. The Zellij backend requires Zellij 0.45 or newer.
+The Herdr backend supports only the latest Herdr CLI and server. See the [Herdr CLI reference](https://herdr.dev/docs/cli-reference/) for current command syntax. The Zellij backend requires Zellij 0.45 or newer. Zellij 0.46 adds a tab only to a session that has a client attached, so `merge-overwrite`, `merge-skip`, and `run-all` stop with an error on a detached Zellij session; attach to it first.
 
 ## Usage
 
@@ -30,7 +30,7 @@ terminal [OPTIONS] COMMAND [ARGS]...
 
 Hidden one-letter aliases exist, but this page uses canonical command names.
 
-`terminal --non-interactive` / `-N` (or the `STACKOPS_NON_INTERACTIVE` environment variable) never prompts or opens a picker or editor; it is also enabled automatically without a terminal. A command that would need a picker then exits with a usage error asking for explicit inputs.
+`terminal --non-interactive` / `-N` (or the `STACKOPS_NON_INTERACTIVE` environment variable) never prompts or opens a picker or editor; it is also enabled automatically without a terminal. A command that would need a picker then exits with a usage error asking for explicit inputs. This applies to the command only: the sessions it starts are not marked non-interactive, so their shells can still prompt.
 
 ## Common Layout Source Rules
 

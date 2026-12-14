@@ -11,6 +11,7 @@ from typing import Literal
 from rich.console import Console
 
 from stackops.cluster.sessions_managers.session_launch_table import LaunchedPaneRow, print_launch_table
+from stackops.utils.cli_utils.interaction import terminal_session_environment
 from stackops.utils.schemas.layouts.layout_types import LayoutConfig, PaneConfig, TabConfig, resolve_start_dir
 
 type TabCommandMode = Literal["prompt", "cmd", "ignore"]
@@ -160,7 +161,7 @@ def run_layouts_via_aoe(layouts_selected: list[LayoutConfig], options: AoeLaunch
         with Console().status("Launching AoE sessions…") as status:
             for index, session in enumerate(pending_sessions):
                 status.update(f"""Launching AoE session '{session.title}' ({index + 1}/{len(pending_sessions)})…""")
-                result = subprocess.run(session.command, capture_output=True, text=True, timeout=120, check=False)
+                result = subprocess.run(session.command, capture_output=True, text=True, timeout=120, check=False, env=terminal_session_environment())
                 if result.returncode != 0:
                     detail = (result.stderr or result.stdout).strip()
                     raise ValueError(

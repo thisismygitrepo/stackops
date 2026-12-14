@@ -4,6 +4,8 @@ import shutil
 import subprocess
 from typing import NoReturn
 
+from stackops.utils.cli_utils.interaction import terminal_session_environment
+
 
 def require_tmux() -> None:
     if shutil.which("tmux") is None:
@@ -11,7 +13,7 @@ def require_tmux() -> None:
 
 
 def run_optional_tmux_command(*, command: Sequence[str]) -> subprocess.CompletedProcess[str] | None:
-    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    result = subprocess.run(command, capture_output=True, text=True, check=False, env=terminal_session_environment())
     if result.returncode == 0:
         return result
     detail = (result.stderr or result.stdout or "").strip().lower()
@@ -23,7 +25,7 @@ def run_optional_tmux_command(*, command: Sequence[str]) -> subprocess.Completed
 
 
 def run_required_tmux_command(*, command: Sequence[str]) -> str:
-    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    result = subprocess.run(command, capture_output=True, text=True, check=False, env=terminal_session_environment())
     if result.returncode != 0:
         raise_tmux_command_failure(command=command, result=result)
     return result.stdout

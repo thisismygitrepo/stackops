@@ -61,7 +61,7 @@ def run_layouts_with_zellij(
             launched_tabs: list[TabConfig]
             if merge_existing:
                 if session_name not in list_session_names():
-                    run_zellij(["attach", "--create-background", "--", session_name])
+                    run_zellij(["attach", "--create-background", session_name])
                     wait_for_session(session_name)
                 panes = []
                 launched_tabs = []

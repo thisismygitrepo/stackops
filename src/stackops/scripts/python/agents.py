@@ -16,7 +16,7 @@ from stackops.scripts.python.helpers.helpers_agents.agent_descriptors.descriptor
 from stackops.scripts.python.helpers.helpers_agents.agents_run_types import PROMPTS_SOURCE
 from stackops.scripts.python.helpers.helpers_agents.mcp_types import MCP_CATALOG_SOURCE
 from stackops.utils.cli_utils.alias_markers import apply_alias_markers
-from stackops.utils.cli_utils.interaction import configure_interaction, is_interactive, require_interactive
+from stackops.utils.cli_utils.interaction import configure_interaction, describe_non_interactive_cause, is_interactive, require_interactive
 from stackops.utils.sandbox.options import SandboxBackend, SandboxSync
 from stackops.utils.default_agent import DEFAULT_AGENT_HELP, resolve_agent
 from stackops.utils.schemas.fire_agents.fire_agents_types import AGENTS, CONFIG_AGENTS, CONFIG_AGENT_VALUES, INTERACTIVE_AGENT, ReasoningEffort
@@ -597,7 +597,7 @@ def run_prompt(
         if non_interactive:
             configure_interaction(ctx=ctx, non_interactive=True)
         if non_interactive and (interactive or edit):
-            raise ValueError("--interactive and --edit require an interactive terminal and cannot be combined with --non-interactive.")
+            raise ValueError(f"""--interactive and --edit require an interactive terminal, but {describe_non_interactive_cause()}.""")
         with _agent_working_directory(second_brain=second_brain) as working_directory:
             impl(
                 prompt=" ".join(prompt) if prompt else None,

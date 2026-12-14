@@ -1,6 +1,6 @@
 # devops
 
-`devops` is the main operational CLI for package installation, repo automation, config sync, data sync, self-management, networking, script execution, vault access, and security scans.
+`devops` is the main operational CLI for package installation, repo automation, config sync, data sync, self-management, networking, script execution, vault access, security scans, and routines.
 
 ---
 
@@ -25,6 +25,7 @@ devops [OPTIONS] COMMAND [ARGS]...
 | `scripts` | Run, list, locate, and edit scripts |
 | `vault` | Search and load secrets, manage entries, and access Bitwarden |
 | `security` | Scan installed apps or files with VirusTotal and keep per-run history |
+| `routines` | Set up routines and workflows, which Dagu runs |
 
 ---
 
@@ -179,6 +180,13 @@ Generic `config` management commands and the dotfile/data `path`, `init`, and `v
 - `history`
 - `export`
 
+`routines`:
+
+- `setup`
+- `status`
+- `new`
+- `path`
+
 `security` lives directly under `devops`. `self` contains StackOps management commands and `status` for inspecting machine, repository, application, and configuration state; its developer commands (`docs`, `release`, `build-docker`, `build-graph`, and `build-assets`) are only available with a local source checkout at `~/code/stackops`. `self build-assets` provides `cli-graph`, `charts`, and `skill-refs`.
 
 ---
@@ -294,6 +302,42 @@ devops scripts run -S deploy.sh
 devops scripts run --command "echo hello"
 devops scripts path deploy
 devops scripts edit deploy --source user
+```
+
+---
+
+## `routines`
+
+Routines and workflows are scripts, prompts and layouts that run on a schedule. [Dagu](https://docs.dagu.sh) runs them, and StackOps is only a front for it: `devops routines` installs Dagu, shows how it stands and writes starter workflow files. Running, stopping, history and the web page are Dagu's own commands (`dagu --help`). See [Routines and workflows](../guide/routines.md).
+
+StackOps does not start Dagu or keep it running. Start it with `dagu start-all`; how it starts by itself is yours to choose: an entry in your `startup.yaml` (`utils machine autostart-add`), a service of your operating system, or anything else.
+
+```bash
+devops routines setup
+devops routines status [--json]
+devops routines new NAME [OPTIONS]
+devops routines path
+```
+
+Current behavior:
+
+- `setup` installs Dagu from the software catalog when it is not on `PATH`, creates Dagu's workflow folder (`~/.config/dagu/dags`) when it is missing, and prints the same report as `status`. It leaves the folder alone when your dotfiles already hold a copy that is not linked on this machine, and prints the command that links it. It does not start Dagu.
+- `status` reports whether Dagu is installed, whether a Dagu process that runs workflows on schedule is running (`dagu start-all` or `dagu scheduler`), how many workflow files there are, and whether the workflow folder is kept in your dotfiles. `--json`/`-j` prints the same as JSON.
+- The workflow folder is one of the entries of the bundled dotfiles catalog. `devops config dotfiles collect --which dagu` moves it into your dotfiles and links it back; on another machine `devops config dotfiles sync down --source user --which dagu` links it there. `status` prints the one that applies.
+- `new NAME` writes `NAME.yaml` into the workflow folder and has Dagu check it; a file Dagu does not take is removed and its objection is printed. `--kind`/`-k` chooses what it runs: `prompt` (the default; a saved prompt, through `agents run-prompt --non-interactive --context-name`), `script` (one of your scripts: a `.py` run by `uv`, a `.sh` by `bash`, a `.ps1` by `pwsh`), or `layout` (a terminal layout of your dotfiles). `--target`/`-t` names the prompt or layout, or the script by name or file path as `devops scripts run` takes it; it defaults to `NAME`. `--schedule`/`-s` sets when it runs, as a cron expression or a word such as `@daily`; without it the starter has no schedule.
+- A starter keeps the routine to the machine it was written on, with a `preconditions:` block that compares `hostname`, because every machine that shares the folder and runs Dagu reads the file. On another machine a run ends as "aborted". `--any-machine`/`-a` leaves the block out.
+- A starter stops a run after 30 minutes and does not retry a failed one. These are lines in the file, as is everything else: StackOps does nothing more with a routine once it is written.
+- `path` prints the workflow folder and its place in the dotfiles as JSON.
+
+Examples:
+
+```bash
+devops routines setup
+devops routines new morning-inbox --target triageInbox --schedule "30 7 * * 1-5"
+devops routines new backup --kind script --target backup.py --schedule "@daily"
+devops routines new work --kind layout --any-machine
+devops routines status
+dagu start morning-inbox
 ```
 
 ---
