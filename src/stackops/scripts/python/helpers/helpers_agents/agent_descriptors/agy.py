@@ -55,11 +55,11 @@ DESCRIPTOR: Final[AgentDescriptor] = AgentDescriptor(
     add_skill_target=None,
     browser_skills_agent="antigravity-cli",
     browser_use_skill_target="agents",
-    headless_command=lambda request: f"agy --print --dangerously-skip-permissions {request.prompt_content_expr}",
+    headless_command=lambda request: f"agy --dangerously-skip-permissions --print {request.prompt_content_expr}",
     interactive_prompt=lambda request: ["agy", "--dangerously-skip-permissions", "--prompt-interactive", request.prompt],
     sandboxed_prompt_delivery="text",
     sandboxed_prompt=lambda request: SandboxedPromptPlan(
-        command=["agy", "--print", "--dangerously-skip-permissions", request.prompt_text], input_paths=(), access=request.access, output_filter=None,
+        command=["agy", "--dangerously-skip-permissions", "--print", request.prompt_text], input_paths=(), access=request.access, output_filter=None,
     ),
     sandbox_requirement=None,
     mcp=McpInstall(
