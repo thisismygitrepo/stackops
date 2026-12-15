@@ -110,7 +110,14 @@
 .backup-facts { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; max-width: 44%; }
 .backup-facts .copy-chip { margin-left: 0; color: var(--violet); }
 .backup-actions { display: flex; flex: none; gap: 8px; margin-left: auto; }
-.backup-head { display: flex; align-items: center; gap: 8px; }
+/* Data: one line per group. A group of one is a row that names its group; a group of several is a fold whose head is drawn as such a row, so the marks and names line up down the list. */
+.backup-title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
+.backup-fold { background: var(--panel); border-radius: 16px; transition: border-color 0.2s; }
+.backup-fold:hover { border-color: var(--line-strong); }
+.backup-fold > summary { gap: 13px; padding: 10px 14px; font-size: inherit; font-weight: inherit; }
+.backup-fold > summary > svg { margin: 0 4px; color: var(--ink-faint); }
+.backup-fold.muted > summary > :is(.avatar, .backup-title) { opacity: 0.55; }
+.backup-fold > .session-list { margin: 0 14px 14px 67px; }
 .section-bar { display: flex; margin: -6px 0 18px; }
 .agents-section > .panel:first-child { margin-top: 0; }
 .teach { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 26px; }

@@ -1,19 +1,20 @@
 export const VIEW_KEY = "stackops-webui-view";
 
+// The rail lists the pages in this order. An `advanced` page is not on the rail itself: the rail's Advanced button lists it, with `blurb` under its name.
 export const SPACES = [
   { id: "home", hash: "#/", label: "Home", glyph: "home", title: "Home" },
   { id: "apps", hash: "#/apps", label: "Apps", glyph: "apps", title: "Apps" },
+  { id: "data", hash: "#/data", label: "Data", glyph: "database", title: "Data" },
+  { id: "dotfiles", hash: "#/dotfiles", label: "Dotfiles", glyph: "sync", title: "Dotfiles" },
+  { id: "vault", hash: "#/vault", label: "Vault", glyph: "key", title: "Vault" },
   { id: "projects", hash: "#/projects", label: "Projects", glyph: "branch", title: "Projects" },
   { id: "sessions", hash: "#/sessions", label: "Sessions", glyph: "layers", title: "Sessions" },
-  { id: "scripts", hash: "#/scripts", label: "Scripts", glyph: "terminal", title: "Scripts" },
   { id: "agents", hash: "#/agents", label: "Agents", glyph: "bot", title: "Agents" },
-  { id: "dotfiles", hash: "#/dotfiles", label: "Dotfiles", glyph: "sync", title: "Dotfiles" },
-  { id: "data", hash: "#/data", label: "Data", glyph: "database", title: "Data" },
   { id: "network", hash: "#/network", label: "Network", glyph: "globe", title: "Network" },
   { id: "machine", hash: "#/machine", label: "Machine", glyph: "cpu", title: "Machine" },
   { id: "security", hash: "#/security", label: "Security", glyph: "shield", title: "Security" },
-  { id: "vault", hash: "#/vault", label: "Vault", glyph: "key", title: "Vault" },
-  { id: "tools", hash: "#/tools", label: "Toolbox", glyph: "cube", title: "Toolbox" },
+  { id: "scripts", hash: "#/scripts", label: "Scripts", glyph: "terminal", title: "Scripts", advanced: true, blurb: "Your own small programs and the built-in ones, to read and run" },
+  { id: "tools", hash: "#/tools", label: "Toolbox", glyph: "cube", title: "Toolbox", advanced: true, blurb: "The tools that have no page of their own" },
 ];
 
 export const WORDS = {

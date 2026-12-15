@@ -32,6 +32,7 @@
 
 .popover { position: fixed; z-index: 90; max-height: calc(100vh - 24px); padding: 18px; overflow-y: auto; overscroll-behavior: contain; outline: none; background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 20px; box-shadow: var(--shadow-pop); transform-origin: top right; animation: popover-in 0.32s var(--spring); }
 .popover.above { transform-origin: bottom right; }
+.popover.beside { transform-origin: bottom left; }
 .popover.closing { animation: fade-out 0.2s forwards; }
 @keyframes popover-in { from { opacity: 0; transform: scale(0.9) translateY(-8px); } }
 /* The box "Ask an agent" opens under its button. */

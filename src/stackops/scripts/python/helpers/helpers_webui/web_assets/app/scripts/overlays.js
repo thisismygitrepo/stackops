@@ -102,11 +102,18 @@ export function openPopover(anchor, content, { align = "end" } = {}) {
   const panel = h("div", { class: "popover", role: "dialog" }, content);
   openers.set(panel, anchor.closest(".popover"));
   document.body.append(panel);
+  panel.classList.toggle("beside", align === "beside");
   // Under the button, or over it when there is more room there, and always inside the window: a panel that fits on neither side lies over its button, and one taller than the window scrolls.
+  // "beside" is for a button at the window's left edge with pages above it: the panel opens to its right, the two feet level.
   const place = () => {
     const box = anchor.getBoundingClientRect();
     const width = panel.offsetWidth;
     const height = panel.offsetHeight;
+    if (align === "beside") {
+      panel.style.left = `${Math.max(12, Math.min(box.right + 14, window.innerWidth - width - 12))}px`;
+      panel.style.top = `${Math.max(12, Math.min(box.bottom - height, window.innerHeight - height - 12))}px`;
+      return;
+    }
     const left = align === "end" ? box.right - width : box.left;
     panel.style.left = `${Math.max(12, Math.min(left, window.innerWidth - width - 12))}px`;
     const below = window.innerHeight - box.bottom;

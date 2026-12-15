@@ -8,12 +8,14 @@ import { olderServer, orRestart } from "../../server_restart.js";
 
 export const VAULT_HASH = "#/vault";
 
-// What another view asks the list of logins to show when the person goes there from it: a search word, or one login by its file and place.
-// The Vault page takes it when it is next shown, and empties it.
-export const listRequest = { term: null, key: null };
+// What another view asks the list of logins to show when the person goes there from it: a search word (`term`), a whole search as
+// search_words.js holds one (`query`), or one login by its file and place (`key`). The Vault page takes it when it is next shown, and
+// empties it. `arrive` is the page's own, for a request made while the list is already on show: no change of address would tell it.
+export const listRequest = { term: null, key: null, query: null, arrive: null };
 export function showInList(wanted) {
-  Object.assign(listRequest, { term: null, key: null }, wanted);
-  location.hash = VAULT_HASH;
+  Object.assign(listRequest, { term: null, key: null, query: null }, wanted);
+  if (location.hash === VAULT_HASH) listRequest.arrive?.();
+  else location.hash = VAULT_HASH;
 }
 
 // The head of a page under Vault: the way back, the title, and the page's own buttons.

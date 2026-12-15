@@ -1,7 +1,7 @@
 import { request, state } from "/assets/scripts/state.js";
 import { termsOf } from "./search_words.js";
 
-// The search view's own calls to the server (vault_search_routes.py), for the folder the page works in.
+// What the list of logins asks the server for its search (vault_search_routes.py), for the folder the page works in.
 const base = () => state.settings.workingDirectory;
 
 // Every secret of every vault file, as labels: `{ files, bundles }`.

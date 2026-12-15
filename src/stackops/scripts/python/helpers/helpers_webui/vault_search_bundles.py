@@ -94,12 +94,24 @@ def open_search(base_directory: str) -> OpenedSearch | VaultProblem:
         if not path.is_file():
             files.append({"name": name, "path": str(path), "exists": False, "version": "", "problem": "", "where": ""})
             continue
-        version = hashlib.sha256(path.read_bytes()).hexdigest()
+        # A file that cannot be opened, or is not text, is answered the way the list of logins answers it (vault_views.py): the Vault page
+        # reads both and shows them as one, so the two have to agree on which files read and on their versions.
+        try:
+            version = hashlib.sha256(path.read_bytes()).hexdigest()
+        except OSError as error:
+            files.append({
+                "name": name, "path": str(path), "exists": True, "version": "", "where": "",
+                "problem": f"""This account could not open the file. The machine said: {error.strerror or error}.""",
+            })
+            continue
         try:
             secrets_file = load_secrets_file(path)
         except SecretsSchemaError as error:
             finding = explain_vault_problem(message=str(error), path=path)
             files.append({"name": name, "path": str(path), "exists": True, "version": version, "problem": finding["what"], "where": finding["where"]})
+            continue
+        except UnicodeDecodeError:
+            files.append({"name": name, "path": str(path), "exists": True, "version": version, "problem": "The file is not text, so it cannot be a vault file.", "where": ""})
             continue
         files.append({"name": name, "path": str(path), "exists": True, "version": version, "problem": "", "where": ""})
         candidates.extend(replace(candidate, source_name=name, source_path=path) for candidate in build_secret_candidates(secrets_file))

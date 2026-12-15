@@ -17,6 +17,7 @@ const BACKUP_LIST = { title: "the backup list", kind: "data" };
 export function createDataSpace({ activity, tools }) {
   // Kept outside the panel's render so it survives a refresh: the panel reloads when a backup ends.
   let everySystem = false;
+  const opened = new Set();
 
   const panel = createLivePanel({
     title: "What is backed up", path: "devops data list", extra: ["--json"], surface: { source: "Which backup list to read" },
@@ -34,7 +35,8 @@ export function createDataSpace({ activity, tools }) {
       const here = stat({ glyph: "cpu", hue: 200, label: "For this machine" });
       const encrypted = stat({ glyph: "lock", hue: 155, label: "Encrypted" });
       const linked = stat({ glyph: "share", hue: 30, label: "Share links" });
-      const holder = h("div", { class: "stack" });
+      // One line per group, with no heading over it: the line itself names the group.
+      const holder = h("div", { class: "session-list" });
       let sections = [];
       let counted = "";
       // Both are filled in by the second read below.
@@ -55,9 +57,9 @@ export function createDataSpace({ activity, tools }) {
           encrypted.set(safe, safe < shown.length ? `${shown.length - safe} kept as they are` : safe ? "everything is protected" : "nothing listed");
           linked.set(links, links ? "retrievable without signing in" : "none set up yet");
         });
-        sections = [...groups].map(([name, items]) => [name, backupGroup({ activity, tools, name, items, source: data.source })]);
+        sections = [...groups].map(([name, items]) => [name, backupGroup({ activity, tools, name, items, source: data.source, opened })]);
         if (origin) for (const [name, section] of sections) section.setOrigin(origin(name));
-        if (sections.length) holder.replaceChildren(...sections.map(([, section]) => section.element));
+        if (sections.length) rise(holder).replaceChildren(...sections.map(([, section]) => section.element));
         else holder.replaceChildren(notice({ glyph: "database", title: "Nothing here is for this machine", body: "Everything on the list is for other systems. Choose All systems to see it." }));
       };
       const picker = segmented([[false, `This machine · ${local.length}`], [true, `All systems · ${entries.length}`]], (value) => {

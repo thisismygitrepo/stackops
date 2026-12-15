@@ -5,7 +5,6 @@ export const PATH = "devops vault search";
 export const LOAD_PATH = "devops vault load";
 export const ROTATE_PATH = "devops vault rotate";
 export const CHECK_PATH = "devops vault validate";
-export const SEARCH_HASH = "#/vault/search";
 
 // What is being looked for. `text` is the search box as typed, `place` one vault file's name or nothing for all of them, and the rest are the
 // command's exact selectors under its own parameter names. Tags and scopes are picked on the page; the others only arrive from a caller.
@@ -112,9 +111,7 @@ export function hiddenReasons(bundle, terms) {
 }
 
 // How many of the terms a bundle's login or secret name carries: the matches a person most likely means come first.
-const nameHits = (bundle, terms) => terms.filter((term) => found(bundle.login, term) || found(bundle.name, term)).length;
-export const byRelevance = (terms) => (left, right) =>
-  nameHits(right, terms) - nameHits(left, terms) || left.login.localeCompare(right.login, undefined, { sensitivity: "base" }) || left.account.localeCompare(right.account) || left.index - right.index || left.secret - right.secret;
+export const nameHits = (bundle, terms) => terms.filter((term) => found(bundle.login, term) || found(bundle.name, term)).length;
 
 // The labels of a kind that the bundles carry, most used first, as [label, count].
 export function countLabels(bundles, labelsOf) {

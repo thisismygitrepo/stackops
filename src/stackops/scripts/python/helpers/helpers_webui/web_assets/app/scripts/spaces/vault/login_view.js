@@ -4,66 +4,92 @@ import { agentButton } from "../../agent_ask.js";
 import { filePlace } from "../../agent_places.js";
 import { markStale } from "../../data.js";
 import { editButton } from "../../space_kit.js";
-import { avatar, button, copyChip, iconButton, keyValue, pathChip, pill } from "../../widgets.js";
-import { MASK, copyPending, kindOf, placeLabel, rotationNote, telling, valueText } from "./words.js";
+import { avatar, button, copyChip, keyValue, pathChip, pill } from "../../widgets.js";
+import { rotationWords } from "./file_words.js";
+import { valueRow } from "./login_values.js";
+import { marked } from "./search_words.js";
+import { meter } from "./tools_kit.js";
+import { kindOf, placeLabel, valueText } from "./words.js";
 
-const COPIED_MILLISECONDS = 1200;
+const PRESSING = { due: "bad", soon: "warn" };
 
-// One value of a secret: its name, as much of the value as the page was sent, and two ways to the rest. Show fetches the value into this row
-// until it is hidden again; Copy puts it on the clipboard without showing it. `read` gives a promise of the whole value as text.
-function valueRow(row, read, covered) {
-  const text = h("code", { class: "vault-value" });
-  let open = false;
-  const paint = (shown) => {
-    text.textContent = shown === "" ? "Empty" : (shown ?? MASK);
-    text.classList.toggle("covered", shown === null);
-    text.classList.toggle("blank", shown === "");
-  };
-  const eye = iconButton("eye", `Show ${row.key}`, telling(async () => {
-    const whole = open ? null : await read();
-    open = !open;
-    paint(open ? whole : row.text);
-    eye.replaceChildren(icon(open ? "eyeOff" : "eye", 16));
-    eye.title = `${open ? "Hide" : "Show"} ${row.key}`;
-    eye.setAttribute("aria-label", eye.title);
-  }));
-  const copy = iconButton("copy", `Copy ${row.key}`, telling(async () => {
-    if (!(await copyPending(read))) return;
-    copy.replaceChildren(icon("check", 16));
-    setTimeout(() => copy.replaceChildren(icon("copy", 16)), COPIED_MILLISECONDS);
-  }));
-  paint(row.text);
-  return h("li", { class: "vault-row" }, h("span", { class: "vault-key" }, copyChip(row.key), row.json && pill("JSON")), text, h("span", { class: "vault-row-actions" }, covered && eye, copy));
+// Text with the search's words marked in it, as it is and inside a chip that copies it.
+const markedText = (text, terms) => h("span", {}, marked(text, terms));
+function markedChip(text, terms) {
+  const chip = copyChip(text);
+  chip.firstElementChild.replaceChildren(...marked(text, terms));
+  return chip;
+}
+// The details the person added under names of their own.
+const details = (metadata, terms) => Object.entries(metadata ?? {}).map(([label, value]) => [label, typeof value === "string" ? markedText(value, terms) : value]);
+// A tag, standing out when the search was narrowed to it.
+const tagPill = (tag, { terms, query }) => h("span", { class: `pill${[...query.tags, ...query.login_tags, ...query.secret_tags].includes(tag) ? " accent" : ""}` }, marked(tag, terms));
+
+// Where the secret stands against its own replacement interval, with the way to replace one that is due.
+function rotationLine(bundle, replace) {
+  const words = rotationWords(bundle.rotation);
+  return h(
+    "div",
+    { class: "vault-rotation" },
+    meter(words.share, words.tone),
+    pill(words.text, words.tone),
+    h("span", { class: "dim", text: [words.detail, bundle.rotation.owner && `replaced by ${bundle.rotation.owner}`].filter(Boolean).join(" · ") }),
+    PRESSING[bundle.rotation.state] && button({ label: "Replace it", glyph: "refresh", small: true, title: "Opens the tool that takes the new values and records today's date", onclick: () => replace(bundle) }),
+  );
 }
 
-function secretBlock(login, secret, position, reveal, whole) {
-  const note = rotationNote(secret.rotation);
+// One secret of the login: its labels, its values, where it stands on being replaced, and the ways to load it. `found` says a search picked
+// it out among the login's secrets; `whole` reads the login with its values as they are.
+function secretBlock(login, secret, position, { reveal, whole, search, found, actions }) {
+  const { terms, query } = search;
+  const bundle = login.bundles[position];
   // With everything shown the page already holds each value, so nothing is fetched to show or copy one.
   const reader = (row) => (reveal === "full" ? () => Promise.resolve(row.text) : () => whole().then((clear) => valueText(clear.secrets[position].keyValues[row.key])));
   const command = ["devops", "vault", "load", "--source", kindOf(login.source), "--name", login.name, "--secret-name", secret.name].map(shellQuote).join(" ");
   return h(
     "section",
-    { class: "vault-secret" },
-    h("header", {}, h("h3", { text: secret.name }), secret.tags.map((tag) => pill(tag)), secret.scopes.map((scope) => h("span", { class: "fact", title: "A scope this secret is meant for" }, scope)), h("span", { class: "spacer" }), note && pill(note.text, note.tone)),
-    secret.description && h("p", { class: "vault-note", text: secret.description }),
-    secret.values.length > 0 ? h("ul", { class: "vault-values" }, secret.values.map((row) => valueRow(row, reader(row), reveal !== "full"))) : h("p", { class: "vault-note", text: "This secret holds no values yet." }),
-    keyValue([["Rotated by", secret.rotation?.owner], ...Object.entries(secret.metadata ?? {})]),
-    h("footer", { class: "vault-use", title: "Defines these values as environment variables in the terminal the command is run in" }, h("span", { text: "Load into a terminal" }), copyChip(command)),
+    { class: `vault-secret${found ? " found" : ""}` },
+    h(
+      "header",
+      {},
+      h("h3", {}, marked(secret.name, terms)),
+      secret.tags.map((tag) => tagPill(tag, search)),
+      secret.scopes.map((scope) => h("span", { class: `fact${query.scopes.includes(scope) ? " vault-asked" : ""}`, title: "A scope this secret is meant for" }, marked(scope, terms))),
+      h("span", { class: "spacer" }),
+      found && pill("Matches the search", "accent"),
+    ),
+    secret.description && h("p", { class: "vault-note" }, marked(secret.description, terms)),
+    secret.values.length > 0
+      ? h("ul", { class: "vault-values" }, secret.values.map((row) => valueRow(row, reader(row), { covered: reveal !== "full", terms, asked: query.keys.includes(row.key) })))
+      : h("p", { class: "vault-note", text: "This secret holds no values yet." }),
+    bundle.rotation && rotationLine(bundle, actions.replace),
+    keyValue(details(secret.metadata, terms)),
+    h(
+      "footer",
+      { class: "vault-use" },
+      button({ label: "Load into a terminal", glyph: "terminal", small: true, title: "Opens the tool that makes this secret's values available to a terminal or a program", onclick: () => actions.load(bundle) }),
+      h("span", { title: "Defines these values as environment variables in the terminal the command is run in", text: "or run" }),
+      copyChip(command),
+    ),
   );
 }
 
-// The login picked in the list, in full: what it is, and each of its secrets with their values.
-export function createLoginView({ activity, onEdit, onDelete, onBack }) {
+// The login picked in the list, in full: what it is, and each of its secrets with their values. `actions` are the page's: edit, remove and
+// back for the login, load and replace for one secret.
+export function createLoginView({ activity, actions }) {
   const head = h("header", { class: "prompt-head" });
   const scroll = h("div", { class: "prompt-scroll vault-scroll", tabindex: "0" });
   const element = h("article", { class: "prompt-reader" }, head, scroll);
   let stamp = "";
 
   // Showing the same login again changes nothing, so a refresh in the background neither hides a value that was opened nor moves the page.
-  function show(login, reveal) {
-    const fresh = JSON.stringify([login, reveal]);
+  // `search` is what is being looked for (`query`) and its words (`terms`), marked wherever they are found. `hits` are the ids of the
+  // login's secrets a search picked out, or null while nothing is asked for.
+  function show(login, { reveal, search, hits }) {
+    const fresh = JSON.stringify([login, reveal, search, hits]);
     if (fresh === stamp) return;
     stamp = fresh;
+    const { terms } = search;
     let clear = null;
     // The login with its values as they are, asked for once and shared by every row. A file that has changed since the list was read is
     // answered with a refusal, and the list is read again.
@@ -78,24 +104,26 @@ export function createLoginView({ activity, onEdit, onDelete, onBack }) {
       }
       return clear;
     };
-    const remove = button({ label: "Delete", glyph: "trash", title: "Remove this login and its secrets from the vault. You are asked first.", onclick: () => onDelete(login) });
+    const remove = button({ label: "Delete", glyph: "trash", title: "Remove this login and its secrets from the vault. You are asked first.", onclick: () => actions.remove(login) });
     remove.classList.add("caution");
     head.replaceChildren(
-      h("button", { class: "icon-btn prompt-back", type: "button", title: "Back to all logins", "aria-label": "Back to all logins", onclick: onBack }, icon("back", 16)),
+      h("button", { class: "icon-btn prompt-back", type: "button", title: "Back to all logins", "aria-label": "Back to all logins", onclick: actions.back }, icon("back", 16)),
       avatar(login.name, 46),
-      h("div", { class: "prompt-title" }, h("span", { class: "overline", text: [placeLabel(login.source), login.accountName].filter(Boolean).join(" · ") }), h("h2", { text: login.name })),
-      h("div", { class: "prompt-actions" }, button({ label: "Edit", glyph: "pencil", title: "Change this login, its secrets or their values", onclick: () => onEdit(login) }), remove),
+      h("div", { class: "prompt-title" }, h("span", { class: "overline", text: [placeLabel(login.source), login.accountName].filter(Boolean).join(" · ") }), h("h2", {}, marked(login.name, terms))),
+      h("div", { class: "prompt-actions" }, button({ label: "Edit", glyph: "pencil", title: "Change this login, its secrets or their values", onclick: () => actions.edit(login) }), remove),
     );
-    const address = login.url && (/^https?:\/\//i.test(login.url) ? h("a", { class: "link", href: login.url, target: "_blank", rel: "noreferrer", text: login.url }) : copyChip(login.url));
+    const address = login.url && (/^https?:\/\//i.test(login.url) ? h("a", { class: "link", href: login.url, target: "_blank", rel: "noreferrer" }, marked(login.url, terms)) : markedChip(login.url, terms));
+    // Only some of the secrets matching is worth saying; a search that picked out all of them, or asked for nothing, marks none.
+    const some = hits !== null && hits.length < login.secrets.length;
     scroll.replaceChildren(
       ...[
-        login.description && h("p", { class: "vault-blurb", text: login.description }),
+        login.description && h("p", { class: "vault-blurb" }, marked(login.description, terms)),
         keyValue([
-          ["Account", login.accountName], ["Username", login.username && copyChip(login.username)], ["Email", login.email && copyChip(login.email)], ["Address", address],
-          ["Tags", (login.tags ?? []).length > 0 && h("span", { class: "app-detail-pills" }, login.tags.map((tag) => pill(tag)))],
-          ...Object.entries(login.metadata ?? {}),
+          ["Account", login.accountName && markedText(login.accountName, terms)], ["Username", login.username && markedChip(login.username, terms)], ["Email", login.email && markedChip(login.email, terms)],
+          ["Address", address], ["Tags", (login.tags ?? []).length > 0 && h("span", { class: "app-detail-pills" }, login.tags.map((tag) => tagPill(tag, search)))],
+          ...details(login.metadata, terms),
         ]),
-        ...login.secrets.map((secret, position) => secretBlock(login, secret, position, reveal, whole)),
+        ...login.secrets.map((secret, position) => secretBlock(login, secret, position, { reveal, whole, search, found: some && hits.includes(login.bundles[position].id), actions })),
         h("footer", { class: "prompt-origin" }, h("span", { text: "Kept in" }), pathChip(login.path), agentButton(activity, filePlace({ title: "the vault file", kind: "secrets", path: login.path }), { small: true }), editButton(activity, { title: "the vault file", kind: "secrets", path: login.path }, { label: "Open the file", small: true })),
       ].filter(Boolean),
     );

@@ -5,7 +5,8 @@ import { sectionHead } from "../../widgets.js";
 import { blurbOf, formatBytes, plural } from "../../words.js";
 import { kindOf, rotationNote, valueCount } from "./words.js";
 
-const SECRET_TOOLS = ["devops vault search", "devops vault load", "devops vault add", "devops vault rotate", "devops vault delete"];
+// Searching has no card: the list of logins above the cards is where the vault is searched.
+const SECRET_TOOLS = ["devops vault load", "devops vault add", "devops vault rotate", "devops vault delete"];
 const FILE_TOOLS = ["devops vault validate", "devops vault stats", "devops vault subset", "devops vault init", "devops vault path"];
 const BITWARDEN_TOOLS = ["devops vault bitwarden login-and-unlock", "devops vault bitwarden search", "devops vault bitwarden sync", "devops vault bitwarden clean-cache"];
 const NOT_INSTALLED = { text: "Not installed here", tone: "", off: true };

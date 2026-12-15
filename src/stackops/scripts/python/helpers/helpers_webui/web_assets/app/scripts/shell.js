@@ -8,32 +8,51 @@ import { openPopover } from "./overlays.js";
 import { noteRecentPath } from "./path_picker/api.js";
 import { createPathField } from "./path_picker/field.js";
 import { createRestartChip } from "./server_restart.js";
-import { button } from "./widgets.js";
+import { button, glyphTile } from "./widgets.js";
 
 const FOLDER_PURPOSE = "working-folder";
 
 export function createShell({ openSearch, activity }) {
   const { boot } = state;
   const marker = h("i", { class: "rail-marker" });
-  const items = new Map(SPACES.map((space) => [space.id, h("a", { class: "rail-item", href: space.hash, title: space.title }, icon(space.glyph, 21), h("span", { text: space.label }))]));
-  const switchButton = h(
-    "button",
-    {
-      class: "rail-item rail-switch", type: "button", title: "Switch to the developer view: every command, flag, and terminal",
-      onclick: () => {
-        localStorage.setItem(VIEW_KEY, "dev");
-        location.href = "/dev";
-      },
-    },
-    icon("code", 20),
-    h("span", { text: "Dev view" }),
-  );
+  const items = new Map(SPACES.filter((space) => !space.advanced).map((space) => [space.id, h("a", { class: "rail-item", href: space.hash, title: space.title }, icon(space.glyph, 21), h("span", { text: space.label }))]));
+  const advancedSpaces = SPACES.filter((space) => space.advanced);
+  let shownSpace = null;
+  // Advanced stays under the list of pages, in view however short the window is. Its menu opens beside it and holds the pages kept off the
+  // rail and the switch to the developer view.
+  const advancedButton = h("button", { class: "rail-item rail-advanced", type: "button", title: `Advanced: ${advancedSpaces.map((space) => space.title).join(", ")} and the developer view`, "aria-haspopup": "dialog" }, icon("sliders", 20), h("span", { text: "Advanced" }));
+  advancedButton.addEventListener("click", () => {
+    const row = (properties, glyph, hue, title, blurb) => h(properties.href ? "a" : "button", { class: "rail-menu-row", ...properties }, glyphTile(glyph, hue, 36), h("span", { class: "rail-menu-text" }, h("strong", { text: title }), h("span", { text: blurb })));
+    const popover = openPopover(
+      advancedButton,
+      h(
+        "div",
+        { class: "rail-menu" },
+        h("h3", { text: "Advanced" }),
+        // The page already on show does not change the address, so the row closes the menu itself.
+        advancedSpaces.map((space) => row({ href: space.hash, "aria-current": String(space.id === shownSpace), onclick: () => popover.close() }, space.glyph, 245, space.title, space.blurb)),
+        row(
+          {
+            type: "button",
+            onclick: () => {
+              localStorage.setItem(VIEW_KEY, "dev");
+              location.href = "/dev";
+            },
+          },
+          "code",
+          200,
+          "Developer view",
+          "Every command, flag, and terminal",
+        ),
+      ),
+      { align: "beside" },
+    );
+  });
   const rail = h(
     "nav",
     { class: "rail", "aria-label": "Pages" },
-    h("a", { class: "rail-brand", href: "#/", title: `StackOps ${boot.version}` }, h("img", { src: "/assets/favicon.svg", alt: "StackOps" })),
     h("div", { class: "rail-items" }, marker, [...items.values()]),
-    switchButton,
+    advancedButton,
   );
 
   const folderLabel = h("span");
@@ -83,7 +102,10 @@ export function createShell({ openSearch, activity }) {
   const topbar = h("header", { class: "topbar" }, searchButton, h("span", { class: "spacer" }), createRestartChip(), createMachineChip(activity), folderButton, activity.indicator, createThemeButton("theme-toggle", 17));
 
   function setActive(spaceId) {
+    shownSpace = spaceId;
     for (const [id, item] of items) item.setAttribute("aria-current", String(id === spaceId));
+    // The marker moves only inside the list, so Advanced is lit by itself while one of its pages is on show.
+    advancedButton.setAttribute("aria-current", String(advancedSpaces.some((space) => space.id === spaceId)));
     const current = items.get(spaceId);
     marker.style.opacity = current ? "1" : "0";
     if (!current) return;

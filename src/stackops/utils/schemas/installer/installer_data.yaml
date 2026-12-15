@@ -6253,3 +6253,19 @@ installers:
         linux: null
         darwin: jless-{version}-aarch64-apple-darwin.zip
         windows: null
+  - appName: sculta
+    license: GNU General Public License v3.0
+    repoURL: https://github.com/wrong-nebula/sculta
+    doc: '🧊 Headless pure-Rust 3D modeling engine for AI agents: pipe-language CLI with CSG booleans, STEP/GLB/3MF export and zero-GPU renders'
+    categoryLabels:
+      - ai-agents-assistants
+      - graphics-images-ocr-diagrams
+    fileNamePattern:
+      amd64:
+        linux: sculta-linux-x86_64-musl.tar.gz
+        darwin: sculta-macos-x86_64.tar.gz
+        windows: sculta-windows-x86_64.zip
+      arm64:
+        linux: sculta-linux-aarch64-musl.tar.gz
+        darwin: sculta-macos-aarch64.tar.gz
+        windows: null

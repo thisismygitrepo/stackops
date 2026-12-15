@@ -17,8 +17,6 @@
   display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 0; margin: 12px 0 12px 12px; padding: 14px 0 10px; background: var(--panel);
   border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow);
 }
-.rail-brand img { display: block; width: 40px; height: 40px; border-radius: 13px; box-shadow: var(--glow); transition: transform 0.5s var(--spring); }
-.rail-brand:hover img { transform: rotate(-10deg) scale(1.1); }
 /* On a short window the list scrolls with no scrollbar, so its bottom edge fades to say there is more. The bottom padding lets the last page scroll clear of the fade, and the scroll padding keeps the page being shown out of it. */
 .rail-items {
   position: relative; display: flex; flex: 1; flex-direction: column; gap: 2px; min-height: 0; padding: 2px 0 22px; overflow-y: auto; scroll-padding-bottom: 22px; scrollbar-width: none;
@@ -36,8 +34,19 @@
 .rail-item[aria-current="true"] { color: #fff; }
 .rail-item[aria-current="true"] svg { transform: scale(1.08); }
 .rail-marker { position: absolute; top: 0; left: 0; width: 64px; height: 56px; background: var(--brand); border-radius: 18px; box-shadow: var(--glow); opacity: 0; transition: transform 0.55s var(--spring), opacity 0.2s; }
-.rail-switch { height: 52px; margin-top: 2px; border: 1px dashed var(--line-strong); }
-.rail-switch:hover { color: var(--violet); border-color: var(--violet); }
+/* Advanced sits under the list, outside the part that scrolls. The marker cannot reach it, so it carries the marker's look while one of its pages is on show. */
+.rail-advanced { height: 52px; margin-top: 2px; border: 1px solid var(--line-strong); transition: color 0.25s, border-color 0.25s, background 0.25s; }
+.rail-advanced:hover, .rail-advanced.open { color: var(--violet); border-color: var(--violet); }
+.rail-advanced[aria-current="true"] { color: #fff; background: var(--brand); border-color: transparent; box-shadow: var(--glow); }
+.popover:has(> .rail-menu) { padding: 10px; }
+.rail-menu { display: grid; gap: 2px; width: min(310px, calc(100vw - 130px)); }
+.rail-menu h3 { padding: 4px 8px 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+.rail-menu-row { display: flex; align-items: center; gap: 12px; padding: 8px; text-align: left; border-radius: 14px; transition: background 0.2s; }
+.rail-menu-row:hover { background: var(--well); }
+.rail-menu-row[aria-current="true"] { background: var(--brand-wash); }
+.rail-menu-text { display: grid; gap: 1px; min-width: 0; }
+.rail-menu-text strong { font-size: 13.5px; font-weight: 650; }
+.rail-menu-text span { font-size: 12.5px; color: var(--ink-soft); }
 
 .topbar { display: flex; flex: none; align-items: center; gap: 12px; height: 68px; padding: 0 30px 0 26px; }
 .search-pill {

@@ -1,38 +1,42 @@
-import { h, toast } from "/assets/scripts/dom.js";
+import { h } from "/assets/scripts/dom.js";
 import { agentButton } from "../../agent_ask.js";
-import { LOGIN_PLACE } from "../../agent_places.js";
+import { filePlace } from "../../agent_places.js";
+import { editButton } from "../../space_kit.js";
 import { button, callout, notice } from "../../widgets.js";
 import { plural } from "../../words.js";
-import { addLogin } from "./login_editor.js";
 import { CHECK_PATH } from "./search_words.js";
 import { placeLabel } from "./words.js";
 
-// How many secrets are on show, of how many there are.
-export function tallyOf({ shown, total, files }) {
-  if (shown < total) return [h("strong", { text: shown.toLocaleString() }), ` of ${plural(total, "secret")}`];
-  return [h("strong", { text: total.toLocaleString() }), ` secret${total === 1 ? "" : "s"}${files > 1 ? ` in ${files} vault files` : ""}`];
-}
+// How many secrets a search left on show, of how many there are, and how many logins they are in.
+export const tallyOf = ({ secrets, total, logins }) => [h("strong", { text: secrets.toLocaleString() }), ` of ${plural(total, "secret")}`, logins > 0 && h("span", { class: "dim", text: ` · in ${plural(logins, "login")}` })].filter(Boolean);
 
-// A vault file that cannot be read is left out of the search, and said so, with the way to what is wrong with it.
-export const brokenNotes = (files, tools) =>
-  files.filter((file) => file.problem).map((file) =>
-    callout({
-      tone: "bad", title: `The vault file under “${placeLabel(file.name)}” cannot be read, so nothing in it is searched`, text: [file.where, file.problem].filter(Boolean).join(": "),
-      extra: button({ label: "See what is wrong", glyph: "arrow", small: true, onclick: () => tools.open(CHECK_PATH) }),
-    }),
-  );
+// A vault file that cannot be read is left out of the list and of the search, and said so, with the ways to what is wrong with it.
+export const brokenNotes = (files, { activity, tools }) =>
+  files.filter((file) => file.problem).map((file) => {
+    const place = { title: "the vault file", kind: "secrets", path: file.path };
+    return callout({
+      tone: "bad", title: `The vault file under “${placeLabel(file.name)}” cannot be read, so nothing in it is listed or searched`, text: [file.where, file.problem].filter(Boolean).join(": "),
+      extra: h(
+        "div",
+        { class: "view-actions" },
+        agentButton(activity, filePlace(place), { small: true }),
+        editButton(activity, place, { label: "Open the file", small: true }),
+        button({ label: "See what is wrong", glyph: "arrow", small: true, onclick: () => tools.open(CHECK_PATH) }),
+      ),
+    });
+  });
 
-// What to say in place of the results when there are none: there is nothing to search, or nothing matches. `elsewhere` is how many secrets
-// match in every file together, for a search that is narrowed to one of them.
-export function emptyNotice({ data, query, elsewhere, activity, showAll, lookEverywhere }) {
+// What to say in place of the list when no login is on show: there is nothing to list, or nothing matches. `data` is the vault as last
+// read, `elsewhere` how many secrets match in every file together, for a search that is narrowed to one of them, and `add` starts a login.
+export function emptyNotice({ data, query, elsewhere, add, showAll, lookEverywhere }) {
   const files = [...data.files.values()];
-  const add = button({ label: "Add a login", glyph: "plus", tone: "primary", onclick: () => addLogin({ place: "user", ask: agentButton(activity, LOGIN_PLACE, { small: true }) }).catch((error) => toast(error.message)) });
+  const adding = () => button({ label: "Add a login", glyph: "plus", tone: "primary", onclick: add });
   if (data.bundles.length === 0) {
-    if (files.some((file) => file.problem)) return notice({ glyph: "search", title: "Nothing can be searched yet", body: "Once the vault file is repaired, what it holds shows here." });
+    if (files.some((file) => file.problem)) return notice({ glyph: "search", title: "Nothing can be listed yet", body: "Once the vault file is repaired, what it holds shows here." });
     if (!files.some((file) => file.exists)) {
-      return notice({ glyph: "lock", title: "There is no vault file yet", body: "Keep API keys, tokens and passwords in the vault, and any of them can be found here by a word written on it. Adding the first login creates the file.", action: add });
+      return notice({ glyph: "lock", title: "There is no vault file yet", body: "Keep API keys, tokens and passwords in the vault, and any of them can be found here by a word written on it. Adding the first login creates the file.", action: adding() });
     }
-    return notice({ glyph: "lock", title: "The vault holds no secrets yet", body: "A login holds one or more secrets, and each secret holds named values. Once there is one, it can be found here by any word written on it.", action: add });
+    return notice({ glyph: "lock", title: "The vault holds no secrets yet", body: "A login holds one or more secrets, and each secret holds named values that can be loaded into a terminal or a program. Once there is one, it can be found here by any word written on it.", action: adding() });
   }
   if (elsewhere > 0 && query.place) {
     return notice({

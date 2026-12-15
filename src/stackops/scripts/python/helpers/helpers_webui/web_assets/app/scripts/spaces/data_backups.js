@@ -11,8 +11,10 @@ const KEPT_NAME = /^[A-Za-z0-9_]+$/;
 
 export const appliesHere = (item) => item.entry.os.some((system) => SYSTEM_NAMES[system] === state.boot.platform);
 
-// One group of the backup list. `setOrigin` is called once it is known whether the group comes from the user's own file; only those entries can be changed.
-export function backupGroup({ activity, tools, name, items, source }) {
+// One group of the backup list, as one line of it: a group of one is a row, a group of several a fold that opens to its rows.
+// `setOrigin` is called once it is known whether the group comes from the user's own file; only those entries can be changed.
+// `opened` holds the names of the groups left open, so the list can be drawn again, after a refresh or a change of systems, as it was.
+export function backupGroup({ activity, tools, name, items, source, opened }) {
   const editable = [];
   const sync = (title, emoji, direction, which, extra) =>
     activity.start({ title, emoji, arguments: ["devops", "data", "sync", direction, "--which", which, "--source", source, ...extra], interactive: true, reveal: true }).catch((error) => toast(error.message));
@@ -37,7 +39,8 @@ export function backupGroup({ activity, tools, name, items, source }) {
     tools.open("devops data register", { preset, title: "Edit this backup" });
   }
 
-  function row(item) {
+  // `lead` is the name the row's mark is made from, and `title` what the row is called.
+  function row(item, tag, lead, title) {
     const { entry } = item;
     const applies = appliesHere(item);
     // The list says whether the path is on this machine. One that is not has nothing to send, so its Back up is switched off and the row says why.
@@ -58,10 +61,10 @@ export function backupGroup({ activity, tools, name, items, source }) {
     // `register` refuses a path that is not on this machine, so entries for other systems get no Edit.
     if (applies && KEPT_NAME.test(name) && KEPT_NAME.test(item.name)) editable.push([actions, item]);
     return h(
-      "li",
+      tag,
       { class: `session-row backup-row${applies ? "" : " muted"}` },
-      avatar(item.name, 40),
-      h("div", { class: "session-text" }, h("strong", { text: item.name }), copyChip(entry.path_local), entry.note && h("span", { class: "dim", text: entry.note })),
+      avatar(lead, 40),
+      h("div", { class: "session-text" }, title, copyChip(entry.path_local), entry.note && h("span", { class: "dim", text: entry.note })),
       h(
         "div",
         { class: "backup-facts" },
@@ -76,30 +79,39 @@ export function backupGroup({ activity, tools, name, items, source }) {
     );
   }
 
-  const title = h("h3", {}, name, h("b", { text: String(items.length) }));
+  // A group of one has nothing to unfold: its row is called by the group, with the entry's own name beside it where the two differ.
+  const [only] = items;
+  const several = items.length > 1;
+  const names = h("span", { class: "backup-title" }, h("strong", { text: name }), several ? h("b", { text: String(items.length) }) : only.name !== name && h("span", { class: "dim", text: only.name }));
   // A design choice: the group button only shows where it saves clicks, on a group with several entries that are on this machine.
   // It names the group, unless some of its entries are missing here: one missing path stops the whole run, so then it names the ones that can be sent.
   const here = items.filter(appliesHere);
   const present = here.filter((item) => item.local_exists);
-  const element = h(
-    "section",
-    { class: "backup-group" },
-    h(
-      "header",
-      { class: "backup-head" },
-      title,
-      h("span", { class: "spacer" }),
-      present.length > 1 &&
-        button({
-          label: "Back up group", glyph: "up", small: true, title: "Back up every entry in this group that exists on this machine",
-          onclick: () => sync(`Back up ${name}`, "📤", "up", present.length === here.length ? name : present.map((item) => item.selector).join(","), []),
-        }),
-    ),
-    rise(h("ul", { class: "session-list" }, items.map(row))),
-  );
+  // Folded on arrival. The head says what the rows inside would: how many there are, and whether any path is missing on this machine.
+  const element = several
+    ? h(
+        "details",
+        { class: `fold backup-fold${here.length ? "" : " muted"}`, open: opened.has(name), ontoggle: (event) => opened[event.target.open ? "add" : "delete"](name) },
+        h(
+          "summary",
+          {},
+          avatar(name, 40),
+          names,
+          here.length > present.length && pill(`${here.length - present.length} missing on this machine`, "warn"),
+          h("span", { class: "spacer" }),
+          present.length > 1 &&
+            button({
+              label: "Back up group", glyph: "up", small: true, title: "Back up every entry in this group that exists on this machine",
+              onclick: () => sync(`Back up ${name}`, "📤", "up", present.length === here.length ? name : present.map((item) => item.selector).join(","), []),
+            }),
+          icon("chevron", 14),
+        ),
+        rise(h("ul", { class: "session-list" }, items.map((item) => row(item, "li", item.name, h("strong", { text: item.name }))))),
+      )
+    : row(only, "div", name, names);
 
   function setOrigin(mine) {
-    title.after(pill(mine ? "Yours" : "Built in", mine ? "accent" : ""));
+    names.append(pill(mine ? "Yours" : "Built in", mine ? "accent" : ""));
     if (!mine) return;
     for (const [actions, item] of editable) actions.prepend(button({ label: "Edit", glyph: "sliders", small: true, title: "Change where it is kept, its protection, or its note", onclick: () => edit(item) }));
   }

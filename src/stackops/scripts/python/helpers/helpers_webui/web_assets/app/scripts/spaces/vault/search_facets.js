@@ -2,15 +2,13 @@ import { h, icon } from "/assets/scripts/dom.js";
 import { EXTRAS, countLabels, tagsOf } from "./search_words.js";
 import { placeLabel } from "./words.js";
 
-// How many labels of a kind are listed before the rest fold away: beside the results, and in a narrow window where they lie above them
-// (the stylesheet hides the ones past the smaller number there).
-const SHOWN_AT_FIRST = 12;
-const SHOWN_WHEN_NARROW = 6;
+// How many labels of a kind are listed before the rest fold away.
+const SHOWN_AT_FIRST = 8;
 const EVERYWHERE = "";
 
-// What the results can be narrowed by, beside them: the vault file a secret is kept in, the tags on it or on its login, and its scopes. Each
-// says how many of the secrets on show carry it, so a pick never ends in nothing. Tags and scopes are the command's exact selectors; what a
-// caller narrowed by beyond those (a login's name, a value's name) is listed first, each with a way to take it off.
+// What the list of logins can be narrowed by, in a row above it: the vault file a login is kept in, the tags on it or on its secrets, and
+// their scopes. Each says how many of the logins on show carry it, so a pick never ends in nothing. Tags and scopes are the command's exact
+// selectors; what a caller narrowed by beyond those (a login's name, a value's name) is listed first, each with a way to take it off.
 // `onChange(change)` is told what to set in the query.
 export function createFacets({ onChange }) {
   const element = h("aside", { class: "vault-search-facets", "aria-label": "Narrow the results" });
@@ -38,9 +36,9 @@ export function createFacets({ onChange }) {
       "div",
       { class: `vault-search-chips${unfolded.has(name) ? " unfolded" : ""}` },
       shown.map(([label, count]) => h("button", { class: "chip-button", type: "button", "aria-pressed": String(picked.includes(label)), title: hintOf(label), onclick: () => toggle(label) }, h("span", { text: label }), h("b", { text: String(count) }))),
-      ordered.length > Math.max(SHOWN_WHEN_NARROW, picked.length) &&
+      ordered.length > room &&
         h("button", {
-          class: `vault-search-more${ordered.length > room ? "" : " narrow-only"}`, type: "button", text: unfolded.has(name) ? "Show fewer" : `Show all ${ordered.length}`,
+          class: "vault-search-more", type: "button", text: unfolded.has(name) ? "Show fewer" : `Show all ${ordered.length}`,
           onclick: () => {
             if (!unfolded.delete(name)) unfolded.add(name);
             paint(last);
@@ -59,7 +57,8 @@ export function createFacets({ onChange }) {
     );
   }
 
-  // `placeCounts` is [file name, how many matches it holds] for every file that holds a secret, and `shown` the matches of the chosen place.
+  // `placeCounts` is [file name, how many of the logins a search found it holds] for every file that holds a login, and `shown` the labels
+  // of each login on show: `login_tags`, with the `tags` and `scopes` of its secrets that are.
   function paint(given) {
     last = given;
     const { query, placeCounts, shown } = given;
@@ -68,8 +67,8 @@ export function createFacets({ onChange }) {
     element.replaceChildren(
       ...[
         extras(query),
-        placeCounts.length > 1 && group("Kept in", "The vault file a secret is in", places(query, placeCounts)),
-        (tags.length > 0 || query.tags.length > 0) && group("Tags", "On the secret or on its login", chips("tags", tags, query.tags, (label) => `Only the secrets tagged ${label}, themselves or through their login`)),
+        placeCounts.length > 1 && group("Kept in", "The vault file a login is in", places(query, placeCounts)),
+        (tags.length > 0 || query.tags.length > 0) && group("Tags", "On the login or on its secrets", chips("tags", tags, query.tags, (label) => `Only the secrets tagged ${label}, themselves or through their login`)),
         (scopes.length > 0 || query.scopes.length > 0) && group("Scopes", "What a secret is meant for", chips("scopes", scopes, query.scopes, (label) => `Only the secrets meant for ${label}`)),
       ].filter(Boolean),
     );
