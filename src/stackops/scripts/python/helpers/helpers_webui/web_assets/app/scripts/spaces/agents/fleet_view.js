@@ -121,7 +121,7 @@ export function renderStrip(strip, { names, answers, busy, filter, here, away, o
   const notes = names.map((name) => answers.has(name) && machineNote(name, answers.get(name), busy(name), onRead)).filter(Boolean);
   strip.replaceChildren(
     h("div", { class: "chip-row", role: "group", "aria-label": "Machines in this list" }, chip(null, null, false, "All machines", plural(here + away, "agent"), "Show the agents of every machine"), chip("", null, false, "This machine", plural(here, "agent"), "Show only the agents on this machine"), names.map(machine)),
-    notes.length > 0 && h("div", { class: "fleet-notes" }, notes),
+    ...(notes.length > 0 ? [h("div", { class: "fleet-notes" }, notes)] : []),
   );
   if (held !== undefined) strip.querySelector(`[data-fleet-key="${CSS.escape(held)}"]`)?.focus({ preventScroll: true });
 }

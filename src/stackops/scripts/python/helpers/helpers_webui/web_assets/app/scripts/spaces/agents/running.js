@@ -1,16 +1,27 @@
 import { formatClock, h, icon, tildify, toast } from "/assets/scripts/dom.js";
 import { state } from "/assets/scripts/state.js";
+import { query } from "../../data.js";
 import { createLivePanel } from "../../live_panel.js";
+import { recall, remember } from "../../memory.js";
 import { missingProgram } from "../../missing_program.js";
 import { replay, rise } from "../../motion.js";
 import { confirmAction } from "../../overlays.js";
 import { toolButton } from "../../space_kit.js";
-import { avatar, button, notice } from "../../widgets.js";
+import { avatar, button, notice, segmented } from "../../widgets.js";
 import { plural } from "../../words.js";
 import { agentHash, agentName, findAgent, fold, renderAgent, statusPills, taskText } from "./running_detail.js";
 import { createTeachPanel } from "./running_teach.js";
 
 const FRESH_MILLISECONDS = 60_000;
+// The places agents run in on one machine, by the name `agents status --backend` takes, each with the name the page calls it by.
+// The command reads one of them at a time.
+const PLACES = [["tuios", "TUIOS"], ["herdr", "Herdr"], ["aoe", "AoE"], ["t3", "T3 Code"]];
+// T3 Code is read by signing in to its server: each read makes a pairing and registers a client there. So it is read only while it is
+// the place on show, never to count it beside another place.
+const READ_WHEN_PICKED = new Set(["t3"]);
+const PLACE_MEMORY = "agents status|place";
+const placeName = (id) => PLACES.find(([place]) => place === id)?.[1] ?? id;
+const statusArguments = (place) => ["agents", "status", "--json", ...(place ? ["--backend", place] : [])];
 const trim = (text, limit) => (text.length > limit ? `${text.slice(0, limit).trimEnd()}…` : text);
 
 // `where` says which machine the agent is on, and is given once another machine is in the list.
@@ -43,6 +54,41 @@ export function createRunningSection({ activity, tools }) {
   let failed = false;
   const fleetSlot = h("span", { class: "fleet-slot" });
   const machinesShown = () => (fleet ? fleet.names() : []);
+
+  // Where this machine's list looks. Until one is picked that is left to the command, which takes the place the person's settings name, and
+  // the answer says which one it was. The pick is kept, as a panel's Options are.
+  let place = recall(PLACE_MEMORY).get("backend") ?? "";
+  // How many agents each place has, as far as it was read: the list's own count for the place on show, a count of their own for the others.
+  const counts = new Map();
+  const placePick = segmented(PLACES, (id) => {
+    place = id;
+    remember(PLACE_MEMORY, new Map([["backend", id]]));
+    placePick.set(id);
+    panel.load();
+  });
+  placePick.set(place);
+  const placeSwitch = h("div", { class: "panel-quick agent-places" }, h("span", { class: "dim", text: "Looking in" }), placePick.element);
+  const labelPlaces = () => placePick.label(PLACES.map(([id, name]) => (typeof counts.get(id) === "number" ? `${name} · ${counts.get(id)}` : name)));
+
+  // The other places are counted with every list, so a list that is empty still says where agents are. They are read again when the list
+  // was. A place that could not be read keeps its name without a number: picking it says why. A place that is read only when picked has
+  // no number either once the list has moved on from it, since nothing would keep that number true.
+  function countOthers(fresh) {
+    for (const [id] of PLACES.filter(([other]) => other !== snapshot.backend)) {
+      if (READ_WHEN_PICKED.has(id)) {
+        counts.delete(id);
+        continue;
+      }
+      query(statusArguments(id), fresh)
+        .then(({ json }) => json?.agents?.length ?? null, () => null)
+        .then((count) => {
+          if (id === snapshot.backend) return;
+          counts.set(id, count);
+          labelPlaces();
+          if (!failed) paint(false);
+        });
+    }
+  }
 
   // Asking spends model turns in each agent asked and can take minutes, so it is only ever a button with a question first, and never part of a refresh.
   // A design choice: asking everyone ignores what Options narrowed the list to; the live panel does not share its choices, and the question says "every".
@@ -91,7 +137,8 @@ export function createRunningSection({ activity, tools }) {
     if (fleet) fleet.paint(snapshot.agents.length);
     // The machines counted are the ones that answered, this one among them. The words after it are this machine's own.
     const answered = others.filter((name) => fleet.stateOf(name) === "read").length;
-    if (!failed) setCount(others.length > 0 ? `${plural(snapshot.agents.length + away.length, "agent")} on ${plural(answered + 1, "machine")} · this machine: ${snapshot.counted}` : `${plural(snapshot.agents.length, "agent")} · ${snapshot.counted}`);
+    const where = placeName(snapshot.backend);
+    if (!failed) setCount(others.length > 0 ? `${plural(snapshot.agents.length + away.length, "agent")} on ${plural(answered + 1, "machine")} · this machine: ${where}, ${snapshot.counted}` : `${plural(snapshot.agents.length, "agent")} in ${where} on this machine · ${snapshot.counted}`);
     // What the status command says it could not look at goes under the list. Without it a list that is short for a stated reason reads as complete.
     const limits = [...snapshot.limitations, ...(fleet ? fleet.limitations() : [])];
     const unseen = limits.length > 0 ? [fold(opened, "What this list cannot see", limits.length, () => h("ul", { class: "agent-limits" }, limits.map((text) => h("li", { text }))))] : [];
@@ -106,9 +153,14 @@ export function createRunningSection({ activity, tools }) {
       const grid = h("div", { class: "card-grid wide" }, listed.map((one) => agentCard(one, others.length > 0 && fleet.tag(one.machine))));
       setList(strip, arrived || cards !== shownCards ? rise(grid) : grid, ...unseen);
     } else if (!agent) {
+      // An empty list says where it looked, and where else on this machine agents are: the same words with nothing after them read as
+      // "nothing is running at all". A chat started from this page runs in the Activity panel, which is none of the places.
+      const busy = PLACES.filter(([id]) => id !== snapshot.backend && counts.get(id) > 0).map(([id, name]) => `${counts.get(id)} in ${name}`);
+      const unread = PLACES.filter(([id]) => id !== snapshot.backend && READ_WHEN_PICKED.has(id)).map(([, name]) => `${name} is read once you pick it above.`);
+      const elsewhere = [busy.length > 0 ? `Elsewhere on this machine: ${busy.join(", ")}.` : `This list shows the agents in ${where} on this machine.`, ...unread].join(" ");
       const nobody =
         only === null || only === ""
-          ? notice({ glyph: "bot", title: only === null ? "No agents are running" : "No agents are running on this machine", body: "Start a chat or hand off a prompt and it will appear here.", action: toolButton(tools, "agents run-interactive", { label: "Start a chat", tone: "primary" }) })
+          ? notice({ glyph: "bot", title: others.length === 0 ? `No agents are running in ${where}` : only === null ? "No agents are running" : `No agents are running in ${where} on this machine`, body: `${elsewhere} A chat you start here runs in the Activity panel.`, action: toolButton(tools, "agents run-interactive", { label: "Start a chat", tone: "primary" }) })
           : fleet.stateOf(only) === "read"
             ? notice({ glyph: "bot", title: `No agents are running on ${only}` })
             : notice({ glyph: "bot", title: `No agents to show from ${only}`, body: fleet.pending(only) ? `${only} is being read.` : "The line above says why." });
@@ -126,15 +178,16 @@ export function createRunningSection({ activity, tools }) {
   // A design choice: Format, Output, Force and Btw are left out of Options. This panel re-runs by itself on every change and refresh,
   // and those four would break its JSON, write files as a path is typed, or spend model turns in every agent each time.
   // Options narrows this machine's list only: another machine is asked with the plain command, so it shows every agent it has.
+  // The place to look in is the switch in the panel's head, so Options does not offer it a second time.
   let setCount = () => {};
   const panel = createLivePanel({
-    title: "Agents right now", path: "agents status", extra: ["--json"], locked: ["output_format", "output", "force", "btw"], skeletonShape: "card", actions: [fleetSlot, askButton],
+    title: "Agents right now", path: "agents status", extra: () => statusArguments(place).slice(2), locked: ["output_format", "output", "force", "btw", "backend"], skeletonShape: "card", actions: [placeSwitch, fleetSlot, askButton],
     // While this machine's own list did not load the panel says so, and what other machines answer waits for the next list.
     onFail: () => (failed = true),
     // A machine without the program its agents run in has none to list: the panel names the program and where to get it. What other
     // machines answer waits for the next list, as it does after a failure.
     explain: (error) => {
-      const told = missingProgram(error, "Running agents are found through the program they run in, and the one this machine uses is not here.");
+      const told = missingProgram(error, "Running agents are found through the program they run in, and this one is not here.", "look in another place above");
       if (told) failed = true;
       return told;
     },
@@ -146,12 +199,18 @@ export function createRunningSection({ activity, tools }) {
       const observedAt = Date.parse(data?.observed_at);
       snapshot = { backend: data?.backend, server: data?.server, agents: data?.agents ?? [], limitations: data?.limitations ?? [], observedAt, counted: `${checked} checked${Number.isNaN(observedAt) ? "" : ` · as of ${formatClock(observedAt / 1000)}`}` };
       setCount = hooks.setCount;
+      counts.set(snapshot.backend, snapshot.agents.length);
+      placePick.set(snapshot.backend);
+      countOthers(hooks.fresh);
+      labelPlaces();
       paint(true);
       // The other machines are read whenever this machine's list was: on arrival, on Refresh, after a finished task and after a change in Options.
       if (fleet) refreshFleet();
       return holder;
     },
   });
+
+  panel.element.classList.add("agents-now");
 
   function refreshFleet() {
     fleetAsked = Date.now();

@@ -18,7 +18,8 @@ const AREAS = [
 ];
 
 // `askFor(id)` makes the "Ask an agent" button of one area, which the area puts in its heading.
-// The strip of areas stays on the Agents page whichever section is open. Each area is built and loaded the first time it is shown. The address is #/agents/<area>.
+// The strip of areas is the Workbench section's own row of views: the Agents page shows it only while an area is open. `start` is the
+// address the section opens at. Each area is built and loaded the first time it is shown. The address is #/agents/<area>.
 export function createWorkbench(context, askFor) {
   const built = new Map();
   const tabs = new Map(
@@ -28,7 +29,7 @@ export function createWorkbench(context, askFor) {
       return [area.id, { tab, status }];
     }),
   );
-  const strip = h("nav", { class: "wb-tabs", "aria-label": "More for your agents" }, [...tabs.values()].map(({ tab }) => tab));
+  const strip = h("nav", { class: "wb-tabs", "aria-label": "Workbench", hidden: true }, [...tabs.values()].map(({ tab }) => tab));
   const element = h("div", { class: "agents-section workbench", hidden: true });
   let current = null;
 
@@ -48,6 +49,7 @@ export function createWorkbench(context, askFor) {
   return {
     strip,
     element,
+    start: `#/agents/${AREAS[0].id}`,
     // Shows the area the address names, and says whether it named one.
     show(route) {
       const area = AREAS.find((candidate) => candidate.id === route[0]);

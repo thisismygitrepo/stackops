@@ -26,7 +26,7 @@ export function createPanel({ title, load, render, explain = () => null, onFail 
     try {
       const data = await load(fresh);
       if (mine !== ticket) return;
-      body.replaceChildren(render(data, hooks));
+      body.replaceChildren(render(data, { ...hooks, fresh }));
     } catch (error) {
       if (mine !== ticket) return;
       const explained = explain(error, hooks);
@@ -73,7 +73,8 @@ function quickControl(spec, caption, values, changed) {
 }
 
 // A panel bound to one read-only command: it runs on arrival with defaults, shows the result, and lets the user change that command's choices.
-// `render` is also handed `options`, the choices that are set by parameter name, for a view whose wording depends on one.
+// `render` is also handed `options`, the choices that are set by parameter name, for a view whose wording depends on one, and `fresh`,
+// which is true when the command was run again for this answer. `extra` may be a function, for arguments the view itself changes between loads.
 // `surface` names the choices that matter enough to sit in the panel's head, each with the words to show for it; Options holds the rest, and
 // is left out when nothing is left for it.
 export function createLivePanel({ title, path, extra = [], locked = [], surface = {}, render, explain, onFail, actions = [], skeletonShape = "row", tunable = true, lasting = false }) {
@@ -131,7 +132,7 @@ export function createLivePanel({ title, path, extra = [], locked = [], surface 
         if (values.size > 0) await ready;
       }
       // `extra` goes first: after an argument that starts with a dash the form writes `--`, and anything behind that is read as one more argument.
-      return query([...path.split(" "), ...extra, ...tokens], fresh);
+      return query([...path.split(" "), ...(typeof extra === "function" ? extra() : extra), ...tokens], fresh);
     },
     render: (result, hooks) => render(result.json ?? result.text, { ...hooks, options: values }),
   });

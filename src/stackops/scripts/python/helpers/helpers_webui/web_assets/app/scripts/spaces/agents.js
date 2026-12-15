@@ -7,7 +7,7 @@ import { createPromptsSection } from "./agents/prompts.js";
 import { createRunningSection } from "./agents/running.js";
 import { createWorkbench } from "./agents/workbench.js";
 
-const SECTIONS = [["running", "Running"], ["prompts", "Prompts"], ["health", "Health"]];
+const SECTIONS = [["running", "Running"], ["prompts", "Prompts"], ["health", "Health"], ["workbench", "Workbench"]];
 // What "Ask an agent" in the page's heading says of the section or area on show (agent_brief.js describes a place). An area is known by its commands.
 const PLACES = {
   running: {
@@ -37,7 +37,8 @@ const PLACES = {
 };
 
 // Each section is its own module with the same shape as a page: { element, show(route) }. The address is #/agents/<section>/…
-// Under the switch sits the strip of things agents can be given, each a page of its own at #/agents/<area>. While one is open no section is.
+// The last one, Workbench, holds the things agents can be given, each a page of its own at #/agents/<area>. Its strip of areas is on the
+// page only while it is the section on show, so the strip reads as what it is: the views of that section.
 export function createAgentsSpace(context) {
   const sections = {
     running: createRunningSection(context),
@@ -48,12 +49,12 @@ export function createAgentsSpace(context) {
   const left = {};
   let current = null;
   let here = "running";
-  // The switch comes back to the agent or prompt a section was left on. Picking the section already on screen goes to its start.
+  const starts = { running: "#/agents", workbench: workbench.start };
+  // The switch comes back to the agent, prompt or area a section was left on. Picking the section already on screen goes to its start.
   const picker = segmented(SECTIONS, (id) => {
     left[current] = location.hash;
-    location.hash = (id !== current && left[id]) || (id === "running" ? "#/agents" : `#/agents/${id}`);
+    location.hash = (id !== current && left[id]) || starts[id] || `#/agents/${id}`;
   });
-  workbench.strip.addEventListener("click", () => (left[current] = location.hash));
   const element = createView(
     {
       title: "Agents", lede: "See what your coding agents are doing, and give them more to work with.",
@@ -75,6 +76,7 @@ export function createAgentsSpace(context) {
     show(route) {
       const id = workbench.show(route) ? "workbench" : Object.hasOwn(sections, route[0] ?? "") ? route[0] : "running";
       for (const [key, section] of Object.entries(sections)) section.element.hidden = key !== id;
+      workbench.strip.hidden = id !== "workbench";
       picker.set(id);
       if (current !== id) element.closest(".stage").scrollTo(0, 0);
       current = id;

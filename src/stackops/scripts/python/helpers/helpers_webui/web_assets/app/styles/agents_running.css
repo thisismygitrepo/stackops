@@ -17,3 +17,10 @@
 .agent-limits { gap: 8px; color: var(--ink-soft); }
 .agent-limits li { padding-left: 12px; border-left: 2px solid var(--line-strong); overflow-wrap: anywhere; }
 .agent-holder > .fold { margin-top: 16px; }
+/* The head of the list: its title and buttons on the first line, as in every panel; under them where the list looks, then the count. The
+   empty item after the buttons is what ends the first line. */
+.agents-now > .panel-head { flex-wrap: wrap; row-gap: 3px; padding-bottom: 12px; }
+.agents-now > .panel-head::after { content: ""; flex-basis: 100%; order: 1; }
+.agents-now > .panel-head > .agent-places { gap: 10px; order: 2; margin-right: 6px; }
+.agents-now > .panel-head > .count { flex: 1 1 260px; order: 3; }
+.agent-places > .dim { font-size: 12.5px; white-space: nowrap; }
