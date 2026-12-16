@@ -30,6 +30,10 @@ svg.ex-map:root { background: var(--ex-panel); font-family: ui-sans-serif, syste
 .ex-map .ex-v-wire { fill: var(--ex-wire); font-weight: 700; }
 .ex-map .ex-v-lock { fill: var(--ex-lock); font-weight: 700; }
 .ex-map .ex-bubble-text { fill: #0b1e33; font-size: 8.5px; font-weight: 650; }
+.ex-map .ex-l { font-size: 14.5px; font-weight: 700; }
+.ex-map .ex-dim { fill: var(--ex-faint); }
+.ex-map .ex-on-screen { fill: #e7e9f3; }
+.ex-map .ex-on-screen-dim { fill: #8f95ab; }
 .ex-card { fill: var(--ex-card); stroke: var(--ex-line); stroke-width: 1; transition: stroke 0.2s; }
 .ex-place.is-on .ex-card { stroke: color-mix(in srgb, var(--ex-ink) 60%, transparent); }
 .ex-inset { fill: none; stroke: var(--ex-line); stroke-dasharray: 3 4; }
@@ -40,6 +44,8 @@ svg.ex-map:root { background: var(--ex-panel); font-family: ui-sans-serif, syste
 .ex-ico { fill: none; stroke: var(--c, var(--ex-ink)); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .ex-guide { fill: none; stroke: var(--ex-faint); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .ex-fill { fill: var(--c, var(--ex-ink)); }
+.ex-stroke { fill: none; stroke: var(--c, color-mix(in srgb, var(--ex-ink) 55%, transparent)); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ex-tint { fill: color-mix(in srgb, var(--c, var(--ex-ink)) 16%, var(--ex-panel)); stroke: color-mix(in srgb, var(--c, var(--ex-ink)) 55%, transparent); }
 .ex-soft-fill { fill: color-mix(in srgb, var(--ex-ink) 9%, var(--ex-panel)); stroke: var(--ex-line); }
 .ex-dim-fill { fill: var(--ex-faint); }
 .ex-bar { fill: var(--ex-line); }
@@ -79,7 +85,7 @@ svg.ex-map:root { background: var(--ex-panel); font-family: ui-sans-serif, syste
 .ex { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr); gap: 10px 26px; align-items: start; padding: 8px 26px 26px; color: var(--ex-ink); }
 @media (max-width: 1040px) { .ex { grid-template-columns: minmax(0, 1fr); } }
 .ex-figure { min-width: 0; overflow-x: auto; }
-.ex-figure .ex-map { min-width: 560px; }
+.ex-figure .ex-map { min-width: 560px; max-width: 760px; margin: 0 auto; }
 .ex-side { display: grid; gap: 12px; min-width: 0; padding-top: 6px; }
 .ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .ex-nav-break { flex-basis: 100%; height: 0; }

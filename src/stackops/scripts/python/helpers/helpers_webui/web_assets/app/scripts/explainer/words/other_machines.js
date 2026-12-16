@@ -1,21 +1,20 @@
 // The words of the Other machines explainer (the machine switcher at the top right of the app). The drawing is app/explainers/other_machines.svg.
-// Sources: helpers_webui/other_machines_*.py (hosts, plan, watch, sessions, links, kept, stay, standin, closing, requests), access_guard.py, constants.py, app/scripts/other_machines*.js.
-// The example is a machine named devbox: its first pair of ports is 28706 on this machine and 29706 on the other (`port_pairs` in other_machines_watch.py).
-const HERE = "127.0.0.1:28706";
-const THERE = "127.0.0.1:29706";
+// Sources: helpers_webui/other_machines_*.py (hosts, plan, watch, sessions, links, kept, stay, standin, closing, requests), access_guard.py, constants.py, app/scripts/other_machines*.js, app/scripts/main.js.
+const HERE = "127.0.0.1:28706"; // The example is a machine named devbox. `port_pairs` in other_machines_watch.py gives it this port here
+const THERE = "127.0.0.1:29706"; // and this one there, as its first pair.
 
 export const WORDS = {
   title: "How this tab shows another machine",
   headline: "That machine's own web UI, over SSH",
   lead: [
-    "The page you get is served by StackOps on the other machine. Your browser never connects to that machine. It talks to a port on this one, and one SSH connection carries each request across.",
+    "StackOps on the other machine serves the page you get. Your browser never connects to that machine. It talks to a port on this one, and one SSH connection carries each request across.",
     "The web UI there listens on its own 127.0.0.1 and nowhere else. It keeps running when the tab closes or the connection drops, and stops by itself after 72 hours with no page open and no task running.",
   ],
   steps: [
     {
       name: "Pick a machine", where: "in the Machines list on this machine's page", tone: "plain", places: ["tab", "here"],
-      text: "The list holds the machines your SSH config names in its `Host` lines. Entries kept for Git are left out, and so are names with a pattern in them. Reading the list contacts no machine. When you pick one, the page asks StackOps on this machine to open it.",
-      sees: "Only a browser on this machine is offered the list. Only a name from the list is handed to SSH.",
+      text: "The list holds the machines your SSH config names in its `Host` lines. It leaves out entries kept for Git and names with a pattern in them. Reading the list contacts no machine. When you pick one, the page asks StackOps on this machine to open it.",
+      sees: "StackOps offers the list only to a browser on this machine, and hands SSH only a name from the list.",
     },
     {
       name: "Connect", where: "from this machine to the other one", tone: "wire", places: ["here", "port", "there"],
@@ -24,13 +23,13 @@ export const WORDS = {
     },
     {
       name: "Find or start", where: "on the other machine", tone: "plain", places: ["there"],
-      text: "`stackops webui --opened-from` is what SSH runs there. It looks for a web UI that an earlier connection left running under your account, and starts one if none answers, as a process of its own that does not end with the connection. Then it sends the access link back through SSH and stays, to hold the connection open. Where StackOps is missing there, or too old for this, the list offers to install or update it over SSH.",
+      text: "SSH runs `stackops webui --opened-from` there, which looks for a web UI that an earlier connection left running under your account. If none answers it starts one with the command below, as a process of its own that does not end with the connection. Then it sends the access link back through SSH and stays, to hold the connection open. Where StackOps is missing there, or too old for this, the list offers to install or update it over SSH.",
       command: "stackops webui --port 29706 --no-browser",
-      sees: "The web UI listens on 127.0.0.1 of that machine only. A program there can reach the port and still needs the access token, which is also kept in a log file in your home folder there.",
+      sees: "The web UI listens on 127.0.0.1 of that machine only. A program there can reach the port and still needs the access token. That token is also in a log file in your home folder there.",
     },
     {
       name: "Switch", where: "in your browser", tone: "lock", places: ["tab", "port", "there"],
-      text: `StackOps on this machine reads the access link and checks through the tunnel that the web UI answers. The page then sends this tab to \`http://${HERE}/?token=…\`, which is the tunnel port, so SSH carries the request across. The web UI there takes the token, sets a cookie and sends the tab on to its first page. From then on every page in this tab is the other machine's, and tasks you start run there.`,
+      text: `StackOps on this machine reads the access link and checks through the forwarded port that the web UI answers. The page then sends this tab to \`http://${HERE}/?token=…\`, the same port, so SSH carries the request across. The web UI there takes the token, sets a cookie and sends the tab on to its first page. From then on every page in this tab is the other machine's, and tasks you start run there.`,
       sees: "The cookie is named after the port on the other side, `stackops_webui_token_29706`. A browser shares cookies across all ports of 127.0.0.1, so a port number of its own keeps each machine's sign-in apart.",
     },
     {
@@ -40,7 +39,7 @@ export const WORDS = {
     },
     {
       name: "Connect again", where: "on this machine", tone: "wire", places: ["here", "port"],
-      text: "When the connection drops, StackOps on this machine makes it again by itself. It tries up to five times in about two minutes, on the same two ports, so the tab carries on at the same address. Between tries it answers on the tunnel port itself, which is how the tab can tell you what is going on. After that the Reconnect button is what is left.",
+      text: "When the connection drops, StackOps on this machine makes it again by itself. It tries up to five times in about two minutes, on the same two ports, so the tab carries on at the same address. Between tries it answers on the forwarded port itself, which is how the tab can tell you what is going on. After that the Reconnect button is what is left.",
       sees: "A machine that asks a question at sign-in, or one reached through a command from your SSH settings, is not connected again without you.",
     },
     {

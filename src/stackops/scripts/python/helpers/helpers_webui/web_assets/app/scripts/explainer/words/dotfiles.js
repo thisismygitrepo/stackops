@@ -10,7 +10,7 @@ export const WORDS = {
   variants: { label: "How it is kept", options: [["link", "Link"], ["copy", "Copy"]] },
   steps: [
     {
-      name: "Keep it", where: "on this machine", tone: "plain", places: ["usual", "folder"],
+      name: "Keep it", where: "on this machine", tone: "plain", places: ["list", "usual", "folder"],
       text: {
         link: "Collect moves `~/.gitconfig` into your dotfiles folder, to `~/dotfiles/creds/git/.gitconfig`, and leaves a link to it where it was. Git still finds its file at the same path. Your list gets an entry with both paths. Add one file does this for any other file when you choose Link.",
         copy: "Add one file, left on Copy, moves `~/.gitconfig` into your dotfiles folder and puts a copy of it back where it was. Git still finds a file at the same path. Your list gets an entry with both paths, marked as copied. The kept copy goes under `~/dotfiles/stackops/mapper/files` unless you name another place.",
@@ -35,14 +35,14 @@ export const WORDS = {
     {
       name: "Save and apply", where: "between the two places", tone: "plain", places: ["usual", "folder"],
       text: {
-        link: "Save from this machine and Apply to this machine both leave `~/.gitconfig` as a link to the kept file. While it already is one they change nothing, because there is nothing to copy. If a plain file has taken the link's place and differs, the sync leaves that entry alone until you choose under On conflict which one to keep.",
-        copy: "Save from this machine copies the file here over the kept copy. Apply to this machine copies the kept copy over the file here. When the two differ, a sync leaves that entry alone until you choose under On conflict which one to keep.",
+        link: "Save from this machine and Apply to this machine both make `~/.gitconfig` a link to the kept file. While it already is one they change nothing, because there is nothing to copy. If a plain file has taken the link's place and differs, the sync leaves that entry alone until you choose under On conflict which one to keep.",
+        copy: "Save from this machine makes a missing kept copy from the file here. Apply to this machine makes a missing file here from the kept copy. When both are there and differ, either one changes nothing until you choose under On conflict which file loses. That choice decides, not the direction of the sync.",
       },
       command: {
-        link: "devops config dotfiles sync down --source user --which git",
-        copy: "devops config dotfiles sync up --source user --which default --on-conflict overwrite-self-managed",
+        link: "devops config dotfiles sync down --which git",
+        copy: "devops config dotfiles sync up --which default --on-conflict overwrite-self-managed",
       },
-      sees: "A backup choice renames the file that loses, adding `.orig_` and ten random characters. An overwrite choice deletes it.",
+      sees: "In the On conflict choices, self-managed is the kept file and default path is the file where Git looks. A backup choice renames that file, adding `.orig_` and ten random characters. An overwrite choice deletes it.",
     },
     {
       name: "Pack and lock", where: "on this machine", tone: "lock", places: ["folder", "archive"],
@@ -51,16 +51,16 @@ export const WORDS = {
         copy: "Move to a new machine zips the whole dotfiles folder, your list included. GnuPG then encrypts the zip with a password you choose, using AES-256, and the readable zip is deleted. The archive holds the kept copies, so save first if the file here is newer.",
       },
       command: "devops config dotfiles export",
-      sees: "Only the password opens `~/dotfiles.zip.gpg`, and StackOps stores it nowhere. A file kept outside the dotfiles folder stays behind.",
+      sees: "Only the password opens `~/dotfiles.zip.gpg`. StackOps does not store the password. A file kept outside the dotfiles folder stays behind.",
     },
     {
-      name: "Take it over", where: "from this machine to the new one", tone: "wire", places: ["archive", "way", "newfolder"],
+      name: "Take it over", where: "from this machine to the new one", tone: "wire", places: ["archive", "newfolder"],
       text: "You can keep the archive as a file and carry it yourself, offer it on this network for the new machine to fetch on port 8888, or send it over SSH into the new machine's home folder. Bring settings from another machine has one more way, straight over SSH, which copies the folder itself with no archive and no password.",
       sees: "While it is on offer, anyone who can reach this machine on that port can fetch the archive, over plain http and with no sign-in. What they get is the locked file.",
     },
     {
       name: "Bring in", where: "on the new machine", tone: "lock", places: ["newfolder"],
-      text: "Bring settings from another machine first looks inside. It opens the archive with the password in a scratch folder and lists what would change. When you go on, the archive is decrypted, unzipped and checked, and then it takes the place of that machine's whole dotfiles folder.",
+      text: "Bring settings from another machine first looks inside. It opens the archive with the password in a scratch folder and lists what would change. When you go on, the archive is decrypted and checked, and then what it holds takes the place of that machine's whole dotfiles folder.",
       command: "devops config dotfiles import --url ~/dotfiles.zip.gpg",
       sees: "There is no merging. Files that were only in the old folder there are deleted, with no backup. The archive file itself stays.",
     },
