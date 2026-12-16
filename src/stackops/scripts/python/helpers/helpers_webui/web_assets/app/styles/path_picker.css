@@ -115,6 +115,21 @@
 .pick-preview-list button.faint span { color: var(--ink-faint); }
 .pick-preview-note { flex: none; font-size: 12px; color: var(--ink-faint); }
 .pick-preview-text { flex: none; margin: 0; font: 12.5px/1.6 var(--mono); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
+/* Code in colours (preview_code.js): the parts highlight.js names, in this app's palette. */
+.pick-code { --code-key: #5b4be0; --code-text: #0c7f58; --code-number: #a85a00; --code-word: #b8236f; --code-name: #0b6fc0; }
+@media (prefers-color-scheme: dark) {
+  .pick-code { --code-key: #a99dff; --code-text: #5fd9a8; --code-number: #f2ae6b; --code-word: #ff8fc2; --code-name: #6cc4ff; }
+}
+.pick-code :is(.hljs-comment, .hljs-quote) { font-style: italic; color: var(--ink-faint); }
+.pick-code :is(.hljs-keyword, .hljs-literal, .hljs-selector-tag, .hljs-doctag) { color: var(--code-word); }
+.pick-code :is(.hljs-string, .hljs-regexp, .hljs-symbol, .hljs-addition, .hljs-code) { color: var(--code-text); }
+.pick-code :is(.hljs-number, .hljs-bullet) { color: var(--code-number); }
+.pick-code :is(.hljs-attr, .hljs-attribute, .hljs-property, .hljs-variable, .hljs-template-variable, .hljs-selector-class, .hljs-selector-id, .hljs-params) { color: var(--code-key); }
+.pick-code :is(.hljs-title, .hljs-section, .hljs-name, .hljs-type, .hljs-built_in, .hljs-selector-attr, .hljs-link) { color: var(--code-name); }
+.pick-code :is(.hljs-meta, .hljs-punctuation, .hljs-operator, .hljs-tag) { color: var(--ink-soft); }
+.pick-code .hljs-deletion { color: var(--bad); }
+.pick-code :is(.hljs-section, .hljs-strong) { font-weight: 700; }
+.pick-code .hljs-emphasis { font-style: italic; }
 .pick-preview-picture { flex: none; max-width: 100%; max-height: 100%; margin: auto; object-fit: contain; border-radius: 10px; }
 .pick-preview-page { flex: 1; width: 100%; min-height: 0; background: #fff; border: 0; }
 .pick-preview-sound { display: grid; flex: 1; align-content: center; justify-items: center; gap: 16px; color: var(--ink-faint); }

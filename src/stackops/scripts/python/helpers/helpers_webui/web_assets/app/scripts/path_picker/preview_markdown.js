@@ -1,6 +1,7 @@
 import { h } from "/assets/scripts/dom.js";
 import { renderMarkdown } from "../spaces/stackops/guide/markdown.js";
 import { fileAddress } from "./api.js";
+import { colourCode } from "./preview_code.js";
 
 // The readme's renderer and its stylesheet, fetched with the first Markdown file that is previewed and not with the app's start.
 const STYLES = "/assets/app/styles/stackops_guide.css";
@@ -39,5 +40,10 @@ export function layMarkdown(text, folder, onOpen) {
     },
   });
   headings = made.headings;
+  // The lines of code in it get their colours once the library is there. The renderer names each block's language over it.
+  for (const block of made.element.querySelectorAll(".stackops-guide-md-code")) {
+    const code = block.querySelector("code");
+    colourCode(code, code.textContent, block.querySelector("header span").textContent.toLowerCase());
+  }
   return made.element;
 }

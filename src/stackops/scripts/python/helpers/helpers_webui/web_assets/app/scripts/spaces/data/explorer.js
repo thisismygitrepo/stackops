@@ -35,7 +35,7 @@ export function createPart() {
     "div",
     { class: "data-explorer" },
     backLink("#/data", "Data"),
-    viewHead({ title: "Explorer", lede: `The folders and files on ${state.boot.host}. Click one to see what is in it. Double-click a folder to open it, and a file to read it large.` }),
+    viewHead({ title: "Explorer", lede: `The folders and files on ${state.boot.host}. Click one to see what is in it. Double-click to open it.` }),
     pane.bar,
     pane.main,
   );

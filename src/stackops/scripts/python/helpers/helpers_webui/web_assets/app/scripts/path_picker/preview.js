@@ -4,6 +4,7 @@ import { olderServer } from "../server_restart.js";
 import { copyText, iconButton, notice, segmented, skeleton } from "../widgets.js";
 import { formatBytes, plural, relativeTime } from "../words.js";
 import { fileAddress, joinPath, listFolder, previewFile } from "./api.js";
+import { colourCode, languageOf } from "./preview_code.js";
 
 // Walking a list with the arrow keys marks one row after another: a row is read once the walk has paused on it for this long.
 const PAUSE_MILLISECONDS = 140;
@@ -25,11 +26,12 @@ function tableOf(found) {
   ];
 }
 
-function textOf(found) {
+// A file's text, in the colours of its language where preview_code.js has them.
+async function textOf(found) {
   if (found.text === "") return [quiet("report", "This file is empty.")];
   return [
     found.shown_bytes < found.size && h("p", { class: "pick-preview-note", text: `This is the first ${formatBytes(found.shown_bytes)} of ${formatBytes(found.size)}.` }),
-    h("pre", { class: "pick-preview-text", text: found.text }),
+    await colourCode(h("pre", { class: "pick-preview-text" }), found.text, languageOf(found.name)),
   ];
 }
 
@@ -84,10 +86,11 @@ export function createPreview({ onOpen, onExpand, onClose }) {
     if (!FACES[found.kind]) return textOf(found);
     // A kind with two faces: the switch draws the other one from what was read, without asking again.
     const laid = found.kind === "markdown" ? [(await import("./preview_markdown.js")).layMarkdown(found.text, folderOf(target.path), onOpen)] : found.kind === "table" ? tableOf(found) : [h("img", { class: "pick-preview-picture", src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(found.text)}`, alt: target.name })];
-    const faces = segmented([[false, FACES[found.kind]], [true, "Source"]], (wanted) => {
+    const faces = segmented([[false, FACES[found.kind]], [true, "Source"]], async (wanted) => {
       source = wanted;
       faces.set(source);
-      fill(source ? textOf(found) : laid);
+      const content = source ? await textOf(found) : laid;
+      if (shown === target) fill(content);
     });
     faces.set(source);
     if (shown === target) paintTools(target, faces);

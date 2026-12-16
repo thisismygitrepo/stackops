@@ -32,6 +32,11 @@ VENDOR_ASSETS: Final[dict[str, VendorAsset]] = {
         sha384="0/1EW6dUPoaun7dgdlOtb5Wk8x5UQRW6hYM3ihuCCnaA2Xd4HwMFcn378RpxmoAc",
         media_type="text/javascript",
     ),
+    "highlight.mjs": VendorAsset(
+        url="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.13.0/es/highlight.min.js",
+        sha384="l5I5lPiT6S8J2uREA39fXsCM/Z2bS+BAqdzXNgzL432/7ttfL17xIeC1Ybv/szye",
+        media_type="text/javascript",
+    ),
     "plotly.min.js": VendorAsset(
         url="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.3.0/plotly.min.js",
         sha384="AtW63zbFwwiEVUeSPFC1ydmqJUwWWoXmyZHP8OC449teZ+00wVajF4cFhd/hy7jG",
