@@ -2,6 +2,7 @@ import { h, icon, toast } from "/assets/scripts/dom.js";
 import { state } from "/assets/scripts/state.js";
 import { agentButton } from "../agent_ask.js";
 import { filePlace, PLACES } from "../agent_places.js";
+import { explainButton } from "../explainer/open.js";
 import { partLoaders } from "../features.js";
 import { createLivePanel } from "../live_panel.js";
 import { rise } from "../motion.js";
@@ -140,6 +141,7 @@ export function createDotfilesSpace(context) {
     viewHead({
       title: "Dotfiles", lede: "Your settings files, kept in one safe place and applied wherever you work.",
       actions: [
+        explainButton("dotfiles"),
         agentButton(activity, PLACES.dotfiles),
         toolButton(tools, "devops config dotfiles collect", { label: "Collect", glyph: "plus" }),
         toolButton(tools, "devops config dotfiles sync", { label: "Save from this machine", glyph: "up", preset: { direction: "up" } }),

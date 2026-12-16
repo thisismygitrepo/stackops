@@ -10,14 +10,9 @@ export const WORDS = {
   variants: { label: "The copy is locked with", options: [["key", "This machine's GPG key"], ["password", "A password"]] },
   steps: [
     {
-      name: "Commit", where: "in your repository", tone: "plain", places: [],
-      text: "Work that is not committed yet is committed first, new files included, under the note you gave or the word sync. From here on the sync deals in commits.",
-      command: { key: "devops repos guard ~/code/private-repo", password: "devops repos guard ~/code/private-repo --password-file ~/.secret" },
-      sees: "Nothing has left this machine yet.",
-    },
-    {
       name: "Download", where: "from your cloud to this machine", tone: "wire", places: ["cloud"],
-      text: "rclone brings the one locked file down into a working folder under `~/.config/stackops`. If the cloud has no copy yet the run stops there, unless you allowed it to create one.",
+      text: "rclone brings the one locked file down into a working folder under `~/.config/stackops`. If the cloud has no copy yet the run stops there and changes nothing, unless you allowed it to create one.",
+      command: { key: "devops repos guard ~/code/private-repo", password: "devops repos guard ~/code/private-repo --password-file ~/.secret" },
       sees: "The cloud hands over a file it cannot read.",
     },
     {
@@ -27,6 +22,11 @@ export const WORDS = {
         password: "GPG opens the file with the password, and it is unzipped. That gives a whole repository as the cloud last had it. This page calls it the cloud copy.",
       },
       sees: "The opened cloud copy is readable on this machine only, and it is deleted when the sync ends.",
+    },
+    {
+      name: "Commit", where: "in your repository", tone: "plain", places: [],
+      text: "Work that is not committed yet is committed now, new files included, under the note you gave or the word sync. The merge that follows deals in commits.",
+      sees: "Nothing has left this machine yet.",
     },
     {
       name: "Merge", where: "in a side worktree", tone: "plain", places: [],

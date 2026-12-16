@@ -13,14 +13,14 @@
 <text class="ex-s" x="28" y="155">readable things stay</text>
 <text class="ex-s" x="28" y="169">inside this line</text>
 
-<!-- step 2, the locked file comes down -->
-<g class="ex-step ex-tone-wire" data-step="2" tabindex="0" role="button" aria-label="Step 2, download">
+<!-- step 1, the locked file comes down -->
+<g class="ex-step ex-tone-wire" data-step="1" tabindex="0" role="button" aria-label="Step 1, download">
   <path class="ex-tube" d="M256,88 V180"/>
   <path class="ex-core" d="M256,88 V180"/>
   <path class="ex-flow ex-tone-lock" d="M256,88 V180"/>
   <path class="ex-grab" d="M256,88 V180"/>
   <path class="ex-fill" d="M247,180 L256,193 L265,180 Z"/>
-  <g class="ex-badge" transform="translate(256 140)"><circle r="9.5"/><text y="3.9">2</text></g>
+  <g class="ex-badge" transform="translate(256 140)"><circle r="9.5"/><text y="3.9">1</text></g>
   <text class="ex-st" x="273" y="144">Download</text>
 </g>
 
@@ -77,19 +77,19 @@
 <text class="ex-s" x="242" y="250" text-anchor="end">the cloud copy</text>
 <text class="ex-s" x="150" y="366">your repository</text>
 
-<!-- step 3, the file is opened and gives the cloud copy -->
-<g class="ex-step ex-tone-lock" data-step="3" tabindex="0" role="button" aria-label="Step 3, unlock">
+<!-- step 2, the file is opened and gives the cloud copy -->
+<g class="ex-step ex-tone-lock" data-step="2" tabindex="0" role="button" aria-label="Step 2, unlock">
   <circle class="ex-tint" cx="256" cy="207" r="13.5"/>
   <g class="ex-ico" transform="translate(246.4 196.6) scale(0.8)"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 7.7-1.5"/></g>
   <path class="ex-edge" d="M256,222 V249" marker-end="url(#ex-ah-lock)"/>
-  <g class="ex-badge" transform="translate(283 207)"><circle r="9.5"/><text y="3.9">3</text></g>
+  <g class="ex-badge" transform="translate(283 207)"><circle r="9.5"/><text y="3.9">2</text></g>
   <text class="ex-st" x="300" y="211">Unlock</text>
 </g>
 
-<!-- step 1, your open work becomes a commit -->
-<g class="ex-step ex-tone-plain" data-step="1" tabindex="0" role="button" aria-label="Step 1, commit">
+<!-- step 3, your open work becomes a commit -->
+<g class="ex-step ex-tone-plain" data-step="3" tabindex="0" role="button" aria-label="Step 3, commit">
   <circle class="ex-fill" cx="290" cy="342" r="6"/>
-  <g class="ex-badge" transform="translate(290 366)"><circle r="9.5"/><text y="3.9">1</text></g>
+  <g class="ex-badge" transform="translate(290 366)"><circle r="9.5"/><text y="3.9">3</text></g>
   <text class="ex-st" x="307" y="370">Commit</text>
 </g>
 

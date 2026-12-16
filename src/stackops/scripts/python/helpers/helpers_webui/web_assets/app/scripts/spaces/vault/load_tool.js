@@ -1,6 +1,7 @@
 import { h } from "/assets/scripts/dom.js";
 import { state } from "/assets/scripts/state.js";
 import { agentButton } from "../../agent_ask.js";
+import { explainButton } from "../../explainer/open.js";
 import { PLACES } from "../../agent_places.js";
 import { markStale, staleKeeper } from "../../data.js";
 import { openSheet } from "../../overlays.js";
@@ -71,6 +72,7 @@ export function open({ activity, tools }, { preset = {} }) {
   );
   sheet.foot.append(
     agentButton(activity, { ...PLACES.vault, title: titleOf(node), commands: [PATH], about: ABOUT, ideas: ["Which of my secrets does a program like … need?"] }),
+    explainButton("vault-load", { small: true }),
     tally,
     problem,
     button({ label: "All options", glyph: "sliders", tone: "ghost", title: "The command's own form, with every option it has", onclick: () => tools.open(PATH, { plain: true }) }),

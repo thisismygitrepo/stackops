@@ -40,7 +40,7 @@ export const WORDS = {
     },
     {
       name: "Upload", where: "from this machine to your cloud", tone: "wire", places: ["lift", "shelf"],
-      text: "rclone copies the one file to the cloud the entry names, or else to the cloud chosen for your backups. With Automatic the place is the cloud root, `myhome` unless you set another, then `generic_os`, then the path under your home folder. A later backup replaces the copy that is there. For an entry listed for all three systems StackOps asks rclone never to change such a copy, and rclone 1.76 or later then stops with an error.",
+      text: "rclone copies the one file to the cloud the entry names, or else to the cloud chosen for your backups. With Automatic the place is the cloud root, `myhome` unless you set another, then `generic_os`, then the path under your home folder. A later backup replaces the copy that is there.",
       sees: {
         key: CLOUD_CANNOT_READ,
         password: CLOUD_CANNOT_READ,
@@ -62,7 +62,7 @@ export const WORDS = {
       text: {
         key: `GPG decrypts the file with the private key on this machine. ${STAGED}`,
         password: `GPG decrypts the file with the password the run asked for. ${STAGED}`,
-        none: "The file is not encrypted, so the line runs past this station.",
+        none: "The file is not encrypted, so the line runs past this station. The zip goes on to the press as it came down.",
       },
       sees: {
         key: "On a machine without the private key the run stops here and changes nothing.",

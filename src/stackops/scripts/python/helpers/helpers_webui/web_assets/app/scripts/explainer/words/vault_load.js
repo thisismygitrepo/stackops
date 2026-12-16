@@ -14,7 +14,7 @@ export const WORDS = {
   variants: { label: "The values go to", options: [["page", "A terminal from this page"], ["shell", "The shell you are in"]] },
   steps: [
     {
-      name: "Choose", where: "before anything runs", tone: "plain", places: ["page", "own"],
+      name: "Choose", where: "before anything runs", tone: "plain", places: ["you"],
       text: {
         page: "You tick the secrets a terminal should have. The page lists every name they would set, such as `OPENAI_API_KEY`, before anything starts. A value is not in the page. One is fetched only when you ask to show or copy it on its row.",
         shell: "You name what to load with words or with exact options. Words are matched against the labels of each login and secret and the names of its values, never against a value. More than one match is refused, unless you add `--all-matches` or choose with `--interactive`.",
@@ -26,7 +26,7 @@ export const WORDS = {
       },
     },
     {
-      name: "Start", where: "from you to the command", tone: "plain", places: ["page", "own", "command"],
+      name: "Start", where: "from you to the command", tone: "plain", places: ["you", "command"],
       text: {
         page: "You press Open the terminal. The server works out a `devops vault load` run for your ticks and checks it against the vault files as they are now. The run ends in `--command`, which says what to start with the values. The Activity panel then starts that run.",
         shell: `In a bash or zsh that StackOps set up, \`devops\` goes through a small wrapper function. The wrapper makes up a file path under \`${HANDOFF}\` for this one run and passes it to the command alone. Without the wrapper the command stops, because it has no way into your shell.`,
@@ -45,7 +45,7 @@ export const WORDS = {
       sees: "The file is plain JSON. Whatever can read that file can read every value in it.",
     },
     {
-      name: "Hand over", where: "from the command to the shell", tone: "lock", places: ["command", "terminal", "file", "own"],
+      name: "Hand over", where: "from the command to the shell", tone: "lock", places: ["command", "terminal"],
       text: {
         page: "The command starts a new process with the values as its environment variables, so they go from one program's memory to the next. That process says what the terminal holds, by name and never by value, and then becomes your shell. With One program the command starts that program instead, as typed and without a shell.",
         shell: "The command writes the values to a file only your account can read, one `export` line each, and beside it a short script without values. It prints the names and exits. The wrapper then reads the script into your shell. That sets the variables and deletes the file of values.",
@@ -56,7 +56,7 @@ export const WORDS = {
       },
     },
     {
-      name: "Use", where: "in that shell", tone: "lock", places: ["terminal", "own"],
+      name: "Use", where: "in that shell", tone: "lock", places: ["terminal"],
       text: {
         page: "Whatever you run in that terminal can read the values, and so can anything those programs start. A terminal you open elsewhere does not have them.",
         shell: "Your shell now holds the values. Every program you start from it gets a copy, and so does anything those programs start. Other terminals do not have them.",
@@ -67,7 +67,7 @@ export const WORDS = {
       },
     },
     {
-      name: "Gone", where: "when that shell ends", tone: "plain", places: ["terminal", "own"],
+      name: "Gone", where: "when that shell ends", tone: "plain", places: ["terminal"],
       text: {
         page: "The loaded values are gone when that terminal ends. That is when you type `exit`, press Stop or remove its task. Hiding the Activity panel does not end it. A program you started there that is still running keeps the copy it got.",
         shell: "The values stay until that shell ends. `unset OPENAI_API_KEY` drops one sooner. A program that is already running keeps the copy it got.",
