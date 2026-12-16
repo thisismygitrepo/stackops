@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/css" href="../styles/explainer.css"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="ex-map" viewBox="0 0 720 440" role="group" aria-label="How another machine signs in to this one with an SSH key, in seven steps">
+<defs>
+  <marker id="ex-ah-light" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="ex-fill ex-tone-light" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+</defs>
+
+<!-- the machine that signs in, and the two files of its key pair -->
+<g class="ex-place" data-place="other">
+  <rect class="ex-card" x="14" y="92" width="230" height="260" rx="12"/>
+  <g class="ex-ico" transform="translate(25 109) scale(0.95)"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></g>
+  <text class="ex-t" x="54" y="117">The other machine</text>
+  <text class="ex-s" x="54" y="133">the one that signs in</text>
+  <rect class="ex-soft-fill" x="24" y="194" width="210" height="40" rx="9"/>
+  <g class="ex-ico ex-tone-lock" transform="translate(32 204) scale(0.8)"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3M15.5 7.5l3 3M18.5 4.5 21 7"/></g>
+  <text class="ex-mono" x="58" y="211">~/.ssh/id_ed25519</text>
+  <text class="ex-s" x="58" y="225">private key, stays here</text>
+  <rect class="ex-soft-fill" x="24" y="240" width="210" height="40" rx="9"/>
+  <g class="ex-ico ex-tone-wire" transform="translate(32 250) scale(0.8)"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3M15.5 7.5l3 3M18.5 4.5 21 7"/></g>
+  <text class="ex-mono" x="58" y="257">~/.ssh/id_ed25519.pub</text>
+  <text class="ex-s" x="58" y="271">public key, to hand out</text>
+</g>
+<g class="ex-step ex-tone-lock" data-step="1" tabindex="0" role="button" aria-label="Step 1, key pair">
+  <rect class="ex-hit" x="22" y="146" width="214" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(38 165)"><circle r="9.5"/><text y="3.9">1</text></g>
+  <text class="ex-st" x="54" y="162">Key pair</text>
+  <text class="ex-s" x="54" y="176">two files, made together</text>
+</g>
+
+<!-- step 5: the row, and the encrypted link it sets up -->
+<g class="ex-step ex-tone-wire" data-step="5" tabindex="0" role="button" aria-label="Step 5, connect">
+  <path class="ex-tube" d="M150,356 C150,394 178,414 230,414 L490,414 C542,414 570,394 570,370"/>
+  <path class="ex-flow" d="M150,356 C150,394 178,414 230,414 L490,414 C542,414 570,394 570,370"/>
+  <path class="ex-fill" d="M561,371 L570,356 L579,371 Z"/>
+  <rect class="ex-hit" x="22" y="304" width="214" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(38 323)"><circle r="9.5"/><text y="3.9">5</text></g>
+  <text class="ex-st" x="54" y="320">Connect</text>
+  <text class="ex-s" x="54" y="334">ssh sets up an encrypted link</text>
+</g>
+
+<!-- what each half does -->
+<rect class="ex-inset" x="258" y="92" width="204" height="260" rx="12"/>
+<text class="ex-st" x="272" y="117">What each half does</text>
+<circle class="ex-fill ex-tone-lock" cx="275" cy="141.5" r="3"/>
+<text class="ex-s" x="285" y="145"><tspan class="ex-v-lock">private key</tspan></text>
+<text class="ex-s" x="272" y="162">It makes signatures. It stays</text>
+<text class="ex-s" x="272" y="177">on the machine that made it.</text>
+<circle class="ex-fill ex-tone-wire" cx="275" cy="203.5" r="3"/>
+<text class="ex-s" x="285" y="207"><tspan class="ex-v-wire">public key</tspan></text>
+<text class="ex-s" x="272" y="224">One line of text, no secret.</text>
+<rect class="ex-code" x="268" y="233" width="184" height="26" rx="6"/>
+<text class="ex-mono" x="276" y="250">ssh-ed25519 AAAA&#8230;9Qa laptop</text>
+<text class="ex-s" x="272" y="278">It checks a signature and</text>
+<text class="ex-s" x="272" y="293">cannot make one.</text>
+<text class="ex-s" x="272" y="327">The private key never travels.</text>
+
+<!-- the machine that is signed in to, and its file of allowed keys -->
+<g class="ex-place" data-place="here">
+  <rect class="ex-card" x="476" y="92" width="230" height="260" rx="12"/>
+  <g class="ex-ico" transform="translate(487 109) scale(0.95)"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5v.2M7 16.5v.2M11 7.5h6M11 16.5h6"/></g>
+  <text class="ex-t" x="516" y="117">This machine</text>
+  <text class="ex-s" x="516" y="133">the one you sign in to</text>
+  <rect class="ex-soft-fill" x="486" y="194" width="210" height="40" rx="9"/>
+  <g class="ex-ico" transform="translate(494 204) scale(0.8)"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></g>
+  <text class="ex-mono" x="520" y="211">~/.ssh/authorized_keys</text>
+  <text class="ex-s" x="520" y="225">one line for each allowed key</text>
+</g>
+<g class="ex-step ex-tone-store" data-step="3" tabindex="0" role="button" aria-label="Step 3, allow this key">
+  <rect class="ex-hit" x="484" y="146" width="214" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(500 165)"><circle r="9.5"/><text y="3.9">3</text></g>
+  <text class="ex-st" x="516" y="162">Allow this key</text>
+  <text class="ex-s" x="516" y="176">adds its line to the file</text>
+</g>
+<g class="ex-step ex-tone-plain" data-step="4" tabindex="0" role="button" aria-label="Step 4, switch SSH on">
+  <rect class="ex-hit" x="484" y="242" width="214" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(500 261)"><circle r="9.5"/><text y="3.9">4</text></g>
+  <text class="ex-st" x="516" y="258">Switch SSH on</text>
+  <text class="ex-s" x="516" y="272">the SSH server starts listening</text>
+</g>
+<g class="ex-step ex-tone-lock" data-step="7" tabindex="0" role="button" aria-label="Step 7, check">
+  <rect class="ex-hit" x="484" y="304" width="214" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(500 323)"><circle r="9.5"/><text y="3.9">7</text></g>
+  <text class="ex-st" x="516" y="320">Check</text>
+  <text class="ex-s" x="516" y="334">signature fits an allowed key</text>
+</g>
+
+<!-- step 2, by hand -->
+<g class="ex-step ex-tone-light" data-step="2" tabindex="0" role="button" aria-label="Step 2, hand over">
+  <path class="ex-edge ex-dots" d="M150,88 C150,46 178,26 230,26 L490,26 C542,26 570,46 570,88" marker-end="url(#ex-ah-light)"/>
+  <path class="ex-flow" d="M150,88 C150,46 178,26 230,26 L490,26 C542,26 570,46 570,88"/>
+  <path class="ex-grab" d="M150,88 C150,46 178,26 230,26 L490,26 C542,26 570,46 570,88"/>
+  <g class="ex-badge" transform="translate(360 26)"><circle r="9.5"/><text y="3.9">2</text></g>
+  <text class="ex-st" x="360" y="56" text-anchor="middle">Hand over</text>
+  <text class="ex-s" x="360" y="70" text-anchor="middle">the public key, by hand, once</text>
+</g>
+
+<!-- step 6: the signature, inside the link -->
+<g class="ex-step ex-tone-lock" data-step="6" tabindex="0" role="button" aria-label="Step 6, prove">
+  <path class="ex-core" d="M150,356 C150,394 178,414 230,414 L490,414 C542,414 570,394 570,370"/>
+  <path class="ex-flow" d="M150,356 C150,394 178,414 230,414 L490,414 C542,414 570,394 570,370"/>
+  <path class="ex-grab" d="M150,356 C150,394 178,414 230,414 L490,414 C542,414 570,394 570,370"/>
+  <g class="ex-badge" transform="translate(360 414)"><circle r="9.5"/><text y="3.9">6</text></g>
+  <text class="ex-st" x="360" y="378" text-anchor="middle">Prove</text>
+  <text class="ex-s" x="360" y="392" text-anchor="middle">a signature crosses, at every sign-in</text>
+</g>
+</svg>

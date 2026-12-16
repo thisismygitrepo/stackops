@@ -2,6 +2,7 @@ import { h, splitArguments } from "/assets/scripts/dom.js";
 import { state } from "/assets/scripts/state.js";
 import { listFolder } from "../../path_picker/api.js";
 import { createPathPicker } from "../../path_picker/box.js";
+import { explainButton } from "../../explainer/open.js";
 import { button, copyChip, pathChip, textBox } from "../../widgets.js";
 import { formatBytes, plural } from "../../words.js";
 import { outcomeCard, runCard } from "../security/tools_run.js";
@@ -42,6 +43,7 @@ function build({ overview, context, reload }) {
   const wayPick = pickOne(WAYS, { value: way, blocked: {}, onPick: (picked) => ((way = picked), paint()) });
   const codePane = h("div", { class: "network-stack" }, typed, read);
   const proposeNote = reason("What arrives this way is always encrypted, so this machine needs GnuPG to open it.");
+  proposeNote.append(explainButton("receive-propose", { label: "How this works", small: true }));
 
   function problems() {
     return [

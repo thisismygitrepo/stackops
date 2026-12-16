@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/css" href="../styles/explainer.css"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="ex-map" viewBox="0 0 720 464" role="group" aria-label="How a port of another machine answers on this machine through SSH, in six steps">
+<defs>
+  <marker id="ex-ah-plain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ex-fill ex-tone-plain" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+</defs>
+
+<!-- the network between the two machines -->
+<rect class="ex-zone" x="258" y="168" width="204" height="134" rx="14"/>
+<text class="ex-st" x="272" y="193">The network</text>
+<text class="ex-s" x="272" y="208">sees one SSH connection</text>
+
+<!-- a third machine, which takes no part -->
+<g class="ex-place ex-ghost" data-place="third">
+  <rect class="ex-inset" x="258" y="18" width="204" height="62" rx="12"/>
+  <g class="ex-ico" transform="translate(270 37) scale(0.95)"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></g>
+  <text class="ex-t" x="302" y="45">A third machine</text>
+  <text class="ex-s" x="302" y="61">cannot reach the port here</text>
+</g>
+
+<!-- this machine -->
+<g class="ex-place" data-place="here">
+  <rect class="ex-card" x="14" y="18" width="232" height="268" rx="12"/>
+  <g class="ex-ico" transform="translate(26 31) scale(0.95)"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></g>
+  <text class="ex-t" x="58" y="45">This machine</text>
+  <text class="ex-s" x="58" y="61">where you start the forward</text>
+  <rect class="ex-soft-fill" x="30" y="168" width="122" height="28" rx="8"/>
+  <g class="ex-ico" transform="translate(37 174) scale(0.68)"><path d="m5 17 6-5-6-5M13 18h7"/></g>
+  <text class="ex-st" x="58" y="186">Your program</text>
+</g>
+
+<!-- the other machine -->
+<g class="ex-place" data-place="there">
+  <rect class="ex-card" x="474" y="168" width="232" height="278" rx="12"/>
+  <g class="ex-ico" transform="translate(486 181) scale(0.95)"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5v.2M7 16.5v.2M11 7.5h6M11 16.5h6"/></g>
+  <text class="ex-t" x="518" y="195">The other machine</text>
+  <text class="ex-s" x="518" y="211">named db in your SSH config</text>
+</g>
+
+<!-- step 4, drawn before the two ends it joins so they lie over it -->
+<g class="ex-step ex-tone-wire" data-step="4" tabindex="0" role="button" aria-label="Step 4, through SSH">
+  <path class="ex-edge ex-tone-plain" d="M90,199 V225" marker-end="url(#ex-ah-plain)"/>
+  <path class="ex-flow ex-tone-plain" d="M90,199 V225"/>
+  <path class="ex-tube" d="M238,249 H468"/>
+  <path class="ex-core" d="M238,249 H468"/>
+  <path class="ex-flow ex-tone-lock" d="M238,249 H468"/>
+  <path class="ex-grab" d="M238,249 H468"/>
+  <path class="ex-fill" d="M467,240 L482,249 L467,258 Z"/>
+  <g class="ex-badge" transform="translate(284 249)"><circle r="9.5"/><text y="3.9">4</text></g>
+  <text class="ex-st" x="272" y="275">Through SSH</text>
+  <text class="ex-s" x="272" y="289">inside that one connection</text>
+</g>
+
+<!-- the two ends of the SSH connection -->
+<g class="ex-step ex-tone-plain" data-step="3" tabindex="0" role="button" aria-label="Step 3, listen">
+  <rect class="ex-soft-fill" x="22" y="228" width="216" height="42" rx="9"/>
+  <rect class="ex-hit" x="22" y="228" width="216" height="42" rx="9"/>
+  <g class="ex-badge" transform="translate(38 249)"><circle r="9.5"/><text y="3.9">3</text></g>
+  <text class="ex-st" x="54" y="246">Listen</text>
+  <text class="ex-s" x="54" y="260">ssh opens <tspan class="ex-mono">127.0.0.1:5432</tspan></text>
+</g>
+<rect class="ex-soft-fill" x="482" y="228" width="216" height="42" rx="9"/>
+<g class="ex-ico" transform="translate(491 238) scale(0.9)"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></g>
+<text class="ex-st" x="522" y="246">Its SSH server</text>
+<text class="ex-s" x="522" y="260">opens no new port</text>
+
+<!-- the service on the other machine -->
+<rect class="ex-soft-fill" x="482" y="386" width="216" height="42" rx="9"/>
+<g class="ex-ico" transform="translate(491 396) scale(0.9)"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></g>
+<text class="ex-st" x="522" y="404">Its service</text>
+<text class="ex-mono" x="522" y="418">127.0.0.1:5432</text>
+<g class="ex-step ex-tone-plain" data-step="5" tabindex="0" role="button" aria-label="Step 5, come out">
+  <path class="ex-edge" d="M540,273 V383" marker-end="url(#ex-ah-plain)"/>
+  <path class="ex-flow" d="M540,273 V383"/>
+  <path class="ex-grab" d="M540,273 V383"/>
+  <g class="ex-badge" transform="translate(540 328)"><circle r="9.5"/><text y="3.9">5</text></g>
+  <text class="ex-st" x="556" y="325">Come out</text>
+  <text class="ex-s" x="556" y="339">seen as a local caller</text>
+</g>
+
+<!-- what this machine does first -->
+<g class="ex-step ex-tone-plain" data-step="1" tabindex="0" role="button" aria-label="Step 1, start">
+  <rect class="ex-hit" x="22" y="74" width="216" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(38 93)"><circle r="9.5"/><text y="3.9">1</text></g>
+  <text class="ex-st" x="54" y="90">Start</text>
+  <text class="ex-s" x="54" y="104">checks the name and the port</text>
+</g>
+<g class="ex-step ex-tone-lock" data-step="2" tabindex="0" role="button" aria-label="Step 2, sign in">
+  <path class="ex-flow" d="M238,249 H468"/>
+  <rect class="ex-hit" x="22" y="118" width="216" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(38 137)"><circle r="9.5"/><text y="3.9">2</text></g>
+  <text class="ex-st" x="54" y="134">Sign in</text>
+  <text class="ex-s" x="54" y="148">one SSH connection, going out</text>
+</g>
+
+<!-- what ssh is told -->
+<rect class="ex-inset" x="474" y="18" width="232" height="134" rx="12"/>
+<text class="ex-st" x="488" y="42">What ssh is told</text>
+<rect class="ex-code" x="482" y="54" width="216" height="28" rx="6"/>
+<text class="ex-mono" x="490" y="72">-L</text>
+<text class="ex-mono" x="553" y="72" text-anchor="middle">127.0.0.1:5432</text>
+<text class="ex-mono" x="599.5" y="72" text-anchor="middle">:</text>
+<text class="ex-mono" x="646" y="72" text-anchor="middle">127.0.0.1:5432</text>
+<path class="ex-guide" d="M511,87 v4 h84 v-4 M604,87 v4 h84 v-4"/>
+<text class="ex-s" x="553" y="106" text-anchor="middle">listens here</text>
+<text class="ex-s" x="646" y="106" text-anchor="middle">comes out there</text>
+<text class="ex-s" x="488" y="133">127.0.0.1 is each machine itself</text>
+
+<!-- what keeps it running -->
+<rect class="ex-inset" x="14" y="302" width="232" height="144" rx="12"/>
+<text class="ex-st" x="28" y="326">What keeps it running</text>
+<circle class="ex-fill ex-tone-plain" cx="31" cy="343.5" r="3"/>
+<g data-variant="task">
+  <text class="ex-s" x="41" y="347">its task in the Activity panel</text>
+  <text class="ex-s" x="28" y="366">It ends when you stop the task</text>
+  <text class="ex-s" x="28" y="380">or close StackOps.</text>
+</g>
+<g data-variant="background" class="ex-off">
+  <text class="ex-s" x="41" y="347">ssh alone, let go by StackOps</text>
+  <text class="ex-s" x="28" y="366">It goes on after StackOps is</text>
+  <text class="ex-s" x="28" y="380">closed, until Stop or a restart.</text>
+</g>
+<g class="ex-step ex-tone-plain" data-step="6" tabindex="0" role="button" aria-label="Step 6, stop">
+  <rect class="ex-hit" x="22" y="394" width="216" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(38 413)"><circle r="9.5"/><text y="3.9">6</text></g>
+  <text class="ex-st" x="54" y="410">Stop</text>
+  <text class="ex-s" x="54" y="424">ends ssh, closes the port here</text>
+</g>
+</svg>

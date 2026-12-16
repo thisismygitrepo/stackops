@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/css" href="../styles/explainer.css"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="ex-map" viewBox="0 0 720 446" role="group" aria-label="How a file gets from this machine to another one under a code, in six steps">
+<defs>
+  <marker id="ex-ah-light" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="ex-fill ex-tone-light" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+</defs>
+
+<!-- how to read the two lanes -->
+<path class="ex-guide" d="M15,32 C15,23 28,23 28,32 M25,29 L28,32.5 L31,29"/>
+<text class="ex-s" x="38" y="33">the code goes along the top</text>
+<path class="ex-guide" d="M15,43 C15,52 28,52 28,43 M25,46 L28,42.5 L31,46"/>
+<text class="ex-s" x="38" y="50">the file goes along the bottom</text>
+
+<!-- step 4, drawn first so the cards lie over it -->
+<g class="ex-step ex-tone-wire" data-step="4" tabindex="0" role="button" aria-label="Step 4, transfer">
+  <path class="ex-tube" d="M160,316 C160,378 196,399 258,399 L462,399 C524,399 560,378 560,329"/>
+  <path class="ex-core ex-off" data-variant="gpg" d="M160,316 C160,378 196,399 258,399 L462,399 C524,399 560,378 560,329"/>
+  <path class="ex-flow" data-variant="plain" d="M160,316 C160,378 196,399 258,399 L462,399 C524,399 560,378 560,329"/>
+  <path class="ex-flow ex-tone-lock ex-off" data-variant="gpg" d="M160,316 C160,378 196,399 258,399 L462,399 C524,399 560,378 560,329"/>
+  <path class="ex-grab" d="M160,316 C160,378 196,399 258,399 L462,399 C524,399 560,378 560,329"/>
+  <path class="ex-fill" d="M551,330 L560,315 L569,330 Z"/>
+  <g class="ex-badge" transform="translate(534.3 382.4)"><circle r="9.5"/><text y="3.9">4</text></g>
+  <text class="ex-st" x="553" y="378">Transfer</text>
+  <text class="ex-s" x="553" y="392">meets under the code,</text>
+  <text class="ex-s" x="553" y="406" data-variant="plain">locked by croc</text>
+  <text class="ex-s ex-off" x="553" y="406" data-variant="gpg">locked twice</text>
+</g>
+<path class="ex-tube" d="M16,378 H36"/>
+<text class="ex-s" x="44" y="382">croc locks the wire</text>
+<g data-variant="gpg" class="ex-off">
+  <path class="ex-core" d="M16,396 H36"/>
+  <text class="ex-s" x="44" y="400">GPG locks the file</text>
+</g>
+
+<!-- this machine, which has the file -->
+<g class="ex-place" data-place="here">
+  <rect class="ex-card" x="14" y="130" width="230" height="182" rx="12"/>
+  <text class="ex-t" x="28" y="156">This machine</text>
+  <text class="ex-s" x="28" y="172">has the file</text>
+  <rect class="ex-soft-fill" x="28" y="270" width="202" height="30" rx="8"/>
+  <g class="ex-ico" transform="translate(36 275.4) scale(0.8)"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></g>
+  <text class="ex-mono" x="62" y="288.5">report.pdf</text>
+</g>
+<g class="ex-step ex-tone-plain" data-step="1" tabindex="0" role="button" aria-label="Step 1, send">
+  <rect class="ex-hit" x="22" y="182" width="214" height="36" rx="8"/>
+  <g class="ex-badge" transform="translate(38 200)"><circle r="9.5"/><text y="3.9">1</text></g>
+  <text class="ex-st" x="54" y="197">Send</text>
+  <text class="ex-s" x="54" y="211" data-variant="plain">croc waits under a code</text>
+  <text class="ex-s ex-off" x="54" y="211" data-variant="gpg">GPG first, then croc waits</text>
+</g>
+<g class="ex-step ex-tone-plain" data-step="6" tabindex="0" role="button" aria-label="Step 6, stop">
+  <rect class="ex-hit" x="22" y="226" width="214" height="36" rx="8"/>
+  <g class="ex-badge" transform="translate(38 244)"><circle r="9.5"/><text y="3.9">6</text></g>
+  <text class="ex-st" x="54" y="241">Stop</text>
+  <text class="ex-s" x="54" y="255" data-variant="plain">croc exits, nothing listens</text>
+  <text class="ex-s ex-off" x="54" y="255" data-variant="gpg">croc exits, staged copy gone</text>
+</g>
+
+<!-- what you hand over -->
+<rect class="ex-inset" x="258" y="130" width="204" height="182" rx="12"/>
+<text class="ex-st" x="272" y="154">What you hand over</text>
+<circle class="ex-fill ex-tone-wire" cx="276" cy="174.5" r="3"/>
+<text class="ex-s" x="285" y="178"><tspan class="ex-v-wire">the code</tspan>, or this command</text>
+<rect class="ex-code" x="268" y="190" width="184" height="46" rx="6"/>
+<text class="ex-mono" x="276" y="208">devops network receive</text>
+<text class="ex-mono" x="288" y="223"><tspan class="ex-v-wire">4be7&#8230;a91c</tspan></text>
+<g data-variant="plain">
+  <text class="ex-s" x="272" y="262">Nothing else is needed.</text>
+  <text class="ex-s" x="272" y="278">The code alone takes the file.</text>
+</g>
+<g data-variant="gpg" class="ex-off">
+  <circle class="ex-fill ex-tone-lock" cx="276" cy="258.5" r="3"/>
+  <text class="ex-s" x="285" y="262"><tspan class="ex-v-lock">the password</tspan>, which opens it</text>
+  <text class="ex-s" x="272" y="278">It is not shown. You pass it on.</text>
+</g>
+
+<!-- the other machine -->
+<g class="ex-place" data-place="there">
+  <rect class="ex-card" x="476" y="130" width="230" height="182" rx="12"/>
+  <text class="ex-t" x="490" y="156">The other machine</text>
+  <text class="ex-s" x="490" y="172">where the file should land</text>
+  <rect class="ex-soft-fill" x="490" y="270" width="202" height="30" rx="8"/>
+  <g data-variant="plain">
+    <g class="ex-ico" transform="translate(498 275.4) scale(0.8)"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></g>
+    <text class="ex-mono" x="524" y="288.5">report.pdf</text>
+  </g>
+  <g data-variant="gpg" class="ex-off">
+    <g class="ex-ico ex-tone-lock" transform="translate(498 275.4) scale(0.8)"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></g>
+    <text class="ex-mono" x="524" y="288.5">report.pdf.gpg</text>
+  </g>
+</g>
+<g class="ex-step ex-tone-plain" data-step="3" tabindex="0" role="button" aria-label="Step 3, use the code">
+  <rect class="ex-hit" x="484" y="182" width="214" height="36" rx="8"/>
+  <g class="ex-badge" transform="translate(500 200)"><circle r="9.5"/><text y="3.9">3</text></g>
+  <text class="ex-st" x="516" y="197">Use the code</text>
+  <text class="ex-s" x="516" y="211">runs the receive command</text>
+</g>
+<g class="ex-step ex-tone-lock" data-step="5" tabindex="0" role="button" aria-label="Step 5, arrive">
+  <rect class="ex-hit" x="484" y="226" width="214" height="36" rx="8"/>
+  <g class="ex-badge" transform="translate(500 244)"><circle r="9.5"/><text y="3.9">5</text></g>
+  <text class="ex-st" x="516" y="241">Arrive</text>
+  <text class="ex-s" x="516" y="255" data-variant="plain">readable, croc's lock is off</text>
+  <text class="ex-s ex-off" x="516" y="255" data-variant="gpg">still locked, as a .gpg file</text>
+</g>
+
+<!-- the relay -->
+<g class="ex-place" data-place="relay">
+  <rect class="ex-card" x="258" y="370" width="204" height="58" rx="12"/>
+  <circle class="ex-ico" cx="284" cy="399" r="13"/>
+  <path class="ex-ico" d="M277,395 H291 M287.5,391.5 L291,395 L287.5,398.5 M291,403 H277 M280.5,399.5 L277,403 L280.5,406.5"/>
+  <text class="ex-t" x="307" y="395">croc's public relay</text>
+  <text class="ex-s" x="307" y="411">cannot read the stream</text>
+</g>
+
+<!-- step 2, carried by a person -->
+<g class="ex-step ex-tone-light" data-step="2" tabindex="0" role="button" aria-label="Step 2, hand over">
+  <path class="ex-edge ex-dots" d="M150,126 C150,46 570,46 570,124" marker-end="url(#ex-ah-light)"/>
+  <path class="ex-flow" d="M150,126 C150,46 570,46 570,124"/>
+  <path class="ex-grab" d="M150,126 C150,46 570,46 570,124"/>
+  <g class="ex-badge" transform="translate(360 65.8)"><circle r="9.5"/><text y="3.9">2</text></g>
+  <text class="ex-st" x="360" y="92" text-anchor="middle">Hand over</text>
+  <text class="ex-s" x="360" y="106" text-anchor="middle">you pass it on yourself</text>
+</g>
+</svg>

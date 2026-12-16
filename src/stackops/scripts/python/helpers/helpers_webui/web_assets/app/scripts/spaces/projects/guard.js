@@ -1,6 +1,7 @@
 import { h, icon } from "/assets/scripts/dom.js";
 import { agentButton } from "../../agent_ask.js";
 import { staleKeeper } from "../../data.js";
+import { explainButton } from "../../explainer/open.js";
 import { backLink } from "../../space_kit.js";
 import { button, notice, skeleton } from "../../widgets.js";
 import { lookForCopy, readGuardState, readTarget } from "./guard/api.js";
@@ -68,7 +69,7 @@ function createGuardPage(context, given) {
       "header",
       { class: "view-head" },
       h("div", { class: "view-title" }, backLink(PROJECTS_HASH, "Projects"), h("h1", { text: "Encrypted copies" }), h("p", { text: "Keep a repository as one encrypted file in your cloud storage, and sync the two. It suits a repository that should never sit on a Git host." })),
-      h("div", { class: "view-actions" }, agentButton(activity, PLACE), again, button({ label: "All options", glyph: "sliders", title: "The command's own form, with every option it has", onclick: () => tools.open(PATHS.guard, { plain: true, preset: target ? { repo: target.path } : {} }) })),
+      h("div", { class: "view-actions" }, explainButton("repos-guard"), agentButton(activity, PLACE), again, button({ label: "All options", glyph: "sliders", title: "The command's own form, with every option it has", onclick: () => tools.open(PATHS.guard, { plain: true, preset: target ? { repo: target.path } : {} }) })),
     ),
     needs,
     h("div", { class: "projects-guard-grid" }, picker.element, h("div", { class: "projects-guard-side" }, outcome, status.element, planHolder, h("div", { class: "projects-guard-go" }, problem, go))),

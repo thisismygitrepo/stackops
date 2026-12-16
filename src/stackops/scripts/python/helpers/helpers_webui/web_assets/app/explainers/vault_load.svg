@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/css" href="../styles/explainer.css"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="ex-map" viewBox="0 0 720 456" role="group" aria-label="How a secret gets from the vault file into a terminal, in six steps">
+<defs>
+  <marker id="ex-ah-plain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ex-fill ex-tone-plain" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+  <marker id="ex-ah-store" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ex-fill ex-tone-store" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+  <marker id="ex-ah-lock" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ex-fill ex-tone-lock" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+</defs>
+
+<!-- the page, where a load is started from the web UI -->
+<g class="ex-place" data-place="page" data-variant="page">
+  <rect class="ex-card" x="14" y="24" width="222" height="114" rx="12"/>
+  <g class="ex-ico" transform="translate(26 35) scale(0.92)"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M6.5 6.5v.2M9.5 6.5v.2"/></g>
+  <text class="ex-t" x="56" y="50">This page</text>
+  <text class="ex-s" x="28" y="70">shows names, holds no value</text>
+</g>
+
+<!-- on a command line: why the values pass through a file -->
+<g class="ex-off" data-variant="shell">
+  <rect class="ex-inset" x="14" y="24" width="222" height="114" rx="12"/>
+  <text class="ex-st" x="28" y="48">Why a file</text>
+  <text class="ex-s" x="28" y="69">A command cannot set variables</text>
+  <text class="ex-s" x="28" y="84">in the shell that started it.</text>
+  <text class="ex-s" x="28" y="99">So it leaves them in a file</text>
+  <text class="ex-s" x="28" y="114">for that shell to read.</text>
+</g>
+
+<!-- the vault -->
+<g class="ex-place" data-place="vault">
+  <rect class="ex-card" x="14" y="276" width="222" height="160" rx="12"/>
+  <text class="ex-t" x="28" y="301">Your vault</text>
+  <text class="ex-s" x="28" y="317">plain JSON files, not encrypted</text>
+  <rect class="ex-soft-fill" x="24" y="328" width="202" height="44" rx="9"/>
+  <g class="ex-ico" transform="translate(33 340) scale(0.85)"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></g>
+  <text class="ex-st" x="62" y="346">Yours</text>
+  <text class="ex-s" x="62" y="361">on hand in every project</text>
+  <rect class="ex-soft-fill" x="24" y="378" width="202" height="44" rx="9"/>
+  <g class="ex-ico" transform="translate(33 390) scale(0.85)"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></g>
+  <text class="ex-st" x="62" y="396">This project</text>
+  <text class="ex-s" x="62" y="411">kept with this project</text>
+</g>
+
+<!-- the command -->
+<g class="ex-place" data-place="command">
+  <rect class="ex-card" x="262" y="112" width="196" height="100" rx="12"/>
+  <text class="ex-t" x="276" y="136">devops vault load</text>
+  <text class="ex-s" x="276" y="152">the command, on this machine</text>
+</g>
+
+<!-- from the page: the other thing it can start -->
+<g data-variant="page">
+  <rect class="ex-inset" x="262" y="272" width="196" height="110" rx="12"/>
+  <text class="ex-st" x="276" y="296">Or one program</text>
+  <text class="ex-s" x="276" y="317">runs instead of the shell,</text>
+  <text class="ex-s" x="276" y="332">with the same values,</text>
+  <text class="ex-s" x="276" y="347">and they end when it does</text>
+</g>
+
+<!-- on a command line: the file the values pass through -->
+<g class="ex-place ex-off" data-place="file" data-variant="shell">
+  <rect class="ex-inset" x="262" y="272" width="196" height="110" rx="12"/>
+  <text class="ex-st" x="276" y="295">A private file</text>
+  <rect class="ex-code" x="272" y="304" width="176" height="28" rx="6"/>
+  <text class="ex-mono" x="280" y="322">export OPENAI_API_KEY=<tspan class="ex-v-lock">&#8226;&#8226;&#8226;</tspan></text>
+  <text class="ex-s" x="276" y="351">for your account only,</text>
+  <text class="ex-s" x="276" y="366">read once, then deleted</text>
+</g>
+
+<!-- what gets the values: a terminal the page starts, or the shell the command was typed in -->
+<g class="ex-place" data-place="terminal" data-variant="page">
+  <rect class="ex-card" x="500" y="250" width="206" height="186" rx="12"/>
+  <g class="ex-ico" transform="translate(512 261) scale(0.92)"><path d="m5 17 6-5-6-5M13 18h7"/></g>
+  <text class="ex-t" x="542" y="276">A terminal</text>
+  <text class="ex-s" x="514" y="294">in the Activity panel</text>
+</g>
+<g class="ex-place ex-off" data-place="own" data-variant="shell">
+  <rect class="ex-card" x="500" y="200" width="206" height="236" rx="12"/>
+  <g class="ex-ico" transform="translate(512 211) scale(0.92)"><path d="m5 17 6-5-6-5M13 18h7"/></g>
+  <text class="ex-t" x="542" y="226">The shell you are in</text>
+  <text class="ex-s" x="514" y="244">where you typed the command</text>
+</g>
+<rect class="ex-code" x="510" y="304" width="186" height="28" rx="6"/>
+<text class="ex-mono" x="520" y="322">OPENAI_API_KEY=<tspan class="ex-v-lock">&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;</tspan></text>
+
+<!-- step 1, the secrets are chosen -->
+<g class="ex-step ex-tone-plain" data-step="1" data-variant="page" tabindex="0" role="button" aria-label="Step 1, choose">
+  <rect class="ex-hit" x="22" y="88" width="206" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(38 107)"><circle r="9.5"/><text y="3.9">1</text></g>
+  <text class="ex-st" x="54" y="104">Choose</text>
+  <text class="ex-s" x="54" y="118">you tick the secrets</text>
+</g>
+<g class="ex-step ex-tone-plain ex-off" data-step="1" data-variant="shell" tabindex="0" role="button" aria-label="Step 1, choose">
+  <rect class="ex-hit" x="508" y="258" width="190" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(524 277)"><circle r="9.5"/><text y="3.9">1</text></g>
+  <text class="ex-st" x="540" y="274">Choose</text>
+  <text class="ex-s" x="540" y="288">you name what to load</text>
+</g>
+
+<!-- step 2, the run is started -->
+<g class="ex-step ex-tone-plain" data-step="2" data-variant="page" tabindex="0" role="button" aria-label="Step 2, start">
+  <path class="ex-edge" d="M240,62 C296,62 330,74 330,108" marker-end="url(#ex-ah-plain)"/>
+  <path class="ex-flow" d="M240,62 C296,62 330,74 330,108"/>
+  <path class="ex-grab" d="M240,62 C296,62 330,74 330,108"/>
+  <g class="ex-badge" transform="translate(306 72.3)"><circle r="9.5"/><text y="3.9">2</text></g>
+  <text class="ex-st" x="346" y="66">Start</text>
+  <text class="ex-s" x="346" y="80">names only, no value</text>
+</g>
+<g class="ex-step ex-tone-plain ex-off" data-step="2" data-variant="shell" tabindex="0" role="button" aria-label="Step 2, start">
+  <path class="ex-edge" d="M610,196 C610,160 560,150 462,150" marker-end="url(#ex-ah-plain)"/>
+  <path class="ex-flow" d="M610,196 C610,160 560,150 462,150"/>
+  <path class="ex-grab" d="M610,196 C610,160 560,150 462,150"/>
+  <g class="ex-badge" transform="translate(572.8 159.5)"><circle r="9.5"/><text y="3.9">2</text></g>
+  <text class="ex-st" x="476" y="122">Start</text>
+  <text class="ex-s" x="476" y="136">through the wrapper</text>
+</g>
+
+<!-- step 3, the vault file is read -->
+<g class="ex-step ex-tone-store" data-step="3" tabindex="0" role="button" aria-label="Step 3, read">
+  <path class="ex-edge ex-dash" d="M140,272 C140,212 190,183 256,183" marker-end="url(#ex-ah-store)"/>
+  <path class="ex-flow" d="M140,272 C140,212 190,183 256,183"/>
+  <path class="ex-grab" d="M140,272 C140,212 190,183 256,183"/>
+  <rect class="ex-hit" x="270" y="164" width="180" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(286 183)"><circle r="9.5"/><text y="3.9">3</text></g>
+  <text class="ex-st" x="302" y="180">Read</text>
+  <text class="ex-s" x="302" y="194">picks what you chose</text>
+</g>
+
+<!-- step 4, the values reach the shell -->
+<g class="ex-step ex-tone-lock" data-step="4" data-variant="page" tabindex="0" role="button" aria-label="Step 4, hand over">
+  <path class="ex-edge" d="M462,150 C570,150 610,176 610,246" marker-end="url(#ex-ah-lock)"/>
+  <path class="ex-flow" d="M462,150 C570,150 610,176 610,246"/>
+  <path class="ex-grab" d="M462,150 C570,150 610,176 610,246"/>
+  <g class="ex-badge" transform="translate(576.5 171.8)"><circle r="9.5"/><text y="3.9">4</text></g>
+  <text class="ex-st" x="476" y="122">Hand over</text>
+  <text class="ex-s" x="476" y="136">as environment variables</text>
+</g>
+<g class="ex-step ex-tone-lock ex-off" data-step="4" data-variant="shell" tabindex="0" role="button" aria-label="Step 4, hand over">
+  <path class="ex-edge" d="M360,216 V268" marker-end="url(#ex-ah-lock)"/>
+  <path class="ex-flow" d="M360,216 V268"/>
+  <path class="ex-grab" d="M360,216 V268"/>
+  <path class="ex-edge" d="M462,318 H496" marker-end="url(#ex-ah-lock)"/>
+  <path class="ex-flow" d="M462,318 H496"/>
+  <path class="ex-grab" d="M462,318 H496"/>
+  <g class="ex-badge" transform="translate(360 241)"><circle r="9.5"/><text y="3.9">4</text></g>
+  <text class="ex-st" x="376" y="238">Hand over</text>
+  <text class="ex-s" x="376" y="252">through a file</text>
+</g>
+
+<!-- steps 5 and 6, in the shell that holds the values -->
+<g class="ex-step ex-tone-lock" data-step="5" tabindex="0" role="button" aria-label="Step 5, use">
+  <rect class="ex-hit" x="508" y="342" width="190" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(524 361)"><circle r="9.5"/><text y="3.9">5</text></g>
+  <text class="ex-st" x="540" y="358">Use</text>
+  <text class="ex-s" x="540" y="372">read by what you run here</text>
+</g>
+<g class="ex-step ex-tone-plain" data-step="6" tabindex="0" role="button" aria-label="Step 6, gone">
+  <rect class="ex-hit" x="508" y="386" width="190" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(524 405)"><circle r="9.5"/><text y="3.9">6</text></g>
+  <text class="ex-st" x="540" y="402">Gone</text>
+  <text class="ex-s" x="540" y="416" data-variant="page">when this terminal ends</text>
+  <text class="ex-s ex-off" x="540" y="416" data-variant="shell">when this shell ends</text>
+</g>
+</svg>

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/css" href="../styles/explainer.css"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="ex-map" viewBox="0 0 720 482" role="group" aria-label="How a Cloudflare tunnel makes a service on this machine reachable under a public address, in six steps">
+<defs>
+  <marker id="ex-ah-plain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ex-fill ex-tone-plain" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+</defs>
+
+<!-- how to read the two kinds of line -->
+<path class="ex-tube" d="M29,116 H49"/>
+<path class="ex-core" d="M29,116 H49"/>
+<text class="ex-s" x="62" y="120">encrypted on the way</text>
+<path class="ex-edge ex-tone-plain" d="M25,134 H53"/>
+<text class="ex-s" x="62" y="138">stays on this machine</text>
+
+<!-- the machine: nothing connects in across this line -->
+<rect class="ex-zone" x="10" y="154" width="700" height="318" rx="18"/>
+<text class="ex-st" x="28" y="180">This machine</text>
+<text class="ex-s" x="28" y="195">no port is opened for the tunnel</text>
+
+<!-- step 2, cloudflared dials out. Drawn before the cards so they lie over the tube's ends. It owns the tube, whose one arrowhead points
+     the way the connection was made. Its core and flow leave out the part under badge 4, which is see-through while step 2 is the lit one. -->
+<g class="ex-step ex-tone-wire" data-step="2" tabindex="0" role="button" aria-label="Step 2, dial out">
+  <path class="ex-tube" d="M572,218 V104"/>
+  <path class="ex-core" d="M572,218 V141 M572,108 V104"/>
+  <path class="ex-flow ex-tone-lock" d="M572,218 V140 M572,114 V104"/>
+  <path class="ex-grab" d="M572,218 V155"/>
+  <path class="ex-fill" d="M563,105 L572,90 L581,105 Z"/>
+  <g class="ex-badge" transform="translate(572 180)"><circle r="9.5"/><text y="3.9">2</text></g>
+  <text class="ex-st" x="556" y="177" text-anchor="end">Dial out</text>
+  <text class="ex-s" x="556" y="191" text-anchor="end">outgoing only, kept open</text>
+</g>
+
+<!-- step 4, the request comes down that same connection: no arrowhead into the machine, only a small mark of the way it travels. Its core
+     and flow lie over step 2's tube, leave out the part under badge 2, and take no presses, so the lower half of the tube stays step 2's.
+     Each part of the core starts on one of step 2's dashes, so the two lie on each other. -->
+<g class="ex-step ex-tone-wire" data-step="4" tabindex="0" role="button" aria-label="Step 4, hand down">
+  <path class="ex-core" d="M572,218 V191 M572,168 V106" pointer-events="none"/>
+  <path class="ex-flow ex-tone-lock" d="M572,104 V168 M572,192 V218" pointer-events="none"/>
+  <path class="ex-grab" d="M572,104 V155"/>
+  <path class="ex-fill" d="M565,141 L572,150 L579,141 Z"/>
+  <g class="ex-badge" transform="translate(572 127)"><circle r="9.5"/><text y="3.9">4</text></g>
+  <text class="ex-st" x="556" y="124" text-anchor="end">Hand down</text>
+  <text class="ex-s" x="556" y="138" text-anchor="end">inside that connection</text>
+</g>
+
+<!-- step 3, a visitor opens the public address -->
+<g class="ex-step ex-tone-wire" data-step="3" tabindex="0" role="button" aria-label="Step 3, visit">
+  <path class="ex-tube" d="M210,56 H440"/>
+  <path class="ex-core" d="M210,56 H440"/>
+  <path class="ex-flow ex-tone-lock" d="M210,56 H440"/>
+  <path class="ex-grab" d="M210,56 H440"/>
+  <path class="ex-fill" d="M439,47 L454,56 L439,65 Z"/>
+  <g class="ex-badge" transform="translate(332 56)"><circle r="9.5"/><text y="3.9">3</text></g>
+  <text class="ex-st" x="332" y="41" text-anchor="middle">Visit</text>
+  <text class="ex-mono" x="332" y="82" text-anchor="middle">https://app.example.com</text>
+</g>
+
+<!-- a visitor -->
+<g class="ex-place" data-place="visitor">
+  <rect class="ex-card" x="24" y="22" width="186" height="68" rx="12"/>
+  <g class="ex-ico" transform="translate(38 44)"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M6.5 6.5v.2M9.5 6.5v.2"/></g>
+  <text class="ex-t" x="72" y="52">A visitor</text>
+  <text class="ex-s" x="72" y="68">anyone on the internet</text>
+</g>
+
+<!-- Cloudflare -->
+<g class="ex-place" data-place="cloudflare">
+  <rect class="ex-card" x="454" y="22" width="236" height="68" rx="12"/>
+  <g class="ex-ico" transform="translate(466 44)"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></g>
+  <text class="ex-t" x="500" y="52">Cloudflare</text>
+  <text class="ex-s" x="500" y="68">can read the traffic it passes</text>
+</g>
+
+<!-- the settings file, with one route -->
+<g class="ex-place" data-place="settings">
+  <rect class="ex-card" x="30" y="218" width="410" height="140" rx="12"/>
+  <text class="ex-t" x="44" y="243">The settings file</text>
+  <text class="ex-mono" x="162" y="243">~/.cloudflared/config.yml</text>
+  <rect class="ex-code" x="42" y="254" width="252" height="70" rx="6"/>
+  <text class="ex-mono" x="52" y="271">ingress:</text>
+  <text class="ex-mono" x="58" y="285">- hostname: <tspan class="ex-v-wire">app.example.com</tspan></text>
+  <text class="ex-mono" x="70" y="299">service: http://localhost:8080</text>
+  <text class="ex-mono" x="58" y="313">- service: http_status:404</text>
+  <circle class="ex-fill ex-tone-wire" cx="310" cy="281.5" r="3"/>
+  <text class="ex-s" x="319" y="285">the public address</text>
+  <circle class="ex-fill ex-tone-plain" cx="310" cy="295.5" r="3"/>
+  <text class="ex-s" x="319" y="299">the local address</text>
+  <circle class="ex-fill ex-tone-store" cx="310" cy="309.5" r="3"/>
+  <text class="ex-s" x="319" y="313">anything else</text>
+  <g class="ex-ico ex-tone-lock" transform="translate(43 331.5) scale(0.62)"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></g>
+  <text class="ex-s" x="63" y="344">the credentials file is usually in the same folder</text>
+</g>
+
+<!-- cloudflared, the program that runs the tunnel -->
+<g class="ex-place" data-place="connector">
+  <rect class="ex-card" x="454" y="218" width="236" height="140" rx="12"/>
+  <text class="ex-t" x="468" y="243">cloudflared</text>
+  <text class="ex-s" x="468" y="259">the program that runs the tunnel</text>
+</g>
+<g class="ex-step ex-tone-plain" data-step="1" tabindex="0" role="button" aria-label="Step 1, run">
+  <rect class="ex-hit" x="462" y="268" width="220" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(478 287)"><circle r="9.5"/><text y="3.9">1</text></g>
+  <text class="ex-st" x="494" y="284">Run</text>
+  <text class="ex-s" x="494" y="298" data-variant="task">a task in the Activity panel</text>
+  <text class="ex-s ex-off" x="494" y="298" data-variant="service">a systemd service, with sudo</text>
+</g>
+<g class="ex-step ex-tone-plain" data-step="6" tabindex="0" role="button" aria-label="Step 6, stop">
+  <rect class="ex-hit" x="462" y="310" width="220" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(478 329)"><circle r="9.5"/><text y="3.9">6</text></g>
+  <text class="ex-st" x="494" y="326">Stop</text>
+  <text class="ex-s" x="494" y="340" data-variant="task">end the task or close StackOps</text>
+  <text class="ex-s ex-off" x="494" y="340" data-variant="service">systemctl stop, or a restart</text>
+</g>
+
+<!-- the service the route names -->
+<g class="ex-place" data-place="service">
+  <rect class="ex-card" x="30" y="392" width="200" height="66" rx="12"/>
+  <g class="ex-ico" transform="translate(44 413)"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5v.2M7 16.5v.2M11 7.5h6M11 16.5h6"/></g>
+  <text class="ex-t" x="78" y="421">Your service</text>
+  <text class="ex-mono" x="78" y="437">http://localhost:8080</text>
+</g>
+
+<!-- step 5, cloudflared passes the request on -->
+<g class="ex-step ex-tone-plain" data-step="5" tabindex="0" role="button" aria-label="Step 5, pass on">
+  <path class="ex-edge" d="M572,362 C572,408 532,425 476,425 H236" marker-end="url(#ex-ah-plain)"/>
+  <path class="ex-flow" d="M572,362 C572,408 532,425 476,425 H236"/>
+  <path class="ex-grab" d="M572,362 C572,408 532,425 476,425 H236"/>
+  <g class="ex-badge" transform="translate(558.3 400.2)"><circle r="9.5"/><text y="3.9">5</text></g>
+  <text class="ex-st" x="586" y="392">Pass on</text>
+  <text class="ex-s" x="586" y="406">to the address</text>
+  <text class="ex-s" x="586" y="420">its route names</text>
+</g>
+</svg>

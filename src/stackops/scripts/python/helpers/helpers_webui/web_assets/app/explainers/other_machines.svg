@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/css" href="../styles/explainer.css"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="ex-map" viewBox="0 0 720 508" role="group" aria-label="How this tab comes to show another machine's StackOps web UI, in seven steps">
+<defs>
+  <marker id="ex-ah-wire" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="ex-fill ex-tone-wire" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+  <marker id="ex-ah-lock" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="ex-fill ex-tone-lock" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+</defs>
+
+<!-- the two machines, and the network between them -->
+<rect class="ex-zone" x="10" y="30" width="276" height="468" rx="18"/>
+<text class="ex-st" x="28" y="56">This machine</text>
+<text class="ex-s" x="28" y="71">you and your browser are here</text>
+<rect class="ex-zone" x="434" y="30" width="276" height="468" rx="18"/>
+<text class="ex-st" x="452" y="56">The other machine</text>
+<text class="ex-s" x="452" y="71">devbox in your SSH config</text>
+<text class="ex-s" x="360" y="56" text-anchor="middle">the network between</text>
+
+<!-- your browser -->
+<g class="ex-place" data-place="tab">
+  <rect class="ex-card" x="26" y="86" width="244" height="142" rx="12"/>
+  <g class="ex-ico" transform="translate(237 96) scale(0.9)"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M6.5 6.5v.2M9.5 6.5v.2"/></g>
+  <text class="ex-t" x="40" y="111">Your browser</text>
+  <text class="ex-s" x="40" y="127">this tab shows one machine</text>
+</g>
+<g class="ex-step ex-tone-plain" data-step="1" tabindex="0" role="button" aria-label="Step 1, pick a machine">
+  <rect class="ex-hit" x="34" y="138" width="228" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(50 157)"><circle r="9.5"/><text y="3.9">1</text></g>
+  <text class="ex-st" x="66" y="154">Pick a machine</text>
+  <text class="ex-s" x="66" y="168">from your SSH config</text>
+</g>
+<g class="ex-step ex-tone-plain" data-step="7" tabindex="0" role="button" aria-label="Step 7, back">
+  <rect class="ex-hit" x="34" y="182" width="228" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(50 201)"><circle r="9.5"/><text y="3.9">7</text></g>
+  <text class="ex-st" x="66" y="198">Back</text>
+  <text class="ex-s" x="66" y="212">a plain link, nothing is closed</text>
+</g>
+
+<!-- the tunnel's end on this machine -->
+<g class="ex-place" data-place="port">
+  <rect class="ex-card" x="26" y="290" width="244" height="54" rx="12"/>
+  <text class="ex-t" x="40" y="313">Tunnel port</text>
+  <text class="ex-mono" x="40" y="331">127.0.0.1:28706</text>
+  <text class="ex-s" x="258" y="331" text-anchor="end">ssh listens here</text>
+</g>
+
+<!-- this machine's own web UI -->
+<g class="ex-place" data-place="here">
+  <rect class="ex-card" x="26" y="388" width="244" height="98" rx="12"/>
+  <g class="ex-ico" transform="translate(237 398) scale(0.9)"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></g>
+  <text class="ex-t" x="40" y="413">StackOps here</text>
+  <text class="ex-s" x="40" y="429">this machine's own web UI</text>
+</g>
+
+<!-- the other machine's own web UI -->
+<g class="ex-place" data-place="there">
+  <rect class="ex-card" x="450" y="156" width="244" height="188" rx="12"/>
+  <g class="ex-ico" transform="translate(661 166) scale(0.9)"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5v.2M7 16.5v.2M11 7.5h6M11 16.5h6"/></g>
+  <text class="ex-t" x="464" y="181">StackOps there</text>
+  <text class="ex-s" x="464" y="197">that machine's own web UI</text>
+  <rect class="ex-soft-fill" x="458" y="298" width="228" height="38" rx="9"/>
+  <text class="ex-mono" x="470" y="320.5">127.0.0.1:29706</text>
+  <text class="ex-s" x="674" y="320.5" text-anchor="end">it listens here</text>
+</g>
+<g class="ex-step ex-tone-plain" data-step="3" tabindex="0" role="button" aria-label="Step 3, find or start">
+  <rect class="ex-hit" x="458" y="208" width="228" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(474 227)"><circle r="9.5"/><text y="3.9">3</text></g>
+  <text class="ex-st" x="490" y="224">Find or start</text>
+  <text class="ex-s" x="490" y="238">a web UI under your account</text>
+</g>
+<g class="ex-step ex-tone-plain" data-step="5" tabindex="0" role="button" aria-label="Step 5, keep running">
+  <rect class="ex-hit" x="458" y="252" width="228" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(474 271)"><circle r="9.5"/><text y="3.9">5</text></g>
+  <text class="ex-st" x="490" y="268">Keep running</text>
+  <text class="ex-s" x="490" y="282">stops after 72 hours unused</text>
+</g>
+
+<!-- who can reach it -->
+<rect class="ex-inset" x="450" y="360" width="244" height="92" rx="12"/>
+<text class="ex-st" x="464" y="384">Open to its network?</text>
+<text class="ex-s" x="464" y="404">No. Only that machine itself reaches</text>
+<text class="ex-s" x="464" y="419">127.0.0.1, and every request needs</text>
+<text class="ex-s" x="464" y="434">the access token.</text>
+
+<!-- step 4, the tab goes to the tunnel port and on through the tunnel -->
+<g class="ex-step ex-tone-lock" data-step="4" tabindex="0" role="button" aria-label="Step 4, switch">
+  <path class="ex-edge" d="M62,232 V285" marker-end="url(#ex-ah-lock)"/>
+  <path class="ex-flow" d="M62,232 V285"/>
+  <path class="ex-flow" d="M274,317 H435"/>
+  <path class="ex-grab" d="M62,232 V285"/>
+  <g class="ex-badge" transform="translate(62 256)"><circle r="9.5"/><text y="3.9">4</text></g>
+  <text class="ex-st" x="84" y="253">Switch</text>
+  <text class="ex-s" x="84" y="267">the tab goes to the tunnel port</text>
+</g>
+
+<!-- step 6, the same connection made again -->
+<g class="ex-step ex-tone-wire" data-step="6" tabindex="0" role="button" aria-label="Step 6, connect again">
+  <path class="ex-flow" d="M62,384 V349"/>
+  <path class="ex-flow ex-tone-lock" d="M274,317 H435"/>
+  <rect class="ex-hit" x="34" y="440" width="228" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(50 459)"><circle r="9.5"/><text y="3.9">6</text></g>
+  <text class="ex-st" x="66" y="456">Connect again</text>
+  <text class="ex-s" x="66" y="470">when the connection drops</text>
+</g>
+
+<!-- step 2, the one SSH connection, drawn after steps 4 and 6 so a press on it picks this step -->
+<g class="ex-step ex-tone-wire" data-step="2" tabindex="0" role="button" aria-label="Step 2, connect">
+  <path class="ex-edge" d="M62,384 V349" marker-end="url(#ex-ah-wire)"/>
+  <path class="ex-flow" d="M62,384 V349"/>
+  <path class="ex-grab" d="M62,384 V349"/>
+  <text class="ex-s" x="76" y="371">runs ssh</text>
+  <path class="ex-tube" d="M274,317 H435"/>
+  <path class="ex-core" d="M274,317 H435"/>
+  <path class="ex-flow ex-tone-lock" d="M274,317 H435"/>
+  <path class="ex-grab" d="M274,317 H435"/>
+  <path class="ex-fill" d="M434,308 L449,317 L434,326 Z"/>
+  <g class="ex-badge" transform="translate(360 317)"><circle r="9.5"/><text y="3.9">2</text></g>
+  <text class="ex-st" x="360" y="296" text-anchor="middle">Connect</text>
+  <text class="ex-s" x="360" y="341" text-anchor="middle">one SSH connection</text>
+  <text class="ex-s" x="360" y="356" text-anchor="middle">nothing else crosses</text>
+</g>
+</svg>

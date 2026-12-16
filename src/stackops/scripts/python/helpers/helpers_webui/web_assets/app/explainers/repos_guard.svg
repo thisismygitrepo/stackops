@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/css" href="../styles/explainer.css"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="ex-map" viewBox="0 0 720 500" role="group" aria-label="How a repository is synced with its encrypted copy in cloud storage, in eight steps">
+<defs>
+  <marker id="ex-ah-plain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ex-fill ex-tone-plain" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+  <marker id="ex-ah-store" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ex-fill ex-tone-store" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+</defs>
+
+<!-- the line nothing readable crosses -->
+<rect class="ex-zone" x="10" y="30" width="476" height="456" rx="18"/>
+<text class="ex-st" x="28" y="56">This machine</text>
+<text class="ex-s" x="28" y="71">what is readable stays inside this line</text>
+
+<!-- step 2, the locked file comes down -->
+<g class="ex-step ex-tone-wire" data-step="2" tabindex="0" role="button" aria-label="Step 2, download">
+  <path class="ex-tube" d="M582,190 C582,130 540,104 477,104"/>
+  <path class="ex-core" d="M582,190 C582,130 540,104 477,104"/>
+  <path class="ex-flow ex-tone-lock" d="M582,190 C582,130 540,104 477,104"/>
+  <path class="ex-grab" d="M582,190 C582,130 540,104 477,104"/>
+  <path class="ex-fill" d="M478,95 L463,104 L478,113 Z"/>
+  <g class="ex-badge" transform="translate(552 124.5)"><circle r="9.5"/><text y="3.9">2</text></g>
+  <text class="ex-st" x="594" y="150">Download</text>
+  <text class="ex-s" x="594" y="164">by rclone</text>
+</g>
+
+<!-- step 7, the new locked file goes up -->
+<g class="ex-step ex-tone-wire" data-step="7" tabindex="0" role="button" aria-label="Step 7, upload">
+  <path class="ex-tube" d="M462,426 C540,426 582,410 582,347"/>
+  <path class="ex-core" d="M462,426 C540,426 582,410 582,347"/>
+  <path class="ex-flow ex-tone-lock" d="M462,426 C540,426 582,410 582,347"/>
+  <path class="ex-grab" d="M462,426 C540,426 582,410 582,347"/>
+  <path class="ex-fill" d="M573,347 L582,332 L591,347 Z"/>
+  <g class="ex-badge" transform="translate(551.3 410)"><circle r="9.5"/><text y="3.9">7</text></g>
+  <text class="ex-st" x="594" y="388">Upload</text>
+  <text class="ex-s" x="594" y="402">replaces the file</text>
+</g>
+
+<!-- a Git host, which takes no part -->
+<g class="ex-place ex-ghost" data-place="host">
+  <rect class="ex-inset" x="506" y="30" width="200" height="62" rx="12"/>
+  <g class="ex-ico" transform="translate(519 49) scale(0.95)"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9M18 10.5a6 6 0 0 1-6 6H8.5"/></g>
+  <text class="ex-t" x="552" y="57">A Git host</text>
+  <text class="ex-s" x="552" y="73">holds nothing of this</text>
+</g>
+
+<!-- the cloud -->
+<g class="ex-place" data-place="cloud">
+  <rect class="ex-card" x="506" y="196" width="200" height="134" rx="12"/>
+  <path class="ex-ico" d="M525,232 A6,6 0 0 1 524.2,220.1 A7.6,7.6 0 0 1 538.6,218.2 A7,7 0 0 1 539.5,232 Z"/>
+  <text class="ex-t" x="554" y="224">Your cloud storage</text>
+  <rect class="ex-soft-fill" x="520" y="248" width="172" height="38" rx="9"/>
+  <g class="ex-ico ex-tone-lock" transform="translate(529 257.5) scale(0.8)"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></g>
+  <text class="ex-mono" x="556" y="271">private-repo.zip.gpg</text>
+  <text class="ex-s" x="520" y="309">one file it cannot read</text>
+</g>
+
+<!-- the cloud copy, opened -->
+<g class="ex-place" data-place="copy">
+  <rect class="ex-card" x="262" y="54" width="200" height="100" rx="12"/>
+  <text class="ex-t" x="276" y="78">The cloud copy, opened</text>
+  <text class="ex-s" x="276" y="94">in a working folder, for now</text>
+</g>
+<g class="ex-step ex-tone-lock" data-step="3" tabindex="0" role="button" aria-label="Step 3, unlock">
+  <rect class="ex-hit" x="270" y="108" width="184" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(286 127)"><circle r="9.5"/><text y="3.9">3</text></g>
+  <text class="ex-st" x="302" y="124">Unlock</text>
+  <text class="ex-s" x="302" y="138">GPG opens it, then unzip</text>
+</g>
+
+<!-- the repository -->
+<g class="ex-place" data-place="repo">
+  <rect class="ex-card" x="30" y="196" width="216" height="142" rx="12"/>
+  <text class="ex-t" x="44" y="221">Your repository</text>
+  <text class="ex-s" x="44" y="237">files and the whole Git history</text>
+</g>
+<g class="ex-step ex-tone-plain" data-step="1" tabindex="0" role="button" aria-label="Step 1, commit">
+  <rect class="ex-hit" x="38" y="248" width="200" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(54 267)"><circle r="9.5"/><text y="3.9">1</text></g>
+  <text class="ex-st" x="70" y="264">Commit</text>
+  <text class="ex-s" x="70" y="278">open work is committed first</text>
+</g>
+<g class="ex-step ex-tone-plain" data-step="5" tabindex="0" role="button" aria-label="Step 5, fast-forward">
+  <rect class="ex-hit" x="38" y="292" width="200" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(54 311)"><circle r="9.5"/><text y="3.9">5</text></g>
+  <text class="ex-st" x="70" y="308">Fast-forward</text>
+  <text class="ex-s" x="70" y="322">moves to the merged commit</text>
+</g>
+
+<!-- what locks the copy -->
+<rect class="ex-inset" x="262" y="186" width="200" height="152" rx="12"/>
+<text class="ex-st" x="276" y="211">What locks the copy</text>
+<circle class="ex-fill ex-tone-lock" cx="279" cy="232.5" r="3"/>
+<g data-variant="key">
+  <text class="ex-s" x="289" y="236"><tspan class="ex-v-lock">this machine's GPG key</tspan></text>
+  <text class="ex-s" x="276" y="262">Nothing is typed. Only a</text>
+  <text class="ex-s" x="276" y="277">machine that holds the private</text>
+  <text class="ex-s" x="276" y="292">key can open the copy.</text>
+</g>
+<g data-variant="password" class="ex-off">
+  <text class="ex-s" x="289" y="236"><tspan class="ex-v-lock">a password</tspan></text>
+  <text class="ex-s" x="276" y="262">You give it for each run.</text>
+  <text class="ex-s" x="276" y="277">Anyone with the file and the</text>
+  <text class="ex-s" x="276" y="292">password can open the copy.</text>
+</g>
+<text class="ex-s" x="276" y="320">The cloud never gets either.</text>
+
+<!-- step 4, the merge -->
+<g class="ex-step ex-tone-plain" data-step="4" tabindex="0" role="button" aria-label="Step 4, merge">
+  <path class="ex-edge" d="M256,104 C180,104 138,130 138,192" marker-end="url(#ex-ah-plain)"/>
+  <path class="ex-flow" d="M256,104 C180,104 138,130 138,192"/>
+  <path class="ex-grab" d="M256,104 C180,104 138,130 138,192"/>
+  <g class="ex-badge" transform="translate(168.5 124.7)"><circle r="9.5"/><text y="3.9">4</text></g>
+  <text class="ex-st" x="128" y="150" text-anchor="end">Merge</text>
+  <text class="ex-s" x="128" y="164" text-anchor="end">in a side worktree</text>
+</g>
+
+<!-- the new copy -->
+<g class="ex-place" data-place="pack">
+  <rect class="ex-card" x="262" y="384" width="200" height="84" rx="12"/>
+  <text class="ex-t" x="276" y="408">The new copy</text>
+</g>
+<g class="ex-step ex-tone-lock" data-step="6" tabindex="0" role="button" aria-label="Step 6, pack and lock">
+  <path class="ex-edge ex-tone-plain" d="M138,344 C138,408 190,438 256,438" marker-end="url(#ex-ah-plain)"/>
+  <path class="ex-flow" d="M138,344 C138,408 190,438 256,438"/>
+  <path class="ex-grab" d="M138,344 C138,408 190,438 256,438"/>
+  <rect class="ex-hit" x="270" y="419" width="184" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(286 438)"><circle r="9.5"/><text y="3.9">6</text></g>
+  <text class="ex-st" x="302" y="435">Pack and lock</text>
+  <text class="ex-s" x="302" y="449">files and .git, then GPG</text>
+</g>
+
+<!-- your other machine -->
+<g class="ex-place" data-place="other">
+  <rect class="ex-card" x="506" y="430" width="200" height="52" rx="12"/>
+</g>
+<g class="ex-step ex-tone-store" data-step="8" tabindex="0" role="button" aria-label="Step 8, your other machine">
+  <path class="ex-edge ex-dash" d="M696,424 V340" marker-start="url(#ex-ah-store)" marker-end="url(#ex-ah-store)"/>
+  <path class="ex-flow" d="M696,424 V340"/>
+  <path class="ex-grab" d="M696,424 V340"/>
+  <rect class="ex-hit" x="514" y="437" width="184" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(530 456)"><circle r="9.5"/><text y="3.9">8</text></g>
+  <text class="ex-st" x="546" y="453">Your other machine</text>
+  <text class="ex-s" x="546" y="467">runs the same sync</text>
+</g>
+</svg>

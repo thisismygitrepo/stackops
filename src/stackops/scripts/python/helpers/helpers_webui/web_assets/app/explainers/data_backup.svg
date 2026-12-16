@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/css" href="../styles/explainer.css"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="ex-map" viewBox="0 0 720 500" role="group" aria-label="How one entry of the backup list is backed up to cloud storage and retrieved, in six steps">
+<defs>
+  <marker id="ex-ah-plain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ex-fill ex-tone-plain" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+  <marker id="ex-ah-wire" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ex-fill ex-tone-wire" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+</defs>
+
+<!-- the machine, and how to read the loop -->
+<rect class="ex-zone" x="10" y="30" width="476" height="456" rx="18"/>
+<text class="ex-st" x="28" y="56">Your machine</text>
+<text class="ex-s" x="28" y="71">this one, or a new one on the way back</text>
+<path class="ex-guide" d="M509,47 C509,38 522,38 522,47 M519,44 L522,47.5 L525,44"/>
+<text class="ex-s" x="532" y="48">Back up, along the top</text>
+<path class="ex-guide" d="M522,58 C522,67 509,67 509,58 M506,61 L509,57.5 L512,61"/>
+<text class="ex-s" x="532" y="65">Retrieve, along the bottom</text>
+
+<!-- step 3, the copy goes up: drawn first so the cards lie over its ends -->
+<g class="ex-step ex-tone-wire" data-step="3" tabindex="0" role="button" aria-label="Step 3, upload">
+  <g data-variant="key">
+    <path class="ex-tube" d="M462,104 C540,104 582,130 582,172"/>
+    <path class="ex-core" d="M462,104 C540,104 582,130 582,172"/>
+    <path class="ex-flow ex-tone-lock" d="M462,104 C540,104 582,130 582,172"/>
+    <path class="ex-fill" d="M573,172 L582,187 L591,172 Z"/>
+  </g>
+  <g data-variant="password" class="ex-off">
+    <path class="ex-tube" d="M462,104 C540,104 582,130 582,172"/>
+    <path class="ex-core" d="M462,104 C540,104 582,130 582,172"/>
+    <path class="ex-flow ex-tone-lock" d="M462,104 C540,104 582,130 582,172"/>
+    <path class="ex-fill" d="M573,172 L582,187 L591,172 Z"/>
+  </g>
+  <g data-variant="none" class="ex-off">
+    <path class="ex-edge" d="M466,104 C540,104 582,130 582,186" marker-end="url(#ex-ah-wire)"/>
+    <path class="ex-flow" d="M466,104 C540,104 582,130 582,186"/>
+  </g>
+  <path class="ex-grab" d="M466,104 C540,104 582,130 582,186"/>
+  <g class="ex-badge" transform="translate(551.3 122.3)"><circle r="9.5"/><text y="3.9">3</text></g>
+  <text class="ex-st" x="594" y="140">Upload</text>
+  <text class="ex-s" x="594" y="154">by rclone</text>
+</g>
+
+<!-- step 4, the copy comes down -->
+<g class="ex-step ex-tone-wire" data-step="4" tabindex="0" role="button" aria-label="Step 4, download">
+  <g data-variant="key">
+    <path class="ex-tube" d="M582,332 C582,400 540,426 477,426"/>
+    <path class="ex-core" d="M582,332 C582,400 540,426 477,426"/>
+    <path class="ex-flow ex-tone-lock" d="M582,332 C582,400 540,426 477,426"/>
+    <path class="ex-fill" d="M478,417 L463,426 L478,435 Z"/>
+  </g>
+  <g data-variant="password" class="ex-off">
+    <path class="ex-tube" d="M582,332 C582,400 540,426 477,426"/>
+    <path class="ex-core" d="M582,332 C582,400 540,426 477,426"/>
+    <path class="ex-flow ex-tone-lock" d="M582,332 C582,400 540,426 477,426"/>
+    <path class="ex-fill" d="M478,417 L463,426 L478,435 Z"/>
+  </g>
+  <g data-variant="none" class="ex-off">
+    <path class="ex-edge" d="M582,335 C582,400 540,426 468,426" marker-end="url(#ex-ah-wire)"/>
+    <path class="ex-flow" d="M582,335 C582,400 540,426 468,426"/>
+  </g>
+  <path class="ex-grab" d="M582,335 C582,400 540,426 468,426"/>
+  <g class="ex-badge" transform="translate(553.1 404.5)"><circle r="9.5"/><text y="3.9">4</text></g>
+  <text class="ex-st" x="594" y="372">Download</text>
+  <text class="ex-s" x="594" y="386">by rclone</text>
+</g>
+
+<!-- the backup list, with one entry as its row shows it -->
+<g class="ex-place" data-place="list">
+  <rect class="ex-card" x="30" y="188" width="216" height="154" rx="12"/>
+  <text class="ex-t" x="44" y="213">The backup list</text>
+  <text class="ex-s" x="44" y="229">built in, plus your own file</text>
+  <rect class="ex-soft-fill" x="40" y="288" width="57" height="18" rx="9"/>
+  <text class="ex-mono" x="47" y="300.5">~/notes</text>
+  <rect class="ex-soft-fill" x="102" y="288" width="66" height="18" rx="9"/>
+  <text class="ex-s" x="109" y="301">Automatic</text>
+  <rect class="ex-soft-fill" x="173" y="288" width="50" height="18" rx="9"/>
+  <text class="ex-s" x="181" y="301">Zipped</text>
+  <g data-variant="key">
+    <rect class="ex-soft-fill" x="40" y="312" width="112" height="18" rx="9"/>
+    <circle class="ex-fill ex-tone-lock" cx="50" cy="321" r="3"/>
+    <text class="ex-s" x="58" y="325"><tspan class="ex-v-lock">Encrypted · key</tspan></text>
+  </g>
+  <g data-variant="password" class="ex-off">
+    <rect class="ex-soft-fill" x="40" y="312" width="144" height="18" rx="9"/>
+    <circle class="ex-fill ex-tone-lock" cx="50" cy="321" r="3"/>
+    <text class="ex-s" x="58" y="325"><tspan class="ex-v-lock">Encrypted · password</tspan></text>
+  </g>
+  <g data-variant="none" class="ex-off">
+    <rect class="ex-soft-fill" x="40" y="312" width="92" height="18" rx="9"/>
+    <text class="ex-s" x="48" y="325">Not encrypted</text>
+  </g>
+</g>
+<g class="ex-step ex-tone-plain" data-step="1" tabindex="0" role="button" aria-label="Step 1, read the entry">
+  <rect class="ex-hit" x="38" y="240" width="200" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(54 259)"><circle r="9.5"/><text y="3.9">1</text></g>
+  <text class="ex-st" x="70" y="256">Read the entry</text>
+  <text class="ex-s" x="70" y="270">what to copy and where</text>
+</g>
+
+<!-- what a new machine has to bring -->
+<rect class="ex-inset" x="30" y="394" width="216" height="82" rx="12"/>
+<text class="ex-st" x="44" y="416">A new machine needs</text>
+<circle class="ex-dim-fill" cx="48" cy="430.5" r="2"/>
+<text class="ex-s" x="57" y="434">the backup list</text>
+<circle class="ex-dim-fill" cx="48" cy="445.5" r="2"/>
+<text class="ex-s" x="57" y="449">rclone set up for this cloud</text>
+<g data-variant="key">
+  <circle class="ex-fill ex-tone-lock" cx="48" cy="460.5" r="3"/>
+  <text class="ex-s" x="57" y="464">the same <tspan class="ex-v-lock">private key</tspan></text>
+</g>
+<g data-variant="password" class="ex-off">
+  <circle class="ex-fill ex-tone-lock" cx="48" cy="460.5" r="3"/>
+  <text class="ex-s" x="57" y="464">the <tspan class="ex-v-lock">password</tspan></text>
+</g>
+<g data-variant="none" class="ex-off">
+  <circle class="ex-dim-fill" cx="48" cy="460.5" r="2"/>
+  <text class="ex-s" x="57" y="464">no key and no password</text>
+</g>
+
+<!-- the temporary folder -->
+<g class="ex-place" data-place="temp">
+  <rect class="ex-card" x="262" y="54" width="200" height="100" rx="12"/>
+  <text class="ex-t" x="276" y="78">A temporary folder</text>
+  <text class="ex-s" x="276" y="94">deleted when the upload ends</text>
+</g>
+
+<!-- the file or folder the entry names -->
+<g class="ex-place" data-place="file">
+  <rect class="ex-card" x="262" y="215" width="200" height="100" rx="12"/>
+  <text class="ex-t" x="276" y="239">Your file or folder</text>
+  <text class="ex-s" x="276" y="255">at <tspan class="ex-mono">~/notes</tspan>, the entry's path</text>
+</g>
+
+<!-- the hidden folder -->
+<g class="ex-place" data-place="stage">
+  <rect class="ex-card" x="262" y="376" width="200" height="100" rx="12"/>
+  <text class="ex-t" x="276" y="400">A hidden folder</text>
+  <text class="ex-s" x="276" y="416">beside the path, for now</text>
+</g>
+
+<!-- step 2, a copy is zipped and locked -->
+<g class="ex-step ex-tone-lock" data-step="2" tabindex="0" role="button" aria-label="Step 2, zip and encrypt">
+  <path class="ex-edge ex-tone-plain" d="M362,209 V160" marker-end="url(#ex-ah-plain)"/>
+  <path class="ex-flow" d="M362,209 V160"/>
+  <path class="ex-grab" d="M362,209 V160"/>
+  <text class="ex-s" x="374" y="189">a copy is made</text>
+  <rect class="ex-hit" x="270" y="108" width="184" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(286 127)"><circle r="9.5"/><text y="3.9">2</text></g>
+  <text class="ex-st" x="302" y="124">Zip and encrypt</text>
+  <text class="ex-s" x="302" y="138" data-variant="key">zip, locked for your key</text>
+  <text class="ex-s ex-off" x="302" y="138" data-variant="password">zip, locked by a password</text>
+  <text class="ex-s ex-off" x="302" y="138" data-variant="none">zip only, no lock</text>
+</g>
+
+<!-- step 5, the copy is opened -->
+<g class="ex-step ex-tone-lock" data-step="5" tabindex="0" role="button" aria-label="Step 5, decrypt and unzip">
+  <rect class="ex-hit" x="270" y="430" width="184" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(286 449)"><circle r="9.5"/><text y="3.9">5</text></g>
+  <text class="ex-st" x="302" y="446">Decrypt and unzip</text>
+  <text class="ex-s" x="302" y="460" data-variant="key">your private key opens it</text>
+  <text class="ex-s ex-off" x="302" y="460" data-variant="password">the password opens it</text>
+  <text class="ex-s ex-off" x="302" y="460" data-variant="none">only unzips it</text>
+</g>
+
+<!-- step 6, the result goes to the path -->
+<g class="ex-step ex-tone-plain" data-step="6" tabindex="0" role="button" aria-label="Step 6, put in place">
+  <path class="ex-edge" d="M362,370 V321" marker-end="url(#ex-ah-plain)"/>
+  <path class="ex-flow" d="M362,370 V321"/>
+  <path class="ex-grab" d="M362,370 V321"/>
+  <rect class="ex-hit" x="270" y="269" width="184" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(286 288)"><circle r="9.5"/><text y="3.9">6</text></g>
+  <text class="ex-st" x="302" y="285">Put in place</text>
+  <text class="ex-s" x="302" y="299">may replace what is there</text>
+</g>
+
+<!-- the cloud -->
+<g class="ex-place" data-place="cloud">
+  <rect class="ex-card" x="506" y="190" width="200" height="140" rx="12"/>
+  <path class="ex-ico" d="M525,226 A6,6 0 0 1 524.2,214.1 A7.6,7.6 0 0 1 538.6,212.2 A7,7 0 0 1 539.5,226 Z"/>
+  <text class="ex-t" x="554" y="218">Your cloud storage</text>
+  <rect class="ex-soft-fill" x="520" y="236" width="172" height="46" rx="9"/>
+  <text class="ex-s ex-mono" x="530" y="253">myhome/generic_os/</text>
+  <text class="ex-mono" x="530" y="271">notes.zip<tspan data-variant="key">.gpg</tspan><tspan class="ex-off" data-variant="password">.gpg</tspan></text>
+  <g class="ex-ico ex-tone-lock" data-variant="key" transform="translate(662 249) scale(0.8)"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></g>
+  <g class="ex-ico ex-tone-lock ex-off" data-variant="password" transform="translate(662 249) scale(0.8)"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></g>
+  <g data-variant="key">
+    <text class="ex-s" x="520" y="300">one file it cannot read</text>
+    <text class="ex-s" x="520" y="315">but it sees name, size, path</text>
+  </g>
+  <g data-variant="password" class="ex-off">
+    <text class="ex-s" x="520" y="300">one file it cannot read</text>
+    <text class="ex-s" x="520" y="315">but it sees name, size, path</text>
+  </g>
+  <g data-variant="none" class="ex-off">
+    <text class="ex-s" x="520" y="300">uploaded as it is,</text>
+    <text class="ex-s" x="520" y="315">StackOps adds no lock</text>
+  </g>
+</g>
+</svg>

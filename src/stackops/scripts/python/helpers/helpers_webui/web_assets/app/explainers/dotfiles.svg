@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/css" href="../styles/explainer.css"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="ex-map" viewBox="0 0 720 496" role="group" aria-label="How a settings file is kept on this machine and moved to a new one, in seven steps">
+<defs>
+  <marker id="ex-ah-plain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ex-fill ex-tone-plain" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+  <path id="ex-file" d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/>
+  <path id="ex-link" d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>
+</defs>
+
+<!-- the two machines -->
+<rect class="ex-zone" x="10" y="30" width="476" height="376" rx="18"/>
+<text class="ex-st" x="28" y="56">This machine</text>
+<text class="ex-s" x="28" y="71">where the file is in use today</text>
+<rect class="ex-zone" x="498" y="30" width="212" height="316" rx="18"/>
+<text class="ex-st" x="516" y="56">The new machine</text>
+<text class="ex-s" x="516" y="71">needs StackOps and GnuPG</text>
+
+<!-- step 5, drawn first so the cards lie over it -->
+<g class="ex-step ex-tone-wire" data-step="5" tabindex="0" role="button" aria-label="Step 5, take it over">
+  <path class="ex-tube" d="M320,394 C320,440 340,458 388,458 L580,458 C620,458 640,440 640,334"/>
+  <path class="ex-core" d="M320,394 C320,440 340,458 388,458 L580,458 C620,458 640,440 640,334"/>
+  <path class="ex-flow ex-tone-lock" d="M320,394 C320,440 340,458 388,458 L580,458 C620,458 640,440 640,334"/>
+  <path class="ex-grab" d="M320,394 C320,440 340,458 388,458 L580,458 C620,458 640,440 640,334"/>
+  <path class="ex-fill" d="M631,335 L640,320 L649,335 Z"/>
+  <g class="ex-badge" transform="translate(336 443.2)"><circle r="9.5"/><text y="3.9">5</text></g>
+  <text class="ex-st" x="316" y="440" text-anchor="end">Take it over</text>
+  <text class="ex-s" x="316" y="454" text-anchor="end">one locked file</text>
+</g>
+<path class="ex-core" d="M16,456 H36"/>
+<text class="ex-s" x="44" y="460">locked by GnuPG all the way</text>
+
+<!-- where the program looks, on this machine -->
+<g class="ex-place" data-place="usual">
+  <rect class="ex-card" x="30" y="84" width="196" height="104" rx="12"/>
+  <text class="ex-t" x="44" y="108">Where Git looks</text>
+  <rect class="ex-soft-fill" x="42" y="117" width="172" height="26" rx="8"/>
+  <use href="#ex-link" class="ex-ico" transform="translate(48 121.6) scale(0.7)" data-variant="link"/>
+  <use href="#ex-file" class="ex-ico ex-off" transform="translate(48 121.6) scale(0.7)" data-variant="copy"/>
+  <text class="ex-mono" x="71" y="133.5">~/.gitconfig</text>
+  <text class="ex-s" x="206" y="134" text-anchor="end" data-variant="link">a link</text>
+  <text class="ex-s ex-off" x="206" y="134" text-anchor="end" data-variant="copy">a copy</text>
+</g>
+<g class="ex-step ex-tone-plain" data-step="2" tabindex="0" role="button" aria-label="Step 2, edit">
+  <rect class="ex-hit" x="38" y="147" width="180" height="36" rx="8"/>
+  <g class="ex-badge" transform="translate(54 165)"><circle r="9.5"/><text y="3.9">2</text></g>
+  <text class="ex-st" x="70" y="162">Edit</text>
+  <text class="ex-s" x="70" y="176" data-variant="link">lands in the kept file</text>
+  <text class="ex-s ex-off" x="70" y="176" data-variant="copy">changes this copy only</text>
+</g>
+
+<!-- the dotfiles folder -->
+<g class="ex-place" data-place="folder">
+  <rect class="ex-card" x="30" y="276" width="196" height="114" rx="12"/>
+  <text class="ex-t" x="44" y="300">Your dotfiles folder</text>
+  <text class="ex-s" x="44" y="316">~/dotfiles, readable files</text>
+  <rect class="ex-soft-fill" x="42" y="325" width="172" height="26" rx="8"/>
+  <use href="#ex-file" class="ex-ico" transform="translate(48 329.6) scale(0.7)"/>
+  <text class="ex-mono" x="71" y="341.5">.gitconfig</text>
+  <text class="ex-s" x="206" y="342" text-anchor="end" data-variant="link">the kept file</text>
+  <text class="ex-s ex-off" x="206" y="342" text-anchor="end" data-variant="copy">the kept copy</text>
+  <rect class="ex-soft-fill" x="42" y="355" width="172" height="26" rx="8"/>
+  <path class="ex-ico" d="M51,363.5 H62 M51,368 H62 M51,372.5 H62"/>
+  <text class="ex-mono" x="71" y="371.5">dotfiles.yaml</text>
+  <text class="ex-s" x="206" y="372" text-anchor="end">your list</text>
+</g>
+
+<!-- step 1, the file moves in -->
+<g class="ex-step ex-tone-plain" data-step="1" tabindex="0" role="button" aria-label="Step 1, keep it">
+  <path class="ex-edge" d="M50,192 V270" marker-end="url(#ex-ah-plain)"/>
+  <path class="ex-flow" d="M50,192 V270"/>
+  <path class="ex-grab" d="M50,192 V270"/>
+  <g class="ex-badge" transform="translate(50 216)"><circle r="9.5"/><text y="3.9">1</text></g>
+  <text class="ex-st" x="66" y="213">Keep it</text>
+  <text class="ex-s" x="66" y="227">the file moves in</text>
+</g>
+
+<!-- step 3, a sync in either direction -->
+<g class="ex-step ex-tone-plain" data-step="3" tabindex="0" role="button" aria-label="Step 3, save and apply">
+  <path class="ex-edge" d="M206,198 V266" marker-start="url(#ex-ah-plain)" marker-end="url(#ex-ah-plain)"/>
+  <path class="ex-flow" d="M206,198 V266"/>
+  <path class="ex-grab" d="M206,198 V266"/>
+  <g class="ex-badge" transform="translate(206 249)"><circle r="9.5"/><text y="3.9">3</text></g>
+  <text class="ex-st" x="190" y="246" text-anchor="end">Save and apply</text>
+  <text class="ex-s" x="190" y="260" text-anchor="end" data-variant="link">makes the link again</text>
+  <text class="ex-s ex-off" x="190" y="260" text-anchor="end" data-variant="copy">copies, one way each</text>
+</g>
+
+<!-- what the list says about this file -->
+<rect class="ex-inset" x="268" y="84" width="202" height="130" rx="12"/>
+<text class="ex-st" x="282" y="108">What your list says</text>
+<rect class="ex-code" x="278" y="118" width="182" height="62" rx="6"/>
+<text class="ex-s" x="288" y="136">location</text>
+<text class="ex-mono" x="346" y="136">~/.gitconfig</text>
+<text class="ex-s" x="288" y="152">stored at</text>
+<text class="ex-mono" x="346" y="152">~/dotfiles/&#8230;</text>
+<text class="ex-s" x="288" y="168">method</text>
+<text class="ex-mono" x="346" y="168" data-variant="link">link</text>
+<text class="ex-mono ex-off" x="346" y="168" data-variant="copy">copy</text>
+<circle class="ex-fill ex-tone-plain" cx="286" cy="194.5" r="3"/>
+<text class="ex-s" x="295" y="198" data-variant="link">one file under two names</text>
+<text class="ex-s ex-off" x="295" y="198" data-variant="copy">two separate files</text>
+
+<!-- the archive -->
+<g class="ex-place" data-place="archive">
+  <rect class="ex-card" x="268" y="290" width="202" height="100" rx="12"/>
+  <text class="ex-t" x="282" y="314">The archive</text>
+  <text class="ex-s" x="282" y="330">~/dotfiles.zip.gpg, one file</text>
+</g>
+<g class="ex-step ex-tone-lock" data-step="4" tabindex="0" role="button" aria-label="Step 4, pack and lock">
+  <path class="ex-edge ex-tone-plain" d="M230,333 H262" marker-end="url(#ex-ah-plain)"/>
+  <path class="ex-flow" d="M230,333 H262"/>
+  <path class="ex-grab" d="M230,333 H262"/>
+  <rect class="ex-hit" x="276" y="342" width="186" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(292 361)"><circle r="9.5"/><text y="3.9">4</text></g>
+  <text class="ex-st" x="308" y="358">Pack and lock</text>
+  <text class="ex-s" x="308" y="372">a zip, locked by GnuPG</text>
+</g>
+
+<!-- what carries the archive -->
+<g class="ex-place" data-place="way">
+  <rect class="ex-card" x="388" y="430" width="192" height="56" rx="12"/>
+  <text class="ex-t" x="402" y="455">On the way</text>
+  <text class="ex-s" x="402" y="471">a stick, a network or SSH</text>
+</g>
+
+<!-- the new machine's folder -->
+<g class="ex-place" data-place="newfolder">
+  <rect class="ex-card" x="508" y="232" width="192" height="86" rx="12"/>
+  <text class="ex-t" x="522" y="256">Its dotfiles folder</text>
+</g>
+<g class="ex-step ex-tone-lock" data-step="6" tabindex="0" role="button" aria-label="Step 6, bring in">
+  <rect class="ex-hit" x="516" y="268" width="176" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(532 287)"><circle r="9.5"/><text y="3.9">6</text></g>
+  <text class="ex-st" x="548" y="284">Bring in</text>
+  <text class="ex-s" x="548" y="298">replaces the old folder</text>
+</g>
+
+<!-- where the program looks, on the new machine -->
+<g class="ex-place" data-place="newusual">
+  <rect class="ex-card" x="508" y="84" width="192" height="68" rx="12"/>
+  <text class="ex-t" x="522" y="108">Where Git looks</text>
+  <rect class="ex-soft-fill" x="518" y="117" width="172" height="26" rx="8"/>
+  <use href="#ex-link" class="ex-ico" transform="translate(524 121.6) scale(0.7)" data-variant="link"/>
+  <use href="#ex-file" class="ex-ico ex-off" transform="translate(524 121.6) scale(0.7)" data-variant="copy"/>
+  <text class="ex-mono" x="547" y="133.5">~/.gitconfig</text>
+  <text class="ex-s" x="682" y="134" text-anchor="end" data-variant="link">a link</text>
+  <text class="ex-s ex-off" x="682" y="134" text-anchor="end" data-variant="copy">a copy</text>
+</g>
+
+<!-- step 7, the files are put in place there -->
+<g class="ex-step ex-tone-plain" data-step="7" tabindex="0" role="button" aria-label="Step 7, apply">
+  <path class="ex-edge" d="M536,228 V158" marker-end="url(#ex-ah-plain)"/>
+  <path class="ex-flow" d="M536,228 V158"/>
+  <path class="ex-grab" d="M536,228 V158"/>
+  <g class="ex-badge" transform="translate(536 198)"><circle r="9.5"/><text y="3.9">7</text></g>
+  <text class="ex-st" x="552" y="195">Apply</text>
+  <text class="ex-s" x="552" y="209" data-variant="link">makes the link there</text>
+  <text class="ex-s ex-off" x="552" y="209" data-variant="copy">puts a copy there</text>
+</g>
+</svg>
