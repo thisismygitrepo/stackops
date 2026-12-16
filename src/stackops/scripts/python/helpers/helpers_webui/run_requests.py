@@ -19,6 +19,7 @@ class RunRequest:
 class CaptureRequest:
     arguments: tuple[str, ...]
     working_directory: str
+    patient: bool
 
 
 @dataclass(frozen=True)
@@ -37,7 +38,10 @@ def parse_capture_request(body: object) -> CaptureRequest | RequestProblem:
     directory = Path(os.path.expanduser(working_directory)) if isinstance(working_directory, str) else None
     if directory is None or not directory.is_dir():
         return RequestProblem(message=f"""Working directory does not exist: {working_directory}""")
-    return CaptureRequest(arguments=tuple(cast(list[str], arguments)), working_directory=str(directory))
+    patient = payload.get("patient", False)
+    if not isinstance(patient, bool):
+        return RequestProblem(message="`patient` must be true or false.")
+    return CaptureRequest(arguments=tuple(cast(list[str], arguments)), working_directory=str(directory), patient=patient)
 
 
 def parse_run_request(body: object) -> RunRequest | RequestProblem:

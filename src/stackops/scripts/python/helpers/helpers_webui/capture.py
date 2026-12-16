@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from starlette.types import Receive
 
-from stackops.scripts.python.helpers.helpers_webui.constants import CAPTURE_OUTPUT_COLUMNS, CAPTURE_TIMEOUT_SECONDS
+from stackops.scripts.python.helpers.helpers_webui.constants import CAPTURE_OUTPUT_COLUMNS
 from stackops.scripts.python.helpers.helpers_webui.runs import build_run_environment
 
 
@@ -23,7 +23,7 @@ class CaptureTimeout:
     seconds: float
 
 
-async def capture_command(executable: str, arguments: tuple[str, ...], working_directory: str, receive: Receive) -> CaptureResult | CaptureTimeout:
+async def capture_command(executable: str, arguments: tuple[str, ...], working_directory: str, timeout_seconds: float, receive: Receive) -> CaptureResult | CaptureTimeout:
     environment = build_run_environment(interactive=False)
     environment["COLUMNS"] = str(CAPTURE_OUTPUT_COLUMNS)
     environment["NO_COLOR"] = "1"
@@ -32,7 +32,7 @@ async def capture_command(executable: str, arguments: tuple[str, ...], working_d
     process = subprocess.Popen(
         [executable, *arguments], cwd=working_directory, env=environment, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True
     )
-    finishing = asyncio.create_task(asyncio.to_thread(_finish_capture, process))
+    finishing = asyncio.create_task(asyncio.to_thread(_finish_capture, process, timeout_seconds))
     leaving = asyncio.ensure_future(receive())  # The request body is already read, so the next message is the browser dropping the request.
     try:
         await asyncio.wait({finishing, leaving}, return_when=asyncio.FIRST_COMPLETED)
@@ -45,13 +45,13 @@ async def capture_command(executable: str, arguments: tuple[str, ...], working_d
     return await finishing
 
 
-def _finish_capture(process: subprocess.Popen[bytes]) -> CaptureResult | CaptureTimeout:
+def _finish_capture(process: subprocess.Popen[bytes], timeout_seconds: float) -> CaptureResult | CaptureTimeout:
     try:
-        stdout, stderr = process.communicate(timeout=CAPTURE_TIMEOUT_SECONDS)
+        stdout, stderr = process.communicate(timeout=timeout_seconds)
     except subprocess.TimeoutExpired:
         _kill_capture(process)
         process.communicate()
-        return CaptureTimeout(seconds=CAPTURE_TIMEOUT_SECONDS)
+        return CaptureTimeout(seconds=timeout_seconds)
     return CaptureResult(
         exit_code=process.returncode, stdout=stdout.decode(encoding="utf-8", errors="replace"), stderr=stderr.decode(encoding="utf-8", errors="replace")
     )

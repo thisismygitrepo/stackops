@@ -1,7 +1,7 @@
 import { h, icon } from "/assets/scripts/dom.js";
 import { state } from "/assets/scripts/state.js";
 import { agentButton } from "./agent_ask.js";
-import { QUICK_TASKS, SPACES } from "./catalog.js";
+import { PAGE_VIEWS, QUICK_TASKS, SPACES } from "./catalog.js";
 import { software } from "./data.js";
 import { collectionHash, openTool } from "./tool_homes.js";
 import { closeAll, openDialog } from "./overlays.js";
@@ -19,6 +19,7 @@ const GUIDED_TOOLS = { "utils machine clean-drive": "#/machine/cleanup" };
 export function createSpotlight({ activity, tools }) {
   const fixed = [
     ...SPACES.map((space) => ({ group: "Pages", title: space.title, hint: "Go to this page", lead: () => glyphTile(space.glyph, 245, 34), go: () => (location.hash = space.hash) })),
+    ...PAGE_VIEWS.map((view) => ({ group: "Pages", title: view.title, hint: view.hint, words: view.words, lead: () => glyphTile(view.glyph, 245, 34), go: () => (location.hash = view.hash) })),
     ...[...state.nodes.values()]
       .filter((node) => node.kind !== "root")
       .map((node) => ({

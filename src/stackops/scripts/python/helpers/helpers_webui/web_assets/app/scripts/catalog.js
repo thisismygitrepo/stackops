@@ -17,6 +17,11 @@ export const SPACES = [
   { id: "tools", hash: "#/tools", label: "Toolbox", glyph: "cube", title: "Toolbox", advanced: true, blurb: "The tools that have no page of their own" },
 ];
 
+// Views of a page that search lists beside the pages themselves, with the other words a person might type to find them.
+export const PAGE_VIEWS = [
+  { title: "Explorer", hint: "Walk through the folders of this machine and look inside files", words: "finder files file manager browse preview", glyph: "folder", hash: "#/data/explorer" },
+];
+
 export const WORDS = {
   devops: "DevOps", ssh: "SSH", onedrive: "OneDrive", mcp: "MCP", pdf: "PDF", ocr: "OCR", db: "database", wsl: "WSL", vscode: "VS Code", cli: "CLI",
   api: "API", ip: "IP", wifi: "Wi-Fi", tui: "TUI", pwsh: "PowerShell", warp: "WARP", url: "URL", json: "JSON", os: "OS", id: "ID", html: "HTML",

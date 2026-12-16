@@ -2,9 +2,10 @@ import { capture } from "./data.js";
 import { CLEANUP_TOOL } from "./disk_cleanup_words.js";
 
 const PARALLEL_SCANS = 4;
-const SLOW_SECONDS = 85;
+const OUT_OF_TIME = 504;
 
 // Measuring everything takes longer than one read-only request may run, so each place is measured by its own request and fills in as it arrives.
+// A single place can take minutes too (a package cache with millions of files), so these requests ask the server for its longer time limit.
 // Everything found by searching project folders shares one request: walking the folders is the slow part, so it happens once.
 export function createCleanupScanner({ onChange }) {
   const targets = new Map();
@@ -57,19 +58,18 @@ export function createCleanupScanner({ onChange }) {
     const issued = keys.map((key) => targets.get(key)?.ticket);
     const current = () => keys.filter((key, index) => issued[index] !== undefined && targets.get(key)?.ticket === issued[index]);
     if (current().length === 0) return;
-    const began = performance.now();
     const searching = keys.some((key) => targets.get(key)?.action_kind === "projects");
     active += 1;
     for (const key of current()) targets.get(key).phase = "measuring";
     try {
-      const { json } = await capture([...CLEANUP_TOOL, "--dry-run", "--json", ...current().flatMap((key) => ["--target", key]), ...(searching ? roots.flatMap((root) => ["--root", root]) : [])]);
+      const { json } = await capture([...CLEANUP_TOOL, "--dry-run", "--json", ...current().flatMap((key) => ["--target", key]), ...(searching ? roots.flatMap((root) => ["--root", root]) : [])], undefined, true);
       if (!Array.isArray(json)) throw new Error("The scan answered in a form this page does not understand.");
       const records = new Map(json.map((record) => [record.key, record]));
       for (const key of current()) apply(targets.get(key), records.get(key));
     } catch (error) {
       // A design choice: a project search that fails (usually out of time) is not split into one request per place. Each of those would walk the
       // same folders again, so a slow search became eight slow searches. Its places say so and point at Options, where the search can be narrowed.
-      for (const key of current()) Object.assign(targets.get(key), { phase: "error", problem: error.message, slow: (performance.now() - began) / 1000 >= SLOW_SECONDS });
+      for (const key of current()) Object.assign(targets.get(key), { phase: "error", problem: error.message, slow: error.status === OUT_OF_TIME });
     }
     active -= 1;
     pump();

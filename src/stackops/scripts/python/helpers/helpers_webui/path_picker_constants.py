@@ -1,5 +1,5 @@
 import re
-from typing import Final
+from typing import Final, Literal
 
 SUGGESTION_LIMIT: Final[int] = 60
 LISTING_LIMIT: Final[int] = 4000
@@ -35,3 +35,22 @@ FREQUENT_READ_SECONDS: Final[float] = 2.0
 # How many of them the list under the box offers, and how many the places hold.
 FREQUENT_SUGGESTED: Final[int] = 8
 FREQUENT_PLACES: Final[int] = 12
+
+# The preview beside the explorer's list (`path_picker_preview.py`): how much of the start of a text file is read for it, and how much of a
+# table is laid out.
+PREVIEW_TEXT_BYTES: Final[int] = 256 * 1024
+PREVIEW_OTHER_ENCODING: Final[str] = "cp1252"
+PREVIEW_TABLE_ROWS: Final[int] = 200
+PREVIEW_TABLE_COLUMNS: Final[int] = 30
+PREVIEW_MARKDOWN_ENDINGS: Final[frozenset[str]] = frozenset({".md", ".markdown", ".mdx"})
+PREVIEW_TABLE_DELIMITERS: Final[dict[str, str]] = {".csv": ",", ".tsv": "\t"}
+# A drawing is text the page shows as a picture. It is never handed over as a file, where it could carry a script.
+PREVIEW_DRAWING_ENDINGS: Final[frozenset[str]] = frozenset({".svg"})
+# The only files the page is handed as they are, by their ending: what the preview calls each kind, and the kind it is sent as.
+PREVIEW_MEDIA: Final[dict[str, tuple[Literal["picture", "pdf", "sound", "video"], str]]] = {
+    ".png": ("picture", "image/png"), ".jpg": ("picture", "image/jpeg"), ".jpeg": ("picture", "image/jpeg"), ".gif": ("picture", "image/gif"),
+    ".webp": ("picture", "image/webp"), ".avif": ("picture", "image/avif"), ".bmp": ("picture", "image/bmp"), ".ico": ("picture", "image/x-icon"),
+    ".pdf": ("pdf", "application/pdf"),
+    ".mp3": ("sound", "audio/mpeg"), ".wav": ("sound", "audio/wav"), ".m4a": ("sound", "audio/mp4"), ".ogg": ("sound", "audio/ogg"), ".flac": ("sound", "audio/flac"),
+    ".mp4": ("video", "video/mp4"), ".m4v": ("video", "video/mp4"), ".webm": ("video", "video/webm"), ".mov": ("video", "video/quicktime"),
+}

@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from starlette.requests import Request
-from starlette.responses import JSONResponse, Response
+from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Route
 
 from stackops.scripts.python.helpers.helpers_webui.path_picker_browse import PickerProblem, list_folder, read_places, resolve_typed, suggest_entries
@@ -9,11 +9,12 @@ from stackops.scripts.python.helpers.helpers_webui.path_picker_constants import 
 from stackops.scripts.python.helpers.helpers_webui.path_picker_drops import batch_file_target, remove_batch, start_batch
 from stackops.scripts.python.helpers.helpers_webui.path_picker_frequent import frequent_places, suggest_frequent
 from stackops.scripts.python.helpers.helpers_webui.path_picker_locate import locate_items, parse_locate_request
+from stackops.scripts.python.helpers.helpers_webui.path_picker_preview import media_file, preview_file
 from stackops.scripts.python.helpers.helpers_webui.security_paths import measure_path
 
 
 # What the path picker reads and writes, all under /api/path-picker/ (`web_assets/app/scripts/path_picker/`). It lists folders, completes a typed
-# path, offers the folders visited most, says what sits at a path, and finds where a dropped file lives on this machine. The one thing it writes is a copy of a dropped file
+# path, offers the folders visited most, says what sits at a path, shows what a file holds, and finds where a dropped file lives on this machine. The one thing it writes is a copy of a dropped file
 # whose original was not found, into a folder of its own under the dropped root, which is also the only thing it removes.
 def path_picker_routes() -> list[Route]:
     def answer(result: object) -> Response:
@@ -39,6 +40,13 @@ def path_picker_routes() -> list[Route]:
 
     def look(request: Request) -> Response:
         return answer(measure_path(resolve_typed(request.query_params.get("path", ""), base_directory=request.query_params.get("base", "")), limit=MEASURE_LIMIT))
+
+    def preview(request: Request) -> Response:
+        return answer(preview_file(resolve_typed(request.query_params.get("path", ""), base_directory=request.query_params.get("base", ""))))
+
+    def media(request: Request) -> Response:
+        found = media_file(resolve_typed(request.query_params.get("path", ""), base_directory=request.query_params.get("base", "")))
+        return answer(found) if isinstance(found, PickerProblem) else FileResponse(found[0], media_type=found[1])
 
     async def locate(request: Request) -> Response:
         if request.headers.get("content-type") != "application/json":
@@ -69,6 +77,8 @@ def path_picker_routes() -> list[Route]:
         Route("/api/path-picker/list", listing),
         Route("/api/path-picker/places", places),
         Route("/api/path-picker/look", look),
+        Route("/api/path-picker/preview", preview),
+        Route("/api/path-picker/file", media),
         Route("/api/path-picker/locate", locate, methods=["POST"]),
         Route("/api/path-picker/drops", drop_start, methods=["POST"]),
         Route("/api/path-picker/drops/{batch}/file", drop_file, methods=["PUT"]),

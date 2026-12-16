@@ -154,6 +154,8 @@ SSH_GIT_HOSTS: Final[tuple[str, ...]] = ("github.com", "gitlab.com", "bitbucket.
 SSH_CONFIG_INCLUDE_DEPTH: Final[int] = 8
 
 CAPTURE_TIMEOUT_SECONDS: Final[float] = 90.0
+# For a capture the page marks as patient: one known to take minutes, such as measuring a folder with millions of files.
+PATIENT_CAPTURE_TIMEOUT_SECONDS: Final[float] = 600.0
 CAPTURE_OUTPUT_COLUMNS: Final[int] = 118
 # The largest file the app view opens to read or edit in the browser.
 MAX_EDITABLE_FILE_BYTES: Final[int] = 1024 * 1024

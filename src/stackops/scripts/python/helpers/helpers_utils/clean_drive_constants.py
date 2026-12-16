@@ -8,6 +8,7 @@ MACOS_FULL_DISK_ACCESS_HINT = "grant your terminal app Full Disk Access in Syste
 RISK_ORDER: dict[Risk, int] = {"safe": 0, "caution": 1, "danger": 2}
 QUERY_TIMEOUT_SECONDS = 300
 SCAN_WORKERS = 8
+WALK_WORKERS = 4
 JOURNAL_RETAIN_MEBIBYTES = 500
 STALE_TEMP_DAYS = 3
 MIN_REMOVABLE_PATH_PARTS = 3

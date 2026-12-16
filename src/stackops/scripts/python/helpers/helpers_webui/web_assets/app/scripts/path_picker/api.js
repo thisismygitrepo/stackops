@@ -38,3 +38,16 @@ export function noteRecentPath(purpose, path) {
   kept[purpose] = [path, ...(kept[purpose] ?? []).filter((item) => item !== path)].slice(0, RECENT_LIMIT);
   localStorage.setItem(RECENT_KEY, JSON.stringify(kept));
 }
+
+// A name inside a folder, as a path, with the separator the folder's own path is written with.
+export const joinPath = (folder, name) => `${folder}${/[\\/]$/.test(folder) ? "" : folder.includes("\\") ? "\\" : "/"}${name}`;
+
+// What a file holds, for the preview beside the explorer's list (`path_picker_preview.py`). `signal` drops a reading the explorer has moved on
+// from. `fileAddress` is where a picture, a PDF, a sound or a video is fetched from as it is.
+export const previewFile = (path, signal) => request("GET", `${API}/preview?${new URLSearchParams({ base: base(), path })}`, undefined, signal);
+export const fileAddress = (path) => `${API}/file?${new URLSearchParams({ base: base(), path })}`;
+
+// Whether the explorer shows its preview, kept in this browser.
+const PREVIEW_KEY = "stackops-webui-explorer-preview";
+export const previewWanted = () => localStorage.getItem(PREVIEW_KEY) !== "off";
+export const keepPreviewWanted = (wanted) => localStorage.setItem(PREVIEW_KEY, wanted ? "on" : "off");

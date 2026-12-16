@@ -1,11 +1,11 @@
-import { h } from "/assets/scripts/dom.js";
+import { h, icon } from "/assets/scripts/dom.js";
 import { state } from "/assets/scripts/state.js";
 import { agentButton } from "../agent_ask.js";
 import { filePlace, PLACES } from "../agent_places.js";
 import { query } from "../data.js";
 import { createLivePanel } from "../live_panel.js";
 import { rise } from "../motion.js";
-import { createView, editButton, linkCard, toolButton, toolGrid } from "../space_kit.js";
+import { createParts, editButton, linkCard, toolButton, toolGrid, viewHead } from "../space_kit.js";
 import { glyphTile, notice, sectionHead, segmented, stat } from "../widgets.js";
 import { friendlyText, plural, titleOf } from "../words.js";
 import { appliesHere, backupGroup } from "./data_backups.js";
@@ -14,7 +14,12 @@ const PROTECT_TOOLS = ["devops data encrypt", "devops data decrypt", "devops dat
 const CLOUD_TOOLS = ["cloud sync", "cloud copy", "cloud mount", "cloud transfer"];
 const BACKUP_LIST = { title: "the backup list", kind: "data" };
 
-export function createDataSpace({ activity, tools }) {
+// The Explorer is the page's one further view. Finder is the name some know such a thing by, so that address leads to it too.
+const EXPLORER_HASH = "#/data/explorer";
+const EXPLORER_ALIAS = "finder";
+
+export function createDataSpace(context) {
+  const { activity, tools } = context;
   // Kept outside the panel's render so it survives a refresh: the panel reloads when a backup ends.
   let everySystem = false;
   const opened = new Set();
@@ -102,19 +107,30 @@ export function createDataSpace({ activity, tools }) {
   const onedrive = state.nodes.get("cloud onedrive");
   if (onedrive) cloudGrid.append(linkCard({ href: "#/tools/cloud/onedrive", emoji: onedrive.icon || "🗂️", name: onedrive.path, title: titleOf(onedrive), blurb: friendlyText(onedrive.summary) }));
 
-  const element = createView(
-    {
+  const overview = h(
+    "div",
+    {},
+    viewHead({
       title: "Data", lede: "The files and folders StackOps keeps safe in your cloud storage, and ways to move them around.",
       actions: [
         agentButton(activity, PLACES.data),
+        h("a", { class: "btn plain", href: EXPLORER_HASH, title: "Walk through the folders of this machine and look inside files" }, icon("folder", 16), h("span", { text: "Explorer" })),
         toolButton(tools, "devops data register", { label: "Add a backup", glyph: "plus" }),
         toolButton(tools, "devops data sync", { label: "Retrieve everything", glyph: "download", preset: { direction: "down", which: "all" } }),
         toolButton(tools, "devops data sync", { label: "Back up everything", glyph: "up", tone: "primary", preset: { direction: "up", which: "all" } }),
       ],
-    },
+    }),
     panel.element,
     h("section", { class: "block" }, sectionHead("Protect and tidy"), toolGrid(tools, PROTECT_TOOLS)),
     h("section", { class: "block" }, sectionHead("Cloud storage"), cloudGrid),
   );
-  return { element, show: () => panel.ensure() };
+  const element = h("section", { class: "view", hidden: true }, overview);
+  const showPart = createParts({ element, built: { "": { element: overview, show: () => panel.ensure() } }, loaders: { explorer: () => import("./data/explorer.js") }, context });
+  function show(route) {
+    if (route[0] !== EXPLORER_ALIAS) return showPart(route);
+    const named = ["explorer", ...route.slice(1)];
+    history.replaceState(null, "", [EXPLORER_HASH, ...named.slice(1).map(encodeURIComponent)].join("/"));
+    return showPart(named);
+  }
+  return { element, show };
 }

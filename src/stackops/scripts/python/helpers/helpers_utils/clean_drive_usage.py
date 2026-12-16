@@ -2,13 +2,19 @@ import os
 import re
 import stat
 import sys
+import threading
+from collections import deque
 from collections.abc import Iterable
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 
+from stackops.scripts.python.helpers.helpers_utils.clean_drive_constants import WALK_WORKERS
 from stackops.scripts.python.helpers.helpers_utils.clean_drive_models import SharedInode, Usage
 
 
 SIZE_PATTERN = re.compile(r"^(?P<number>\d+(?:\.\d+)?)\s*(?P<prefix>[kKMGTP]?)(?P<binary>i?)(?P<suffix>B?)$")
+WALKERS = ThreadPoolExecutor(max_workers=WALK_WORKERS, thread_name_prefix="clean-drive-walk")
+FREE_WALKERS = threading.Semaphore(WALK_WORKERS)
 
 
 def _record(usage: Usage, entry_stat: os.stat_result) -> None:
@@ -40,7 +46,18 @@ def measure_path(path: Path) -> Usage:
     _record(usage, top_stat)
     if not stat.S_ISDIR(top_stat.st_mode):
         return usage
-    pending = [os.fspath(path)]
+    handed: list[Future[Usage]] = []
+    _absorb(usage, _measure_tree(os.fspath(path), handed))
+    while handed:
+        _absorb(usage, handed.pop().result())
+    return usage
+
+
+# One thread reading a big cache takes minutes, so a walk hands the folders it has not reached yet to walkers that are free.
+# Every walker adds what it hands on to `handed` before it finishes, so the walk is over once that list is empty.
+def _measure_tree(top: str, handed: list[Future[Usage]]) -> Usage:
+    usage = Usage(exclusive=0, shared={}, newest_mtime=0.0, denied=False)
+    pending = deque([top])
     while pending:
         directory = pending.pop()
         try:
@@ -57,6 +74,10 @@ def measure_path(path: Path) -> Usage:
             usage.denied = True
         except FileNotFoundError:
             continue
+        while len(pending) > 1 and FREE_WALKERS.acquire(blocking=False):
+            walker = WALKERS.submit(_measure_tree, pending.popleft(), handed)
+            walker.add_done_callback(lambda _walker: FREE_WALKERS.release())
+            handed.append(walker)
     return usage
 
 

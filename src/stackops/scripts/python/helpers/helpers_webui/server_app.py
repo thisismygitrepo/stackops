@@ -19,6 +19,7 @@ from starlette.websockets import WebSocket
 from stackops.scripts.python.helpers.helpers_webui.access_guard import guard_access
 from stackops.scripts.python.helpers.helpers_webui.capture import CaptureResult, CaptureTimeout, capture_command
 from stackops.scripts.python.helpers.helpers_webui.catalog import ParameterSpec, load_command_parameters, load_command_tree
+from stackops.scripts.python.helpers.helpers_webui.constants import CAPTURE_TIMEOUT_SECONDS, PATIENT_CAPTURE_TIMEOUT_SECONDS
 from stackops.scripts.python.helpers.helpers_webui.feature_routes import feature_routes
 from stackops.scripts.python.helpers.helpers_webui.field_choices import read_field_choices
 from stackops.scripts.python.helpers.helpers_webui.other_machines_links import MachineLink, close_links
@@ -149,6 +150,7 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
                     executable=stackops_executable,
                     arguments=capture_request.arguments,
                     working_directory=capture_request.working_directory,
+                    timeout_seconds=PATIENT_CAPTURE_TIMEOUT_SECONDS if capture_request.patient else CAPTURE_TIMEOUT_SECONDS,
                     receive=request.receive,
                 )
         match result:
