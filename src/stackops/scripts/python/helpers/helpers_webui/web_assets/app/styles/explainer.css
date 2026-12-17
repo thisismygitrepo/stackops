@@ -121,3 +121,55 @@ svg.ex-map:root { background: var(--ex-panel); font-family: ui-sans-serif, syste
 .ex-yes, .ex-no { display: inline-block; width: 9px; height: 9px; vertical-align: middle; border-radius: 50%; }
 .ex-yes { background: var(--c, var(--ex-ink)); }
 .ex-no { border: 1.4px solid color-mix(in srgb, var(--ex-ink) 30%, transparent); }
+
+/* The Home explainer is a map. The whole drawing fits the dialog before the first zoom. */
+.dialog.explainer:has(.ex-architecture) { width: min(100%, clamp(720px, 94vh, 1160px)); height: min(1240px, calc(100% + 7vh)); }
+.dialog.explainer:has(.ex-architecture) .dialog-body { flex: 1; }
+.architecture-controls { display: flex; align-items: center; gap: 5px; }
+.architecture-controls .ex-chip { color: var(--ink); justify-content: center; }
+.architecture-controls button[aria-label] { width: 30px; padding: 0; font-size: 18px; }
+.architecture-controls output { min-width: 42px; text-align: center; font-size: 12.5px; color: var(--ink-soft); }
+.ex-architecture { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 2px 12px 12px; }
+.architecture-hint { font-size: 13px; color: var(--ink-soft); padding: 0 14px 6px; }
+.architecture-canvas { position: relative; flex: 1; min-height: 210px; }
+.architecture-canvas .stackops-map { position: absolute; inset: 0; display: block; width: 100%; height: 100%; user-select: none; }
+.stackops-map.can-pan { cursor: grab; touch-action: none; }
+.stackops-map [data-hub] { cursor: zoom-in; }
+.stackops-map [data-hub][aria-pressed="true"] { cursor: zoom-out; }
+.stackops-map [data-component] { cursor: pointer; }
+.stackops-map :is([data-hub], [data-component]):focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+.stackops-map [data-hub]:hover rect { stroke-width: 3; }
+.stackops-map [data-component]:hover .map-hit, .stackops-map.map-focus [data-component].lit .map-hit { fill: var(--violet-wash); }
+.stackops-map [data-component][aria-expanded="true"] .map-hit { stroke: var(--violet); stroke-width: 2; }
+.stackops-map.map-focus :is([data-hub], [data-component], [data-to], [data-spoke]):not(.lit, [data-component="core"]) { opacity: 0.26; }
+.stackops-map.map-summary [data-component] > text:last-child { display: none; }
+.stackops-map.map-summary [data-component] > text:first-of-type { font-size: 18.5px; font-weight: 600; transform: translateY(8px); }
+.stackops-map.map-summary [data-component="core"] > text:first-of-type { font-size: 37px; font-weight: 750; }
+.stackops-map.map-compact [data-component]:not([data-component="core"]) text { display: none; }
+.stackops-map.map-compact [data-hub] > * { transform: scale(1.2); }
+.stackops-map.map-compact [data-component]:not([data-component="core"]) { cursor: zoom-in; }
+
+.architecture-detail {
+  position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: min(350px, calc(100% - 12px)); max-height: calc(100% - 12px);
+  display: grid; gap: 10px; padding: 14px 17px; background: var(--panel-solid); border: 1px solid var(--line-strong);
+  border-radius: 18px; box-shadow: var(--shadow-pop); overflow: auto; overscroll-behavior: contain;
+}
+.architecture-detail.on-left { left: 6px; right: auto; }
+.architecture-detail header, .architecture-links button { display: flex; align-items: center; gap: 8px; }
+.architecture-detail header { justify-content: space-between; }
+.architecture-detail p { font-size: 13.5px; }
+.architecture-commands { display: flex; flex-wrap: wrap; gap: 5px; }
+.architecture-commands code { background: var(--well); padding: 3px 6px; font-size: 12px; border-radius: 6px; overflow-wrap: anywhere; }
+.architecture-links { border-top: 1px solid var(--line); padding-top: 6px; }
+.architecture-links button { width: 100%; padding: 6px 0; font-size: 13px; }
+.architecture-links button:hover strong { text-decoration: underline; }
+.architecture-links .dim { margin-left: auto; text-align: right; color: var(--ink-soft); }
+@media (max-width: 650px) {
+  .dialog.explainer:has(.ex-architecture) .ex-head { padding: 12px 16px 6px; gap: 8px; }
+  .dialog.explainer:has(.ex-architecture) .ex-head h2 { font-size: 18px; }
+  .architecture-controls { order: 1; flex-basis: 100%; }
+  .architecture-controls a { margin-left: auto; }
+  .architecture-hint { padding: 2px 6px 4px; }
+  .ex-architecture { padding: 0 6px 6px; }
+}
+@media (max-height: 490px) { .architecture-hint { display: none; } }

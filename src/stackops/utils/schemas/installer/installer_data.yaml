@@ -3733,6 +3733,42 @@ installers:
         linux: node -e "if (process.versions.bun) throw new Error('Caveman requires Node.js; node currently resolves to Bun')" && npm install --engine-strict -g @caveman-ai/cli && caveman setup --install
         darwin: node -e "if (process.versions.bun) throw new Error('Caveman requires Node.js; node currently resolves to Bun')" && npm install --engine-strict -g @caveman-ai/cli && caveman setup --install
         windows: node -e "if (process.versions.bun) throw new Error('Caveman requires Node.js; node currently resolves to Bun')" && npm install --engine-strict -g @caveman-ai/cli && caveman setup --install
+  - appName: xerj
+    license: Apache-2.0 (engine source); release binaries include proprietary XERJ-Query model crates
+    repoURL: https://github.com/xerj-org/xerj
+    lastCommitDate: '2026-12-14T01:45:25Z'
+    lastCommitDateCheckDate: '2026-12-16T08:34:23Z'
+    doc: Search engine and MCP server for agents in one Rust binary. Indexes code, docs, logs, JSONL/CSV and PDFs for BM25, vector and hybrid search behind an Elasticsearch-compatible API. The installer answers "no" to XERJ's agent field reports unless an answer is already stored.
+    categoryLabels:
+      - search-navigation
+      - ai-agents-assistants
+    fileNamePattern:
+      amd64:
+        linux: xerj.py
+        darwin: xerj.py
+        windows: xerj.py
+      arm64:
+        linux: xerj.py
+        darwin: xerj.py
+        windows: xerj.py
+  - appName: mem0
+    license: Apache-2.0
+    repoURL: https://github.com/mem0ai/mem0
+    lastCommitDate: '2026-12-16T01:25:43Z'
+    lastCommitDateCheckDate: '2026-12-16T08:34:23Z'
+    doc: Official CLI of Mem0, the memory layer for AI agents. Adds, searches and manages memories on the hosted Mem0 Platform; needs a Mem0 API key. Sends usage telemetry unless MEM0_TELEMETRY=false is set.
+    categoryLabels:
+      - ai-agents-assistants
+      - cloud-saas
+    fileNamePattern:
+      amd64:
+        linux: uv tool install mem0-cli
+        darwin: uv tool install mem0-cli
+        windows: uv tool install mem0-cli
+      arm64:
+        linux: uv tool install mem0-cli
+        darwin: uv tool install mem0-cli
+        windows: uv tool install mem0-cli
   - appName: rtk
     license: Apache License 2.0
     repoURL: https://github.com/rtk-ai/rtk

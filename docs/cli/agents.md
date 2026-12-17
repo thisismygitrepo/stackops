@@ -20,7 +20,7 @@ agents [OPTIONS] COMMAND [ARGS]...
 | `config` | Locate, initialize, and validate StackOps prompts and MCP catalogs |
 | `browser` | Prepare browser automation tooling, launch supported browser automation endpoints, and manage their profiles |
 | `computer` | Serve agent-desktop desktop control as a localhost MCP endpoint and report its status |
-| `second-brain` | Install the Second Brain instructions, append updates, and report or prune its records |
+| `second-brain` | Install and update the Second Brain instructions, record alerts, append updates, and report or prune its records |
 | `doctor` | Inspect agent binaries, configuration, hooks, plugins, skills, and instruction provenance |
 | `status` | Inspect live TUIOS, Herdr, or AoE agents, or T3 Code threads, with location and agent-session filters |
 | `local` | Inspect, discover, install, and serve local models through Ollama and vLLM |
@@ -107,11 +107,29 @@ agents doctor --json
 
 ## `second-brain`
 
-`second-brain init` creates `~/code/agents/second-brain` and installs its starter `AGENTS.md` together with the guideline files it points to (`guidelines/secrets.md`, `guidelines/browser.md`, `guidelines/computer.md`), each one only when it does not already exist. Use `--overwrite` to replace existing files with the bundled ones; it discards anything you added to them. To update them and keep your additions, run the library prompt `updateSecondBrain` (`agents run-prompt --second-brain --context-name updateSecondBrain`): the agent saves the current files, overwrites them, moves your own content into separate Markdown files, and lists those files at the end of `AGENTS.md`. `append DIRECTORY AGENT SESSION_ID TOPIC ACTIONS_TAKEN UPDATED_ON` appends one update to `update.csv` in the work-item directory, creating the file with its header if needed. `status` reports activity and invalid updates. `prune` previews invalid CSV rows; `--apply` removes them. `status` and `prune` accept `--json`/`-j`.
+The Second Brain is `~/code/agents/second-brain`, unless the variable `STACKOPS_SECOND_BRAIN` names another folder. `init`, `status`, `prune` and every `alert` command also take `--path`/`-p` for one run.
+
+`second-brain init` installs and updates the files StackOps ships: the guidelines (`guidelines/secrets.md`, `guidelines/browser.md`, `guidelines/computer.md`, `guidelines/alerts.md`) and the part of `AGENTS.md` between the lines `<!-- stackops:begin -->` and `<!-- stackops:end -->`. Everything outside those two lines is yours and is never touched. What was installed is noted in `.stackops/second-brain.json`, so a later run can tell your changes from a newer shipped text:
+
+| Found | What `init` does |
+|-------|------------------|
+| a file that is not there | writes it |
+| a file you did not touch, and a newer shipped text | replaces it |
+| a file you changed | keeps it |
+| a file you changed, and a newer shipped text | keeps yours and writes the new one beside it as `<name>.stackops-new.md` |
+| an `AGENTS.md` without the two marker lines | puts the markers around the StackOps text it starts with, or adds the StackOps part above your text |
+
+`--overwrite`/`-o` also replaces what you changed inside a part StackOps owns. `--check`/`-c` reports what a run would do and changes nothing. `--json`/`-j` prints the result for a program. The library prompt `updateSecondBrain` (`agents run-prompt --second-brain --context-name updateSecondBrain`) runs the update and settles what it left for you to decide. An `ALERTS.md` from before the `alerts/` folder is turned into alert files by `init`, and the original is kept under `.ai/stackops/`.
+
+`alert add TITLE --body-file FILE|-` records something you must not miss as one file under `alerts/` (`--severity`, `--action`, `--agent`, `--session`, `--date`). `alert list` shows the open ones (`--all` adds the closed, `--json` for a program); a file that cannot be read is listed as open, with the reason. `alert close ID` marks one as dealt with. The shape of an alert file is described in `guidelines/alerts.md`.
+
+`append DIRECTORY AGENT SESSION_ID TOPIC ACTIONS_TAKEN UPDATED_ON` appends one update to `update.csv` in the work-item directory, creating the file with its header if needed. An agent that StackOps knows is stored under one name (`Claude Code (Opus)` becomes `claude`). `status` reports activity, invalid updates, whether the instructions are behind, and how many alerts are open. `prune` previews invalid CSV rows; `--apply` removes them. `status` and `prune` accept `--json`/`-j`.
 
 ```bash
 agents second-brain init
+agents second-brain init --check
 agents second-brain status
+agents second-brain alert list
 agents second-brain prune
 agents second-brain prune --apply
 ```

@@ -27503,29 +27503,57 @@
                 "name": "init",
                 "fullPath": "agents second-brain init",
                 "shortPath": "a B i",
-                "help": "Install the bundled AGENTS.md and the guideline files it points to under ~/code/agents/second-brain. Existing files are kept unless --overwrite is set.",
+                "help": "Install or update the files StackOps ships to the Second Brain: the guidelines, and the part of AGENTS.md between the two StackOps marker lines. Text outside the markers and files changed here are kept unless --overwrite is set.",
                 "source": {
                   "file": "src/stackops/scripts/python/agents_second_brain.py",
                   "module": "stackops.scripts.python.agents_second_brain",
-                  "callable": "config"
+                  "callable": "init"
                 },
                 "signature": {
                   "raw_lines": [
-                    "def config(",
+                    "def init(",
+                    "    path: Annotated[Path | None, typer.Option(\"--path\", \"-p\", help=SECOND_BRAIN_PATH_HELP)] = None,",
                     "    overwrite: Annotated[",
-                    "        bool, typer.Option(\"--overwrite\", \"-o\", help=\"Replace existing AGENTS.md and guideline files with the bundled ones, discarding local edits.\")",
+                    "        bool,",
+                    "        typer.Option(",
+                    "            \"--overwrite\", \"-o\",",
+                    "            help=\"Also replace a managed file, and the StackOps part of AGENTS.md, that was changed here. Text outside the markers is never touched.\",",
+                    "        ),",
                     "    ] = False,",
+                    "    check: Annotated[bool, typer.Option(\"--check\", \"-c\", help=\"Report what a run would do and change nothing.\")] = False,",
+                    "    json_output: Annotated[bool, typer.Option(\"--json\", \"-j\", help=\"Print the result as JSON.\")] = False,",
                     ") -> None:"
                   ],
-                  "name": "config",
+                  "name": "init",
                   "parameters": [
+                    {
+                      "name": "path",
+                      "kind": "positional_or_keyword",
+                      "type": "Path | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[Path | None, typer.Option('--path', '-p', help=SECOND_BRAIN_PATH_HELP)]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--path",
+                          "-p"
+                        ],
+                        "long_flags": [
+                          "--path"
+                        ],
+                        "short_flags": [
+                          "-p"
+                        ]
+                      }
+                    },
                     {
                       "name": "overwrite",
                       "kind": "positional_or_keyword",
                       "type": "bool",
                       "default": false,
                       "required": false,
-                      "annotation_raw": "Annotated[bool, typer.Option('--overwrite', '-o', help='Replace existing AGENTS.md and guideline files with the bundled ones, discarding local edits.')]",
+                      "annotation_raw": "Annotated[bool, typer.Option('--overwrite', '-o', help='Also replace a managed file, and the StackOps part of AGENTS.md, that was changed here. Text outside the markers is never touched.')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -27538,13 +27566,57 @@
                         "short_flags": [
                           "-o"
                         ],
-                        "help": "Replace existing AGENTS.md and guideline files with the bundled ones, discarding local edits."
+                        "help": "Also replace a managed file, and the StackOps part of AGENTS.md, that was changed here. Text outside the markers is never touched."
+                      }
+                    },
+                    {
+                      "name": "check",
+                      "kind": "positional_or_keyword",
+                      "type": "bool",
+                      "default": false,
+                      "required": false,
+                      "annotation_raw": "Annotated[bool, typer.Option('--check', '-c', help='Report what a run would do and change nothing.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--check",
+                          "-c"
+                        ],
+                        "long_flags": [
+                          "--check"
+                        ],
+                        "short_flags": [
+                          "-c"
+                        ],
+                        "help": "Report what a run would do and change nothing."
+                      }
+                    },
+                    {
+                      "name": "json_output",
+                      "kind": "positional_or_keyword",
+                      "type": "bool",
+                      "default": false,
+                      "required": false,
+                      "annotation_raw": "Annotated[bool, typer.Option('--json', '-j', help='Print the result as JSON.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--json",
+                          "-j"
+                        ],
+                        "long_flags": [
+                          "--json"
+                        ],
+                        "short_flags": [
+                          "-j"
+                        ],
+                        "help": "Print the result as JSON."
                       }
                     }
                   ],
                   "return": "None"
                 },
-                "short_help": "📝 <i> Install instructions; --overwrite replaces existing",
+                "short_help": "📝 <i> Install or update the instructions; your own text is kept",
                 "typer": {
                   "no_args_is_help": false
                 },
@@ -27660,6 +27732,7 @@
                   "raw_lines": [
                     "def status(",
                     "    json_output: Annotated[bool, typer.Option(\"--json\", \"-j\", help=\"Print update records and activity as JSON.\")] = False,",
+                    "    path: Annotated[Path | None, typer.Option(\"--path\", \"-p\", help=SECOND_BRAIN_PATH_HELP)] = None,",
                     ") -> None:"
                   ],
                   "name": "status",
@@ -27684,6 +27757,27 @@
                           "-j"
                         ],
                         "help": "Print update records and activity as JSON."
+                      }
+                    },
+                    {
+                      "name": "path",
+                      "kind": "positional_or_keyword",
+                      "type": "Path | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[Path | None, typer.Option('--path', '-p', help=SECOND_BRAIN_PATH_HELP)]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--path",
+                          "-p"
+                        ],
+                        "long_flags": [
+                          "--path"
+                        ],
+                        "short_flags": [
+                          "-p"
+                        ]
                       }
                     }
                   ],
@@ -27716,6 +27810,7 @@
                     "def prune(",
                     "    apply: Annotated[bool, typer.Option(\"--apply\", \"-a\", help=\"Delete the invalid updates shown in the preview.\")] = False,",
                     "    json_output: Annotated[bool, typer.Option(\"--json\", \"-j\", help=\"Print the pruning plan or result as JSON.\")] = False,",
+                    "    path: Annotated[Path | None, typer.Option(\"--path\", \"-p\", help=SECOND_BRAIN_PATH_HELP)] = None,",
                     ") -> None:"
                   ],
                   "name": "prune",
@@ -27763,6 +27858,27 @@
                         ],
                         "help": "Print the pruning plan or result as JSON."
                       }
+                    },
+                    {
+                      "name": "path",
+                      "kind": "positional_or_keyword",
+                      "type": "Path | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[Path | None, typer.Option('--path', '-p', help=SECOND_BRAIN_PATH_HELP)]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--path",
+                          "-p"
+                        ],
+                        "long_flags": [
+                          "--path"
+                        ],
+                        "short_flags": [
+                          "-p"
+                        ]
+                      }
                     }
                   ],
                   "return": "None"
@@ -27775,6 +27891,434 @@
                   {
                     "name": "p",
                     "hidden": true
+                  }
+                ]
+              },
+              {
+                "kind": "group",
+                "name": "alert",
+                "fullPath": "agents second-brain alert",
+                "shortPath": "a B A",
+                "help": "🚨 <A> Record, list and close alerts",
+                "source": {
+                  "file": "src/stackops/scripts/python/agents_second_brain.py",
+                  "module": "stackops.scripts.python.agents_second_brain",
+                  "dispatches_to": "stackops.scripts.python.agents_second_brain_alert.get_app"
+                },
+                "app": {
+                  "help": "🚨 <A> Record, list and close alerts",
+                  "no_args_is_help": true,
+                  "add_help_option": true,
+                  "add_completion": false,
+                  "context_settings": {
+                    "help_option_names": [
+                      "-h",
+                      "--help"
+                    ]
+                  }
+                },
+                "children": [
+                  {
+                    "kind": "command",
+                    "name": "add",
+                    "fullPath": "agents second-brain alert add",
+                    "shortPath": "a B A a",
+                    "help": "Record an alert as one file under alerts/ in the Second Brain. Never put the value of a secret into it.",
+                    "source": {
+                      "file": "src/stackops/scripts/python/agents_second_brain_alert.py",
+                      "module": "stackops.scripts.python.agents_second_brain_alert",
+                      "callable": "add"
+                    },
+                    "signature": {
+                      "raw_lines": [
+                        "def add(",
+                        "    title: Annotated[str, typer.Argument(help=\"What happened, in a few words.\")],",
+                        "    body_file: Annotated[str, typer.Option(\"--body-file\", \"-b\", help=\"File that holds the description. The default, -, reads it from standard input.\")] = \"-\",",
+                        "    severity: Annotated[Literal[\"low\", \"medium\", \"high\"], typer.Option(\"--severity\", \"-s\", help=\"How bad it is.\")] = \"medium\",",
+                        "    action: Annotated[str, typer.Option(\"--action\", \"-a\", help=\"The one thing the person must do.\")] = \"\",",
+                        "    agent: Annotated[str, typer.Option(\"--agent\", \"-g\", help=\"The agent that records the alert.\")] = \"\",",
+                        "    session: Annotated[str, typer.Option(\"--session\", \"-i\", help=\"That agent's session ID, so the person can follow up.\")] = \"\",",
+                        "    day: Annotated[str | None, typer.Option(\"--date\", \"-d\", help=\"Day it happened, as YYYY-MM-DD. Defaults to today.\")] = None,",
+                        "    path: Annotated[Path | None, typer.Option(\"--path\", \"-p\", help=SECOND_BRAIN_PATH_HELP)] = None,",
+                        ") -> None:"
+                      ],
+                      "name": "add",
+                      "parameters": [
+                        {
+                          "name": "title",
+                          "kind": "positional_or_keyword",
+                          "type": "str",
+                          "default": null,
+                          "required": true,
+                          "annotation_raw": "Annotated[str, typer.Argument(help='What happened, in a few words.')]",
+                          "typer": {
+                            "kind": "argument",
+                            "param_decls": [],
+                            "long_flags": [],
+                            "short_flags": [],
+                            "help": "What happened, in a few words."
+                          }
+                        },
+                        {
+                          "name": "body_file",
+                          "kind": "positional_or_keyword",
+                          "type": "str",
+                          "default": "-",
+                          "required": false,
+                          "annotation_raw": "Annotated[str, typer.Option('--body-file', '-b', help='File that holds the description. The default, -, reads it from standard input.')]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--body-file",
+                              "-b"
+                            ],
+                            "long_flags": [
+                              "--body-file"
+                            ],
+                            "short_flags": [
+                              "-b"
+                            ],
+                            "help": "File that holds the description. The default, -, reads it from standard input."
+                          }
+                        },
+                        {
+                          "name": "severity",
+                          "kind": "positional_or_keyword",
+                          "type": "Literal['low', 'medium', 'high']",
+                          "default": "medium",
+                          "required": false,
+                          "annotation_raw": "Annotated[Literal['low', 'medium', 'high'], typer.Option('--severity', '-s', help='How bad it is.')]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--severity",
+                              "-s"
+                            ],
+                            "long_flags": [
+                              "--severity"
+                            ],
+                            "short_flags": [
+                              "-s"
+                            ],
+                            "help": "How bad it is."
+                          }
+                        },
+                        {
+                          "name": "action",
+                          "kind": "positional_or_keyword",
+                          "type": "str",
+                          "default": "",
+                          "required": false,
+                          "annotation_raw": "Annotated[str, typer.Option('--action', '-a', help='The one thing the person must do.')]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--action",
+                              "-a"
+                            ],
+                            "long_flags": [
+                              "--action"
+                            ],
+                            "short_flags": [
+                              "-a"
+                            ],
+                            "help": "The one thing the person must do."
+                          }
+                        },
+                        {
+                          "name": "agent",
+                          "kind": "positional_or_keyword",
+                          "type": "str",
+                          "default": "",
+                          "required": false,
+                          "annotation_raw": "Annotated[str, typer.Option('--agent', '-g', help='The agent that records the alert.')]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--agent",
+                              "-g"
+                            ],
+                            "long_flags": [
+                              "--agent"
+                            ],
+                            "short_flags": [
+                              "-g"
+                            ],
+                            "help": "The agent that records the alert."
+                          }
+                        },
+                        {
+                          "name": "session",
+                          "kind": "positional_or_keyword",
+                          "type": "str",
+                          "default": "",
+                          "required": false,
+                          "annotation_raw": "Annotated[str, typer.Option('--session', '-i', help=\"That agent's session ID, so the person can follow up.\")]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--session",
+                              "-i"
+                            ],
+                            "long_flags": [
+                              "--session"
+                            ],
+                            "short_flags": [
+                              "-i"
+                            ],
+                            "help": "That agent's session ID, so the person can follow up."
+                          }
+                        },
+                        {
+                          "name": "day",
+                          "kind": "positional_or_keyword",
+                          "type": "str | None",
+                          "default": null,
+                          "required": false,
+                          "annotation_raw": "Annotated[str | None, typer.Option('--date', '-d', help='Day it happened, as YYYY-MM-DD. Defaults to today.')]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--date",
+                              "-d"
+                            ],
+                            "long_flags": [
+                              "--date"
+                            ],
+                            "short_flags": [
+                              "-d"
+                            ],
+                            "help": "Day it happened, as YYYY-MM-DD. Defaults to today."
+                          }
+                        },
+                        {
+                          "name": "path",
+                          "kind": "positional_or_keyword",
+                          "type": "Path | None",
+                          "default": null,
+                          "required": false,
+                          "annotation_raw": "Annotated[Path | None, typer.Option('--path', '-p', help=SECOND_BRAIN_PATH_HELP)]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--path",
+                              "-p"
+                            ],
+                            "long_flags": [
+                              "--path"
+                            ],
+                            "short_flags": [
+                              "-p"
+                            ]
+                          }
+                        }
+                      ],
+                      "return": "None"
+                    },
+                    "short_help": "➕ <a> Record something the person must not miss",
+                    "aliases": [
+                      {
+                        "name": "a",
+                        "hidden": true
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "command",
+                    "name": "close",
+                    "fullPath": "agents second-brain alert close",
+                    "shortPath": "a B A c",
+                    "help": "Mark an alert closed. Do this only after the person said it is dealt with.",
+                    "source": {
+                      "file": "src/stackops/scripts/python/agents_second_brain_alert.py",
+                      "module": "stackops.scripts.python.agents_second_brain_alert",
+                      "callable": "close"
+                    },
+                    "signature": {
+                      "raw_lines": [
+                        "def close(",
+                        "    alert_id: Annotated[str, typer.Argument(help=\"The alert's id: its file name without .md.\")],",
+                        "    day: Annotated[str | None, typer.Option(\"--date\", \"-d\", help=\"Day it was dealt with, as YYYY-MM-DD. Defaults to today.\")] = None,",
+                        "    path: Annotated[Path | None, typer.Option(\"--path\", \"-p\", help=SECOND_BRAIN_PATH_HELP)] = None,",
+                        ") -> None:"
+                      ],
+                      "name": "close",
+                      "parameters": [
+                        {
+                          "name": "alert_id",
+                          "kind": "positional_or_keyword",
+                          "type": "str",
+                          "default": null,
+                          "required": true,
+                          "annotation_raw": "Annotated[str, typer.Argument(help=\"The alert's id: its file name without .md.\")]",
+                          "typer": {
+                            "kind": "argument",
+                            "param_decls": [],
+                            "long_flags": [],
+                            "short_flags": [],
+                            "help": "The alert's id: its file name without .md."
+                          }
+                        },
+                        {
+                          "name": "day",
+                          "kind": "positional_or_keyword",
+                          "type": "str | None",
+                          "default": null,
+                          "required": false,
+                          "annotation_raw": "Annotated[str | None, typer.Option('--date', '-d', help='Day it was dealt with, as YYYY-MM-DD. Defaults to today.')]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--date",
+                              "-d"
+                            ],
+                            "long_flags": [
+                              "--date"
+                            ],
+                            "short_flags": [
+                              "-d"
+                            ],
+                            "help": "Day it was dealt with, as YYYY-MM-DD. Defaults to today."
+                          }
+                        },
+                        {
+                          "name": "path",
+                          "kind": "positional_or_keyword",
+                          "type": "Path | None",
+                          "default": null,
+                          "required": false,
+                          "annotation_raw": "Annotated[Path | None, typer.Option('--path', '-p', help=SECOND_BRAIN_PATH_HELP)]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--path",
+                              "-p"
+                            ],
+                            "long_flags": [
+                              "--path"
+                            ],
+                            "short_flags": [
+                              "-p"
+                            ]
+                          }
+                        }
+                      ],
+                      "return": "None"
+                    },
+                    "short_help": "✅ <c> Mark an alert as dealt with",
+                    "aliases": [
+                      {
+                        "name": "c",
+                        "hidden": true
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "command",
+                    "name": "list",
+                    "fullPath": "agents second-brain alert list",
+                    "shortPath": "a B A l",
+                    "help": "List the alerts of the Second Brain. A file that cannot be read is listed as open, with the reason.",
+                    "source": {
+                      "file": "src/stackops/scripts/python/agents_second_brain_alert.py",
+                      "module": "stackops.scripts.python.agents_second_brain_alert",
+                      "callable": "list_alerts"
+                    },
+                    "signature": {
+                      "raw_lines": [
+                        "def list_alerts(",
+                        "    json_output: Annotated[bool, typer.Option(\"--json\", \"-j\", help=\"Print the alerts as JSON.\")] = False,",
+                        "    include_closed: Annotated[bool, typer.Option(\"--all\", \"-a\", help=\"Also list the closed alerts.\")] = False,",
+                        "    path: Annotated[Path | None, typer.Option(\"--path\", \"-p\", help=SECOND_BRAIN_PATH_HELP)] = None,",
+                        ") -> None:"
+                      ],
+                      "name": "list_alerts",
+                      "parameters": [
+                        {
+                          "name": "json_output",
+                          "kind": "positional_or_keyword",
+                          "type": "bool",
+                          "default": false,
+                          "required": false,
+                          "annotation_raw": "Annotated[bool, typer.Option('--json', '-j', help='Print the alerts as JSON.')]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--json",
+                              "-j"
+                            ],
+                            "long_flags": [
+                              "--json"
+                            ],
+                            "short_flags": [
+                              "-j"
+                            ],
+                            "help": "Print the alerts as JSON."
+                          }
+                        },
+                        {
+                          "name": "include_closed",
+                          "kind": "positional_or_keyword",
+                          "type": "bool",
+                          "default": false,
+                          "required": false,
+                          "annotation_raw": "Annotated[bool, typer.Option('--all', '-a', help='Also list the closed alerts.')]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--all",
+                              "-a"
+                            ],
+                            "long_flags": [
+                              "--all"
+                            ],
+                            "short_flags": [
+                              "-a"
+                            ],
+                            "help": "Also list the closed alerts."
+                          }
+                        },
+                        {
+                          "name": "path",
+                          "kind": "positional_or_keyword",
+                          "type": "Path | None",
+                          "default": null,
+                          "required": false,
+                          "annotation_raw": "Annotated[Path | None, typer.Option('--path', '-p', help=SECOND_BRAIN_PATH_HELP)]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--path",
+                              "-p"
+                            ],
+                            "long_flags": [
+                              "--path"
+                            ],
+                            "short_flags": [
+                              "-p"
+                            ]
+                          }
+                        }
+                      ],
+                      "return": "None"
+                    },
+                    "short_help": "📋 <l> List the open alerts; --all adds the closed",
+                    "typer": {
+                      "no_args_is_help": false
+                    },
+                    "aliases": [
+                      {
+                        "name": "l",
+                        "hidden": true
+                      }
+                    ]
+                  }
+                ],
+                "aliases": [
+                  {
+                    "name": "A",
+                    "hidden": true,
+                    "help": "Record, list and close alerts"
                   }
                 ]
               }

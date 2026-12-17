@@ -16,9 +16,10 @@ function loadStyles() {
 
 async function showExplainer(name) {
   const entry = EXPLAINERS[name];
-  const [{ WORDS }, drawing] = await Promise.all([entry.words(), readDrawing(entry.drawing), loadStyles()]);
-  const stage = createStage({ words: WORDS, drawing });
+  const [{ WORDS }, drawing, renderer] = await Promise.all([entry.words(), readDrawing(entry.drawing), entry.stage?.(), loadStyles()]);
+  const stage = renderer ? renderer.createStage({ words: WORDS, drawing, address: entry.drawing }) : createStage({ words: WORDS, drawing });
   const dialog = openDialog({ label: WORDS.title, size: "explainer" });
+  if (stage.onKey) dialog.panel.addEventListener("keydown", stage.onKey);
   // An explainer can be told in more than one way (locked with a password, or with a key pair). The choice sits in the head and changes
   // both the drawing and the words.
   const choice = WORDS.variants && segmented(WORDS.variants.options, (picked) => choose(picked));
@@ -31,6 +32,7 @@ async function showExplainer(name) {
       "header",
       { class: "ex-head" },
       h("h2", { text: WORDS.title }),
+      stage.controls,
       choice && h("div", { class: "ex-pick" }, h("span", { text: WORDS.variants.label }), choice.element),
       h("button", { class: "icon-btn", type: "button", "aria-label": "Close", title: "Close", onclick: () => dialog.close() }, icon("close", 16)),
     ),
@@ -48,4 +50,4 @@ export function openExplainer(name) {
 
 // The button a page puts in its head for its explainer.
 export const explainButton = (name, { label = "How it works", small = false } = {}) =>
-  button({ label, glyph: "help", small, title: "A drawing of what happens, step by step", onclick: () => openExplainer(name).catch((error) => toast(error.message)) });
+  button({ label, glyph: "help", small, title: EXPLAINERS[name].hint ?? "A drawing of what happens, step by step", onclick: () => openExplainer(name).catch((error) => toast(error.message)) });

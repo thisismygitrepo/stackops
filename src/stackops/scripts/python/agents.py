@@ -118,7 +118,9 @@ def _agent_working_directory(*, second_brain: bool) -> Generator[Path | None, No
     if not second_brain:
         yield None
         return
-    second_brain_root = Path.home().joinpath("code", "agents", "second-brain")
+    from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_root import resolve_second_brain_root
+
+    second_brain_root = resolve_second_brain_root(path=None)
     if not second_brain_root.is_dir():
         raise ValueError(f"Second Brain directory is not available: {second_brain_root}")
     with chdir(second_brain_root):

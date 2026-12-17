@@ -4,16 +4,20 @@ import { createPanel } from "../../live_panel.js";
 import { toolButton } from "../../space_kit.js";
 import { avatar, button, notice } from "../../widgets.js";
 import { plural } from "../../words.js";
-import { actionBlock, areaHead, barList, stateCard, statRow, tally } from "./workbench_kit.js";
+import { actionBlock, areaHead, barList, previewList, stateCard, statRow, tally } from "./workbench_kit.js";
 
 const DAY = 86400000;
 const WEEK = 7 * DAY;
 const WEEKS = 12;
 const FEED_LENGTH = 6;
 const WRITER_LIMIT = 6;
+const ALERT_LIMIT = 3;
+// The states of a guide file that an update changes. A file the person changed is not one of them.
+const GUIDE_WAITS = new Set(["missing", "behind", "conflict", "unmarked"]);
 const ACTIONS = [
   { path: "agents ask", title: "Ask your Second Brain", blurb: "Get an answer drawn from everything your agents have written down.", preset: { second_brain: "on" } },
-  { path: "agents second-brain init", blurb: "Install the guide that tells agents how to keep the notebook. Yours is kept unless you choose to replace it." },
+  { path: "agents second-brain init", blurb: "Install or update the guide that tells agents how to keep the notebook. Your own section and anything you changed are kept." },
+  { path: "agents second-brain alert list", title: "Alerts", blurb: "What your agents flagged so it is not buried in a chat: a leaked secret, or something lost or sent to the wrong place." },
   { path: "agents second-brain prune", title: "Clean up unreadable entries", blurb: "See which entries can't be read, then choose whether to remove them.", caution: "Can delete entries" },
 ];
 
@@ -28,6 +32,47 @@ function whenText(day, today) {
   if (age === 1) return "yesterday";
   if (age < 30) return `${age} days ago`;
   return new Date(day).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+// What `status` says about the guide StackOps ships. An older StackOps answers without it, and then there is no card.
+function guideCard(tools, guide) {
+  if (!guide) return null;
+  const behind = guide.items.filter((item) => GUIDE_WAITS.has(item.state)).map((item) => item.path);
+  const converts = guide.migrations.some((step) => step.pending);
+  if (guide.update_available) {
+    const does = [behind.length > 0 && `brings ${behind.join(", ")} up to date`, converts && "turns ALERTS.md into alert files"].filter(Boolean);
+    return stateCard({
+      tone: "warn", glyph: "sync", title: "The guide for agents is behind",
+      body: `${does.length > 0 ? `An update ${does.join(" and ")}.` : "An update notes what is installed here, so later updates know what you changed."} Your own section and anything you changed are kept.`,
+      actions: [toolButton(tools, "agents second-brain init", { label: "Update the guide", glyph: "sync", tone: "primary" })],
+    });
+  }
+  const yours = guide.items.filter((item) => item.beside || item.state === "damaged");
+  if (yours.length === 0) return null;
+  return stateCard({
+    tone: "warn", glyph: "pencil", title: `${plural(yours.length, "guide file")} ${yours.length === 1 ? "waits" : "wait"} for you`,
+    body: yours.map((item) => (item.state === "damaged" ? `The StackOps markers in ${item.path} are damaged.` : `You changed ${item.path}, and the shipped version is beside it as ${item.beside}.`)).join(" "),
+    actions: [toolButton(tools, "agents second-brain init", { label: "Check the guide", glyph: "search", preset: { check: "on" } })],
+  });
+}
+
+// `counts` comes with `status`, `listed` from the alerts command. Without the list the card still says how many there are.
+function alertsCard(tools, counts, listed) {
+  if (!counts || (counts.open === 0 && !counts.stray)) return null;
+  const open = (listed?.alerts ?? []).filter((alert) => alert.open);
+  const line = (alert) => h("li", { title: alert.problem || alert.action || alert.title }, h("div", {}, h("strong", { text: alert.title }), h("span", { class: "dim", text: [alert.date, alert.problem ? "cannot be read" : alert.severity, alert.action].filter(Boolean).join(" · ") })));
+  return stateCard({
+    tone: "bad", glyph: "alert",
+    title: counts.open > 0 ? `${plural(counts.open, "alert")} ${counts.open === 1 ? "is" : "are"} open` : "ALERTS.md is back",
+    body: [
+      counts.open > 0 && "Your agents flagged these so they are not buried in a chat.",
+      counts.unreadable > 0 && `${plural(counts.unreadable, "file")} cannot be read and ${counts.unreadable === 1 ? "needs" : "need"} repair.`,
+      counts.stray && "ALERTS.md is at the top of the notebook again. Updating the guide turns its entries into alert files.",
+    ].filter(Boolean).join(" "),
+    children: open.length > 0 ? [h("div", { class: "wb-feed" }, previewList(open, ALERT_LIMIT, line))] : [],
+    // No button for the update here: while ALERTS.md is back the guide's own card stands below this one and has it.
+    actions: [toolButton(tools, "agents second-brain alert list", { label: "See the alerts", glyph: "search" })],
+  });
 }
 
 function weekChart(notes, monday) {
@@ -65,7 +110,12 @@ export function createBrainArea({ tools }, { setStatus, failStatus, ask: askAgen
 
   const panel = createPanel({
     title: "What's in the notebook", skeletonShape: "card", onFail: failStatus,
-    load: async (fresh) => (await query(["agents", "second-brain", "status", "--json"], fresh)).json,
+    // The list of alerts is a second command. When it fails, the card still shows the counts that `status` gives.
+    load: async (fresh) => {
+      const status = (await query(["agents", "second-brain", "status", "--json"], fresh)).json;
+      const listed = await query(["agents", "second-brain", "alert", "list", "--json"], fresh).then((answer) => answer.json, () => null);
+      return { ...status, alert_list: listed };
+    },
     explain: (error, { reload }) => {
       // Setting it up only makes the folder, and the status command also reads the folder's git history. Until it has one, this is the answer.
       const unversioned = /not a git repository/i.test(error.message);
@@ -73,9 +123,11 @@ export function createBrainArea({ tools }, { setStatus, failStatus, ask: askAgen
       setStatus("Not set up", "");
       useBrain(false, false);
       if (unversioned) {
+        // The command names the folder it looked in, which the STACKOPS_SECOND_BRAIN variable may have moved.
+        const folder = error.message.match(/Git activity in (.+?): /)?.[1] ?? "~/code/agents/second-brain";
         return notice({
           glyph: "book", title: "The notebook has no history yet",
-          body: "Its folder is there, but it is not a git repository yet, and the notebook keeps its history in one. Run “git init” in ~/code/agents/second-brain, then check again.",
+          body: `Its folder is there, but it is not a git repository yet, and the notebook keeps its history in one. Run “git init” in ${folder}, then check again.`,
           action: button({ label: "Check again", glyph: "refresh", small: true, onclick: reload }),
         });
       }
@@ -115,6 +167,8 @@ export function createBrainArea({ tools }, { setStatus, failStatus, ask: askAgen
             body: broken ? "Their layout is damaged and needs fixing by hand before anything can be cleaned up." : "They are missing details or have a date that makes no sense. Review them, then remove them if you agree.",
             actions: [toolButton(tools, "agents second-brain prune", { label: "Review cleanup", glyph: "search" })],
           }),
+        alertsCard(tools, data.alerts, data.alert_list),
+        guideCard(tools, data.instructions),
         h(
           "div",
           { class: "wb-split" },
