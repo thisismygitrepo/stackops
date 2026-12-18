@@ -11,6 +11,8 @@ from tempfile import TemporaryDirectory
 
 from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_constants import (
     AGENT_BY_LABEL,
+    AGENT_LABEL_BREAKS,
+    AGENT_STORED_LABEL,
     UPDATE_COLUMNS,
 )
 from stackops.utils.schemas.fire_agents.fire_agents_types import CONFIG_AGENTS
@@ -40,6 +42,14 @@ class UpdateFile:
     cleaned_text: str
 
 
+def known_agent(*, label: str) -> CONFIG_AGENTS | None:
+    folded_label = label.casefold()
+    for known_label in sorted(AGENT_BY_LABEL, key=len, reverse=True):
+        if folded_label == known_label or (folded_label.startswith(known_label) and folded_label[len(known_label)] in AGENT_LABEL_BREAKS):
+            return AGENT_BY_LABEL[known_label]
+    return None
+
+
 def _parse_update_row(*, fields: list[str], line_number: int) -> UpdateRecord | InvalidUpdateRow:
     if len(fields) != len(UPDATE_COLUMNS):
         return InvalidUpdateRow(
@@ -52,7 +62,7 @@ def _parse_update_row(*, fields: list[str], line_number: int) -> UpdateRecord | 
 
     agent_label, session_id, topic, _actions_taken, updated_on_text = fields
     agent_label = agent_label.strip()
-    followup_agent = AGENT_BY_LABEL.get(agent_label.casefold().partition(" /")[0])
+    followup_agent = known_agent(label=agent_label)
     try:
         updated_on = datetime.fromisoformat(updated_on_text.strip()).date()
     except ValueError:
@@ -147,17 +157,21 @@ def append_second_brain_update(*, update_path: Path, fields: list[str]) -> None:
     parsed_row = _parse_update_row(fields=fields, line_number=1)
     if isinstance(parsed_row, InvalidUpdateRow):
         raise ValueError(parsed_row.reason)
+    agent_label = fields[0].strip()
+    writing_agent = known_agent(label=agent_label)
+    if writing_agent is not None:
+        agent_label = AGENT_STORED_LABEL[writing_agent]
     path = update_path.resolve()
     with _update_lock(path), path.open("a+b") as update_file:
         buffer = StringIO(newline="")
-        writer = csv.writer(buffer)
+        writer = csv.writer(buffer, lineterminator="\n")
         if update_file.tell() == 0:
             writer.writerow(UPDATE_COLUMNS)
         else:
             update_file.seek(-1, os.SEEK_END)
             if update_file.read(1) not in (b"\r", b"\n"):
                 buffer.write("\n")
-        writer.writerow(fields)
+        writer.writerow([agent_label, *fields[1:]])
         update_file.write(buffer.getvalue().encode("utf-8"))
 
 

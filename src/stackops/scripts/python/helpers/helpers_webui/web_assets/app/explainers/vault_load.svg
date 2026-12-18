@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/css" href="../styles/explainer.css"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="ex-map" viewBox="0 0 720 470" role="group" aria-label="How a secret gets from the vault file into the environment of one terminal, in six steps">
+<defs>
+  <marker id="ex-ah-plain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="ex-fill ex-tone-plain" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+  <marker id="ex-ah-store" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="ex-fill ex-tone-store" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+  <marker id="ex-ah-lock" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="ex-fill ex-tone-lock" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+</defs>
+
+<!-- the terminal the values end up in -->
+<g class="ex-place" data-place="terminal">
+  <rect class="ex-screen" x="350" y="20" width="356" height="262" rx="10"/>
+  <circle cx="366" cy="35" r="3" fill="#6b7280"/><circle cx="377" cy="35" r="3" fill="#6b7280"/><circle cx="388" cy="35" r="3" fill="#6b7280"/>
+  <text class="ex-s ex-on-screen-dim" x="404" y="39" data-variant="page">a terminal in the Activity panel</text>
+  <text class="ex-s ex-on-screen-dim ex-off" x="404" y="39" data-variant="shell">the shell you are in</text>
+  <path class="ex-stroke ex-tone-store" d="M351,50 H705"/>
+  <g data-variant="page">
+    <text class="ex-mono ex-on-screen-dim" x="364" y="73">1 variable from your vault is set in this terminal:</text>
+    <text class="ex-mono ex-on-screen" x="364" y="88">OPENAI_API_KEY</text>
+    <text class="ex-mono ex-on-screen" x="364" y="112">$ python app.py</text>
+  </g>
+  <g data-variant="shell" class="ex-off">
+    <text class="ex-mono ex-on-screen" x="364" y="73">$ devops vault load openai</text>
+    <text class="ex-mono ex-on-screen-dim" x="364" y="88">Prepared 1 environment variable: OPENAI_API_KEY.</text>
+    <text class="ex-mono ex-on-screen" x="364" y="112">$ python app.py</text>
+  </g>
+</g>
+
+<!-- step 6, the terminal ends and the values with it -->
+<g class="ex-step ex-tone-plain" data-step="6" tabindex="0" role="button" aria-label="Step 6, gone">
+  <g class="ex-badge" transform="translate(688 35)"><circle r="9.5"/><text y="3.9">6</text></g>
+  <text class="ex-st ex-on-screen" x="672" y="39" text-anchor="end">Gone</text>
+</g>
+
+<!-- step 5, the environment of that shell and what is started from it -->
+<g class="ex-step ex-tone-lock" data-step="5" tabindex="0" role="button" aria-label="Step 5, use">
+  <rect class="ex-stroke" x="362" y="148" width="332" height="60" rx="9"/>
+  <text class="ex-s ex-on-screen-dim" x="374" y="168">the environment of this shell</text>
+  <text class="ex-mono ex-on-screen" x="374" y="192">OPENAI_API_KEY=<tspan class="ex-v-lock">••••••••••••</tspan></text>
+  <g class="ex-badge" transform="translate(634 178)"><circle r="9.5"/><text y="3.9">5</text></g>
+  <text class="ex-st ex-on-screen" x="650" y="182">Use</text>
+  <path class="ex-stroke" d="M440,282 V306 M580,282 V306"/>
+  <rect class="ex-card" x="380" y="306" width="120" height="30" rx="8"/>
+  <text class="ex-mono" x="440" y="325" text-anchor="middle">python app.py</text>
+  <rect class="ex-card" x="520" y="306" width="120" height="30" rx="8"/>
+  <text class="ex-mono" x="580" y="325" text-anchor="middle">what it starts</text>
+  <text class="ex-s" x="510" y="356" text-anchor="middle">each gets its own copy</text>
+</g>
+
+<!-- a terminal opened elsewhere -->
+<g class="ex-ghost">
+  <rect class="ex-screen" x="540" y="394" width="166" height="60" rx="8"/>
+  <circle cx="552" cy="406" r="2.4" fill="#6b7280"/><circle cx="560.5" cy="406" r="2.4" fill="#6b7280"/><circle cx="569" cy="406" r="2.4" fill="#6b7280"/>
+  <text class="ex-mono ex-on-screen" x="552" y="430">$ echo $OPENAI_API_KEY</text>
+  <text class="ex-mono ex-on-screen" x="552" y="445">$</text>
+</g>
+<text class="ex-s" x="528" y="420" text-anchor="end">a terminal opened elsewhere</text>
+<text class="ex-s" x="528" y="434" text-anchor="end">does not have it</text>
+
+<!-- step 1, what you choose -->
+<g class="ex-place" data-place="you">
+  <rect class="ex-card" x="20" y="20" width="270" height="68" rx="12"/>
+</g>
+<g class="ex-step ex-tone-plain" data-step="1" tabindex="0" role="button" aria-label="Step 1, choose">
+  <rect class="ex-hit" x="26" y="26" width="258" height="56" rx="8"/>
+  <g class="ex-badge" transform="translate(44 44)"><circle r="9.5"/><text y="3.9">1</text></g>
+  <text class="ex-st" x="60" y="48">Choose</text>
+  <g data-variant="page">
+    <rect class="ex-tint ex-tone-lock" x="60" y="58" width="12" height="12" rx="3"/>
+    <path class="ex-stroke ex-tone-lock" d="M62.8,64.2 L65.2,66.8 L69.4,61.4"/>
+    <text class="ex-mono" x="78" y="68">openai</text>
+    <rect class="ex-stroke" x="130" y="58" width="12" height="12" rx="3"/>
+    <text class="ex-mono" x="148" y="68">aws</text>
+    <rect class="ex-stroke" x="184" y="58" width="12" height="12" rx="3"/>
+    <text class="ex-mono" x="202" y="68">github</text>
+  </g>
+  <g data-variant="shell" class="ex-off">
+    <rect class="ex-code" x="58" y="54" width="186" height="22" rx="5"/>
+    <text class="ex-mono" x="66" y="69">$ devops vault load openai</text>
+  </g>
+</g>
+
+<!-- step 2, the command starts -->
+<g class="ex-step ex-tone-plain" data-step="2" tabindex="0" role="button" aria-label="Step 2, start">
+  <path class="ex-edge" d="M140,91 V139" marker-end="url(#ex-ah-plain)"/>
+  <path class="ex-flow" d="M140,91 V139"/>
+  <path class="ex-grab" d="M140,91 V139"/>
+  <g class="ex-badge" transform="translate(140 113)"><circle r="9.5"/><text y="3.9">2</text></g>
+  <text class="ex-st" x="157" y="117">Start</text>
+</g>
+<g class="ex-place" data-place="command">
+  <rect class="ex-card" x="46" y="144" width="188" height="42" rx="12"/>
+  <g class="ex-ico" transform="translate(58 155.4) scale(0.8)"><path d="m5 17 6-5-6-5M13 18h7"/></g>
+  <text class="ex-mono" x="86" y="169">devops vault load</text>
+</g>
+
+<!-- step 3, the command reads the file -->
+<g class="ex-step ex-tone-store" data-step="3" tabindex="0" role="button" aria-label="Step 3, read">
+  <path class="ex-edge ex-dash" d="M140,250 V192" marker-end="url(#ex-ah-store)"/>
+  <path class="ex-flow" d="M140,250 V192"/>
+  <path class="ex-grab" d="M140,250 V192"/>
+  <g class="ex-badge" transform="translate(140 221)"><circle r="9.5"/><text y="3.9">3</text></g>
+  <text class="ex-st" x="157" y="225">Read</text>
+</g>
+<g class="ex-place" data-place="vault">
+  <path class="ex-card" d="M20,254 H276 L290,268 V434 H20 Z"/>
+  <path class="ex-stroke" d="M276,254 V268 H290"/>
+  <text class="ex-st" x="36" y="278">The vault file</text>
+  <text class="ex-s" x="36" y="293">plain JSON on this machine, not encrypted</text>
+  <rect class="ex-tint ex-tone-lock" x="30" y="304" width="250" height="44" rx="8"/>
+  <text class="ex-mono" x="42" y="322">openai</text>
+  <text class="ex-mono" x="42" y="338">OPENAI_API_KEY  <tspan class="ex-v-lock">••••••••••••</tspan></text>
+  <text class="ex-mono ex-dim" x="42" y="370">aws</text>
+  <text class="ex-mono ex-dim" x="42" y="391">github</text>
+  <text class="ex-mono ex-dim" x="42" y="412">smtp</text>
+</g>
+
+<!-- step 4, the values cross to the shell -->
+<g class="ex-step ex-tone-lock" data-step="4" tabindex="0" role="button" aria-label="Step 4, hand over">
+  <path class="ex-edge" d="M237,165 H344" marker-end="url(#ex-ah-lock)"/>
+  <path class="ex-flow" d="M237,165 H344"/>
+  <path class="ex-grab" d="M237,165 H344"/>
+  <g data-variant="shell" class="ex-off">
+    <path class="ex-paper" d="M276,149 H297 L304,156 V181 H276 Z"/>
+    <path class="ex-guide" d="M281,162 H299 M281,168 H299 M281,174 H292"/>
+  </g>
+  <g class="ex-badge" transform="translate(250 134)"><circle r="9.5"/><text y="3.9">4</text></g>
+  <text class="ex-st" x="266" y="138">Hand over</text>
+  <text class="ex-s" x="290" y="202" text-anchor="middle" data-variant="page">memory to memory</text>
+  <g data-variant="shell" class="ex-off">
+    <text class="ex-s" x="290" y="202" text-anchor="middle">a private file,</text>
+    <text class="ex-s" x="290" y="216" text-anchor="middle">deleted once read</text>
+  </g>
+</g>
+</svg>

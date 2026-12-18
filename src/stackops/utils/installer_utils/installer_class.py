@@ -1,4 +1,5 @@
 from stackops.utils import path_core
+from stackops.utils.installer_utils.constants import VERSION_PROBE_ENVIRONMENT_OVERRIDES
 from stackops.utils.installer_utils.installer_helper import download_and_prepare, install_dmg_package, install_msi_package
 from stackops.utils.installer_utils.linux_package_file import get_linux_package_file_suffix, install_linux_package_file, is_linux_package_file
 from stackops.utils.installer_utils.install_request_logic import (
@@ -29,6 +30,7 @@ from stackops.utils.schemas.installer.installer_types import (
 )
 from stackops.utils.installer_utils.github_release_bulk import get_repo_name_from_url, get_release_info
 
+import os
 import platform
 from pathlib import Path
 import subprocess
@@ -88,7 +90,9 @@ class Installer:
 
     def _read_installed_version(self, exe_name: str) -> str:
         try:
-            result = subprocess.run([exe_name, "--version"], capture_output=True, text=True, check=False)
+            result = subprocess.run(
+                [exe_name, "--version"], capture_output=True, text=True, check=False, env={**os.environ, **VERSION_PROBE_ENVIRONMENT_OVERRIDES}
+            )
         except OSError:
             return ""
         return result.stdout.strip()

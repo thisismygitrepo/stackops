@@ -28,5 +28,7 @@ APT_DOWNLOAD_PARALLEL_JOBS: Final[int] = 16
 APT_DOWNLOAD_PACKAGES_PER_JOB: Final[int] = 4
 UNINSTALL_FAILURE_TAIL_LINES: Final[int] = 5
 SYSTEM_INSTALLER_COMMANDS: Final[frozenset[str]] = frozenset(("winget", "brew", "choco", "msiexec", "msiexec.exe", "snap"))
+# Set on every `<app> --version` call: mem0 reports each run to its vendor, the version flag included, unless this variable says no.
+VERSION_PROBE_ENVIRONMENT_OVERRIDES: Final[dict[str, str]] = {"MEM0_TELEMETRY": "false"}
 # Scripts that only download and copy files; they never call a system package manager, so they run alongside the rest of a batch.
 SCRIPTS_WITHOUT_SYSTEM_INSTALLER: Final[frozenset[str]] = frozenset(("nerdfont.py",))

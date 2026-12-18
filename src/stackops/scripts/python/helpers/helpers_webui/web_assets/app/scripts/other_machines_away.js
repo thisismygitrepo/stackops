@@ -1,5 +1,6 @@
 import { h, icon, toast } from "/assets/scripts/dom.js";
 import { state } from "/assets/scripts/state.js";
+import { explainButton } from "./explainer/open.js";
 import { lifetimeWords, linkWords, loadMachineStyles } from "./other_machines_kit.js";
 import { confirmAction, openPopover } from "./overlays.js";
 import { button, pill } from "./widgets.js";
@@ -141,7 +142,7 @@ export function createAwayChip() {
             h("p", { class: "dim", text: `You are looking at ${boot.user}@${boot.host}, opened from ${away.name}. Tasks you start here run there.` }),
             h("p", { class: "dim", text: `This web UI keeps running when the connection drops, and ${away.name} connects again by itself. It stops by itself after ${lifetimeWords(away.idle_stop_seconds)} with no page open and no task running.` }),
             // A link and not a call to the server: it still works when the connection is gone.
-            h("div", { class: "machine-actions" }, back, button({ label: "Stop the web UI here", glyph: "power", tone: "danger", title: `Stops StackOps on ${away.machine} and the tasks it runs`, onclick: stopHere })),
+            h("div", { class: "machine-actions" }, back, button({ label: "Stop the web UI here", glyph: "power", tone: "danger", title: `Stops StackOps on ${away.machine} and the tasks it runs`, onclick: stopHere }), explainButton("other-machines", { small: true })),
           );
           return;
         }

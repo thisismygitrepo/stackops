@@ -1,8 +1,10 @@
 from stackops.utils import path_core
 from stackops.utils.path_core import delete_path
+from stackops.utils.installer_utils.constants import VERSION_PROBE_ENVIRONMENT_OVERRIDES
 from stackops.utils.source_of_truth import WINDOWS_INSTALL_PATH, LINUX_INSTALL_PATH, INSTALL_VERSION_ROOT
 
 from pathlib import Path
+import os
 import subprocess
 import platform
 import shutil
@@ -360,7 +362,9 @@ def check_if_installed_already(exe_name: str, version: str | None, use_cache: bo
             print("ℹ️  No cached version information found")
     else:
         print("🔍 Checking installed version directly...")
-        result = subprocess.run([exe_name, "--version"], check=False, capture_output=True, text=True)
+        result = subprocess.run(
+            [exe_name, "--version"], check=False, capture_output=True, text=True, env={**os.environ, **VERSION_PROBE_ENVIRONMENT_OVERRIDES}
+        )
         if result.stdout.strip() == "":
             existing_version = None
             print("ℹ️  Could not detect installed version")

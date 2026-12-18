@@ -1,5 +1,6 @@
 import { h, icon, toast } from "/assets/scripts/dom.js";
 import { request, state } from "/assets/scripts/state.js";
+import { explainButton } from "./explainer/open.js";
 import { createAwayChip } from "./other_machines_away.js";
 import { disconnectMachine, lifetimeWords, linkWords, loadMachineStyles, lockable, stopMachine } from "./other_machines_kit.js";
 import { openPopover } from "./overlays.js";
@@ -48,7 +49,7 @@ function showMachines(chip, activity, wanted) {
   const list = h("div", { class: "machine-list" });
   const find = searchInput({ placeholder: "Find a machine", oninput: () => draw() });
   find.element.hidden = true;
-  const popover = openPopover(chip, h("div", { class: "tune-panel machine-panel" }, h("div", { class: "tune-head" }, h("h3", { text: "Machines" })), note, find.element, list));
+  const popover = openPopover(chip, h("div", { class: "tune-panel machine-panel" }, h("div", { class: "tune-head" }, h("h3", { text: "Machines" }), explainButton("other-machines", { small: true })), note, find.element, list));
   const used = JSON.parse(localStorage.getItem(USED_KEY) ?? "[]");
   const problems = new Map();
   const offers = new Map();

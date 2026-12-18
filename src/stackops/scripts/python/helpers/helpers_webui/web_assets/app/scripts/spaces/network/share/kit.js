@@ -2,6 +2,7 @@ import { h, icon, toast } from "/assets/scripts/dom.js";
 import { api, request } from "/assets/scripts/state.js";
 import { agentButton } from "../../../agent_ask.js";
 import { consoleText } from "../../../console_session.js";
+import { explainButton } from "../../../explainer/open.js";
 import { openPopover } from "../../../overlays.js";
 import { qrImage } from "../../../qr.js";
 import { button, copyChip, notice } from "../../../widgets.js";
@@ -17,18 +18,19 @@ export const SHARES = {
   folder: { path: "devops network share-server", part: "share-folder", emoji: "🌐", title: "Share a folder", blurb: "Put a file or a folder on a web page others can open, download from and upload to." },
   terminal: { path: "devops network share-terminal", part: "share-terminal", emoji: "📡", title: "Share this terminal", blurb: "Open a terminal on this machine in someone's browser, or a session you already have running." },
   send: { path: "devops network send", part: "send", emoji: "📤", title: "Send files", blurb: "Hand a file, a folder or some text straight to another machine, with a code." },
-  receive: { path: "devops network receive", part: "receive", emoji: "📥", title: "Receive files", blurb: "Take what another machine sends: type its code, or make the code here." },
+  receive: { path: "devops network receive", part: "receive", emoji: "📥", title: "Receive files", blurb: "Take what another machine sends: type its code, or make the code here.", explainer: "receive-propose" },
   link: { path: "devops network share-temp-file", part: "temp-link", emoji: "⏳", title: "Share a temporary link", blurb: "Upload one file and get a link that works for a few days." },
   workspace: { path: "devops network vscode-share", part: "workspace", emoji: "💻", title: "Share this workspace", blurb: "Open a folder of this machine in VS Code, in a browser or from anywhere." },
 };
 export const hashOf = (share) => `#/network/${share.part}`;
 export const readShares = () => request("GET", SHARE_API);
 
-// What every Share page opens with: the way back, its title, and the same three buttons.
+// What every Share page opens with: the way back, its title, and the same three buttons, after the one for its explainer when it has one.
 export function shareHead({ share, lede, activity, tools, onRefresh }) {
   return partHead({
     title: share.title, lede,
     actions: [
+      share.explainer && explainButton(share.explainer),
       agentButton(activity, { title: share.title, commands: [share.path] }),
       button({ label: "Refresh", glyph: "refresh", onclick: onRefresh }),
       button({ label: "All options", glyph: "sliders", title: "The command's own form, with every option it has", onclick: () => tools.open(share.path, { plain: true }) }),

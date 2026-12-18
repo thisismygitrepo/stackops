@@ -1,0 +1,752 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="stackops-map" viewBox="-24 -24 1128 1208" width="3384" height="3624" role="group" aria-label="StackOps and its eight branches">
+  <style>
+    .stackops-map:root { color-scheme: light dark; background: var(--paper); }
+    .stackops-map {
+      --paper: var(--panel-solid, light-dark(#fff, #15172b));
+      --map-ink: var(--ink, light-dark(#19263b, #f1f2ff));
+      --soft: var(--ink-soft, light-dark(#4d5e73, #b3b7d6));
+      --rule: color-mix(in srgb, var(--map-ink) 19%, var(--paper));
+      --shade: color-mix(in srgb, var(--map-ink) 6%, var(--paper));
+      --edge: color-mix(in srgb, var(--map-ink) 70%, var(--paper));
+      --line: color-mix(in srgb, var(--map-ink) 27%, var(--paper));
+      --b0: light-dark(#345fbe, #8cbaff); --t0: color-mix(in srgb, var(--b0) 9%, var(--paper));
+      --b1: light-dark(#147067, #5dddd0); --t1: color-mix(in srgb, var(--b1) 9%, var(--paper));
+      --b2: light-dark(#7241b0, #c3a5ff); --t2: color-mix(in srgb, var(--b2) 9%, var(--paper));
+      --b3: light-dark(#a45114, #ffb575); --t3: color-mix(in srgb, var(--b3) 9%, var(--paper));
+      --b4: light-dark(#974273, #fb9ccd); --t4: color-mix(in srgb, var(--b4) 9%, var(--paper));
+      --b5: light-dark(#14648a, #77ccfa); --t5: color-mix(in srgb, var(--b5) 9%, var(--paper));
+      --b6: light-dark(#436c2f, #aadc8a); --t6: color-mix(in srgb, var(--b6) 9%, var(--paper));
+      --b7: light-dark(#b23e3a, #ff9d93); --t7: color-mix(in srgb, var(--b7) 9%, var(--paper));
+      font-family: Arial, Helvetica, sans-serif; stroke-linejoin: round; stroke-linecap: round;
+    }
+  </style>
+
+  <g data-spoke="interfaces"><path d="M540 580C540 467.3 540 283.76 540 258" fill="none" stroke="var(--b0)" stroke-width="5.6"/></g>
+  <g data-spoke="projects"><path d="M540 580C697.95 498.8 625.8 366.56 735 348" fill="none" stroke="var(--b1)" stroke-width="5.6"/></g>
+  <g data-spoke="agents"><path d="M540 580C729.54 580 642.96 580 774 580" fill="none" stroke="var(--b2)" stroke-width="5.6"/></g>
+  <g data-spoke="automation"><path d="M540 580C697.95 661.2 625.8 793.44 735 812" fill="none" stroke="var(--b3)" stroke-width="5.6"/></g>
+  <g data-spoke="security"><path d="M540 580C540 693.05 540 877.16 540 903" fill="none" stroke="var(--b4)" stroke-width="5.6"/></g>
+  <g data-spoke="sharing"><path d="M540 580C382.049 661.2 454.2 793.44 345 812" fill="none" stroke="var(--b5)" stroke-width="5.6"/></g>
+  <g data-spoke="storage"><path d="M540 580C348.84 580 436.16 580 304 580" fill="none" stroke="var(--b6)" stroke-width="5.6"/></g>
+  <g data-spoke="system"><path d="M540 580C382.049 498.8 454.2 366.56 345 348" fill="none" stroke="var(--b7)" stroke-width="5.6"/></g>
+
+  <g data-branch="interfaces">
+    <path data-to="cli" d="M540 258C540 210.75 400 230.25 400 183" fill="none" stroke="var(--b0)" stroke-width="1.75"/>
+    <path data-to="web" d="M540 258C540 170.43 540 206.57 540 119" fill="none" stroke="var(--b0)" stroke-width="1.75"/>
+    <path data-to="remote" d="M540 258C540 210.75 680 230.25 680 183" fill="none" stroke="var(--b0)" stroke-width="1.75"/>
+    <g data-hub="interfaces" transform="translate(540 258)"><rect x="-77" y="-26" width="154" height="52" rx="26" fill="var(--t0)" stroke="var(--b0)" stroke-width="1.75"/><text x="0" y="8" font-size="23" fill="var(--b0)" font-weight="700" text-anchor="middle">Interfaces</text></g>
+    <g data-component="cli" transform="translate(400 101)">
+      <rect class="map-hit" x="-70" y="-32" width="140" height="108" rx="12" fill="transparent"/>
+      <g transform="scale(1.1)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M0 8H62" fill="none" stroke="var(--line)" stroke-width="1.25"/>
+      <circle cx="5" cy="4" r="1.4" fill="var(--b0)" stroke="none" stroke-width="1.25"/>
+      <circle cx="10" cy="4" r="1.4" fill="var(--edge)" stroke="none" stroke-width="1.25"/>
+      <circle cx="15" cy="4" r="1.4" fill="var(--line)" stroke="none" stroke-width="1.25"/>
+      <path d="M8 15l7 6 -7 6M21 28H36" fill="none" stroke="var(--b0)" stroke-width="2.6"/>
+      <path d="M22 16H51M22 21H43" fill="none" stroke="var(--edge)" stroke-width="1.7"/></g></g>
+      <text x="0" y="50" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="middle">Command line</text>
+      <text x="0" y="69" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="middle">People, agents, scripts</text>
+    </g>
+    <g data-component="web" transform="translate(540 37)">
+      <rect class="map-hit" x="-70" y="-32" width="140" height="108" rx="12" fill="transparent"/>
+      <g transform="scale(1.1)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M0 8H62" fill="none" stroke="var(--line)" stroke-width="1.25"/>
+      <circle cx="5" cy="4" r="1.4" fill="var(--b0)" stroke="none" stroke-width="1.25"/>
+      <circle cx="10" cy="4" r="1.4" fill="var(--edge)" stroke="none" stroke-width="1.25"/>
+      <circle cx="15" cy="4" r="1.4" fill="var(--line)" stroke="none" stroke-width="1.25"/>
+      <rect x="5" y="12" width="11" height="23" rx="2" fill="var(--shade)" stroke="var(--line)" stroke-width="1.2"/>
+      <rect x="21" y="12" width="35" height="8" rx="1" fill="var(--t0)" stroke="var(--b0)" stroke-width="1.2"/>
+      <path d="M22 26h29" fill="none" stroke="var(--b0)" stroke-width="1.8"/>
+      <path d="M22 31h25" fill="none" stroke="var(--edge)" stroke-width="1.8"/></g></g>
+      <text x="0" y="50" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="middle">Web app</text>
+      <text x="0" y="69" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="middle">Views + Activity</text>
+    </g>
+    <g data-component="remote" transform="translate(680 101)">
+      <rect class="map-hit" x="-70" y="-32" width="140" height="108" rx="12" fill="transparent"/>
+      <g transform="scale(1.1)"><g transform="translate(0 -10)">
+      <path d="M-30 -6 23 -6 31 -13 31 -2 23 5H-30Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-30 -6 -21 -13H31L23 -6Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="-30" y="-6" width="53" height="11" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <circle cx="-23" cy="-0.5" r="2" fill="var(--b0)" stroke="none" stroke-width="1.25"/>
+      <path d="M-15 -1H-3M7 -2h11M7 1h11" fill="none" stroke="var(--edge)" stroke-width="1.25"/></g><g transform="translate(0 3)">
+      <path d="M-30 -6 23 -6 31 -13 31 -2 23 5H-30Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-30 -6 -21 -13H31L23 -6Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="-30" y="-6" width="53" height="11" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <circle cx="-23" cy="-0.5" r="2" fill="var(--b0)" stroke="none" stroke-width="1.25"/>
+      <path d="M-15 -1H-3M7 -2h11M7 1h11" fill="none" stroke="var(--edge)" stroke-width="1.25"/></g><g transform="translate(0 16)">
+      <path d="M-30 -6 23 -6 31 -13 31 -2 23 5H-30Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-30 -6 -21 -13H31L23 -6Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="-30" y="-6" width="53" height="11" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <circle cx="-23" cy="-0.5" r="2" fill="var(--b0)" stroke="none" stroke-width="1.25"/>
+      <path d="M-15 -1H-3M7 -2h11M7 1h11" fill="none" stroke="var(--edge)" stroke-width="1.25"/></g></g>
+      <text x="0" y="50" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="middle">Other machine</text>
+      <text x="0" y="69" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="middle">Its own web app</text>
+    </g>
+  </g>
+
+  <g data-branch="projects">
+    <path data-to="git" d="M735 348C778.52 348 759.48 42 803 42" fill="none" stroke="var(--b1)" stroke-width="1.75"/>
+    <path data-to="work" d="M735 348C790.68 348 766.32 101 822 101" fill="none" stroke="var(--b1)" stroke-width="1.75"/>
+    <path data-to="versions" d="M735 348C797.08 348 769.92 160 832 160" fill="none" stroke="var(--b1)" stroke-width="1.75"/>
+    <path data-to="checks" d="M735 348C806.04 348 774.96 219 846 219" fill="none" stroke="var(--b1)" stroke-width="1.75"/>
+    <path data-to="read" d="M735 348C816.28 348 780.72 278 862 278" fill="none" stroke="var(--b1)" stroke-width="1.75"/>
+    <path data-to="code" d="M735 348C816.92 348 781.08 337 863 337" fill="none" stroke="var(--b1)" stroke-width="1.75"/>
+    <g data-hub="projects" transform="translate(735 348)"><rect x="-71" y="-26" width="142" height="52" rx="26" fill="var(--t1)" stroke="var(--b1)" stroke-width="1.75"/><text x="0" y="8" font-size="23" fill="var(--b1)" font-weight="700" text-anchor="middle">Projects</text></g>
+    <g data-component="git" transform="translate(846 42)">
+      <rect class="map-hit" x="-36" y="-25.5" width="289" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="matrix(1 .2 -.25 .95 0 0)">
+      <path d="M-17 14H-1Q4 14 4 9V-11Q4 -16 10 -16H21M-17 -5H14Q20 -5 20 1V9" fill="none" stroke="var(--b1)" stroke-width="2.3"/>
+      <circle cx="-16" cy="-5" r="3.7" fill="var(--paper)" stroke="var(--b1)" stroke-width="2"/>
+      <circle cx="4" cy="-5" r="3.7" fill="var(--paper)" stroke="var(--b1)" stroke-width="2"/>
+      <circle cx="20" cy="-5" r="3.7" fill="var(--paper)" stroke="var(--b1)" stroke-width="2"/>
+      <circle cx="-16" cy="14" r="3.7" fill="var(--b1)" stroke="none" stroke-width="1.25"/>
+      <circle cx="21" cy="-16" r="3.7" fill="var(--b1)" stroke="none" stroke-width="1.25"/>
+      <circle cx="20" cy="10" r="3.7" fill="var(--b1)" stroke="none" stroke-width="1.25"/></g></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">Git projects</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">Git sync or Repo Guard</text>
+    </g>
+    <g data-component="work" transform="translate(865 101)">
+      <rect class="map-hit" x="-36" y="-25.5" width="270" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)">
+      <path d="M-33 -17H-13l7 6H28V17H-33Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-26 -8h49v21h-49Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-20 -4H14" fill="none" stroke="var(--line)" stroke-width="2"/>
+      <path d="M-33 18l5 -18H34L28 18Z" fill="var(--t1)" stroke="var(--b1)" stroke-width="1.25"/>
+      <path d="M-21 6h15" fill="none" stroke="var(--b1)" stroke-width="2.4"/></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">Workspace</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">One repo or several</text>
+    </g>
+    <g data-component="versions" transform="translate(875 160)">
+      <rect class="map-hit" x="-36" y="-25.5" width="260" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="translate(-12 0)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M7 9h36" fill="none" stroke="var(--b1)" stroke-width="1.8"/>
+      <path d="M7 16h32" fill="none" stroke="var(--edge)" stroke-width="1.8"/>
+      <path d="M7 23h28" fill="none" stroke="var(--edge)" stroke-width="1.8"/>
+      <path d="M7 30h36" fill="none" stroke="var(--edge)" stroke-width="1.8"/></g></g>
+      <circle cx="17" cy="6" r="16" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.6"/>
+      <path d="M17 -5V6l8 4M6 0a12 12 0 0 1 22 0M6 -6v6h6" fill="none" stroke="var(--b1)" stroke-width="2"/></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">Versions</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">Save or restore commits</text>
+    </g>
+    <g data-component="checks" transform="translate(889 219)">
+      <rect class="map-hit" x="-36" y="-25.5" width="246" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M0 8H62" fill="none" stroke="var(--line)" stroke-width="1.25"/>
+      <circle cx="5" cy="4" r="1.4" fill="var(--b1)" stroke="none" stroke-width="1.25"/>
+      <circle cx="10" cy="4" r="1.4" fill="var(--edge)" stroke="none" stroke-width="1.25"/>
+      <circle cx="15" cy="4" r="1.4" fill="var(--line)" stroke="none" stroke-width="1.25"/>
+      <path d="M7 14h34" fill="none" stroke="var(--b1)" stroke-width="1.8"/>
+      <path d="M7 20h30" fill="none" stroke="var(--edge)" stroke-width="1.8"/>
+      <path d="M7 26h26" fill="none" stroke="var(--edge)" stroke-width="1.8"/>
+      <path d="M7 32h34" fill="none" stroke="var(--edge)" stroke-width="1.8"/></g>
+      <circle cx="20" cy="10" r="12" fill="var(--t1)" stroke="var(--b1)" stroke-width="1.6"/>
+      <path d="M14 10l4 4 8 -9" fill="none" stroke="var(--b1)" stroke-width="2.6"/></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">Python projects</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">Dependencies + checks</text>
+    </g>
+    <g data-component="read" transform="translate(905 278)">
+      <rect class="map-hit" x="-36" y="-25.5" width="230" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="translate(-6 -2)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M6 6h38" fill="none" stroke="var(--b1)" stroke-width="1.8"/>
+      <path d="M6 12h34" fill="none" stroke="var(--edge)" stroke-width="1.8"/>
+      <path d="M6 18h30" fill="none" stroke="var(--edge)" stroke-width="1.8"/>
+      <path d="M6 24h38" fill="none" stroke="var(--edge)" stroke-width="1.8"/>
+      <path d="M6 30h34" fill="none" stroke="var(--edge)" stroke-width="1.8"/></g></g>
+      <circle cx="10" cy="1" r="13" fill="var(--t1)" stroke="var(--b1)" stroke-width="2.3"/>
+      <path d="M20 11l12 12" fill="none" stroke="var(--b1)" stroke-width="4"/>
+      <path d="M5 0h10M5 5h6" fill="none" stroke="var(--edge)" stroke-width="1.7"/></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">Find &amp; read</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">Search or open a file</text>
+    </g>
+    <g data-component="code" transform="translate(906 337)">
+      <rect class="map-hit" x="-36" y="-25.5" width="229" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M0 8H62" fill="none" stroke="var(--line)" stroke-width="1.25"/>
+      <circle cx="5" cy="4" r="1.4" fill="var(--b1)" stroke="none" stroke-width="1.25"/>
+      <circle cx="10" cy="4" r="1.4" fill="var(--edge)" stroke="none" stroke-width="1.25"/>
+      <circle cx="15" cy="4" r="1.4" fill="var(--line)" stroke="none" stroke-width="1.25"/>
+      <rect x="6" y="13" width="49" height="8" rx="1" fill="var(--shade)" stroke="var(--line)" stroke-width="1.2"/>
+      <path d="M7 26h29" fill="none" stroke="var(--b1)" stroke-width="1.8"/>
+      <path d="M7 31h25" fill="none" stroke="var(--edge)" stroke-width="1.8"/>
+      <path d="M11 17H36" fill="none" stroke="var(--b1)" stroke-width="1.9"/></g>
+      <circle cx="22" cy="10" r="12" fill="var(--b1)" stroke="none" stroke-width="1.25"/>
+      <path d="M19 4l9 6 -9 6Z" fill="var(--paper)" stroke="var(--paper)" stroke-width="0.5"/></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">Run code</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">Files, functions, apps</text>
+    </g>
+  </g>
+
+  <g data-branch="agents">
+    <path data-to="setup" d="M747.6 580C820.176 580 788.424 400 861 400" fill="none" stroke="var(--b2)" stroke-width="1.75"/>
+    <path data-to="tools" d="M767.36 580C827.289 580 801.07 452 861 452" fill="none" stroke="var(--b2)" stroke-width="1.75"/>
+    <path data-to="bench" d="M787.12 580C828.643 580 810.476 504 852 504" fill="none" stroke="var(--b2)" stroke-width="1.75"/>
+    <path data-to="prompt" d="M806.88 580C841.516 580 826.363 556 861 556" fill="none" stroke="var(--b2)" stroke-width="1.75"/>
+    <path data-to="run" d="M805.36 580C840.969 580 825.39 608 861 608" fill="none" stroke="var(--b2)" stroke-width="1.75"/>
+    <path data-to="live" d="M785.6 580C833.856 580 812.744 660 861 660" fill="none" stroke="var(--b2)" stroke-width="1.75"/>
+    <path data-to="brain" d="M765.84 580C826.742 580 800.097 712 861 712" fill="none" stroke="var(--b2)" stroke-width="1.75"/>
+    <path data-to="log" d="M746.08 580C819.628 580 787.451 764 861 764" fill="none" stroke="var(--b2)" stroke-width="1.75"/>
+    <g data-hub="agents" transform="translate(774 580)"><rect x="-63" y="-26" width="126" height="52" rx="26" fill="var(--t2)" stroke="var(--b2)" stroke-width="1.75"/><text x="0" y="8" font-size="23" fill="var(--b2)" font-weight="700" text-anchor="middle">Agents</text></g>
+    <g data-component="setup" transform="translate(904 400)">
+      <rect class="map-hit" x="-36" y="-25.5" width="231" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M7 9h48" fill="none" stroke="var(--edge)" stroke-width="1.6"/>
+      <circle cx="22" cy="9" r="4" fill="var(--paper)" stroke="var(--b2)" stroke-width="2"/>
+      <path d="M7 19h48" fill="none" stroke="var(--edge)" stroke-width="1.6"/>
+      <circle cx="42" cy="19" r="4" fill="var(--paper)" stroke="var(--b2)" stroke-width="2"/>
+      <path d="M7 29h48" fill="none" stroke="var(--edge)" stroke-width="1.6"/>
+      <circle cx="30" cy="29" r="4" fill="var(--paper)" stroke="var(--b2)" stroke-width="2"/></g></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">Agent setup</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">Instructions + tools</text>
+    </g>
+    <g data-component="tools" transform="translate(904 452)">
+      <rect class="map-hit" x="-36" y="-25.5" width="231" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="rotate(-22)">
+      <path d="M-38 0H-20M18 0H37" fill="none" stroke="var(--edge)" stroke-width="3"/>
+      <path d="M-22 -12H-6V12H-22Q-30 0 -22 -12Z" fill="var(--t2)" stroke="var(--b2)" stroke-width="1.6"/>
+      <path d="M-6 -5H2M-6 5H2" fill="none" stroke="var(--b2)" stroke-width="2.6"/>
+      <path d="M10 -12H23Q31 0 23 12H10Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/></g></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">Skills &amp; MCP</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">Install or connect</text>
+    </g>
+    <g data-component="bench" transform="translate(895 504)">
+      <rect class="map-hit" x="-36" y="-25.5" width="240" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="matrix(1 .22 -.48 .78 0 0)">
+      <path d="M-16 -28v56M-28 -16h56" fill="none" stroke="var(--edge)" stroke-width="1.9"/>
+      <path d="M-8 -28v56M-28 -8h56" fill="none" stroke="var(--edge)" stroke-width="1.9"/>
+      <path d="M0 -28v56M-28 0h56" fill="none" stroke="var(--edge)" stroke-width="1.9"/>
+      <path d="M8 -28v56M-28 8h56" fill="none" stroke="var(--edge)" stroke-width="1.9"/>
+      <path d="M16 -28v56M-28 16h56" fill="none" stroke="var(--edge)" stroke-width="1.9"/>
+      <rect x="-22" y="-22" width="44" height="44" rx="3" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <rect x="-14" y="-14" width="28" height="28" rx="2" fill="var(--t2)" stroke="var(--b2)" stroke-width="1.2"/>
+      <circle cx="-8" cy="0" r="2" fill="var(--b2)" stroke="none" stroke-width="1.25"/>
+      <circle cx="0" cy="0" r="2" fill="var(--b2)" stroke="none" stroke-width="1.25"/>
+      <circle cx="8" cy="0" r="2" fill="var(--b2)" stroke="none" stroke-width="1.25"/></g></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">Workbench</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">Models, browser, desktop</text>
+    </g>
+    <g data-component="prompt" transform="translate(904 556)">
+      <rect class="map-hit" x="-36" y="-25.5" width="231" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="translate(-4 4)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.2"/></g></g><g transform="translate(2 -3)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M7 8l6 5 -6 5" fill="none" stroke="var(--b2)" stroke-width="2.3"/>
+      <path d="M20 10h35" fill="none" stroke="var(--b2)" stroke-width="1.8"/>
+      <path d="M20 16h31" fill="none" stroke="var(--edge)" stroke-width="1.8"/>
+      <path d="M7 24h46" fill="none" stroke="var(--b2)" stroke-width="1.8"/>
+      <path d="M7 30h42" fill="none" stroke="var(--edge)" stroke-width="1.8"/></g></g></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">Saved prompts</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">Text + context</text>
+    </g>
+    <g data-component="run" transform="translate(904 608)">
+      <rect class="map-hit" x="-36" y="-25.5" width="231" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M0 8H62" fill="none" stroke="var(--line)" stroke-width="1.25"/>
+      <circle cx="5" cy="4" r="1.4" fill="var(--b2)" stroke="none" stroke-width="1.25"/>
+      <circle cx="10" cy="4" r="1.4" fill="var(--edge)" stroke="none" stroke-width="1.25"/>
+      <circle cx="15" cy="4" r="1.4" fill="var(--line)" stroke="none" stroke-width="1.25"/>
+      <path d="M7 15l6 5 -6 5M19 25H30" fill="none" stroke="var(--b2)" stroke-width="2.5"/>
+      <path d="M7 32H35" fill="none" stroke="var(--edge)" stroke-width="1.7"/></g><g transform="translate(20 6)">
+      <circle cx="0" cy="0" r="15" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M0 -11 3 -3 11 0 3 3 0 11 -3 3 -11 0 -3 -3Z" fill="var(--b2)" stroke="var(--b2)" stroke-width="1.1"/></g></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">Agent runs</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">Chat, task or T3 thread</text>
+    </g>
+    <g data-component="live" transform="translate(904 660)">
+      <rect class="map-hit" x="-36" y="-25.5" width="231" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M0 8H62" fill="none" stroke="var(--line)" stroke-width="1.25"/>
+      <circle cx="5" cy="4" r="1.4" fill="var(--b2)" stroke="none" stroke-width="1.25"/>
+      <circle cx="10" cy="4" r="1.4" fill="var(--edge)" stroke="none" stroke-width="1.25"/>
+      <circle cx="15" cy="4" r="1.4" fill="var(--line)" stroke="none" stroke-width="1.25"/>
+      <path d="M5 23H15L22 13 29 33 36 18 42 24H55" fill="none" stroke="var(--b2)" stroke-width="2.3"/></g>
+      <circle cx="25" cy="-10" r="5" fill="var(--b2)" stroke="var(--paper)" stroke-width="1.6"/></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">Live agents</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">Status and check-ins</text>
+    </g>
+    <g data-component="brain" transform="translate(904 712)">
+      <rect class="map-hit" x="-36" y="-25.5" width="231" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="matrix(1 .14 -.25 .87 0 0)">
+      <path d="M-34 -20H34V22H-34Z" fill="var(--t2)" stroke="var(--b2)" stroke-width="1.25"/>
+      <path d="M-31 -22Q-14 -26 0 -17 14 -26 31 -22V17Q14 13 0 21 -14 13 -31 17Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M0 -17V20" fill="none" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-25 -13h19" fill="none" stroke="var(--b2)" stroke-width="1.8"/>
+      <path d="M-25 -6h15" fill="none" stroke="var(--edge)" stroke-width="1.8"/>
+      <path d="M-25 1h11" fill="none" stroke="var(--edge)" stroke-width="1.8"/>
+      <path d="M-25 8h19" fill="none" stroke="var(--edge)" stroke-width="1.8"/>
+      <path d="M7 -13h19" fill="none" stroke="var(--b2)" stroke-width="1.8"/>
+      <path d="M7 -6h15" fill="none" stroke="var(--edge)" stroke-width="1.8"/>
+      <path d="M7 1h11" fill="none" stroke="var(--edge)" stroke-width="1.8"/>
+      <path d="M7 8h19" fill="none" stroke="var(--edge)" stroke-width="1.8"/></g></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">Second Brain</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">Context + follow-up</text>
+    </g>
+    <g data-component="log" transform="translate(904 764)">
+      <rect class="map-hit" x="-36" y="-25.5" width="231" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M5 5H57V34H5ZM5 12H57M5 20H57M5 27H57M19 5V34M39 5V34" fill="none" stroke="var(--line)" stroke-width="1.25"/>
+      <path d="M6 8H56" fill="none" stroke="var(--b2)" stroke-width="3"/>
+      <path d="M9 16h6m8 7h11m9 7h8" fill="none" stroke="var(--edge)" stroke-width="1.7"/></g></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">Work records</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">Updates + alerts</text>
+    </g>
+  </g>
+
+  <g data-branch="automation">
+    <path data-to="layout" d="M735 812C813.08 812 778.92 826 857 826" fill="none" stroke="var(--b3)" stroke-width="1.75"/>
+    <path data-to="sessions" d="M735 812C806.04 812 774.96 884 846 884" fill="none" stroke="var(--b3)" stroke-width="1.75"/>
+    <path data-to="scripts" d="M735 812C806.68 812 775.32 942 847 942" fill="none" stroke="var(--b3)" stroke-width="1.75"/>
+    <path data-to="startup" d="M735 812C806.68 812 775.32 1000 847 1000" fill="none" stroke="var(--b3)" stroke-width="1.75"/>
+    <path data-to="routines" d="M735 812C796.44 812 769.56 1058 831 1058" fill="none" stroke="var(--b3)" stroke-width="1.75"/>
+    <path data-to="dagu" d="M735 812C783 812 762 1116 810 1116" fill="none" stroke="var(--b3)" stroke-width="1.75"/>
+    <g data-hub="automation" transform="translate(735 812)"><rect x="-87" y="-26" width="174" height="52" rx="26" fill="var(--t3)" stroke="var(--b3)" stroke-width="1.75"/><text x="0" y="8" font-size="23" fill="var(--b3)" font-weight="700" text-anchor="middle">Automation</text></g>
+    <g data-component="layout" transform="translate(900 826)">
+      <rect class="map-hit" x="-36" y="-25.5" width="235" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <rect x="4" y="4" width="24" height="31" rx="1" fill="var(--t3)" stroke="var(--b3)" stroke-width="1.2"/>
+      <rect x="32" y="4" width="26" height="14" rx="1" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.2"/>
+      <rect x="32" y="21" width="26" height="14" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M8 9h10M8 13h7M36 9h12M36 26h9" fill="none" stroke="var(--edge)" stroke-width="1.25"/></g></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">Layouts</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">Tabs, panes, commands</text>
+    </g>
+    <g data-component="sessions" transform="translate(889 884)">
+      <rect class="map-hit" x="-36" y="-25.5" width="246" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="translate(-5 -4)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M0 8H62" fill="none" stroke="var(--line)" stroke-width="1.25"/>
+      <circle cx="5" cy="4" r="1.4" fill="var(--b3)" stroke="none" stroke-width="1.25"/>
+      <circle cx="10" cy="4" r="1.4" fill="var(--edge)" stroke="none" stroke-width="1.25"/>
+      <circle cx="15" cy="4" r="1.4" fill="var(--line)" stroke="none" stroke-width="1.25"/></g></g><g transform="translate(4 4)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M0 8H62" fill="none" stroke="var(--line)" stroke-width="1.25"/>
+      <circle cx="5" cy="4" r="1.4" fill="var(--b3)" stroke="none" stroke-width="1.25"/>
+      <circle cx="10" cy="4" r="1.4" fill="var(--edge)" stroke="none" stroke-width="1.25"/>
+      <circle cx="15" cy="4" r="1.4" fill="var(--line)" stroke="none" stroke-width="1.25"/>
+      <path d="M27 8v31M27 23h35" fill="none" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M6 16l5 4 -5 4M15 24h7M33 15h15M33 29h22M33 34h11" fill="none" stroke="var(--b3)" stroke-width="2"/></g></g></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">Sessions</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">Attach, trace, stop</text>
+    </g>
+    <g data-component="scripts" transform="translate(890 942)">
+      <rect class="map-hit" x="-36" y="-25.5" width="245" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="matrix(1 .15 -.24 .9 0 0)">
+      <path d="M-18 -23H9l11 11V24H-18Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M9 -23v11h11" fill="none" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-12 -5l6 5 -6 5M-2 5H9" fill="none" stroke="var(--b3)" stroke-width="2.5"/>
+      <path d="M-12 12h24" fill="none" stroke="var(--b3)" stroke-width="1.8"/>
+      <path d="M-12 17h20" fill="none" stroke="var(--edge)" stroke-width="1.8"/></g></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">Scripts &amp; layouts</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">Run or launch</text>
+    </g>
+    <g data-component="startup" transform="translate(890 1000)">
+      <rect class="map-hit" x="-36" y="-25.5" width="245" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)">
+      <rect x="-27" y="-19" width="54" height="34" rx="3" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M-13 21h26M0 16v5" fill="none" stroke="var(--edge)" stroke-width="2.5"/>
+      <path d="M0 -13V-2M-6 -9a10 10 0 1 0 12 0" fill="none" stroke="var(--b3)" stroke-width="2.4"/></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">OS startup</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">Login or boot</text>
+    </g>
+    <g data-component="routines" transform="translate(874 1058)">
+      <rect class="map-hit" x="-36" y="-25.5" width="261" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <rect x="6" y="5" width="18" height="10" rx="2" fill="var(--t3)" stroke="var(--b3)" stroke-width="1.2"/>
+      <rect x="36" y="22" width="20" height="11" rx="2" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M15 15v12h15m-4 -4 4 4 -4 4" fill="none" stroke="var(--b3)" stroke-width="1.8"/>
+      <path d="M32 7h20" fill="none" stroke="var(--b3)" stroke-width="1.8"/>
+      <path d="M32 12h16" fill="none" stroke="var(--edge)" stroke-width="1.8"/></g></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">Routines</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">Write a workflow</text>
+    </g>
+    <g data-component="dagu" transform="translate(853 1116)">
+      <rect class="map-hit" x="-36" y="-25.5" width="282" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)">
+      <circle cx="2" cy="1" r="22" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <circle cx="-1" cy="-1" r="22" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.5"/><g transform="translate(-1 -1) rotate(0)">
+      <path d="M0 -18V-15" fill="none" stroke="var(--edge)" stroke-width="1.5"/></g><g transform="translate(-1 -1) rotate(30)">
+      <path d="M0 -18V-15" fill="none" stroke="var(--edge)" stroke-width="1.5"/></g><g transform="translate(-1 -1) rotate(60)">
+      <path d="M0 -18V-15" fill="none" stroke="var(--edge)" stroke-width="1.5"/></g><g transform="translate(-1 -1) rotate(90)">
+      <path d="M0 -18V-15" fill="none" stroke="var(--edge)" stroke-width="1.5"/></g><g transform="translate(-1 -1) rotate(120)">
+      <path d="M0 -18V-15" fill="none" stroke="var(--edge)" stroke-width="1.5"/></g><g transform="translate(-1 -1) rotate(150)">
+      <path d="M0 -18V-15" fill="none" stroke="var(--edge)" stroke-width="1.5"/></g><g transform="translate(-1 -1) rotate(180)">
+      <path d="M0 -18V-15" fill="none" stroke="var(--edge)" stroke-width="1.5"/></g><g transform="translate(-1 -1) rotate(210)">
+      <path d="M0 -18V-15" fill="none" stroke="var(--edge)" stroke-width="1.5"/></g><g transform="translate(-1 -1) rotate(240)">
+      <path d="M0 -18V-15" fill="none" stroke="var(--edge)" stroke-width="1.5"/></g><g transform="translate(-1 -1) rotate(270)">
+      <path d="M0 -18V-15" fill="none" stroke="var(--edge)" stroke-width="1.5"/></g><g transform="translate(-1 -1) rotate(300)">
+      <path d="M0 -18V-15" fill="none" stroke="var(--edge)" stroke-width="1.5"/></g><g transform="translate(-1 -1) rotate(330)">
+      <path d="M0 -18V-15" fill="none" stroke="var(--edge)" stroke-width="1.5"/></g>
+      <path d="M-1 -12V-1L9 4" fill="none" stroke="var(--b3)" stroke-width="2.6"/>
+      <circle cx="-1" cy="-1" r="2.5" fill="var(--b3)" stroke="none" stroke-width="1.25"/></g>
+      <text x="43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="start">Dagu</text>
+      <text x="43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="start">Schedule + history</text>
+    </g>
+  </g>
+
+  <g data-branch="security">
+    <path data-to="source" d="M540 903C540 943.95 376 927.05 376 968" fill="none" stroke="var(--b4)" stroke-width="1.75"/>
+    <path data-to="vault" d="M540 903C540 996.24 471 957.76 471 1051" fill="none" stroke="var(--b4)" stroke-width="1.75"/>
+    <path data-to="crypt" d="M540 903C540 996.24 616 957.76 616 1051" fill="none" stroke="var(--b4)" stroke-width="1.75"/>
+    <path data-to="scan" d="M540 903C540 943.95 704 927.05 704 968" fill="none" stroke="var(--b4)" stroke-width="1.75"/>
+    <g data-hub="security" transform="translate(540 903)"><rect x="-70" y="-26" width="140" height="52" rx="26" fill="var(--t4)" stroke="var(--b4)" stroke-width="1.75"/><text x="0" y="8" font-size="23" fill="var(--b4)" font-weight="700" text-anchor="middle">Security</text></g>
+    <g data-component="source" transform="translate(376 1008)">
+      <rect class="map-hit" x="-70" y="-32" width="140" height="108" rx="12" fill="transparent"/>
+      <g transform="scale(1.1)"><g transform="translate(-4 -4)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <circle cx="9" cy="9" r="2.4" fill="var(--edge)" stroke="none" stroke-width="1.25"/>
+      <path d="M16 9h27" fill="none" stroke="var(--line)" stroke-width="2"/>
+      <circle cx="9" cy="19" r="2.4" fill="var(--edge)" stroke="none" stroke-width="1.25"/>
+      <path d="M16 19h27" fill="none" stroke="var(--line)" stroke-width="2"/>
+      <circle cx="9" cy="29" r="2.4" fill="var(--edge)" stroke="none" stroke-width="1.25"/>
+      <path d="M16 29h27" fill="none" stroke="var(--line)" stroke-width="2"/></g></g><g transform="translate(4 7) rotate(-18)">
+      <path d="M0 -5A11 11 0 1 0 0 5H14V10H21V5H30V-5Z" fill="var(--t4)" stroke="var(--b4)" stroke-width="1.8"/>
+      <circle cx="-10" cy="0" r="3" fill="var(--paper)" stroke="var(--b4)" stroke-width="1.6"/></g></g>
+      <text x="0" y="50" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="middle">Login sources</text>
+      <text x="0" y="69" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="middle">Files or Bitwarden</text>
+    </g>
+    <g data-component="vault" transform="translate(471 1091)">
+      <rect class="map-hit" x="-70" y="-32" width="140" height="108" rx="12" fill="transparent"/>
+      <g transform="scale(1.1)">
+      <path d="M-24 -17 -17 -23H30V14L24 20H-24Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="-25" y="-17" width="49" height="37" rx="3" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <rect x="-21" y="-13" width="41" height="29" rx="2" fill="var(--t4)" stroke="var(--edge)" stroke-width="1.2"/>
+      <circle cx="-2" cy="1" r="10" fill="var(--paper)" stroke="var(--b4)" stroke-width="1.6"/>
+      <path d="M-2 -5V7M-8 1H4M14 -4V7" fill="none" stroke="var(--b4)" stroke-width="2.3"/>
+      <path d="M-25 -8v5m0 9v5" fill="none" stroke="var(--edge)" stroke-width="3"/></g>
+      <text x="0" y="50" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="middle">Vault</text>
+      <text x="0" y="69" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="middle">Choose a login</text>
+    </g>
+    <g data-component="crypt" transform="translate(616 1091)">
+      <rect class="map-hit" x="-70" y="-32" width="140" height="108" rx="12" fill="transparent"/>
+      <g transform="scale(1.1)"><g transform="translate(0 1) scale(1.35)">
+      <path d="M-8 -2V-9A8 8 0 0 1 8 -9V-2" fill="none" stroke="var(--edge)" stroke-width="3"/>
+      <rect x="-13" y="-4" width="26" height="21" rx="3" fill="var(--t4)" stroke="var(--b4)" stroke-width="1.7"/>
+      <circle cx="0" cy="4" r="2.7" fill="var(--b4)" stroke="none" stroke-width="1.25"/>
+      <path d="M0 6v5" fill="none" stroke="var(--b4)" stroke-width="2.4"/></g></g>
+      <text x="0" y="50" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="middle">Local encryption</text>
+      <text x="0" y="69" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="middle">Password or GPG key</text>
+    </g>
+    <g data-component="scan" transform="translate(704 1008)">
+      <rect class="map-hit" x="-70" y="-32" width="140" height="108" rx="12" fill="transparent"/>
+      <g transform="scale(1.1)"><g transform="translate(-8 0)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M0 8H62" fill="none" stroke="var(--line)" stroke-width="1.25"/>
+      <circle cx="5" cy="4" r="1.4" fill="var(--b4)" stroke="none" stroke-width="1.25"/>
+      <circle cx="10" cy="4" r="1.4" fill="var(--edge)" stroke="none" stroke-width="1.25"/>
+      <circle cx="15" cy="4" r="1.4" fill="var(--line)" stroke="none" stroke-width="1.25"/>
+      <path d="M7 14h39" fill="none" stroke="var(--b4)" stroke-width="1.8"/>
+      <path d="M7 19h35" fill="none" stroke="var(--edge)" stroke-width="1.8"/>
+      <path d="M7 24h31" fill="none" stroke="var(--edge)" stroke-width="1.8"/>
+      <path d="M7 29h39" fill="none" stroke="var(--edge)" stroke-width="1.8"/></g></g><g transform="translate(14 5)">
+      <path d="M0 -21 18 -15V-4Q18 12 0 21Q-18 12 -18 -4V-15Z" fill="var(--t4)" stroke="var(--b4)" stroke-width="1.7"/>
+      <path d="M-8 -1l6 6 11 -12" fill="none" stroke="var(--b4)" stroke-width="2.6"/></g></g>
+      <text x="0" y="50" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="middle">Security scans</text>
+      <text x="0" y="69" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="middle">VirusTotal + history</text>
+    </g>
+  </g>
+
+  <g data-branch="sharing">
+    <path data-to="network" d="M345 812C261.159 812 297.84 834 214 834" fill="none" stroke="var(--b5)" stroke-width="1.75"/>
+    <path data-to="paths" d="M345 812C263.72 812 299.28 904 218 904" fill="none" stroke="var(--b5)" stroke-width="1.75"/>
+    <path data-to="share" d="M345 812C267.56 812 301.44 974 224 974" fill="none" stroke="var(--b5)" stroke-width="1.75"/>
+    <path data-to="send" d="M345 812C277.8 812 307.2 1044 240 1044" fill="none" stroke="var(--b5)" stroke-width="1.75"/>
+    <path data-to="recv" d="M345 812C291.88 812 315.12 1114 262 1114" fill="none" stroke="var(--b5)" stroke-width="1.75"/>
+    <g data-hub="sharing" transform="translate(345 812)"><rect x="-68" y="-26" width="136" height="52" rx="26" fill="var(--t5)" stroke="var(--b5)" stroke-width="1.75"/><text x="0" y="8" font-size="23" fill="var(--b5)" font-weight="700" text-anchor="middle">Sharing</text></g>
+    <g data-component="network" transform="translate(171 834)">
+      <rect class="map-hit" x="-190" y="-25.5" width="226" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)">
+      <path d="M-25 12 0 -13 25 12Z" fill="none" stroke="var(--edge)" stroke-width="1.6"/><g transform="translate(-25 12)">
+      <rect x="-11" y="-8" width="22" height="15" rx="2" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M-7 11H7M0 7v4" fill="none" stroke="var(--edge)" stroke-width="1.7"/>
+      <rect x="-7" y="-4" width="14" height="7" rx="1" fill="var(--t5)" stroke="var(--b5)" stroke-width="1.2"/></g><g transform="translate(0 -13)">
+      <rect x="-11" y="-8" width="22" height="15" rx="2" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M-7 11H7M0 7v4" fill="none" stroke="var(--edge)" stroke-width="1.7"/>
+      <rect x="-7" y="-4" width="14" height="7" rx="1" fill="var(--t5)" stroke="var(--b5)" stroke-width="1.2"/></g><g transform="translate(25 12)">
+      <rect x="-11" y="-8" width="22" height="15" rx="2" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M-7 11H7M0 7v4" fill="none" stroke="var(--edge)" stroke-width="1.7"/>
+      <rect x="-7" y="-4" width="14" height="7" rx="1" fill="var(--t5)" stroke="var(--b5)" stroke-width="1.2"/></g></g>
+      <text x="-43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="end">Network</text>
+      <text x="-43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="end">SSH and tunnels</text>
+    </g>
+    <g data-component="paths" transform="translate(175 904)">
+      <rect class="map-hit" x="-194" y="-25.5" width="230" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)">
+      <path d="M-25 12 0 -13 25 12Z" fill="none" stroke="var(--edge)" stroke-width="1.6"/><g transform="translate(-25 12)">
+      <rect x="-11" y="-8" width="22" height="15" rx="2" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M-7 11H7M0 7v4" fill="none" stroke="var(--edge)" stroke-width="1.7"/>
+      <rect x="-7" y="-4" width="14" height="7" rx="1" fill="var(--t5)" stroke="var(--b5)" stroke-width="1.2"/></g><g transform="translate(0 -13)">
+      <rect x="-11" y="-8" width="22" height="15" rx="2" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M-7 11H7M0 7v4" fill="none" stroke="var(--edge)" stroke-width="1.7"/>
+      <rect x="-7" y="-4" width="14" height="7" rx="1" fill="var(--t5)" stroke="var(--b5)" stroke-width="1.2"/></g><g transform="translate(25 12)">
+      <rect x="-11" y="-8" width="22" height="15" rx="2" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M-7 11H7M0 7v4" fill="none" stroke="var(--edge)" stroke-width="1.7"/>
+      <rect x="-7" y="-4" width="14" height="7" rx="1" fill="var(--t5)" stroke="var(--b5)" stroke-width="1.2"/></g></g>
+      <text x="-43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="end">SSH transfers</text>
+      <text x="-43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="end">Between machines</text>
+    </g>
+    <g data-component="share" transform="translate(181 974)">
+      <rect class="map-hit" x="-200" y="-25.5" width="236" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="translate(-5 3)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M0 8H62" fill="none" stroke="var(--line)" stroke-width="1.25"/>
+      <circle cx="5" cy="4" r="1.4" fill="var(--b5)" stroke="none" stroke-width="1.25"/>
+      <circle cx="10" cy="4" r="1.4" fill="var(--edge)" stroke="none" stroke-width="1.25"/>
+      <circle cx="15" cy="4" r="1.4" fill="var(--line)" stroke="none" stroke-width="1.25"/>
+      <path d="M6 15l6 5 -6 5M16 25H28" fill="none" stroke="var(--b5)" stroke-width="2"/></g></g>
+      <path d="M11 -3Q16 0 21 -3M6 -9Q16 -1 26 -9M1 -16Q16 -4 31 -16" fill="none" stroke="var(--b5)" stroke-width="2.3"/>
+      <circle cx="16" cy="2" r="2.6" fill="var(--b5)" stroke="none" stroke-width="1.25"/></g>
+      <text x="-43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="end">Live sharing</text>
+      <text x="-43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="end">Folder, shell or editor</text>
+    </g>
+    <g data-component="send" transform="translate(197 1044)">
+      <rect class="map-hit" x="-216" y="-25.5" width="252" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="translate(6 0) scale(.83)">
+      <path d="M-25 -14 1 -23 26 -14 26 13 0 24 -25 14Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-25 -14 1 -23 26 -14 0 -4Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M0 -4 26 -14 26 13 0 24Z" fill="var(--t5)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-16 -17 -8 -20 17 -10 17 0 10 3 10 -8Z" fill="var(--b5)" stroke="var(--b5)" stroke-width="0.6"/>
+      <path d="M-20 5l10 4m-10 0 6 2" fill="none" stroke="var(--edge)" stroke-width="1.6"/></g>
+      <path d="M-38 -6h16M-31 1h11M-36 8h13" fill="none" stroke="var(--b5)" stroke-width="2.2"/></g>
+      <text x="-43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="end">Send</text>
+      <text x="-43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="end">Encrypt and send</text>
+    </g>
+    <g data-component="recv" transform="translate(219 1114)">
+      <rect class="map-hit" x="-238" y="-25.5" width="274" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)">
+      <rect x="-19" y="-24" width="38" height="48" rx="4" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <rect x="-15" y="-18" width="30" height="30" rx="1" fill="var(--shade)" stroke="var(--line)" stroke-width="1.2"/>
+      <rect x="-13" y="-16" width="10" height="10" rx="0.5" fill="var(--paper)" stroke="var(--b5)" stroke-width="2"/>
+      <rect x="-10" y="-13" width="4" height="4" rx="0" fill="var(--b5)" stroke="none" stroke-width="1.2"/>
+      <rect x="2" y="-16" width="10" height="10" rx="0.5" fill="var(--paper)" stroke="var(--b5)" stroke-width="2"/>
+      <rect x="5" y="-13" width="4" height="4" rx="0" fill="var(--b5)" stroke="none" stroke-width="1.2"/>
+      <rect x="-13" y="-1" width="10" height="10" rx="0.5" fill="var(--paper)" stroke="var(--b5)" stroke-width="2"/>
+      <rect x="-10" y="2" width="4" height="4" rx="0" fill="var(--b5)" stroke="none" stroke-width="1.2"/>
+      <path d="M2 -1h5v5H2v4h10M11 -1v4M-5 18H5" fill="none" stroke="var(--edge)" stroke-width="2"/></g>
+      <text x="-43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="end">Receive</text>
+      <text x="-43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="end">Propose or accept</text>
+    </g>
+  </g>
+
+  <g data-branch="storage">
+    <path data-to="data" d="M325.08 580C255.268 580 285.811 414 216 414" fill="none" stroke="var(--b6)" stroke-width="1.75"/>
+    <path data-to="backup" d="M300 580C244.96 580 269.04 480 214 480" fill="none" stroke="var(--b6)" stroke-width="1.75"/>
+    <path data-to="guard" d="M274.92 580C235.291 580 252.628 546 213 546" fill="none" stroke="var(--b6)" stroke-width="1.75"/>
+    <path data-to="cloud" d="M274.16 580C235.017 580 252.142 612 213 612" fill="none" stroke="var(--b6)" stroke-width="1.75"/>
+    <path data-to="copy" d="M299.24 580C244.686 580 268.553 678 214 678" fill="none" stroke="var(--b6)" stroke-width="1.75"/>
+    <path data-to="drive" d="M324.32 580C254.995 580 285.324 744 216 744" fill="none" stroke="var(--b6)" stroke-width="1.75"/>
+    <g data-hub="storage" transform="translate(304 580)"><rect x="-68" y="-26" width="136" height="52" rx="26" fill="var(--t6)" stroke="var(--b6)" stroke-width="1.75"/><text x="0" y="8" font-size="23" fill="var(--b6)" font-weight="700" text-anchor="middle">Storage</text></g>
+    <g data-component="data" transform="translate(173 414)">
+      <rect class="map-hit" x="-192" y="-25.5" width="228" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="translate(0 4)">
+      <path d="M-33 -17H-13l7 6H28V17H-33Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-26 -8h49v21h-49Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-20 -4H14" fill="none" stroke="var(--line)" stroke-width="2"/>
+      <path d="M-33 18l5 -18H34L28 18Z" fill="var(--t6)" stroke="var(--b6)" stroke-width="1.25"/>
+      <path d="M-21 6h15" fill="none" stroke="var(--b6)" stroke-width="2.4"/></g><g transform="translate(1 -4)">
+      <path d="M-23 -18H12V9H-23Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-13 -21H22V9H-13Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-7 -15h23" fill="none" stroke="var(--b6)" stroke-width="1.8"/>
+      <path d="M-7 -9h19" fill="none" stroke="var(--edge)" stroke-width="1.8"/>
+      <path d="M-7 -3h15" fill="none" stroke="var(--edge)" stroke-width="1.8"/></g>
+      <path d="M-33 22l5 -18H34L28 22Z" fill="var(--t6)" stroke="var(--b6)" stroke-width="1.25"/></g>
+      <text x="-43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="end">Local files</text>
+      <text x="-43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="end">Files and folders</text>
+    </g>
+    <g data-component="backup" transform="translate(171 480)">
+      <rect class="map-hit" x="-190" y="-25.5" width="226" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="translate(4 -10)">
+      <path d="M-25 -7 -14 -15H34L24 -7Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M24 -7 34 -15V1L24 9Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="-25" y="-7" width="49" height="16" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <rect x="-10" y="-3" width="20" height="7" rx="1" fill="var(--t6)" stroke="var(--b6)" stroke-width="1.2"/>
+      <path d="M-5 0h10" fill="none" stroke="var(--edge)" stroke-width="1.25"/></g><g transform="translate(-2 6)">
+      <path d="M-25 -7 -14 -15H34L24 -7Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M24 -7 34 -15V1L24 9Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="-25" y="-7" width="49" height="16" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <rect x="-10" y="-3" width="20" height="7" rx="1" fill="var(--t6)" stroke="var(--b6)" stroke-width="1.2"/>
+      <path d="M-5 0h10" fill="none" stroke="var(--edge)" stroke-width="1.25"/></g></g>
+      <text x="-43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="end">Backups</text>
+      <text x="-43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="end">Registered paths</text>
+    </g>
+    <g data-component="guard" transform="translate(170 546)">
+      <rect class="map-hit" x="-189" y="-25.5" width="225" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="translate(-10 -1) scale(.93)">
+      <path d="M-17 14H-1Q4 14 4 9V-11Q4 -16 10 -16H21M-17 -5H14Q20 -5 20 1V9" fill="none" stroke="var(--b6)" stroke-width="2.3"/>
+      <circle cx="-16" cy="-5" r="3.7" fill="var(--paper)" stroke="var(--b6)" stroke-width="2"/>
+      <circle cx="4" cy="-5" r="3.7" fill="var(--paper)" stroke="var(--b6)" stroke-width="2"/>
+      <circle cx="20" cy="-5" r="3.7" fill="var(--paper)" stroke="var(--b6)" stroke-width="2"/>
+      <circle cx="-16" cy="14" r="3.7" fill="var(--b6)" stroke="none" stroke-width="1.25"/>
+      <circle cx="21" cy="-16" r="3.7" fill="var(--b6)" stroke="none" stroke-width="1.25"/>
+      <circle cx="20" cy="10" r="3.7" fill="var(--b6)" stroke="none" stroke-width="1.25"/></g><g transform="translate(18 5)">
+      <path d="M-8 -2V-9A8 8 0 0 1 8 -9V-2" fill="none" stroke="var(--edge)" stroke-width="3"/>
+      <rect x="-13" y="-4" width="26" height="21" rx="3" fill="var(--t6)" stroke="var(--b6)" stroke-width="1.7"/>
+      <circle cx="0" cy="4" r="2.7" fill="var(--b6)" stroke="none" stroke-width="1.25"/>
+      <path d="M0 6v5" fill="none" stroke="var(--b6)" stroke-width="2.4"/></g></g>
+      <text x="-43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="end">Repo Guard</text>
+      <text x="-43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="end">Git history + files</text>
+    </g>
+    <g data-component="cloud" transform="translate(170 612)">
+      <rect class="map-hit" x="-189" y="-25.5" width="225" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="translate(0 3)">
+      <path d="M-21 15a13 13 0 1 1 2 -26 18 18 0 0 1 34 -2 14 14 0 1 1 5 28Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-22 11a12 12 0 1 1 3 -24 18 18 0 0 1 34 -1 13 13 0 1 1 5 25Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-8 6V-10m-6 6 6 -6 6 6M7 -9V7m-6 -6 6 6 6 -6" fill="none" stroke="var(--b6)" stroke-width="2.1"/></g></g>
+      <text x="-43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="end">Cloud storage</text>
+      <text x="-43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="end">rclone remotes</text>
+    </g>
+    <g data-component="copy" transform="translate(171 678)">
+      <rect class="map-hit" x="-190" y="-25.5" width="226" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="matrix(1 .18 -.3 .9 0 0)">
+      <rect x="-32" y="-19" width="19" height="37" rx="2" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <rect x="13" y="-19" width="19" height="37" rx="2" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.2"/>
+      <rect x="-20" y="-12" width="40" height="24" rx="0" fill="var(--paper)" stroke="none" stroke-width="1.2"/>
+      <path d="M-17 -6h34m-7 -6 7 6 -7 6M17 6h-34m7 -6 -7 6 7 6" fill="none" stroke="var(--b6)" stroke-width="2.2"/></g></g>
+      <text x="-43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="end">Cloud tools</text>
+      <text x="-43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="end">Copy, sync or mount</text>
+    </g>
+    <g data-component="drive" transform="translate(173 744)">
+      <rect class="map-hit" x="-192" y="-25.5" width="228" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)">
+      <path d="M-32 13A12 12 0 0 1 -24 -8Q-17 -19 -9 -14A20 20 0 0 1 23 -7C37 -6 40 15 26 15H-24Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-32 10Q-38 -4 -24 -8Q-12 -11 0 -3L-28 14Z" fill="var(--t6)" stroke="var(--b6)" stroke-width="1.25"/>
+      <path d="M-26 15 -1 -3Q19 -12 29 -4Q40 8 27 15Z" fill="var(--t6)" stroke="var(--b6)" stroke-width="1.25"/></g>
+      <text x="-43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="end">OneDrive</text>
+      <text x="-43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="end">Accounts and files</text>
+    </g>
+  </g>
+
+  <g data-branch="system">
+    <path data-to="catalog" d="M345 348C301.48 348 320.52 48 277 48" fill="none" stroke="var(--b7)" stroke-width="1.75"/>
+    <path data-to="apps" d="M345 348C286.76 348 312.24 119 254 119" fill="none" stroke="var(--b7)" stroke-width="1.75"/>
+    <path data-to="machine" d="M345 348C272.68 348 304.32 190 232 190" fill="none" stroke="var(--b7)" stroke-width="1.75"/>
+    <path data-to="dots" d="M345 348C265 348 300 261 220 261" fill="none" stroke="var(--b7)" stroke-width="1.75"/>
+    <path data-to="shell" d="M345 348C263.08 348 298.92 332 217 332" fill="none" stroke="var(--b7)" stroke-width="1.75"/>
+    <g data-hub="system" transform="translate(345 348)"><rect x="-101" y="-26" width="202" height="52" rx="26" fill="var(--t7)" stroke="var(--b7)" stroke-width="1.75"/><text x="0" y="8" font-size="23" fill="var(--b7)" font-weight="700" text-anchor="middle">Machine setup</text></g>
+    <g data-component="catalog" transform="translate(234 48)">
+      <rect class="map-hit" x="-253" y="-25.5" width="289" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="translate(-4 5)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.2"/></g></g><g transform="translate(0 1)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/></g></g><g transform="translate(4 -4)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <rect x="6" y="5" width="6" height="6" rx="1" fill="var(--b7)" stroke="var(--b7)" stroke-width="1.2"/>
+      <path d="M17 8h36" fill="none" stroke="var(--edge)" stroke-width="1.6"/>
+      <rect x="6" y="15" width="6" height="6" rx="1" fill="var(--t7)" stroke="var(--b7)" stroke-width="1.2"/>
+      <path d="M17 18h36" fill="none" stroke="var(--edge)" stroke-width="1.6"/>
+      <rect x="6" y="25" width="6" height="6" rx="1" fill="var(--t7)" stroke="var(--b7)" stroke-width="1.2"/>
+      <path d="M17 28h36" fill="none" stroke="var(--edge)" stroke-width="1.6"/></g></g></g>
+      <text x="-43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="end">Setup sources</text>
+      <text x="-43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="end">Bundled + personal</text>
+    </g>
+    <g data-component="apps" transform="translate(211 119)">
+      <rect class="map-hit" x="-230" y="-25.5" width="266" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)">
+      <path d="M-25 -14 1 -23 26 -14 26 13 0 24 -25 14Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-25 -14 1 -23 26 -14 0 -4Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M0 -4 26 -14 26 13 0 24Z" fill="var(--t7)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-16 -17 -8 -20 17 -10 17 0 10 3 10 -8Z" fill="var(--b7)" stroke="var(--b7)" stroke-width="0.6"/>
+      <path d="M-20 5l10 4m-10 0 6 2" fill="none" stroke="var(--edge)" stroke-width="1.6"/></g>
+      <text x="-43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="end">Software</text>
+      <text x="-43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="end">Apps or groups</text>
+    </g>
+    <g data-component="machine" transform="translate(189 190)">
+      <rect class="map-hit" x="-208" y="-25.5" width="244" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)">
+      <path d="M-30 13H30L39 21H-39Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="-30" y="-22" width="60" height="36" rx="3" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <rect x="-26" y="-18" width="52" height="28" rx="1" fill="var(--shade)" stroke="var(--line)" stroke-width="1.2"/>
+      <path d="M-21 1h7l5 -11 7 15 5 -9 6 6h12" fill="none" stroke="var(--b7)" stroke-width="2"/>
+      <path d="M-8 18H8" fill="none" stroke="var(--edge)" stroke-width="2"/></g>
+      <text x="-43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="end">Workstation</text>
+      <text x="-43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="end">OS, devices, processes</text>
+    </g>
+    <g data-component="dots" transform="translate(177 261)">
+      <rect class="map-hit" x="-196" y="-25.5" width="232" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)">
+      <path d="M-33 -17H-13l7 6H28V17H-33Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-26 -8h49v21h-49Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M-20 -4H14" fill="none" stroke="var(--line)" stroke-width="2"/>
+      <path d="M-33 18l5 -18H34L28 18Z" fill="var(--t7)" stroke="var(--b7)" stroke-width="1.25"/>
+      <path d="M-21 6h15" fill="none" stroke="var(--b7)" stroke-width="2.4"/>
+      <path d="M2 -20H20L29 -12V13H2Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M20 -20v8h9" fill="none" stroke="var(--edge)" stroke-width="1.25"/>
+      <path d="M8 -6h15" fill="none" stroke="var(--b7)" stroke-width="1.8"/>
+      <path d="M8 0h11" fill="none" stroke="var(--edge)" stroke-width="1.8"/>
+      <path d="M8 6h7" fill="none" stroke="var(--edge)" stroke-width="1.8"/></g>
+      <text x="-43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="end">Dotfiles</text>
+      <text x="-43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="end">Collect, link or copy</text>
+    </g>
+    <g data-component="shell" transform="translate(174 332)">
+      <rect class="map-hit" x="-193" y="-25.5" width="229" height="51" rx="12" fill="transparent"/>
+      <g transform="scale(0.8)"><g transform="translate(-4 -3)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M0 8H62" fill="none" stroke="var(--line)" stroke-width="1.25"/>
+      <circle cx="5" cy="4" r="1.4" fill="var(--b7)" stroke="none" stroke-width="1.25"/>
+      <circle cx="10" cy="4" r="1.4" fill="var(--edge)" stroke="none" stroke-width="1.25"/>
+      <circle cx="15" cy="4" r="1.4" fill="var(--line)" stroke="none" stroke-width="1.25"/></g></g><g transform="translate(4 4)"><g transform="matrix(.98 .16 -.36 .80 -24 -24)">
+      <path d="M0 39H62l2 3H2ZM62 0l2 3v39l-2-3Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+      <rect x="0" y="0" width="62" height="39" rx="1" fill="var(--t7)" stroke="var(--edge)" stroke-width="1.2"/>
+      <path d="M0 8H62" fill="none" stroke="var(--line)" stroke-width="1.25"/>
+      <circle cx="5" cy="4" r="1.4" fill="var(--b7)" stroke="none" stroke-width="1.25"/>
+      <circle cx="10" cy="4" r="1.4" fill="var(--edge)" stroke="none" stroke-width="1.25"/>
+      <circle cx="15" cy="4" r="1.4" fill="var(--line)" stroke="none" stroke-width="1.25"/>
+      <path d="M6 16l6 5 -6 5M18 26H32" fill="none" stroke="var(--b7)" stroke-width="2.3"/>
+      <path d="M7 32H25M40 16H55M40 22H50" fill="none" stroke="var(--edge)" stroke-width="1.6"/></g></g></g>
+      <text x="-43" y="-3" font-size="17" fill="var(--map-ink)" font-weight="570" text-anchor="end">Shell &amp; apps</text>
+      <text x="-43" y="16" font-size="13.4" fill="var(--soft)" font-weight="400" text-anchor="end">Profiles and wrappers</text>
+    </g>
+  </g>
+
+  <g data-component="core" transform="translate(540 580)">
+    <rect class="map-hit" x="-111" y="-111" width="222" height="222" rx="111" fill="transparent"/>
+    <circle cx="0" cy="0" r="118" fill="var(--paper)" stroke="var(--rule)" stroke-width="1.5"/>
+    <circle cx="0" cy="0" r="108" fill="var(--shade)" stroke="var(--map-ink)" stroke-width="2.5"/><g transform="translate(0 -40) scale(1.5)"><g transform="translate(0 13)">
+    <path d="M-33 -8 0 3 33 -8V-1L0 10 -33 -1Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+    <path d="M-33 -8 0 -19 33 -8 0 3Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.25"/>
+    <path d="M0 3V10 M5 5l7 -2" fill="none" stroke="var(--b0)" stroke-width="1.6"/></g><g transform="translate(0 3)">
+    <path d="M-33 -8 0 3 33 -8V-1L0 10 -33 -1Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+    <path d="M-33 -8 0 -19 33 -8 0 3Z" fill="var(--paper)" stroke="var(--edge)" stroke-width="1.25"/>
+    <path d="M0 3V10 M5 5l7 -2" fill="none" stroke="var(--b0)" stroke-width="1.6"/></g><g transform="translate(0 -7)">
+    <path d="M-33 -8 0 3 33 -8V-1L0 10 -33 -1Z" fill="var(--shade)" stroke="var(--edge)" stroke-width="1.25"/>
+    <path d="M-33 -8 0 -19 33 -8 0 3Z" fill="var(--t0)" stroke="var(--edge)" stroke-width="1.25"/>
+    <path d="M0 3V10 M5 5l7 -2" fill="none" stroke="var(--b0)" stroke-width="1.6"/></g>
+    <path d="M-12 -15 0 -19 12 -15 0 -11Z" fill="none" stroke="var(--b0)" stroke-width="2.5"/></g>
+    <text x="0" y="29" font-size="37" fill="var(--map-ink)" font-weight="750" text-anchor="middle">StackOps</text>
+    <text x="0" y="58" font-size="15" fill="var(--soft)" font-weight="450" text-anchor="middle">Host + working folder</text>
+  </g>
+
+</svg>

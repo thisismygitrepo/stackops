@@ -1,3 +1,4 @@
+import os
 import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -13,6 +14,7 @@ from stackops.scripts.python.helpers.helpers_webui.constants import (
     GITHUB_RELEASE_TIMEOUT_SECONDS,
     VERSION_PROBE_TIMEOUT_SECONDS,
 )
+from stackops.utils.installer_utils.constants import VERSION_PROBE_ENVIRONMENT_OVERRIDES
 from stackops.utils.schemas.installer.installer_types import InstallerData
 
 VERSION_STANDING: TypeAlias = Literal["outdated", "current", "ahead", "unknown"]
@@ -75,6 +77,7 @@ def read_installed_version(exe_name: str) -> str:
             check=False,
             stdin=subprocess.DEVNULL,
             timeout=VERSION_PROBE_TIMEOUT_SECONDS,
+            env={**os.environ, **VERSION_PROBE_ENVIRONMENT_OVERRIDES},
         )
         reported = ANSI_PATTERN.sub("", answer.stdout).strip() if answer.returncode == 0 else ""
     except (OSError, subprocess.TimeoutExpired):

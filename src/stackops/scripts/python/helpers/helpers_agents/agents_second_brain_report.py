@@ -9,53 +9,26 @@ from rich.table import Table
 from rich.text import Text
 
 from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_activity import SecondBrainGitActivity
+from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_alert_constants import STRAY_ALERTS_FILE
+from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_alert_store import AlertCounts
+from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_bundle_constants import STATES_A_RUN_CHANGES
 from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_constants import (
     AGENT_DISPLAY_NAME,
-    INSTRUCTIONS_ACTION,
     NON_RESUMABLE_SESSION_IDS,
 )
+from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_instruction_models import InstructionsReport
 from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_progress import show_second_brain_progress
 from stackops.scripts.python.helpers.helpers_agents.agents_second_brain_records import UpdateFile
 
 
-def show_second_brain_config_result(*, second_brain_path: Path, actions: dict[Path, INSTRUCTIONS_ACTION]) -> None:
-    console = Console()
-    kept_count = sum(action == "kept" for action in actions.values())
-    if kept_count == len(actions):
-        message = "Kept the existing instruction files. No changes made."
-    elif kept_count:
-        message = "Installed the missing instruction files and kept the existing ones."
-    else:
-        message = "Installed the bundled instruction files."
-    result_style = "yellow" if kept_count == len(actions) else "green"
-    details = Table.grid(padding=(0, 2))
-    details.add_column(style="bold", no_wrap=True)
-    details.add_column(overflow="fold")
-    details.add_row("Directory", Text(str(second_brain_path)))
-    for relative_path, action in actions.items():
-        match action:
-            case "created":
-                action_text = Text("created", style="green")
-            case "kept":
-                action_text = Text("kept as it was", style="yellow")
-            case "overwritten":
-                action_text = Text("replaced with the bundled file", style="green")
-        details.add_row(Text(relative_path.as_posix()), action_text)
-    console.print(
-        Panel(
-            Group(Text(message, style=f"""bold {result_style}"""), Text(), details),
-            title=Text("Second Brain configuration", style="bold"),
-            title_align="left",
-            border_style=result_style,
-            padding=(0, 1),
-        )
-    )
-    if kept_count:
-        console.print(Text.assemble("To replace the kept files with the bundled ones: ", ("agents second-brain init --overwrite", "bold cyan")))
-
-
 def show_second_brain_status(
-    *, second_brain_root: Path, update_files: list[UpdateFile], git_activity: SecondBrainGitActivity, today: date
+    *,
+    second_brain_root: Path,
+    update_files: list[UpdateFile],
+    git_activity: SecondBrainGitActivity,
+    today: date,
+    instructions: InstructionsReport,
+    alert_counts: AlertCounts,
 ) -> None:
     console = Console()
     records = [record for update_file in update_files for record in update_file.records]
@@ -88,6 +61,26 @@ def show_second_brain_status(
             padding=(0, 1),
         )
     )
+    waiting_items = [item.path for item in instructions.items if item.state in STATES_A_RUN_CHANGES]
+    waiting_steps = [migration.id for migration in instructions.migrations if migration.pending]
+    kept_items = [item.path for item in instructions.items if item.state == "edited"]
+    damaged_items = [item.path for item in instructions.items if item.state == "damaged"]
+    if damaged_items:
+        console.print(
+            Text.assemble(("Instructions: ", "bold"), (f"""the StackOps markers in {", ".join(damaged_items)} are damaged. """, "red"), "See: ", ("agents second-brain init --check", "bold cyan"))
+        )
+    elif instructions.update_available:
+        waiting = ", ".join([*waiting_items, *waiting_steps]) or "the install record"
+        console.print(
+            Text.assemble(("Instructions: ", "bold"), (f"""behind StackOps {instructions.stackops} ({waiting}). """, "yellow"), "Update with: ", ("agents second-brain init", "bold cyan"))
+        )
+    elif kept_items:
+        console.print(Text.assemble(("Instructions: ", "bold"), (f"""up to date with StackOps {instructions.stackops}, except what you changed ({", ".join(kept_items)}).""", "yellow")))
+    else:
+        console.print(Text.assemble(("Instructions: ", "bold"), (f"""up to date with StackOps {instructions.stackops}.""", "green")))
+    alert_words = f"""{alert_counts.open} open""" + (f""" ({alert_counts.unreadable} unreadable)""" if alert_counts.unreadable else "") + f""", {alert_counts.closed} closed"""
+    stray_words = f""". {STRAY_ALERTS_FILE} is at the root again and waits to be converted by init""" if alert_counts.stray else ""
+    console.print(Text.assemble(("Alerts: ", "bold"), (f"""{alert_words}{stray_words}.""", "red" if alert_counts.open or alert_counts.stray else "green")))
     show_second_brain_progress(
         console=console, second_brain_root=second_brain_root, update_files=update_files, git_activity=git_activity, today=today
     )

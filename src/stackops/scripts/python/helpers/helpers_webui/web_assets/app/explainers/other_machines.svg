@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/css" href="../styles/explainer.css"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="ex-map" viewBox="0 0 720 492" role="group" aria-label="What is behind the tab that shows another machine's StackOps web UI, in seven steps">
+<defs>
+  <marker id="ex-ah-wire" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="ex-fill ex-tone-wire" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+</defs>
+
+<!-- the two machines: this one lies behind and under the browser window -->
+<rect class="ex-zone" x="8" y="40" width="448" height="444" rx="18"/>
+<text class="ex-st" x="24" y="346">This machine</text>
+<text class="ex-s" x="24" y="361">laptop, where your browser runs</text>
+<rect class="ex-zone" x="528" y="135" width="184" height="270" rx="18"/>
+<text class="ex-st" x="542" y="159">The other machine</text>
+<text class="ex-s" x="542" y="174">devbox in your SSH config</text>
+
+<text class="ex-st" x="474" y="34">Behind the tab</text>
+<text class="ex-s" x="474" y="50">the address is a port on this machine</text>
+<text class="ex-s" x="474" y="65">the page comes from the other one</text>
+
+<!-- the browser window, with the page of the other machine in it -->
+<g class="ex-place" data-place="tab">
+  <rect class="ex-card" x="16" y="12" width="380" height="306" rx="12"/>
+  <rect class="ex-screen" x="19" y="15" width="374" height="300" rx="10"/>
+  <circle cx="33" cy="28" r="3" fill="#6b7280"/><circle cx="43" cy="28" r="3" fill="#6b7280"/><circle cx="53" cy="28" r="3" fill="#6b7280"/>
+  <path class="ex-stroke ex-tone-store" d="M19.5,41 H66 V28 a7,7 0 0 1 7,-7 H228 a7,7 0 0 1 7,7 V41 H392.5 M19.5,71 H392.5"/>
+  <text class="ex-s ex-on-screen" x="78" y="35">Home &#183; StackOps on devbox</text>
+  <rect class="ex-dim-fill" x="27" y="80" width="13" height="13" rx="3"/><rect class="ex-dim-fill" x="27" y="100" width="13" height="13" rx="3"/><rect class="ex-dim-fill" x="27" y="120" width="13" height="13" rx="3"/><rect class="ex-dim-fill" x="27" y="140" width="13" height="13" rx="3"/>
+  <rect class="ex-dim-fill" x="54" y="84" width="66" height="11" rx="5.5"/>
+  <rect class="ex-stroke ex-tone-store" x="250" y="108" width="134" height="62" rx="9"/>
+  <text class="ex-st ex-on-screen" x="262" y="126">devbox</text>
+  <text class="ex-s ex-on-screen-dim" x="312" y="126">Connected</text>
+  <text class="ex-l ex-on-screen" x="54" y="214">You are looking at devbox</text>
+  <text class="ex-s ex-on-screen-dim" x="54" y="231">tasks you start here run there</text>
+  <rect class="ex-stroke ex-tone-store" x="54" y="247" width="66" height="38" rx="7"/><rect class="ex-stroke ex-tone-store" x="128" y="247" width="66" height="38" rx="7"/><rect class="ex-stroke ex-tone-store" x="202" y="247" width="66" height="38" rx="7"/>
+  <rect class="ex-dim-fill" x="63" y="259" width="28" height="5" rx="2.5"/><rect class="ex-dim-fill" x="63" y="269" width="42" height="5" rx="2.5"/><rect class="ex-dim-fill" x="137" y="259" width="28" height="5" rx="2.5"/><rect class="ex-dim-fill" x="137" y="269" width="42" height="5" rx="2.5"/><rect class="ex-dim-fill" x="211" y="259" width="28" height="5" rx="2.5"/><rect class="ex-dim-fill" x="211" y="269" width="42" height="5" rx="2.5"/>
+  <path class="ex-core" d="M393,266 H284"/>
+  <path class="ex-fill ex-tone-lock" d="M284,261 L276,266 L284,271 Z"/>
+</g>
+
+<!-- the other machine's own web UI, a small window -->
+<g class="ex-place" data-place="there">
+  <rect class="ex-card" x="588" y="216" width="116" height="100" rx="10"/>
+  <rect class="ex-screen" x="591" y="219" width="110" height="94" rx="8"/>
+  <text class="ex-s ex-on-screen" x="599" y="234">StackOps web UI</text>
+  <path class="ex-stroke ex-tone-store" d="M591.5,241 H700.5"/>
+  <rect class="ex-dim-fill" x="600" y="250" width="52" height="5" rx="2.5"/><rect class="ex-dim-fill" x="600" y="260" width="34" height="4" rx="2"/>
+  <rect class="ex-stroke ex-tone-store" x="600" y="273" width="26" height="22" rx="4"/><rect class="ex-stroke ex-tone-store" x="633" y="273" width="26" height="22" rx="4"/><rect class="ex-stroke ex-tone-store" x="666" y="273" width="26" height="22" rx="4"/>
+  <text class="ex-s" x="542" y="333">listens on</text>
+  <text class="ex-mono" x="605" y="333">127.0.0.1:29706</text>
+  <text class="ex-s" x="542" y="348">not open to its network</text>
+</g>
+
+<!-- this machine's own web UI server -->
+<g class="ex-place" data-place="here">
+  <rect class="ex-card" x="262" y="418" width="186" height="54" rx="12"/>
+  <text class="ex-t" x="276" y="441">StackOps here</text>
+  <text class="ex-s" x="276" y="457">this machine's own web UI</text>
+</g>
+
+<!-- step 1, the capsule -->
+<g class="ex-step ex-tone-plain" data-step="1" tabindex="0" role="button" aria-label="Step 1, pick a machine">
+  <rect class="ex-hit" x="166" y="76" width="222" height="26" rx="8"/>
+  <rect class="ex-stroke ex-tone-store" x="312" y="78.5" width="72" height="21" rx="10.5"/>
+  <g class="ex-ico ex-tone-store" transform="translate(318 82.3) scale(0.56)"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5v.2M7 16.5v.2M11 7.5h6M11 16.5h6"/></g>
+  <text class="ex-s ex-on-screen" x="337" y="93">devbox</text>
+  <g class="ex-badge" transform="translate(296 89)"><circle r="9.5"/><text y="3.9">1</text></g>
+  <text class="ex-st ex-on-screen" x="280" y="93" text-anchor="end">Pick a machine</text>
+</g>
+
+<!-- step 3, beside the web UI on the other machine -->
+<g class="ex-step ex-tone-plain" data-step="3" tabindex="0" role="button" aria-label="Step 3, find or start">
+  <rect class="ex-hit" x="536" y="183" width="168" height="26" rx="8"/>
+  <g class="ex-badge" transform="translate(552 196)"><circle r="9.5"/><text y="3.9">3</text></g>
+  <text class="ex-st" x="568" y="200">Find or start</text>
+</g>
+
+<!-- step 4, the address bar: the page arrives through the pipe -->
+<g class="ex-step ex-tone-lock" data-step="4" tabindex="0" role="button" aria-label="Step 4, switch">
+  <rect class="ex-hit" x="26" y="44" width="362" height="25" rx="8"/>
+  <rect class="ex-stroke" x="34" y="46.5" width="236" height="20" rx="10"/>
+  <text class="ex-mono ex-on-screen" x="48" y="60">127.0.0.1:28706</text>
+  <path class="ex-flow" d="M586,266 H284"/>
+  <g class="ex-badge" transform="translate(290 56.5)"><circle r="9.5"/><text y="3.9">4</text></g>
+  <text class="ex-st ex-on-screen" x="306" y="60.5">Switch</text>
+</g>
+
+<!-- step 5, the same web UI, kept running -->
+<g class="ex-step ex-tone-plain" data-step="5" tabindex="0" role="button" aria-label="Step 5, keep running">
+  <rect class="ex-hit" x="536" y="357" width="168" height="40" rx="8"/>
+  <g class="ex-badge" transform="translate(552 377)"><circle r="9.5"/><text y="3.9">5</text></g>
+  <text class="ex-st" x="568" y="374">Keep running</text>
+  <text class="ex-s" x="568" y="388">until 72 hours unused</text>
+</g>
+
+<!-- step 6, this machine makes the connection again -->
+<g class="ex-step ex-tone-wire" data-step="6" tabindex="0" role="button" aria-label="Step 6, connect again">
+  <path class="ex-flow" d="M423,414 V282"/>
+  <path class="ex-flow ex-tone-lock" d="M450,266 H534"/>
+  <rect class="ex-hit" x="70" y="426" width="186" height="38" rx="8"/>
+  <g class="ex-badge" transform="translate(240 445)"><circle r="9.5"/><text y="3.9">6</text></g>
+  <text class="ex-st" x="224" y="442" text-anchor="end">Connect again</text>
+  <text class="ex-s" x="224" y="456" text-anchor="end">when the connection drops</text>
+</g>
+
+<!-- step 7, the Back button in the capsule's panel -->
+<g class="ex-step ex-tone-plain" data-step="7" tabindex="0" role="button" aria-label="Step 7, back">
+  <rect class="ex-hit" x="178" y="137" width="202" height="27" rx="8"/>
+  <rect class="ex-stroke ex-tone-store" x="258" y="140" width="118" height="21" rx="10.5"/>
+  <g class="ex-ico ex-tone-store" transform="translate(264 143.8) scale(0.56)"><path d="M19 12H5M11 6l-6 6 6 6"/></g>
+  <text class="ex-s ex-on-screen" x="283" y="154.5">Back to laptop</text>
+  <g class="ex-badge" transform="translate(236 150.5)"><circle r="9.5"/><text y="3.9">7</text></g>
+  <text class="ex-st ex-on-screen" x="220" y="154.5" text-anchor="end">Back</text>
+</g>
+
+<!-- step 2, the one SSH connection, drawn after the others so a press on the pipe picks this step -->
+<g class="ex-step ex-tone-wire" data-step="2" tabindex="0" role="button" aria-label="Step 2, connect">
+  <path class="ex-edge" d="M423,414 V282" marker-end="url(#ex-ah-wire)"/>
+  <path class="ex-flow" d="M423,414 V282"/>
+  <path class="ex-grab" d="M423,414 V282"/>
+  <text class="ex-s" x="413" y="356" text-anchor="end">runs ssh</text>
+  <path class="ex-tube" d="M450,266 H534"/>
+  <path class="ex-core" d="M450,266 H534"/>
+  <path class="ex-flow ex-tone-lock" d="M450,266 H534"/>
+  <path class="ex-grab" d="M450,266 H534"/>
+  <g class="ex-badge" transform="translate(492 266)"><circle r="9.5"/><text y="3.9">2</text></g>
+  <text class="ex-st" x="492" y="247" text-anchor="middle">Connect</text>
+  <text class="ex-s" x="492" y="290" text-anchor="middle">over SSH</text>
+</g>
+
+<!-- the forwarded port, where the pipe enters and where it leaves -->
+<g class="ex-place" data-place="port">
+  <rect class="ex-tint ex-tone-wire" x="398" y="255" width="50" height="22" rx="11"/>
+  <text class="ex-mono" x="423" y="269.5" text-anchor="middle">:28706</text>
+</g>
+<rect class="ex-tint ex-tone-wire" x="536" y="255" width="50" height="22" rx="11"/>
+<text class="ex-mono" x="561" y="269.5" text-anchor="middle">:29706</text>
+</svg>

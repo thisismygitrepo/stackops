@@ -3,6 +3,7 @@ import { state } from "/assets/scripts/state.js";
 import { agentButton } from "../agent_ask.js";
 import { filePlace, PLACES } from "../agent_places.js";
 import { query } from "../data.js";
+import { explainButton } from "../explainer/open.js";
 import { createLivePanel } from "../live_panel.js";
 import { rise } from "../motion.js";
 import { createParts, editButton, linkCard, toolButton, toolGrid, viewHead } from "../space_kit.js";
@@ -26,7 +27,7 @@ export function createDataSpace(context) {
 
   const panel = createLivePanel({
     title: "What is backed up", path: "devops data list", extra: ["--json"], surface: { source: "Which backup list to read" },
-    actions: [agentButton(activity, filePlace(BACKUP_LIST, { ideas: PLACES.data.ideas }), { small: true }), editButton(activity, BACKUP_LIST, { label: "Edit the list", small: true })],
+    actions: [explainButton("data-backup", { small: true }), agentButton(activity, filePlace(BACKUP_LIST, { ideas: PLACES.data.ideas }), { small: true }), editButton(activity, BACKUP_LIST, { label: "Edit the list", small: true })],
     render: (data, { setCount }) => {
       const entries = data?.entries ?? [];
       if (entries.length === 0) {

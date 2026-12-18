@@ -265,13 +265,14 @@ For this command, replace a leading :path with REMOTE:path.""",
         raise SystemExit(1) from None
 
     operation: Literal["download", "upload"]
-    if cloud in source:
+    # The remote side is the one written as CLOUD:path. A cloud's name can also occur inside a local path, so only that prefix counts.
+    if source.startswith(f"{cloud}:"):
         operation = "download"
         if resolved_record_name is not None:
             error_console.print(Text("❌ --record-name is only supported for uploads to cloud targets.", style="red"))
             raise SystemExit(1)
         target = str(Path(target).expanduser().absolute())
-    elif cloud in target:
+    elif target.startswith(f"{cloud}:"):
         operation = "upload"
         source = str(Path(source).expanduser().absolute())
     else:

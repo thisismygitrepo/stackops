@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/css" href="../styles/explainer.css"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="ex-map" viewBox="0 0 720 504" role="group" aria-label="How a file reaches a computer that made up the code itself, in eight steps">
+<defs>
+  <path id="ex-qr" d="M0,0h7v1h-7zM8,0h1v1h-1zM14,0h3v1h-3zM18,0h7v1h-7zM0,1h1v1h-1zM6,1h1v1h-1zM8,1h1v1h-1zM11,1h2v1h-2zM16,1h1v1h-1zM18,1h1v1h-1zM24,1h1v1h-1zM0,2h1v1h-1zM2,2h3v1h-3zM6,2h1v1h-1zM8,2h2v1h-2zM12,2h1v1h-1zM15,2h1v1h-1zM18,2h1v1h-1zM20,2h3v1h-3zM24,2h1v1h-1zM0,3h1v1h-1zM2,3h3v1h-3zM6,3h1v1h-1zM8,3h3v1h-3zM12,3h5v1h-5zM18,3h1v1h-1zM20,3h3v1h-3zM24,3h1v1h-1zM0,4h1v1h-1zM2,4h3v1h-3zM6,4h1v1h-1zM9,4h2v1h-2zM12,4h5v1h-5zM18,4h1v1h-1zM20,4h3v1h-3zM24,4h1v1h-1zM0,5h1v1h-1zM6,5h1v1h-1zM8,5h3v1h-3zM13,5h1v1h-1zM16,5h1v1h-1zM18,5h1v1h-1zM24,5h1v1h-1zM0,6h7v1h-7zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM18,6h7v1h-7zM10,7h2v1h-2zM16,7h1v1h-1zM0,8h2v1h-2zM4,8h3v1h-3zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM19,8h1v1h-1zM21,8h4v1h-4zM3,9h2v1h-2zM7,9h2v1h-2zM13,9h5v1h-5zM20,9h2v1h-2zM23,9h1v1h-1zM0,10h1v1h-1zM2,10h3v1h-3zM6,10h1v1h-1zM9,10h2v1h-2zM15,10h2v1h-2zM19,10h1v1h-1zM21,10h1v1h-1zM0,11h2v1h-2zM9,11h1v1h-1zM12,11h1v1h-1zM15,11h3v1h-3zM19,11h1v1h-1zM22,11h1v1h-1zM1,12h2v1h-2zM6,12h1v1h-1zM8,12h1v1h-1zM11,12h2v1h-2zM14,12h1v1h-1zM17,12h3v1h-3zM22,12h3v1h-3zM0,13h3v1h-3zM5,13h1v1h-1zM7,13h1v1h-1zM9,13h2v1h-2zM12,13h1v1h-1zM15,13h1v1h-1zM17,13h1v1h-1zM20,13h3v1h-3zM5,14h2v1h-2zM8,14h4v1h-4zM14,14h2v1h-2zM20,14h1v1h-1zM3,15h2v1h-2zM7,15h1v1h-1zM9,15h1v1h-1zM12,15h1v1h-1zM16,15h1v1h-1zM18,15h3v1h-3zM22,15h2v1h-2zM0,16h7v1h-7zM8,16h4v1h-4zM15,16h10v1h-10zM8,17h1v1h-1zM11,17h3v1h-3zM16,17h1v1h-1zM20,17h1v1h-1zM0,18h7v1h-7zM11,18h1v1h-1zM16,18h1v1h-1zM18,18h1v1h-1zM20,18h3v1h-3zM0,19h1v1h-1zM6,19h1v1h-1zM8,19h1v1h-1zM10,19h2v1h-2zM16,19h1v1h-1zM20,19h1v1h-1zM22,19h3v1h-3zM0,20h1v1h-1zM2,20h3v1h-3zM6,20h1v1h-1zM8,20h5v1h-5zM16,20h7v1h-7zM0,21h1v1h-1zM2,21h3v1h-3zM6,21h1v1h-1zM9,21h1v1h-1zM11,21h1v1h-1zM13,21h2v1h-2zM16,21h4v1h-4zM23,21h2v1h-2zM0,22h1v1h-1zM2,22h3v1h-3zM6,22h1v1h-1zM10,22h2v1h-2zM15,22h5v1h-5zM23,22h1v1h-1zM0,23h1v1h-1zM6,23h1v1h-1zM8,23h1v1h-1zM11,23h2v1h-2zM14,23h1v1h-1zM18,23h1v1h-1zM21,23h3v1h-3zM0,24h7v1h-7zM8,24h3v1h-3zM15,24h1v1h-1zM17,24h1v1h-1zM19,24h2v1h-2zM22,24h3v1h-3z"/>
+  <marker id="ex-ah-light" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="ex-fill ex-tone-light" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+  <marker id="ex-ah-chat" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="ex-fill ex-tone-chat" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+  <marker id="ex-ah-store" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="ex-fill ex-tone-store" d="M1.5,1.5 L9.5,5 L1.5,8.5 Z"/></marker>
+</defs>
+
+<!-- how to read the loop -->
+<path class="ex-guide" d="M15,32 C15,23 28,23 28,32 M25,29 L28,32.5 L31,29"/>
+<text class="ex-s" x="38" y="33">the secrets go out along the top</text>
+<path class="ex-guide" d="M28,43 C28,52 15,52 15,43 M12,46 L15,42.5 L18,46"/>
+<text class="ex-s" x="38" y="50">the file comes back along the bottom</text>
+
+<!-- step 6, drawn first so the cards lie over it -->
+<g class="ex-step ex-tone-wire" data-step="6" tabindex="0" role="button" aria-label="Step 6, transfer">
+  <path class="ex-tube" d="M560,378 C560,440 524,459 456,459 L264,459 C196,459 160,440 160,391"/>
+  <path class="ex-core" d="M560,378 C560,440 524,459 456,459 L264,459 C196,459 160,440 160,391"/>
+  <path class="ex-flow ex-tone-lock" d="M560,378 C560,440 524,459 456,459 L264,459 C196,459 160,440 160,391"/>
+  <path class="ex-grab" d="M560,378 C560,440 524,459 456,459 L264,459 C196,459 160,440 160,391"/>
+  <path class="ex-fill" d="M151,392 L160,377 L169,392 Z"/>
+  <g class="ex-badge" transform="translate(533.5 441.5)"><circle r="9.5"/><text y="3.9">6</text></g>
+  <text class="ex-st" x="553" y="437">Transfer</text>
+  <text class="ex-s" x="553" y="451">meets under the code,</text>
+  <text class="ex-s" x="553" y="465">locked twice</text>
+</g>
+<path class="ex-tube" d="M16,438 H36"/>
+<text class="ex-s" x="44" y="442">croc locks the wire</text>
+<path class="ex-core" d="M16,456 H36"/>
+<text class="ex-s" x="44" y="460">GPG locks the file</text>
+
+<!-- where file X lives -->
+<g class="ex-place" data-place="store">
+  <rect class="ex-card" x="520" y="24" width="186" height="56" rx="12"/>
+  <path class="ex-ico" d="M539,60 A6,6 0 0 1 538.2,48.1 A7.6,7.6 0 0 1 552.6,46.2 A7,7 0 0 1 553.5,60 Z"/>
+  <text class="ex-t" x="568" y="48">Your storage</text>
+  <text class="ex-s" x="568" y="64">OneDrive, bucket, NAS</text>
+</g>
+
+<!-- the phone -->
+<g class="ex-place" data-place="phone">
+  <text class="ex-t" x="360" y="16" text-anchor="middle">You, on your phone</text>
+  <rect class="ex-card" x="320" y="26" width="80" height="132" rx="13"/>
+  <rect class="ex-bar" x="350" y="31.5" width="20" height="4" rx="2"/>
+  <rect class="ex-paper" x="354" y="42" width="38" height="38" rx="5"/>
+  <use href="#ex-qr" class="ex-black" transform="translate(357 45) scale(1.28)"/>
+  <rect class="ex-bubble" x="330" y="86" width="62" height="30" rx="9"/>
+  <text class="ex-bubble-text" x="337" y="98.5">send file X</text>
+  <text class="ex-bubble-text" x="337" y="109.5">to this</text>
+  <rect class="ex-soft-fill" x="328" y="124" width="30" height="16" rx="8"/>
+  <circle class="ex-dim-fill" cx="337" cy="132" r="1.5"/><circle class="ex-dim-fill" cx="343" cy="132" r="1.5"/><circle class="ex-dim-fill" cx="349" cy="132" r="1.5"/>
+  <rect class="ex-bar" x="345" y="149" width="30" height="3" rx="1.5"/>
+</g>
+
+<!-- the receiving computer -->
+<g class="ex-place" data-place="pc">
+  <rect class="ex-card" x="14" y="194" width="230" height="180" rx="12"/>
+  <text class="ex-t" x="28" y="220">Receiving computer</text>
+  <text class="ex-s" x="28" y="236">where file X should land</text>
+  <rect class="ex-screen" x="172" y="202" width="64" height="70" rx="6"/>
+  <circle cx="179.5" cy="208.5" r="1.6" fill="#6b7280"/><circle cx="185.5" cy="208.5" r="1.6" fill="#6b7280"/><circle cx="191.5" cy="208.5" r="1.6" fill="#6b7280"/>
+  <rect x="177" y="214" width="54" height="54" rx="2" fill="#fff"/>
+  <use href="#ex-qr" class="ex-black" transform="translate(179 216) scale(2)"/>
+</g>
+<g class="ex-step ex-tone-plain" data-step="1" tabindex="0" role="button" aria-label="Step 1, propose">
+  <rect class="ex-hit" x="22" y="278" width="214" height="36" rx="8"/>
+  <g class="ex-badge" transform="translate(38 296)"><circle r="9.5"/><text y="3.9">1</text></g>
+  <text class="ex-st" x="54" y="293">Propose</text>
+  <text class="ex-s" x="54" y="307">makes up the secrets, waits</text>
+</g>
+<g class="ex-step ex-tone-lock" data-step="7" tabindex="0" role="button" aria-label="Step 7, decrypt">
+  <rect class="ex-hit" x="22" y="322" width="214" height="36" rx="8"/>
+  <g class="ex-badge" transform="translate(38 340)"><circle r="9.5"/><text y="3.9">7</text></g>
+  <text class="ex-st" x="54" y="337">Decrypt</text>
+  <text class="ex-s" x="54" y="351">file X lands, secrets gone</text>
+</g>
+
+<!-- what the QR code holds -->
+<path class="ex-zoom" d="M236,204 L258,196 L258,372 L236,270 Z"/>
+<rect class="ex-inset" x="258" y="194" width="204" height="180" rx="12"/>
+<text class="ex-st" x="270" y="218">What the QR code holds</text>
+<rect class="ex-code" x="268" y="232" width="184" height="76" rx="6"/>
+<text class="ex-mono" x="276" y="250">devops network send &lt;path&gt;</text>
+<text class="ex-mono" x="288" y="265">--code <tspan class="ex-v-wire">Xk3f&#8230;9Qa</tspan></text>
+<g data-variant="pw">
+  <text class="ex-mono" x="288" y="280">--encryption symmetric</text>
+  <text class="ex-mono" x="288" y="295">--password <tspan class="ex-v-lock">Tz7c&#8230;m2B</tspan></text>
+</g>
+<g data-variant="key" class="ex-off">
+  <text class="ex-mono" x="288" y="280">--encryption asymmetric</text>
+  <text class="ex-mono" x="288" y="295">--recipient <tspan class="ex-v-lock">9F2C&#8230;41D7!</tspan></text>
+</g>
+<circle class="ex-fill ex-tone-wire" cx="274" cy="328.5" r="3"/>
+<text class="ex-s" x="283" y="332"><tspan class="ex-v-wire">code</tspan> finds the other end</text>
+<circle class="ex-fill ex-tone-lock" cx="274" cy="346.5" r="3"/>
+<text class="ex-s" x="283" y="350" data-variant="pw"><tspan class="ex-v-lock">password</tspan> opens the file</text>
+<text class="ex-s ex-off" x="283" y="350" data-variant="key"><tspan class="ex-v-lock">public key</tspan> locks, cannot open</text>
+
+<!-- the agent's server -->
+<g class="ex-place" data-place="agent">
+  <rect class="ex-card" x="476" y="194" width="230" height="180" rx="12"/>
+  <rect class="ex-soft-fill" x="486" y="204" width="52" height="52" rx="12"/>
+  <path class="ex-fill" d="M510,215 C511.4,224.6 514.4,227.6 524,229 C514.4,230.4 511.4,233.4 510,243 C508.6,233.4 505.6,230.4 496,229 C505.6,227.6 508.6,224.6 510,215 Z"/>
+  <path class="ex-fill" d="M525,237 C525.6,241 526.9,242.4 531,243 C526.9,243.6 525.6,245 525,249 C524.4,245 523.1,243.6 519,243 C523.1,242.4 524.4,241 525,237 Z"/>
+  <text class="ex-t" x="548" y="220">Your agent's server</text>
+  <text class="ex-s" x="548" y="236">home lab or cloud</text>
+</g>
+<g class="ex-step ex-tone-lock" data-step="5" tabindex="0" role="button" aria-label="Step 5, encrypt and send">
+  <rect class="ex-hit" x="484" y="278" width="214" height="36" rx="8"/>
+  <g class="ex-badge" transform="translate(500 296)"><circle r="9.5"/><text y="3.9">5</text></g>
+  <text class="ex-st" x="516" y="293">Encrypt and send</text>
+  <text class="ex-s" x="516" y="307">GPG, then croc under the code</text>
+</g>
+<g class="ex-step ex-tone-plain" data-step="8" tabindex="0" role="button" aria-label="Step 8, stop">
+  <rect class="ex-hit" x="484" y="322" width="214" height="36" rx="8"/>
+  <g class="ex-badge" transform="translate(500 340)"><circle r="9.5"/><text y="3.9">8</text></g>
+  <text class="ex-st" x="516" y="337">Stop</text>
+  <text class="ex-s" x="516" y="351">croc exits, staged copy gone</text>
+</g>
+
+<!-- the relay -->
+<g class="ex-place" data-place="relay">
+  <rect class="ex-card" x="264" y="430" width="192" height="58" rx="12"/>
+  <circle class="ex-ico" cx="290" cy="459" r="13"/>
+  <path class="ex-ico" d="M283,455 H297 M293.5,451.5 L297,455 L293.5,458.5 M297,463 H283 M286.5,459.5 L283,463 L286.5,466.5"/>
+  <text class="ex-t" x="313" y="455">croc relay</text>
+  <text class="ex-s" x="313" y="471">cannot read the stream</text>
+</g>
+
+<!-- step 2, light -->
+<g class="ex-step ex-tone-light" data-step="2" tabindex="0" role="button" aria-label="Step 2, photo">
+  <path class="ex-edge ex-dots" d="M204,200 C204,112 250,61 316,61" marker-end="url(#ex-ah-light)"/>
+  <path class="ex-flow" d="M204,200 C204,112 250,61 316,61"/>
+  <path class="ex-grab" d="M204,200 C204,112 250,61 316,61"/>
+  <g class="ex-badge" transform="translate(235.2 97.5)"><circle r="9.5"/><text y="3.9">2</text></g>
+  <text class="ex-st" x="213" y="89" text-anchor="end">Photo</text>
+  <text class="ex-s" x="213" y="103" text-anchor="end">light only, no network</text>
+</g>
+
+<!-- step 3, chat -->
+<g class="ex-step ex-tone-chat" data-step="3" tabindex="0" role="button" aria-label="Step 3, ask">
+  <path class="ex-edge" d="M402,101 C464,101 512,128 512,190" marker-end="url(#ex-ah-chat)"/>
+  <path class="ex-flow" d="M402,101 C464,101 512,128 512,190"/>
+  <path class="ex-grab" d="M402,101 C464,101 512,128 512,190"/>
+  <g class="ex-badge" transform="translate(480.2 122.2)"><circle r="9.5"/><text y="3.9">3</text></g>
+  <text class="ex-st" x="508" y="112">Ask</text>
+  <text class="ex-s" x="508" y="126">by chat, with</text>
+  <text class="ex-s" x="508" y="140">the photo</text>
+</g>
+
+<!-- step 4, storage -->
+<g class="ex-step ex-tone-store" data-step="4" tabindex="0" role="button" aria-label="Step 4, fetch">
+  <path class="ex-edge ex-dash" d="M640,83 V190" marker-end="url(#ex-ah-store)"/>
+  <path class="ex-flow" d="M640,83 V190"/>
+  <path class="ex-grab" d="M640,83 V190"/>
+  <g class="ex-badge" transform="translate(640 136)"><circle r="9.5"/><text y="3.9">4</text></g>
+  <text class="ex-st" x="656" y="140">Fetch</text>
+</g>
+</svg>
