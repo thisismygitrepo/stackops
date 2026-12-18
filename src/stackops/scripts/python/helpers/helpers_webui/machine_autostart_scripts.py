@@ -20,6 +20,7 @@ from stackops.utils.source_of_truth import DOTFILES_LAYOUT_YAML_PATH, DOTFILES_S
 PROBLEM_OF_FAILURE: dict[StartupEntryFailureReason, ProblemReason] = {
     "unsupported_system": "unsupported",
     "unsupported_kind": "refused",
+    "invalid_command": "refused",
     "already_added": "refused",
     "boot_needs_administrator": "refused",
     "cannot_remember": "refused",

@@ -33,7 +33,13 @@ def add_startup_script(script_path: Path, search_path: str, when: StartupWhen) -
     if program is None:
         return StartupEntryFailure(reason="missing_program", message=f"""{script_path.name} is run by {runner}, which is not on PATH.""")
     return add_startup_entry(
-        kind="script", title=script_path.name, slug=NAME_GAPS.sub("-", script_path.stem).strip("-"), command=(program, *arguments, str(script_path)), search_path=search_path, when=when,
+        kind="script",
+        title=script_path.name,
+        slug=NAME_GAPS.sub("-", script_path.stem).strip("-"),
+        target=str(script_path),
+        command=(program, *arguments, str(script_path)),
+        search_path=search_path,
+        when=when,
     )
 
 

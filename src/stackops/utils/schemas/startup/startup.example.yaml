@@ -12,3 +12,9 @@ entries:
     os:
       - linux
     when: boot
+  - kind: command
+    name: dagu start-all
+    os:
+      - linux
+      - darwin
+    when: login

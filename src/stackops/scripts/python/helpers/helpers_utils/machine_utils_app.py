@@ -285,11 +285,11 @@ def get_app() -> typer.Typer:
     )(list_autostart)
     machine_app.command(name="a", no_args_is_help=False, hidden=True)(list_autostart)
     machine_app.command(
-        name="autostart-add", no_args_is_help=True, help="➕ <A> Start one of your scripts or layouts every time you sign in, or when the computer starts.",
+        name="autostart-add", no_args_is_help=True, help="➕ <A> Start a script, layout, or command every time you sign in, or when the computer starts.",
     )(add_autostart_script)
     machine_app.command(name="A", no_args_is_help=True, hidden=True)(add_autostart_script)
     machine_app.command(
-        name="autostart-remove", no_args_is_help=True, help="➖ <R> Stop starting a script or layout on its own.",
+        name="autostart-remove", no_args_is_help=True, help="➖ <R> Stop starting a script, layout, or command on its own.",
     )(remove_autostart_script)
     machine_app.command(name="R", no_args_is_help=True, hidden=True)(remove_autostart_script)
     machine_app.command(

@@ -26,12 +26,13 @@ Current `devops config --help` exposes:
 
 `devops config dotfiles` also provides `path`, `init`, and `validate` for its managed mapping. Each accepts `--custom-path`, `-p` to select another file. Use `init` to create a missing mapping from the packaged starter example and `register` to copy or symlink an existing dotfile and record its mapping.
 
-`edit`, `path`, `init`, `validate`, and `export-example` take one of these file kinds; the `setup` flows write the first five:
+`edit`, `path`, `init`, `validate`, and `export-example` take one of these file kinds; the `setup` flows cover `config`, `layouts`, `dotfiles`, `data`, and `secrets`:
 
 | Kind | User file | Schema |
 |------|-----------|--------|
 | `config` | `~/dotfiles/stackops/config/config.yaml` | `config.schema.json` |
 | `layouts` | `~/dotfiles/stackops/config/layout.yaml` | `layout.schema.json` |
+| `startup` | `~/dotfiles/stackops/config/startup.yaml` | `startup.schema.json` |
 | `dotfiles` | `~/dotfiles/stackops/mapper/dotfiles.yaml` | `dotfiles.schema.json` |
 | `data` | `~/dotfiles/stackops/mapper/data.yaml` | `data.schema.json` |
 | `secrets` | `~/dotfiles/stackops/secrets/secrets.json` | `secrets.schema.json` |
@@ -274,7 +275,7 @@ devops config dotfiles status -w ssh,yazi -e  # just these groups, in full
 Open one StackOps user file in `hx`, `nano`, or `code`. Omitting `--editor` uses `default_editor` from the StackOps config, else `hx`.
 
 ```bash
-devops config edit <config|layouts|dotfiles|data|secrets|repos|software|prompts|mcp> [--custom-path PATH] [--editor hx|nano|code] [--install-lsp]
+devops config edit <config|layouts|startup|dotfiles|data|secrets|repos|software|prompts|mcp> [--custom-path PATH] [--editor hx|nano|code] [--install-lsp]
 ```
 
 When the file does not exist yet, it is created from the packaged example for its kind (the content `export-example` writes) with a reference to its schema, and the schema is installed next to it. Secrets files are created with mode `0600`. After the editor closes, the file is validated. `--install-lsp`, `-l` installs the YAML or JSON language server when it is missing; it requires `--editor hx`.
@@ -357,7 +358,7 @@ devops vault bitwarden clean-cache
 Write a packaged example file and its schema, by default under `.stackops/examples` in the current working directory.
 
 ```bash
-devops config export-example <config|layouts|dotfiles|data|secrets|repos|software|prompts|mcp> [OPTIONS]
+devops config export-example <config|layouts|startup|dotfiles|data|secrets|repos|software|prompts|mcp> [OPTIONS]
 ```
 
 ```bash

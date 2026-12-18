@@ -19,6 +19,7 @@ export const idOf = (file) => (file.scope === "home" && KEPT_TWICE.includes(file
 export const FILES = {
   config: { emoji: "⚙️", title: "StackOps defaults", about: "The cloud, coding agent, multiplexers, editor and browser that commands use when you name none.", used: { label: "Setup", href: SETUP_HASH } },
   layouts: { emoji: "🧩", title: "Terminal layouts", about: "Workspaces of tabs and panes that start in one click.", used: { label: "Sessions", href: "#/sessions" } },
+  startup: { emoji: "🚀", title: "Startup list", about: "The dotfiles scripts, terminal layouts, and commands that start on their own on each operating system.", used: { label: "Startup", href: "#/machine/autostart" } },
   dotfiles: { emoji: "📂", title: "Dotfiles list", about: "Which settings files are kept in your dotfiles folder, and where each one belongs.", used: { label: "Dotfiles", href: "#/dotfiles" } },
   data: { emoji: "💾", title: "Backup list", about: "The files and folders that are backed up to your cloud storage.", used: { label: "Data", href: "#/data" } },
   secrets: { emoji: "🔐", title: "Vault", about: "Your saved logins and keys.", used: { label: "Vault", href: "#/vault" } },

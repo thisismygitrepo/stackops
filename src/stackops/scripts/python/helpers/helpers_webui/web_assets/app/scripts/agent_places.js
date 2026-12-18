@@ -68,6 +68,7 @@ export const LOGIN_PLACE = { ...PLACES.vault, title: "A login in the vault", ide
 const SETTINGS = {
   config: ["StackOps' own defaults: the cloud, coding agent, multiplexers and local model a command uses when none is named.", "devops config setup"],
   layouts: ["The saved terminal layouts: named sets of tabs and panes, each pane with the folder it opens in and the command it starts.", "terminal"],
+  startup: ["The startup list: scripts in the dotfiles, saved terminal layouts, and direct commands that start on their own at sign-in or boot on each operating system.", "utils machine autostart-apply"],
   dotfiles: ["The dotfiles list, or mapper: which file in the dotfiles folder belongs where on a machine, and whether it is linked or copied there.", "devops config dotfiles"],
   data: ["The backup list: the files and folders backed up to cloud storage, in groups, with how each one is packed and encrypted.", "devops data"],
   repos: ["The project list: the repositories tracked on this machine and how each one is synced.", "devops repos"],

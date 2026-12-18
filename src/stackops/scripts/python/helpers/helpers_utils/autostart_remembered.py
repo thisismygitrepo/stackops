@@ -1,10 +1,11 @@
 import platform
 from dataclasses import dataclass
 from pathlib import Path
-from typing import cast
+from typing import assert_never, cast
 
 from stackops.profile.dotfiles_constants import ALL_OS_VALUES, OsName
-from stackops.scripts.python.helpers.helpers_utils.autostart_entry import StartupEntryAdded, StartupEntryFailure, StartupEntryRemoved
+from stackops.scripts.python.helpers.helpers_utils.autostart_command import add_startup_command, remove_startup_command
+from stackops.scripts.python.helpers.helpers_utils.autostart_entry import StartupEntryAdded, StartupEntryFailure, StartupEntryRemoved, startup_entry_title
 from stackops.scripts.python.helpers.helpers_utils.autostart_layout import add_startup_layout, remove_startup_layout
 from stackops.scripts.python.helpers.helpers_utils.autostart_script import add_startup_script, remove_startup_script
 from stackops.utils.schemas.startup.startup_constants import STARTUP_FILE_VERSION
@@ -23,15 +24,17 @@ class StartupEntryRemembered:
 
 # The name startup.yaml knows what an entry starts by, or none when the dotfiles do not hold it. A script is known by its path inside the
 # scripts folder of the dotfiles, the one place where a script is the same on every machine, and one kept anywhere else has no name. A
-# layout is always one of the layout.yaml of the dotfiles, and is known by its own name.
+# layout is always one of the layout.yaml of the dotfiles, and a command is known by its own command text.
 def remembered_name_of(kind: StartupKind, target: str) -> str | None:
     match kind:
-        case "layout":
+        case "layout" | "command":
             return target
         case "script":
             root = SCRIPTS_ROOT_PRIVATE.resolve()
             located = Path(target).parent.resolve() / Path(target).name
             return located.relative_to(root).as_posix() if located.is_relative_to(root) else None
+        case _:
+            assert_never(kind)
 
 
 # From now on startup.yaml lists the entry for `systems` with `when`, and with nothing else for those systems. Without a `when` it stops
@@ -54,14 +57,14 @@ def list_entry(kind: StartupKind, name: str, systems: tuple[OsName, ...], when: 
         write_startup_file(path=DOTFILES_STARTUP_YAML_PATH, startup_file={"version": STARTUP_FILE_VERSION, "entries": kept})
 
 
-# `target` is a script's file or a layout's name. It starts on this machine, and when the dotfiles hold it, it is listed in startup.yaml
-# for this system and for `other_systems`, so `apply_startup_file` starts it on the other machines the dotfiles reach. What cannot hold
-# on those machines is refused before anything is changed here, and so is a startup.yaml that cannot be read, which raises as
+# `target` is a script's file, a layout's name, or a command's text. It starts on this machine, and when remembered in startup.yaml, it is
+# listed for this system and for `other_systems`, so `apply_startup_file` starts it on the other machines the dotfiles reach. What cannot
+# hold on those machines is refused before anything is changed here, and so is a startup.yaml that cannot be read, which raises as
 # `read_startup_file` does.
 def add_and_remember(kind: StartupKind, target: str, search_path: str, when: StartupWhen, other_systems: tuple[OsName, ...]) -> StartupEntryRemembered | StartupEntryFailure:
     this = platform.system().lower()
     name = remembered_name_of(kind=kind, target=target)
-    title = Path(target).name if kind == "script" else f"""Layout {target}"""
+    title = startup_entry_title(kind=kind, target=target)
     elsewhere: tuple[OsName, ...] = tuple(system for system in ALL_OS_VALUES if system in other_systems and system != this)
     if name is None and elsewhere:
         return StartupEntryFailure(
@@ -81,6 +84,10 @@ def add_and_remember(kind: StartupKind, target: str, search_path: str, when: Sta
             added = add_startup_script(script_path=Path(target), search_path=search_path, when=when)
         case "layout":
             added = add_startup_layout(layout_name=target, search_path=search_path, when=when)
+        case "command":
+            added = add_startup_command(command_text=target, search_path=search_path, when=when)
+        case _:
+            assert_never(kind)
     match added:
         case StartupEntryFailure():
             return added
@@ -101,8 +108,8 @@ def forget_entry(kind: StartupKind, target: str) -> None:
         list_entry(kind=kind, name=name, systems=(cast(OsName, platform.system().lower()),), when=None)
 
 
-# `name` is the script as it was added, its file name or a path to it, or the layout's name. A startup.yaml that cannot be read stops
-# this before the entry is touched, raising as `read_startup_file` does.
+# `name` is the script as it was added, its file name or a path to it, the layout's name, or the command's text. A startup.yaml that cannot
+# be read stops this before the entry is touched, raising as `read_startup_file` does.
 def remove_and_forget(kind: StartupKind, name: str) -> StartupEntryRemoved | StartupEntryFailure:
     if DOTFILES_STARTUP_YAML_PATH.is_file():
         read_startup_file(path=DOTFILES_STARTUP_YAML_PATH)
@@ -111,6 +118,10 @@ def remove_and_forget(kind: StartupKind, name: str) -> StartupEntryRemoved | Sta
             removed = remove_startup_script(script_name=name)
         case "layout":
             removed = remove_startup_layout(layout_name=name)
+        case "command":
+            removed = remove_startup_command(command_text=name)
+        case _:
+            assert_never(kind)
     match removed:
         case StartupEntryFailure():
             return removed

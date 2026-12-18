@@ -2,7 +2,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, assert_never, cast
 
 from stackops.utils.managed_files import (
     ManagedFileKind,
@@ -137,6 +137,10 @@ def validate_managed_file(*, kind: ManagedFileKind, data_path: Path) -> None:
                 from stackops.utils.schemas.layouts.layout_file import read_layouts_file
 
                 read_layouts_file(path=data_path)
+            case "startup":
+                from stackops.utils.schemas.startup.startup_file import read_startup_file
+
+                read_startup_file(path=data_path)
             case "dotfiles":
                 from stackops.profile.dotfiles_mapper import load_dotfiles_mapper
 
@@ -153,5 +157,7 @@ def validate_managed_file(*, kind: ManagedFileKind, data_path: Path) -> None:
                 from stackops.utils.managed_agent_files import validate_agent_managed_file
 
                 validate_agent_managed_file(kind=kind, data_path=data_path)
+            case _:
+                assert_never(kind)
     except TypeError as error:
         raise ValueError(f"""Invalid {kind} file {data_path}: {error}""") from error

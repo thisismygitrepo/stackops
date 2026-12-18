@@ -8,8 +8,8 @@ import { applyRemembered, readRemembered } from "./api.js";
 
 const NOTHING = { file: "", missing: [], unlisted: [], problem: "" };
 const named = (names) => new Intl.ListFormat("en", { type: "conjunction" }).format(names);
-// A script is called by its file, a layout by the word and its name.
-const called = (entry) => (entry.kind === "layout" ? `the layout ${entry.name}` : entry.name);
+// A script is called by its file, a layout by the word and its name, and a command by the word and its command line.
+const called = (entry) => (entry.kind === "layout" ? `the layout ${entry.name}` : entry.kind === "command" ? `the command ${entry.name}` : entry.name);
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 // The startup list in the dotfiles, where what StackOps starts is kept for the person's other machines, set against this machine:
@@ -58,7 +58,7 @@ export function createStartupList({ activity, outcome, reload }) {
     const start = button({ label: missing.length === 1 ? "Start it here" : "Start them here", glyph: "power", tone: "primary", small: true, onclick: () => match(false) });
     const stop = button({ label: unlisted.length === 1 ? "Stop it here" : "Stop them here", small: true, onclick: () => match(true) });
     start.disabled = stop.disabled = applying;
-    const ask = agentButton(activity, { title: "The startup list", commands: [APPLY_COMMAND, ADD_COMMAND, REMOVE_COMMAND], about: `The list of scripts and terminal layouts that start on their own on the person's machines, kept in ${tildify(file, state.boot.home)} in their dotfiles, and how this machine differs from it.` }, { small: true });
+    const ask = agentButton(activity, { title: "The startup list", commands: [APPLY_COMMAND, ADD_COMMAND, REMOVE_COMMAND], about: `The list of scripts, terminal layouts, and commands that start on their own on the person's machines, kept in ${tildify(file, state.boot.home)} in their dotfiles, and how this machine differs from it.` }, { small: true });
     element.replaceChildren(callout({ tone: "", title: "This machine and your startup list differ", text: lines.join(" "), where: file, extra: h("div", { class: "view-actions" }, missing.length > 0 && start, unlisted.length > 0 && stop, ask) }));
   }
 

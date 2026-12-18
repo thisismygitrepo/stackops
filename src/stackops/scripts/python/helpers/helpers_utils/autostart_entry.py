@@ -6,14 +6,20 @@ import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Literal, assert_never
 
-from stackops.scripts.python.helpers.helpers_utils.autostart_script_constants import LAUNCHCTL, LINGERING_ACCOUNTS_FOLDER, SYSTEM_NAMES
-from stackops.scripts.python.helpers.helpers_utils.autostart_script_entries import ENTRY_PREFIXES, entry_file_of, target_of_entry
+from stackops.scripts.python.helpers.helpers_utils.autostart_script_constants import (
+    COMMAND_TARGET_MARKER,
+    LAUNCHCTL,
+    LINGERING_ACCOUNTS_FOLDER,
+    MACOS_COMMAND_TARGET_ENV,
+    SYSTEM_NAMES,
+)
+from stackops.scripts.python.helpers.helpers_utils.autostart_script_entries import entry_file_of, entry_prefix_of, target_of_entry
 from stackops.utils.schemas.startup.startup_types import StartupKind, StartupWhen
 
 type StartupEntryFailureReason = Literal[
-    "unsupported_system", "unsupported_kind", "missing_program", "missing_script", "missing_layout", "already_added", "not_added", "system_refused",
+    "unsupported_system", "unsupported_kind", "invalid_command", "missing_program", "missing_script", "missing_layout", "already_added", "not_added", "system_refused",
     "boot_needs_administrator", "cannot_remember",
 ]
 
@@ -26,7 +32,7 @@ class StartupEntryAdded:
     command: tuple[str, ...]
 
 
-# `target` is what the entry started: a script's file, or a layout's name.
+# `target` is what the entry started: a script's file, a layout's name, or a command's text.
 @dataclass(frozen=True)
 class StartupEntryRemoved:
     entry_file: Path
@@ -39,6 +45,18 @@ class StartupEntryFailure:
     message: str
 
 
+def startup_entry_title(kind: StartupKind, target: str) -> str:
+    match kind:
+        case "script":
+            return Path(target).name
+        case "layout":
+            return f"""Layout {target}"""
+        case "command":
+            return f"""Command {target}"""
+        case _:
+            assert_never(kind)
+
+
 def _refusal(arguments: list[str]) -> str | None:
     process = subprocess.run(arguments, capture_output=True, text=True, check=False)
     return None if process.returncode == 0 else " ".join((process.stderr or process.stdout).split()) or f"""{arguments[0]} ended with code {process.returncode}"""
@@ -49,8 +67,8 @@ def _systemd_quoted(text: str) -> str:
     return f'''"{escaped}"'''
 
 
-# The entry is written and switched on, and nothing is started: `command` first runs at the next sign-in. Its last word is what
-# `target_of_entry` reads back. `title` is what the thing is called in what is said about it, `slug` what its entry is named by.
+# The entry is written and switched on, and nothing is started: `command` first runs at the next sign-in. `target_of_entry` reads back
+# `target`: the last word of `command` for a script or layout, or the recorded marker for a command entry.
 # `search_path` is the PATH of whoever adds it. The command is given it, since what the system starts by itself otherwise finds little
 # more than the system's own programs.
 # `boot` is for a computer nobody signs in to. The entry is the same one, of the person's own account: on Linux the account's services are
@@ -59,7 +77,15 @@ def _systemd_quoted(text: str) -> str:
 # administrator can have something start before a sign-in, so it is refused there.
 # A layout's command ends as soon as its sessions are up, and they have to outlive it: launchd is told not to stop what the command
 # leaves behind. On Linux the command sees to that itself (`add_startup_layout`).
-def add_startup_entry(kind: StartupKind, title: str, slug: str, command: tuple[str, ...], search_path: str, when: StartupWhen) -> StartupEntryAdded | StartupEntryFailure:
+def add_startup_entry(
+    kind: StartupKind,
+    title: str,
+    slug: str,
+    target: str,
+    command: tuple[str, ...],
+    search_path: str,
+    when: StartupWhen,
+) -> StartupEntryAdded | StartupEntryFailure:
     system = platform.system()
     entry_file = entry_file_of(kind=kind, slug=slug, system=system)
     if entry_file is None:
@@ -88,7 +114,10 @@ def add_startup_entry(kind: StartupKind, title: str, slug: str, command: tuple[s
     match system:
         case "Darwin":
             label = entry_file.stem
-            log_file = Path.home() / "Library" / "Logs" / f"""{ENTRY_PREFIXES[kind]}{slug}.log"""
+            log_file = Path.home() / "Library" / "Logs" / f"""{entry_prefix_of(kind=kind)}{slug}.log"""
+            environment_variables: dict[str, str] = {"PATH": search_path}
+            if kind == "command":
+                environment_variables[MACOS_COMMAND_TARGET_ENV] = target
             entry_file.write_bytes(
                 plistlib.dumps({
                     "Label": label,
@@ -96,7 +125,7 @@ def add_startup_entry(kind: StartupKind, title: str, slug: str, command: tuple[s
                     "RunAtLoad": True,
                     **({"AbandonProcessGroup": True} if kind == "layout" else {}),
                     "WorkingDirectory": str(Path.home()),
-                    "EnvironmentVariables": {"PATH": search_path},
+                    "EnvironmentVariables": environment_variables,
                     "StandardOutPath": str(log_file),
                     "StandardErrorPath": str(log_file),
                 })
@@ -106,8 +135,9 @@ def add_startup_entry(kind: StartupKind, title: str, slug: str, command: tuple[s
         case "Linux":
             exec_start = " ".join(_systemd_quoted(argument.replace("$", "$$")) for argument in command)
             environment = _systemd_quoted(f"""PATH={search_path}""")
+            header = f"""# {COMMAND_TARGET_MARKER}{target}\n""" if kind == "command" else ""
             entry_file.write_text(
-                f"""[Unit]
+                f"""{header}[Unit]
 Description=StackOps startup {kind} {slug}
 
 [Service]
@@ -121,7 +151,12 @@ WantedBy=default.target
             )
             refusal = _refusal(["systemctl", "--user", "daemon-reload"]) or _refusal(["systemctl", "--user", "enable", entry_file.name])
         case _:
-            entry_file.write_text(f"""@echo off\nchcp 65001 >nul\n{subprocess.list2cmdline(command).replace("%", "%%")}\n""", encoding="utf-8", newline="\r\n")
+            marker = f""":: {COMMAND_TARGET_MARKER}{target}\n""" if kind == "command" else ""
+            entry_file.write_text(
+                f"""@echo off\n{marker}chcp 65001 >nul\n{subprocess.list2cmdline(command).replace("%", "%%")}\n""",
+                encoding="utf-8",
+                newline="\r\n",
+            )
             refusal = None
     if refusal is not None:
         entry_file.unlink()
@@ -137,7 +172,7 @@ def remove_startup_entry(kind: StartupKind, slug: str) -> StartupEntryRemoved | 
         return StartupEntryFailure(reason="unsupported_system", message=f"""StackOps does not know how to start a {kind} on its own on {system or "this system"}.""")
     if not entry_file.is_file():
         return StartupEntryFailure(reason="not_added", message=f"""No {kind} called {slug} starts on its own here.""")
-    target = target_of_entry(entry_file=entry_file, system=system)
+    target = target_of_entry(kind=kind, entry_file=entry_file, system=system)
     match system:
         case "Darwin":
             domains = [f"""{domain}/{os.getuid()}/{entry_file.stem}""" for domain in ("gui", "user")]

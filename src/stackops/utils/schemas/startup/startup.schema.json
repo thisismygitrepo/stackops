@@ -28,14 +28,14 @@
       "properties": {
         "kind": {
           "type": "string",
-          "enum": ["script", "layout"],
-          "description": "What is started. A script is one of your own scripts, in the scripts folder of your dotfiles. A layout is one of the terminal layouts in the layout.yaml of your dotfiles, launched as `terminal run --source user --choose-layouts` launches it."
+          "enum": ["script", "layout", "command"],
+          "description": "What is started. A script is one of your own scripts, in the scripts folder of your dotfiles. A layout is one of the terminal layouts in the layout.yaml of your dotfiles, launched as `terminal run --source user --choose-layouts` launches it. A command is an executable and its arguments parsed with POSIX quoting (no shell syntax)."
         },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "A script's path inside the scripts folder of your dotfiles, with forward slashes: what `devops scripts run --source user` takes. A layout's layoutName in the layout.yaml of your dotfiles.",
-          "examples": ["backup_photos.py", "linux/mount_drives.sh", "work"]
+          "description": "A script's path inside the scripts folder of your dotfiles, with forward slashes: what `devops scripts run --source user` takes. A layout's layoutName in the layout.yaml of your dotfiles. For a command, the executable and its arguments as a single line without leading or trailing whitespace (use forward slashes for paths).",
+          "examples": ["backup_photos.py", "linux/mount_drives.sh", "work", "dagu start-all"]
         },
         "os": {
           "type": "array",
@@ -53,7 +53,28 @@
           "description": "login: when you sign in. boot: when the computer starts, before anyone signs in. StackOps can set up boot on Linux only, where it keeps your account's services running without a sign-in (lingering)."
         }
       },
-      "required": ["kind", "name", "os", "when"]
+      "required": ["kind", "name", "os", "when"],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "when": {
+                "const": "boot"
+              }
+            },
+            "required": ["when"]
+          },
+          "then": {
+            "properties": {
+              "os": {
+                "items": {
+                  "const": "linux"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

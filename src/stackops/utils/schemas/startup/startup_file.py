@@ -4,6 +4,7 @@ from typing import cast
 import yaml
 
 from stackops.profile.dotfiles_constants import ALL_OS_VALUES
+from stackops.utils.schemas.startup.startup_command import parse_startup_command
 from stackops.utils.schemas.startup.startup_constants import STARTUP_ENTRY_KEYS, STARTUP_FILE_VERSION, STARTUP_KINDS, STARTUP_SCHEMA_URL, STARTUP_WHENS
 from stackops.utils.schemas.startup.startup_types import StartupFile
 from stackops.utils.schemas.yaml_document import yaml_document_text
@@ -38,6 +39,15 @@ def read_startup_file(path: Path) -> StartupFile:
             raise ValueError(f"""Invalid entry in {location}: 'os' must be a non-empty list from {", ".join(ALL_OS_VALUES)}, got {systems!r}.""")
         if entry["when"] not in STARTUP_WHENS:
             raise ValueError(f"""Invalid entry in {location}: 'when' must be one of {", ".join(STARTUP_WHENS)}, got {entry["when"]!r}.""")
+        if entry["when"] == "boot":
+            non_linux = [str(system) for system in systems if system != "linux"]
+            if non_linux:
+                raise ValueError(f"""Invalid entry in {location}: 'when: boot' is supported on linux only, not {", ".join(non_linux)}.""")
+        if entry["kind"] == "command":
+            try:
+                parse_startup_command(command_text=entry["name"])
+            except ValueError as error:
+                raise ValueError(f"""Invalid entry in {location}: {error}""") from error
         for system in systems:
             if (entry["kind"], entry["name"], system) in named:
                 raise ValueError(f"""Invalid entry in {location}: {entry["name"]} is already listed for {system}.""")
