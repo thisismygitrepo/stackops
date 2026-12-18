@@ -1,5 +1,5 @@
 export const WORDS = {
-  title: "How StackOps works",
+  title: "Manage your digital footprint",
   components: {
     core: {
       commands: ["devops config", "devops self status"], detail: "Each action runs on a machine and starts in a folder. The command determines which bundled, personal and workspace settings it can use. Each branch groups related tasks. Select a component to see what it does, which commands it uses and how it connects to other tasks.",

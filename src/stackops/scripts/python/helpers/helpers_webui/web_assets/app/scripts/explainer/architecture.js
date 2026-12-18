@@ -25,16 +25,16 @@ export function createStage({ words, drawing, address }) {
       const branch = node.parentElement.dataset.branch;
       const lit = chosen ? related.has(id) : branch === section;
       if (lit) active.add(branch);
-      node.classList.toggle("lit", lit);
+      node.classList.toggle("map-lit", lit);
       node.setAttribute("aria-expanded", String(chosen === id));
     }
     drawing.classList.toggle("map-focus", Boolean(section || (chosen && chosen !== "core")));
     for (const hub of hubs) {
-      hub.classList.toggle("lit", active.has(hub.dataset.hub));
+      hub.classList.toggle("map-lit", active.has(hub.dataset.hub));
       hub.setAttribute("aria-pressed", String(hub.dataset.hub === section));
     }
-    for (const path of drawing.querySelectorAll("[data-spoke]")) path.classList.toggle("lit", active.has(path.dataset.spoke));
-    for (const path of drawing.querySelectorAll("[data-to]")) path.classList.toggle("lit", items.get(path.dataset.to).classList.contains("lit"));
+    for (const path of drawing.querySelectorAll("[data-spoke]")) path.classList.toggle("map-lit", active.has(path.dataset.spoke));
+    for (const path of drawing.querySelectorAll("[data-to]")) path.classList.toggle("map-lit", items.get(path.dataset.to).classList.contains("map-lit"));
   }
 
   function clear() {

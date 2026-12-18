@@ -139,9 +139,9 @@ svg.ex-map:root { background: var(--ex-panel); font-family: ui-sans-serif, syste
 .stackops-map [data-component] { cursor: pointer; }
 .stackops-map :is([data-hub], [data-component]):focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
 .stackops-map [data-hub]:hover rect { stroke-width: 3; }
-.stackops-map [data-component]:hover .map-hit, .stackops-map.map-focus [data-component].lit .map-hit { fill: var(--violet-wash); }
+.stackops-map [data-component]:hover .map-hit, .stackops-map.map-focus [data-component].map-lit .map-hit { fill: var(--violet-wash); }
 .stackops-map [data-component][aria-expanded="true"] .map-hit { stroke: var(--violet); stroke-width: 2; }
-.stackops-map.map-focus :is([data-hub], [data-component], [data-to], [data-spoke]):not(.lit, [data-component="core"]) { opacity: 0.26; }
+.stackops-map.map-focus :is([data-hub], [data-component], [data-to], [data-spoke]):not(.map-lit, [data-component="core"]) { opacity: 0.26; }
 .stackops-map.map-summary [data-component] > text:last-child { display: none; }
 .stackops-map.map-summary [data-component] > text:first-of-type { font-size: 18.5px; font-weight: 600; transform: translateY(8px); }
 .stackops-map.map-summary [data-component="core"] > text:first-of-type { font-size: 37px; font-weight: 750; }

@@ -49,5 +49,5 @@ export function openExplainer(name) {
 }
 
 // The button a page puts in its head for its explainer.
-export const explainButton = (name, { label = "How it works", small = false } = {}) =>
+export const explainButton = (name, { label = "Architecture", small = false } = {}) =>
   button({ label, glyph: "help", small, title: EXPLAINERS[name].hint ?? "A drawing of what happens, step by step", onclick: () => openExplainer(name).catch((error) => toast(error.message)) });

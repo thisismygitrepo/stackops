@@ -52,7 +52,7 @@ export function createHomeSpace(context) {
         h("span", { text: "What do you want to do?" }),
         h("kbd", { text: navigator.platform.startsWith("Mac") ? "⌘K" : "Ctrl K" }),
       ),
-      h("div", { class: "view-actions" }, explainButton("stackops", { label: "How StackOps works" }), agentButton(context.activity, PLACES.home)),
+      h("div", { class: "view-actions" }, explainButton("stackops"), agentButton(context.activity, PLACES.home)),
     ),
     rise(h("div", { class: "stats" }, Object.values(stats).map((item) => item.element))),
     h("div", { class: "home-health" }, health.map((item) => item.element)),
