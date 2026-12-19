@@ -1,5 +1,5 @@
 import { h, icon, toast } from "/assets/scripts/dom.js";
-import { state } from "/assets/scripts/state.js";
+import { machinePath, state } from "/assets/scripts/state.js";
 import { explainButton } from "./explainer/open.js";
 import { lifetimeWords, linkWords, loadMachineStyles } from "./other_machines_kit.js";
 import { confirmAction, openPopover } from "./overlays.js";
@@ -11,12 +11,11 @@ const PRESENCE_MILLISECONDS = 30000;
 const ASK_MILLISECONDS = 2000;
 // This many questions in a row without any answer, and the page stops assuming the connection is on its way back.
 const SILENT_ASKS = 8;
-const LINK_PATH = "/api/other-machines/link";
 
-// The capsule of a page that shows another machine. The page reaches that machine through an SSH tunnel held by the StackOps server it was
-// opened from. The web UI behind it keeps running when the tunnel drops, and that server makes the tunnel again, at the same address, so
-// this tab carries on. While the tunnel is down that server answers at this address itself (other_machines_standin.py), which is how the
-// capsule knows what is going on: connected, connecting again, or lost, with the reason and the button.
+// The capsule of a page that shows another machine. The page is served from the opening machine's own origin and reaches the other machine's
+// data and sockets through an SSH tunnel held by that server (`other_machines_proxy.py`). The web UI behind it keeps running when the tunnel
+// drops, and that server makes the tunnel again so this tab carries on. While the tunnel is down that server answers link checks itself, which
+// is how the capsule knows what is going on: connected, connecting again, or lost, with the reason and the button.
 export function createAwayChip() {
   const { boot } = state;
   const away = boot.opened_from;
@@ -63,7 +62,7 @@ export function createAwayChip() {
 
   // One socket per open page. Its words keep the web UI from stopping itself, and its end is the first sign that the connection dropped.
   function listen() {
-    const socket = new WebSocket(`ws://${location.host}/ws/other-machines/presence`);
+    const socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}${machinePath("/ws/other-machines/presence")}`);
     const beat = setInterval(() => socket.readyState === WebSocket.OPEN && socket.send("open"), PRESENCE_MILLISECONDS);
     let opened = false;
     socket.addEventListener("open", () => (opened = true));
@@ -82,7 +81,7 @@ export function createAwayChip() {
     let answer = null;
     let status = 0;
     try {
-      const response = await fetch(LINK_PATH);
+      const response = await fetch(machinePath("/api/other-machines/link"));
       status = response.status;
       answer = await response.json();
     } catch {
@@ -108,16 +107,16 @@ export function createAwayChip() {
     setTimeout(ask, ASK_MILLISECONDS);
   }
 
-  // The button: the server this page was opened from makes the connection again now. A web UI that was started afresh comes with a new
-  // access link, which signs this tab in again at the address it is on.
+  // The button: the server this page was opened from makes the connection again now. Because it holds the remote access token server-side,
+  // even a web UI started afresh is signed in again at once without leaving this address.
   async function reconnect() {
     pressing = true;
     setView({ state: "reconnecting", reason: `Connecting to ${away.machine} again…`, silent: true });
-    const response = await fetch("/api/other-machines/reconnect", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => null);
+    const response = await fetch(machinePath("/api/other-machines/reconnect"), { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => null);
     const answer = response && (await response.json().catch(() => null));
     pressing = false;
     silent = 0;
-    if (answer?.address) location.replace(`${answer.address}${location.hash}`);
+    if (answer?.state === "connected") ask();
   }
 
   async function stopHere() {
@@ -125,7 +124,7 @@ export function createAwayChip() {
       title: `Stop the web UI on ${away.machine}?`, confirm: "Stop it", tone: "danger",
       body: "Its running tasks stop with it, and what its tasks printed is gone. This tab then has nothing to show until the machine is opened again.",
     });
-    if (sure) await fetch("/api/other-machines/stop-here", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    if (sure) await fetch(machinePath("/api/other-machines/stop-here"), { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
   }
 
   chip.addEventListener("click", async () => {
@@ -133,7 +132,7 @@ export function createAwayChip() {
     popover = {
       body,
       draw() {
-        const back = h("a", { class: "btn", href: away.address }, icon("back", 16), h("span", { text: `Back to ${away.name}` }));
+        const back = h("a", { class: "btn", href: "/" }, icon("back", 16), h("span", { text: `Back to ${away.name}` }));
         const pills = { connected: ["Connected", "good"], reconnecting: ["Connecting again", "warn"], stopped: ["Stopped", ""] };
         const head = h("div", { class: "tune-head" }, h("h3", { text: away.machine }), pill(...(pills[view.state] ?? ["Connection lost", "bad"])));
         if (view.state === "connected") {

@@ -2,7 +2,7 @@ import { VIEW_KEY } from "/assets/app/scripts/catalog.js";
 import { createAgentAsk } from "./agent_ask.js";
 import { createThemeButton } from "./theme_button.js";
 import { debounce, h, icon, tildify, toast } from "./dom.js";
-import { api, lineage, nodeHash, on, setSetting, state } from "./state.js";
+import { api, lineage, machinePath, nodeHash, on, setSetting, state } from "./state.js";
 
 let completionCount = 0;
 
@@ -74,14 +74,14 @@ export function createRail({ openPalette }) {
         class: "rail-switch", title: "Switch to the app view: pages, search, and one-click tasks",
         onclick: () => {
           localStorage.setItem(VIEW_KEY, "app");
-          location.href = "/";
+          location.href = machinePath("/");
         },
       },
       icon("sparkle", 14),
       h("span", { text: "Switch to app view" }),
     ),
     // On a page that shows another machine, the way back to the machine it was opened from (the app view's machine button has the rest).
-    boot.opened_from && h("a", { class: "rail-switch", href: boot.opened_from.address, title: `This page shows ${boot.opened_from.machine}, opened from ${boot.opened_from.name}` }, icon("back", 14), h("span", { text: `Back to ${boot.opened_from.name}` })),
+    boot.opened_from && h("a", { class: "rail-switch", href: "/", title: `This page shows ${boot.opened_from.machine}, opened from ${boot.opened_from.name}` }, icon("back", 14), h("span", { text: `Back to ${boot.opened_from.name}` })),
     h("div", { class: "rail-foot" }, icon("terminal", 14), h("span", { text: `${boot.user}@${boot.host} · ${boot.platform}` })),
   );
 

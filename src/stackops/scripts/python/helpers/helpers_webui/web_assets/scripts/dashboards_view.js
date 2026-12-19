@@ -1,6 +1,6 @@
 import { formatClock, h, icon, shellQuote } from "./dom.js";
 import { DASHBOARDS } from "./presets.js";
-import { nodeHash, on, state } from "./state.js";
+import { machinePath, nodeHash, on, state } from "./state.js";
 
 export function createDashboardsView({ dock }) {
   const boards = new Map();
@@ -56,7 +56,7 @@ export function createDashboardsView({ dock }) {
       // The run lists every report written while it was going, whoever wrote it, so a board that knows its file takes that file or none.
       const file = board.file ? outcome.reports.find((name) => name === board.file) : outcome.reports[0];
       if (outcome.exit_code === 0 && file) {
-        const url = `/reports/${encodeURIComponent(file)}?generated=${Date.now()}`;
+        const url = machinePath(`/reports/${encodeURIComponent(file)}?generated=${Date.now()}`);
         // A frame that already holds a report has it replaced: assigning `src` again would add a Back-button step that changes nothing.
         if (board.frame.dataset.loaded) board.frame.contentWindow.location.replace(url);
         else board.frame.src = url;

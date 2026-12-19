@@ -104,7 +104,7 @@ function showMachines(chip, activity, wanted) {
           })
         : signIn(machine, 1));
       localStorage.setItem(USED_KEY, JSON.stringify([machine.name, ...used.filter((name) => name !== machine.name)]));
-      // The address carries that machine's access token. Its server takes the token and sends the tab on to its first page.
+      // The address stays on this server's own origin (`/m/<machine>/`); this server proxies data over the SSH tunnel and keeps the remote token to itself.
       location.href = address;
     } catch (error) {
       fail(machine, error);

@@ -11,8 +11,7 @@ from stackops.scripts.python.helpers.helpers_webui.other_machines_marker import 
 from stackops.scripts.python.helpers.helpers_webui.other_machines_plan import LinkPlan, encode_link_plan
 from stackops.scripts.python.helpers.helpers_webui.other_machines_requests import LinkRefusal, SwitcherMemory, link_address, link_answer, openable_name, opener_for, read_fields
 from stackops.scripts.python.helpers.helpers_webui.other_machines_sessions import adopt_run_session
-from stackops.scripts.python.helpers.helpers_webui.other_machines_standin import start_standin, stop_standin
-from stackops.scripts.python.helpers.helpers_webui.other_machines_watch import follow, port_in_use, port_pairs, press_reconnect
+from stackops.scripts.python.helpers.helpers_webui.other_machines_watch import follow, port_in_use, port_pairs
 from stackops.scripts.python.helpers.helpers_webui.runs import Run
 
 
@@ -29,8 +28,6 @@ def sign_in_routes(links: dict[str, MachineLink], here: MachineSummary, opened_f
             if link is not None and link.state == "connected":
                 return JSONResponse({"address": link_address(link)})
             if link is not None:
-                # SSH needs the port this server answers on while the connection is down.
-                stop_standin(link)
                 pair = (link.plan.tunnel_port, link.plan.remote_port)
             else:
                 free = [pair for pair in port_pairs(name) if not port_in_use(pair[0])]
@@ -39,7 +36,7 @@ def sign_in_routes(links: dict[str, MachineLink], here: MachineSummary, opened_f
                 pair = free[0]
             plan = LinkPlan(
                 name=name, tunnel_port=pair[0], remote_port=memory.ports.get(name, pair[1]), form=memory.forms.get(name, "unix"),
-                opened_from=opener_for(request=request, here=here, name=name), again=name in memory.taught,
+                opened_from=opener_for(here=here, name=name), again=name in memory.taught,
             )
             memory.taught.discard(name)
             memory.pending[name] = plan
@@ -74,12 +71,7 @@ def sign_in_routes(links: dict[str, MachineLink], here: MachineSummary, opened_f
                     memory.taught.add(name)
                     result = replace(result, reason="asks")
                 case LinkProblem():
-                    if old is not None:
-
-                        async def press() -> LinkProblem | None:
-                            return await press_reconnect(links=links, link=old)
-
-                        await start_standin(link=old, press=press)
+                    pass
         return link_answer(name=name, result=result, asks=memory.asks)
 
     return [Route("/api/other-machines/sign-in", sign_in, methods=["POST"]), Route("/api/other-machines/adopt", adopt, methods=["POST"])]

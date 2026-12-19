@@ -1,6 +1,18 @@
 const LAYOUT_KEY = "stackops-webui-layout";
 const DIRECTORY_KEY = "stackops-webui-directory";
+const MACHINE_PREFIX_PATTERN = /^\/m\/[A-Za-z0-9][A-Za-z0-9._-]*(?=\/|$)/;
 const listeners = new Map();
+
+// The path prefix of the machine this tab shows: "" on this machine's own page, or "/m/<name>" on a page proxied to another machine.
+export function machineBase() {
+  return location.pathname.match(MACHINE_PREFIX_PATTERN)?.[0] ?? "";
+}
+
+export function machinePath(path) {
+  return `${machineBase()}${path}`;
+}
+
+const directoryKey = () => `${DIRECTORY_KEY}${machineBase()}`;
 
 export const state = { boot: null, nodes: new Map(), parents: new Map(), settings: { workingDirectory: "", dockHeight: 320, expanded: [] } };
 
@@ -14,12 +26,12 @@ export function initState(boot) {
   };
   visit(boot.tree, null);
   Object.assign(state.settings, JSON.parse(localStorage.getItem(LAYOUT_KEY) ?? "{}"));
-  state.settings.workingDirectory = sessionStorage.getItem(DIRECTORY_KEY) ?? boot.working_directory;
+  state.settings.workingDirectory = sessionStorage.getItem(directoryKey()) ?? boot.working_directory;
 }
 
 export function setSetting(key, value) {
   state.settings[key] = value;
-  if (key === "workingDirectory") sessionStorage.setItem(DIRECTORY_KEY, value);
+  if (key === "workingDirectory") sessionStorage.setItem(directoryKey(), value);
   else localStorage.setItem(LAYOUT_KEY, JSON.stringify({ dockHeight: state.settings.dockHeight, expanded: state.settings.expanded }));
   emit(key, value);
 }
@@ -58,7 +70,7 @@ const connectionGone = () => state.boot?.opened_from && `The connection to ${sta
 // `signal` rejects with the browser's AbortError.
 // Exported for a view that keeps its server calls with itself (app/scripts/features.js); the calls every page shares are in `api` below.
 export async function request(method, path, body, signal) {
-  const response = await fetch(path, {
+  const response = await fetch(machinePath(path), {
     method,
     signal,
     headers: body === undefined ? {} : { "Content-Type": "application/json" },

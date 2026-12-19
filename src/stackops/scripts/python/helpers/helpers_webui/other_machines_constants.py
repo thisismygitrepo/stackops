@@ -25,9 +25,6 @@ MACHINE_RETRY_DELAYS: Final[tuple[float, ...]] = (2.0, 5.0, 15.0, 30.0, 60.0)
 MACHINE_SIGN_IN_SECONDS: Final[float] = 600.0
 # SSH in the activity terminal may ask its questions there; everything else is as for a connection made without one.
 MACHINE_TERMINAL_SSH_OPTIONS: Final[tuple[str, ...]] = tuple(option for option in MACHINE_SSH_OPTIONS if option != "BatchMode=yes")
-# While a connection is down this server answers on its port itself, so the open tab can read what is going on. One request is read this long.
-STANDIN_READ_SECONDS: Final[float] = 10.0
-STANDIN_HEAD_LIMIT_BYTES: Final[int] = 65536
 
 # On the other machine: where the web UI that outlives its connection writes what it prints. Its access link is read from there by every
 # later connection, so the folder and the file are the account's alone.

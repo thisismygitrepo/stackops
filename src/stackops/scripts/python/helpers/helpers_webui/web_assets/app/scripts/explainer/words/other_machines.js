@@ -1,25 +1,25 @@
 // The words of the Other machines explainer (the machine switcher at the top right of the app). The drawing is app/explainers/other_machines.svg.
-// Sources: helpers_webui/other_machines_*.py (hosts, plan, watch, sessions, links, kept, stay, standin, closing, requests), access_guard.py, constants.py, app/scripts/other_machines*.js, app/scripts/main.js.
+// Sources: helpers_webui/other_machines_*.py (hosts, plan, watch, sessions, links, kept, stay, proxy, proxy_rules, proxy_ws, closing, requests), access_guard.py, constants.py, app/scripts/other_machines*.js, app/scripts/main.js.
 const HERE = "127.0.0.1:28706"; // The example is a machine named devbox. `port_pairs` in other_machines_watch.py gives it this port here
 const THERE = "127.0.0.1:29706"; // and this one there, as its first pair.
 
 export const WORDS = {
   title: "How this tab shows another machine",
-  headline: "That machine's own web UI, over SSH",
+  headline: "That machine's own web UI, proxied over SSH",
   lead: [
-    "StackOps on the other machine serves the page you get. Your browser never connects to that machine. It talks to a port on this one, and one SSH connection carries each request across.",
+    "Your browser stays on this server's own address (whether localhost, Tailscale, Cloudflare Access, or a reverse proxy). This server serves the page itself and proxies only data, sockets, and sandboxed reports over a loopback SSH tunnel to the other machine.",
     "The web UI there listens on its own 127.0.0.1 and nowhere else. It keeps running when the tab closes or the connection drops, and stops by itself after 72 hours with no page open and no task running.",
   ],
   steps: [
     {
       name: "Pick a machine", where: "in the Machines list on this machine's page", tone: "plain", places: ["tab", "here"],
       text: "The list holds the machines your SSH config names in its `Host` lines. It leaves out entries kept for Git and names with a pattern in them. Reading the list contacts no machine. When you pick one, the page asks StackOps on this machine to open it.",
-      sees: "StackOps offers the list only to a browser on this machine, and hands SSH only a name from the list.",
+      sees: "Only an already signed-in browser can ask, and SSH is only ever handed a name from your SSH config.",
     },
     {
       name: "Connect", where: "from this machine to the other one", tone: "wire", places: ["here", "port", "there"],
-      text: `StackOps on this machine runs \`ssh\` with that name, so your SSH config decides where it connects and how it signs in. The same command forwards one port, so \`${HERE}\` here leads to \`${THERE}\` there. Both numbers are worked out from the machine's name, here devbox. If SSH has to ask you something, such as a password or a one-time code, the page runs the same sign-in in the activity panel and you answer there.`,
-      sees: "The network between sees one SSH connection. The pages and the access token travel inside it.",
+      text: `StackOps on this machine runs \`ssh\` with that name, so your SSH config decides where it connects and how it signs in. The same command forwards one loopback port, so \`${HERE}\` here leads to \`${THERE}\` there. Both numbers are worked out from the machine's name, here devbox. If SSH has to ask you something, such as a password or a one-time code, the page runs the same sign-in in the activity panel and you answer there.`,
+      sees: "The forwarded port stays strictly on 127.0.0.1 here. The network between the two machines sees one SSH connection.",
     },
     {
       name: "Find or start", where: "on the other machine", tone: "plain", places: ["there"],
@@ -29,8 +29,8 @@ export const WORDS = {
     },
     {
       name: "Switch", where: "in your browser", tone: "lock", places: ["tab", "port", "there"],
-      text: `StackOps on this machine reads the access link and checks through the forwarded port that the web UI answers. The page then sends this tab to \`http://${HERE}/?token=…\`, the same port, so SSH carries the request across. The web UI there takes the token, sets a cookie and sends the tab on to its first page. From then on every page in this tab is the other machine's, and tasks you start run there.`,
-      sees: "The cookie is named after the port on the other side, `stackops_webui_token_29706`. A browser shares cookies across all ports of 127.0.0.1, so a port number of its own keeps each machine's sign-in apart.",
+      text: "StackOps on this machine reads the access link and checks through the forwarded port that the web UI answers. The page then goes to `/m/devbox/` on this same server. This server serves the scripts and styles itself, proxies API calls and sockets through the tunnel, and adds the remote access cookie on the server side.",
+      sees: "The remote access token never leaves this server, and no remote script can run in this origin. Reports are sandboxed in an opaque origin, and API responses reject HTML and script types.",
     },
     {
       name: "Keep running", where: "on the other machine", tone: "plain", places: ["there"],
@@ -39,12 +39,12 @@ export const WORDS = {
     },
     {
       name: "Connect again", where: "on this machine", tone: "wire", places: ["here", "port"],
-      text: "When the connection drops, StackOps on this machine makes it again by itself. It tries up to five times in about two minutes, on the same two ports, so the tab carries on at the same address. Between tries it answers on the forwarded port itself, which is how the tab can tell you what is going on. After that the Reconnect button is what is left.",
+      text: "When the connection drops, StackOps on this machine makes it again by itself. It tries up to five times in about two minutes, on the same two ports, so the tab carries on at the same address. Between tries this server answers status requests directly and holds live task views until the tunnel is back. After that the Reconnect button is what is left.",
       sees: "A machine that asks a question at sign-in, or one reached through a command from your SSH settings, is not connected again without you.",
     },
     {
       name: "Back", where: "in the tab that shows the other machine", tone: "plain", places: ["tab", "here"],
-      text: "The Back button is a plain link to this machine's own page. It closes nothing, so the connection stays open and the web UI there keeps running. To end things, use the Machines list. Disconnect closes the connection only, and Stop ends the web UI there with the tasks it runs.",
+      text: "The Back button is a plain link to `/` on this same server. It closes nothing, so the connection stays open and the web UI there keeps running. To end things, use the Machines list. Disconnect closes the connection only, and Stop ends the web UI there with the tasks it runs.",
       sees: "Stopping StackOps on this machine closes its connections. The web UIs on the other machines keep running.",
     },
   ],

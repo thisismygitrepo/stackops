@@ -1,4 +1,4 @@
-import { api, request } from "/assets/scripts/state.js";
+import { api, machinePath, request } from "/assets/scripts/state.js";
 import { addressOf, go } from "../words.js";
 
 export const README_PATH = "devops self readme";
@@ -8,7 +8,7 @@ const API = "/api/stackops/guide";
 
 export const readReadme = () => request("GET", `${API}/readme`);
 export const readDocs = () => request("GET", `${API}/docs`);
-export const pictureAddress = (path) => `${API}/readme/picture?${new URLSearchParams({ path })}`;
+export const pictureAddress = (path) => machinePath(`${API}/readme/picture?${new URLSearchParams({ path })}`);
 
 // The docs servers started from this web UI that have not ended, newest last. The server keeps its tasks, so one started in another tab or
 // before a reload is found too.

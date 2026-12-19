@@ -14,11 +14,10 @@ from stackops.scripts.python.helpers.helpers_webui.constants import (
 )
 from stackops.scripts.python.helpers.helpers_webui.other_machines_constants import KEPT_EXIT_STOPPED, KEPT_STOP_MARK, MACHINE_RETRY_DELAYS, RemoteForm
 from stackops.scripts.python.helpers.helpers_webui.other_machines_hosts import read_host_route
-from stackops.scripts.python.helpers.helpers_webui.other_machines_links import LinkProblem, MachineLink, find_ssh, read_last_words, release_held, settle_session
+from stackops.scripts.python.helpers.helpers_webui.other_machines_links import LinkProblem, MachineLink, find_ssh, read_last_words, settle_session
 from stackops.scripts.python.helpers.helpers_webui.other_machines_marker import OpenedFrom
 from stackops.scripts.python.helpers.helpers_webui.other_machines_plan import LinkPlan, ssh_arguments
 from stackops.scripts.python.helpers.helpers_webui.other_machines_sessions import start_batch_session
-from stackops.scripts.python.helpers.helpers_webui.other_machines_standin import start_standin, stop_standin
 
 
 # The port pairs kept for a machine, found from its name, the first one first.
@@ -89,7 +88,7 @@ async def reopen_link(link: MachineLink) -> LinkProblem | None:
         case MachineLink():
             link.session, link.there = result.session, result.there
             link.state, link.reason, link.attempt, link.next_try_at = "connected", "", 0, None
-            release_held(link)
+            link.reconnect_settled.set()
             return None
         case LinkProblem():
             return result
@@ -103,18 +102,14 @@ async def press_reconnect(links: dict[str, MachineLink], link: MachineLink) -> L
         if link.follower is not None:
             link.follower.cancel()
             await asyncio.gather(link.follower, return_exceptions=True)
-        stop_standin(link)
+        link.reconnect_settled.clear()
         link.state, link.attempt, link.next_try_at = "reconnecting", 0, None
         problem = await reopen_link(link)
         if problem is None:
             follow(links=links, link=link)
             return None
         link.state, link.reason = "lost", problem.message
-
-        async def press() -> LinkProblem | None:
-            return await press_reconnect(links=links, link=link)
-
-        await start_standin(link=link, press=press)
+        link.reconnect_settled.set()
         return problem
 
 
@@ -124,17 +119,15 @@ async def press_reconnect(links: dict[str, MachineLink], link: MachineLink) -> L
 async def follow_link(links: dict[str, MachineLink], link: MachineLink) -> None:
     name = link.plan.name
 
-    async def press() -> LinkProblem | None:
-        return await press_reconnect(links=links, link=link)
-
     while True:
         await link.session.ended.wait()
         said = read_last_words(link.session.output)
         if link.session.gone or link.session.exit_code == KEPT_EXIT_STOPPED:
             link.state, link.reason = "stopped", f"""The web UI on {name} stopped: {said.partition(KEPT_STOP_MARK)[2] or said}"""
-            await start_standin(link=link, press=press)
+            link.reconnect_settled.set()
             return
         if link.session.by_person:
+            link.reconnect_settled.set()
             if links.get(name) is link:
                 del links[name]
             return
@@ -142,16 +135,15 @@ async def follow_link(links: dict[str, MachineLink], link: MachineLink) -> None:
         if not link.automatic:
             why = "It asks a question at sign-in" if link.terminal else "It is reached through a command from your SSH settings"
             link.state, link.reason = "lost", f"""{dropped} {why}, so it is not made again without you."""
-            await start_standin(link=link, press=press)
+            link.reconnect_settled.set()
             return
         problem: LinkProblem | None = None
         tries = 0
+        link.reconnect_settled.clear()
         for delay in MACHINE_RETRY_DELAYS:
             tries += 1
             link.state, link.reason, link.attempt, link.next_try_at = "reconnecting", dropped, tries, time.time() + delay
-            await start_standin(link=link, press=press)
             await asyncio.sleep(delay)
-            stop_standin(link)
             link.next_try_at = None
             problem = await reopen_link(link)
             # Only a connection that SSH could not make is worth another try. Anything else needs the person.
@@ -159,7 +151,7 @@ async def follow_link(links: dict[str, MachineLink], link: MachineLink) -> None:
                 break
         if problem is not None:
             link.state, link.reason = "lost", f"""{dropped} Connecting again was tried {tries} {"time" if tries == 1 else "times"} and did not work. {problem.message}"""
-            await start_standin(link=link, press=press)
+            link.reconnect_settled.set()
             return
 
 

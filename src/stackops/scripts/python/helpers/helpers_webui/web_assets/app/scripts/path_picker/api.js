@@ -1,7 +1,8 @@
-import { request, state } from "/assets/scripts/state.js";
+import { machineBase, machinePath, request, state } from "/assets/scripts/state.js";
 
 const API = "/api/path-picker";
 const RECENT_KEY = "stackops-webui-recent-paths";
+const recentKey = () => `${RECENT_KEY}${machineBase()}`;
 const RECENT_LIMIT = 6;
 const base = () => state.settings.workingDirectory;
 const ask = (route, values) => request("GET", `${API}/${route}?${new URLSearchParams({ base: base(), ...values })}`);
@@ -20,7 +21,7 @@ export const removeDrop = (batch) => request("DELETE", `${API}/drops/${batch}`);
 export function sendDroppedFile(batch, relative, file, onSent) {
   return new Promise((resolve, reject) => {
     const sender = new XMLHttpRequest();
-    sender.open("PUT", `${API}/drops/${batch}/file?${new URLSearchParams({ path: relative })}`);
+    sender.open("PUT", machinePath(`${API}/drops/${batch}/file?${new URLSearchParams({ path: relative })}`));
     sender.setRequestHeader("Content-Type", "application/octet-stream");
     sender.responseType = "json";
     sender.upload.onprogress = (event) => onSent(event.loaded);
@@ -30,13 +31,13 @@ export function sendDroppedFile(batch, relative, file, onSent) {
   });
 }
 
-// The last few paths picked for one purpose ("share a folder", "send a file"), newest first, kept in this browser.
-const readRecent = () => JSON.parse(localStorage.getItem(RECENT_KEY) ?? "{}");
+// The last few paths picked for one purpose ("share a folder", "send a file"), newest first, kept in this browser per machine.
+const readRecent = () => JSON.parse(localStorage.getItem(recentKey()) ?? "{}");
 export const recentPaths = (purpose) => readRecent()[purpose] ?? [];
 export function noteRecentPath(purpose, path) {
   const kept = readRecent();
   kept[purpose] = [path, ...(kept[purpose] ?? []).filter((item) => item !== path)].slice(0, RECENT_LIMIT);
-  localStorage.setItem(RECENT_KEY, JSON.stringify(kept));
+  localStorage.setItem(recentKey(), JSON.stringify(kept));
 }
 
 // A name inside a folder, as a path, with the separator the folder's own path is written with.
@@ -45,7 +46,7 @@ export const joinPath = (folder, name) => `${folder}${/[\\/]$/.test(folder) ? ""
 // What a file holds, for the preview beside the explorer's list (`path_picker_preview.py`). `signal` drops a reading the explorer has moved on
 // from. `fileAddress` is where a picture, a PDF, a sound or a video is fetched from as it is.
 export const previewFile = (path, signal) => request("GET", `${API}/preview?${new URLSearchParams({ base: base(), path })}`, undefined, signal);
-export const fileAddress = (path) => `${API}/file?${new URLSearchParams({ base: base(), path })}`;
+export const fileAddress = (path) => machinePath(`${API}/file?${new URLSearchParams({ base: base(), path })}`);
 
 // Whether the explorer shows its preview, kept in this browser.
 const PREVIEW_KEY = "stackops-webui-explorer-preview";

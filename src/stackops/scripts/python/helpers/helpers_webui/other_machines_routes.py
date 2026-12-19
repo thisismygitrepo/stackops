@@ -38,8 +38,8 @@ def other_machines_routes(links: dict[str, MachineLink], here: MachineSummary, o
     memory = SwitcherMemory(locks={}, forms={}, ports={}, asks=set(), pending={}, taught=set())
 
     # Reading the list contacts no machine: it reads the SSH config and what this server holds.
-    async def list_machines(request: Request) -> JSONResponse:
-        closed = closed_for(request=request, here=here, opened_from=opened_from)
+    async def list_machines(_request: Request) -> JSONResponse:
+        closed = closed_for(here=here, opened_from=opened_from)
         hosts: list[SshHost] = [] if closed is not None else await asyncio.to_thread(read_ssh_hosts)
         listed = {host["name"] for host in hosts}
         # A machine that is open stays listed after its name leaves the SSH config, so that it can still be disconnected.
@@ -59,12 +59,12 @@ def other_machines_routes(links: dict[str, MachineLink], here: MachineSummary, o
         return JSONResponse({"links": {name: describe_link(link) for name, link in links.items()}})
 
     # Opens a machine, or makes its connection again: the button. A machine whose sign-in asks a question is not tried without a terminal.
-    async def open_for(request: Request, name: str) -> MachineLink | LinkProblem:
+    async def open_for(name: str) -> MachineLink | LinkProblem:
         link = links.get(name)
         if (name in memory.asks and link is None) or (link is not None and link.terminal and link.state != "connected"):
             return LinkProblem(reason="asks", message=f"""{name} asks a question at sign-in.""", port=None)
         if link is None:
-            return await open_link(links=links, forms=memory.forms, ports=memory.ports, name=name, opened_from=opener_for(request=request, here=here, name=name))
+            return await open_link(links=links, forms=memory.forms, ports=memory.ports, name=name, opened_from=opener_for(here=here, name=name))
         return await press_reconnect(links=links, link=link) or link
 
     async def connect(request: Request) -> JSONResponse:
@@ -72,7 +72,7 @@ def other_machines_routes(links: dict[str, MachineLink], here: MachineSummary, o
         if isinstance(name, JSONResponse):
             return name
         async with memory.locks.setdefault(name, asyncio.Lock()):
-            result = await open_for(request=request, name=name)
+            result = await open_for(name=name)
         return link_answer(name=name, result=result, asks=memory.asks)
 
     # Takes the step on the machine, then opens it. A machine the step did not make openable is not offered the same step again.
@@ -83,7 +83,7 @@ def other_machines_routes(links: dict[str, MachineLink], here: MachineSummary, o
                 return name
             async with memory.locks.setdefault(name, asyncio.Lock()):
                 problem = await prepare_machine(name=name, step=step)
-                result = problem if problem is not None else await open_for(request=request, name=name)
+                result = problem if problem is not None else await open_for(name=name)
             match result:
                 case LinkProblem(reason="missing"):
                     return JSONResponse(LinkRefusal(error=f"""StackOps is installed on {name}, yet an SSH command there still does not find `stackops`.""", offer=None), status_code=502)
