@@ -159,13 +159,13 @@ installers:
       - qr-mobile-device-tools
     fileNamePattern:
       amd64:
-        linux: scrcpy-linux-x86_64-{version}.tar.gz
-        darwin: scrcpy-macos-x86_64-{version}.tar.gz
-        windows: scrcpy-win64-{version}.zip
+        linux: scrcpy.py
+        darwin: scrcpy.py
+        windows: scrcpy.py
       arm64:
         linux: null
-        darwin: scrcpy-macos-aarch64-{version}.tar.gz
-        windows: null
+        darwin: scrcpy.py
+        windows: scrcpy.py
   - appName: fx
     license: MIT License
     repoURL: https://github.com/antonmedv/fx
@@ -6304,4 +6304,36 @@ installers:
       arm64:
         linux: sculta-linux-aarch64-musl.tar.gz
         darwin: sculta-macos-aarch64.tar.gz
+        windows: null
+  - appName: adb
+    license: Apache License 2.0
+    repoURL: CMD
+    doc: 'Android Debug Bridge and SDK Platform-Tools (adb, fastboot). Installs stable by default; supports --version canary|dev|beta|<rev>.'
+    categoryLabels:
+      - qr-mobile-device-tools
+      - build-devops-containers
+    fileNamePattern:
+      amd64:
+        linux: adb.py
+        darwin: adb.py
+        windows: adb.py
+      arm64:
+        linux: null
+        darwin: adb.py
+        windows: null
+  - appName: android-cmdline-tools
+    license: Apache License 2.0
+    repoURL: CMD
+    doc: 'Android SDK Command-line Tools (android CLI, sdkmanager, avdmanager).'
+    categoryLabels:
+      - qr-mobile-device-tools
+      - build-devops-containers
+    fileNamePattern:
+      amd64:
+        linux: android_cmdline_tools.py
+        darwin: android_cmdline_tools.py
+        windows: android_cmdline_tools.py
+      arm64:
+        linux: null
+        darwin: android_cmdline_tools.py
         windows: null
