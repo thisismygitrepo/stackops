@@ -95,3 +95,28 @@ def test_rustdesk_mapper_covers_client_and_selected_server_state() -> None:
             "os": ["linux", "windows"],
         },
     }
+
+
+def test_kanata_mapper_is_tracked_as_personal_user_dotfile_per_os() -> None:
+    mapper_path = get_path_reference_path(module=mapper_assets, path_reference=mapper_assets.MAPPER_DOTFILES_PATH_REFERENCE)
+    user_mapper = load_dotfiles_mapper(mapper_path)
+    library_mapper = load_dotfiles_mapper(LIBRARY_MAPPER_PATH)
+
+    assert "kanata" not in library_mapper
+    assert user_mapper["kanata"] == {
+        "config_linux": {
+            "original": "~/.config/kanata/kanata.kbd",
+            "self_managed": "DOTFILES_ROOT/config/kanata/kanata.kbd",
+            "os": ["linux"],
+        },
+        "config_darwin": {
+            "original": "~/Library/Application Support/kanata/kanata.kbd",
+            "self_managed": "DOTFILES_ROOT/config/kanata/kanata.kbd",
+            "os": ["darwin"],
+        },
+        "config_windows": {
+            "original": "~/AppData/Roaming/kanata/kanata.kbd",
+            "self_managed": "DOTFILES_ROOT/config/kanata/kanata.kbd",
+            "os": ["windows"],
+        },
+    }

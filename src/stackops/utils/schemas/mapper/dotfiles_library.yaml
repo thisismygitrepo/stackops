@@ -304,14 +304,6 @@ starship:
     - linux
     - darwin
     - windows
-kanata:
-  config:
-    original: ~/.config/kanata/kanata.kbd
-    self_managed: CONFIG_ROOT/settings/keyboard/kanata/kanata.kbd
-    os:
-    - linux
-    - darwin
-    - windows
 espanso:
   config:
     original: ~/.config/espanso/config/default.yml

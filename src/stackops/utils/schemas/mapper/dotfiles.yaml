@@ -287,3 +287,21 @@ himalaya:
     os:
     - linux
     - darwin
+
+# ============ Keyboard And Shortcuts ============
+kanata:
+  config_linux:
+    original: ~/.config/kanata/kanata.kbd
+    self_managed: DOTFILES_ROOT/config/kanata/kanata.kbd
+    os:
+    - linux
+  config_darwin:
+    original: ~/Library/Application Support/kanata/kanata.kbd
+    self_managed: DOTFILES_ROOT/config/kanata/kanata.kbd
+    os:
+    - darwin
+  config_windows:
+    original: ~/AppData/Roaming/kanata/kanata.kbd
+    self_managed: DOTFILES_ROOT/config/kanata/kanata.kbd
+    os:
+    - windows

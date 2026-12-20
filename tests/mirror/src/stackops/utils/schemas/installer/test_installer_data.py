@@ -309,6 +309,18 @@ def test_rustdesk_resolves_exact_mocked_github_release_asset_offline(
                 ("windows", "arm64"): "scrcpy.py",
             },
         ),
+        (
+            "kanata",
+            "kanata",
+            {
+                ("linux", "amd64"): "kanata.py",
+                ("linux", "arm64"): "kanata.py",
+                ("darwin", "amd64"): "kanata.py",
+                ("darwin", "arm64"): "kanata.py",
+                ("windows", "amd64"): "kanata.py",
+                ("windows", "arm64"): "kanata.py",
+            },
+        ),
     ),
 )
 def test_android_device_tool_installers_resolve_to_script_installers(
