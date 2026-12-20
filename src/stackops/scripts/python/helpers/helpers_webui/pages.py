@@ -27,6 +27,8 @@ APP_STYLESHEETS: Final[tuple[str, ...]] = (
     "/assets/app/styles/machine_devices.css",
     "/assets/app/styles/machine_mount.css",
     "/assets/app/styles/machine_windows.css",
+    "/assets/app/styles/machine_terminal.css",
+    "/assets/app/styles/machine_desktop.css",
     "/assets/app/styles/machine_update.css",
     "/assets/app/styles/settings.css",
     "/assets/app/styles/dotfiles.css",

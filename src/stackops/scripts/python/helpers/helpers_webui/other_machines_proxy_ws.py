@@ -4,7 +4,7 @@ from typing import Final
 from starlette.websockets import WebSocket, WebSocketDisconnect
 from websockets.asyncio.client import ClientConnection, connect
 from websockets.exceptions import ConnectionClosed, InvalidHandshake, InvalidStatus, InvalidURI
-from websockets.typing import Origin
+from websockets.typing import Origin, Subprotocol
 
 from stackops.scripts.python.helpers.helpers_webui.constants import MACHINE_PROXY_CONNECT_SECONDS, SCROLLBACK_LIMIT_BYTES, TOKEN_COOKIE_PREFIX
 from stackops.scripts.python.helpers.helpers_webui.other_machines_links import MachineLink
@@ -59,11 +59,14 @@ async def relay_proxied_socket(browser: WebSocket, link: MachineLink, subpath: s
     token = link.session.link[1]
     target = f"""ws://127.0.0.1:{tunnel_port}/ws/{subpath}{f"?{query}" if query != "" else ""}"""
     headers = [("cookie", f"""{TOKEN_COOKIE_PREFIX}_{remote_port}={token}""")]
+    offered_header = browser.headers.get("sec-websocket-protocol", "")
+    offered_protocols = [Subprotocol(part.strip()) for part in offered_header.split(",") if part.strip() != ""]
     try:
         upstream = await connect(
             target,
             origin=Origin(f"""http://127.0.0.1:{tunnel_port}"""),
             additional_headers=headers,
+            subprotocols=offered_protocols or None,
             proxy=None,
             open_timeout=MACHINE_PROXY_CONNECT_SECONDS,
             max_size=WS_MAX_MESSAGE_BYTES,
@@ -71,7 +74,7 @@ async def relay_proxied_socket(browser: WebSocket, link: MachineLink, subpath: s
     except (OSError, TimeoutError, InvalidHandshake, InvalidStatus, InvalidURI):
         await browser.close(code=1013)
         return
-    await browser.accept()
+    await browser.accept(subprotocol=upstream.subprotocol)
     from_browser = asyncio.create_task(_browser_to_upstream(browser=browser, upstream=upstream))
     from_upstream = asyncio.create_task(_upstream_to_browser(browser=browser, upstream=upstream))
     try:

@@ -9,6 +9,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from starlette.applications import Starlette
+from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from starlette.routing import Mount, Route, WebSocketRoute
@@ -22,6 +23,10 @@ from stackops.scripts.python.helpers.helpers_webui.catalog import ParameterSpec,
 from stackops.scripts.python.helpers.helpers_webui.constants import CAPTURE_TIMEOUT_SECONDS, PATIENT_CAPTURE_TIMEOUT_SECONDS, REPORT_NAME_PATTERN
 from stackops.scripts.python.helpers.helpers_webui.feature_routes import feature_routes
 from stackops.scripts.python.helpers.helpers_webui.field_choices import read_field_choices
+from stackops.scripts.python.helpers.helpers_webui.machine_desktop_routes import machine_desktop_routes
+from stackops.scripts.python.helpers.helpers_webui.machine_shell_registry import ShellRegistry, shutdown_shells
+from stackops.scripts.python.helpers.helpers_webui.machine_shell_routes import machine_shell_routes
+from stackops.scripts.python.helpers.helpers_webui.novnc_assets import NOVNC_VERSION, resolve_novnc_file
 from stackops.scripts.python.helpers.helpers_webui.other_machines_links import MachineLink, close_links
 from stackops.scripts.python.helpers.helpers_webui.other_machines_marker import MachineSummary, OpenedFrom
 from stackops.scripts.python.helpers.helpers_webui.other_machines_proxy import create_proxy_client, proxy_routes
@@ -58,6 +63,7 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
     mimetypes.add_type("text/javascript", ".js")
     mimetypes.add_type("text/css", ".css")
     registry = RunRegistry(stackops_executable=stackops_executable, runs={})
+    shell_registry = ShellRegistry(sessions={})
     tree, sources = load_command_tree()
     parameter_cache: dict[str, list[ParameterSpec] | None] = {}
     release_cache: dict[str, LatestRelease] = {}
@@ -227,6 +233,19 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
             return Response(status_code=304, headers=headers)
         return FileResponse(resolve_vendor_asset(name), media_type=asset.media_type, headers=headers)
 
+    async def novnc_file(request: Request) -> Response:
+        subpath: str = request.path_params["subpath"]
+        try:
+            resolved = await run_in_threadpool(resolve_novnc_file, subpath)
+        except Exception as error:
+            return JSONResponse({"error": f"""Could not load noVNC asset: {error}"""}, status_code=502)
+        if resolved is None:
+            return Response(status_code=404)
+        headers = {"Cache-Control": "no-cache", "ETag": f'''"novnc-{NOVNC_VERSION}-{subpath}"'''}
+        if request.headers.get("if-none-match") == headers["ETag"]:
+            return Response(status_code=304, headers=headers)
+        return FileResponse(resolved, media_type="text/javascript", headers=headers)
+
     def stop_running_tasks() -> None:
         for run in registry.runs.values():
             stop_run(run)
@@ -237,6 +256,7 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
     async def lifespan(_app: Starlette) -> AsyncGenerator[None]:
         yield
         await shutdown_runs(registry)
+        await shutdown_shells(registry=shell_registry)
         await close_links(machine_links)
         if proxy_client is not None:
             await proxy_client.aclose()
@@ -258,6 +278,8 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
             *vault_routes(working_directory=working_directory),
             *scripts_routes(working_directory=working_directory),
             *feature_routes(),
+            *machine_shell_routes(registry=shell_registry, working_directory=working_directory),
+            *machine_desktop_routes(),
             # Switcher hook: the machine switcher reads the activity tasks. A sign-in that asks a question runs as one, and a web UI opened from
             # another machine stops itself once none of them is running and no page is open (`other_machines_routes.py`, `other_machines_stay.py`).
             *other_machines_routes(links=machine_links, here=here, opened_from=opened_from, runs=registry.runs),
@@ -269,6 +291,7 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
             WebSocketRoute("/ws/runs/{run_id}", run_socket),
             Route("/reports/{name}", report_file),
             Route("/vendor/{name}", vendor_file),
+            Route("/novnc/{subpath:path}", novnc_file, methods=["GET"]),
             Mount("/assets", app=StaticFiles(directory=WEB_ASSETS_ROOT)),
         ],
         lifespan=lifespan,

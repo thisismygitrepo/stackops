@@ -98,6 +98,13 @@ def _make_remote_app(remote_port: int) -> Starlette:
             pass
         await websocket.close(code=1000)
 
+    async def ws_vnc(websocket: WebSocket) -> None:
+        offered = websocket.headers.get("sec-websocket-protocol", "")
+        subprotocol = "binary" if "binary" in [part.strip() for part in offered.split(",")] else None
+        await websocket.accept(subprotocol=subprotocol)
+        await websocket.send_bytes(b"RFB 003.008\n")
+        await websocket.close(code=1000)
+
     return Starlette(
         routes=[
             Route("/api/other-machines/link", link_state, methods=["GET"]),
@@ -107,6 +114,7 @@ def _make_remote_app(remote_port: int) -> Starlette:
             Route("/api/evil-js", evil_js, methods=["GET"]),
             Route("/reports/demo.html", report, methods=["GET"]),
             WebSocketRoute("/ws/runs/{run_id}", ws_run),
+            WebSocketRoute("/ws/machine/desktop/vnc", ws_vnc),
         ]
     )
 
@@ -318,6 +326,11 @@ def test_end_to_end_proxy_http_websocket_and_security(remote_server: tuple[int, 
             assert ws.receive_text() == "echo:ping"
             ws.send_bytes(b"xyz")
             assert ws.receive_bytes() == b"bin:xyz"
+
+        # WebSocket subprotocol forwarding (used by noVNC's binary RFB protocol).
+        with client.websocket_connect("/m/devbox/ws/machine/desktop/vnc", headers=ws_headers, subprotocols=["binary"]) as ws:
+            assert ws.accepted_subprotocol == "binary"
+            assert ws.receive_bytes() == b"RFB 003.008\n"
 
         # WebSocket held while reconnecting connects once reconnect settles on the server loop.
         assert client.portal is not None
