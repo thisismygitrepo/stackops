@@ -578,44 +578,70 @@ def list_profiles(
 
 def declutter(
     profile: Annotated[
-        str | None, typer.Option("--profile", "-r", help="StackOps profile under ~/data/browsers-profiles/<browser>/<profile>. Omit with --all.")
+        str | None,
+        typer.Option(
+            "--profile",
+            "-r",
+            help="Comma-separated StackOps profiles under ~/data/browsers-profiles/<browser>/<profile>. Omit with --all.",
+        ),
     ] = None,
     browser: Annotated[
         ProfileBrowserName | None,
         typer.Option("--browser", "-b", help=f"Browser whose profile should be decluttered. {DEFAULT_BROWSER_HELP}", case_sensitive=False, show_choices=True),
     ] = None,
     all_profiles: Annotated[
-        bool, typer.Option("--all", "-a", help="Declutter every saved profile for the browser instead of one --profile.")
+        bool, typer.Option("--all", "-a", help="Declutter every saved profile for the browser instead of --profile.")
+    ] = False,
+    deep: Annotated[
+        bool,
+        typer.Option(
+            "--deep",
+            "-D",
+            help="Also remove site CacheStorage caches (offline PWA caches; preserves cookies, logins, LocalStorage, and IndexedDB).",
+        ),
+    ] = False,
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", "-d", help="Scan and report what would be removed without deleting anything.")
     ] = False,
 ) -> None:
-    """Remove rebuildable models and caches from closed browser profiles."""
+    """Remove rebuildable models, caches, crash dumps, and closed .tmp copies from closed browser profiles."""
     browser = _default_browser(browser=browser, supported=PROFILE_BROWSER_NAMES)
     if profile is not None and all_profiles:
         raise typer.BadParameter("Choose either --profile or --all, not both")
-    try:
-        from stackops.scripts.python.helpers.helpers_agents.agents_browser_profiles import declutter_all_browser_profiles, declutter_browser_profile
+    if not all_profiles and profile is None:
+        raise typer.BadParameter("Provide --profile or --all")
+    profile_names: tuple[str, ...] | None = None if profile is None else _parse_profile_names(raw_profile=profile)
+    from rich.console import Console
 
-        if all_profiles:
-            results = declutter_all_browser_profiles(browser=browser)
-        elif profile is None:
-            raise typer.BadParameter("Provide --profile or --all")
-        else:
-            results = (declutter_browser_profile(browser=browser, profile_name=profile),)
+    from stackops.scripts.python.helpers.helpers_agents.agents_browser_declutter import (
+        declutter_all_browser_profiles,
+        declutter_browser_profiles,
+    )
+    from stackops.scripts.python.helpers.helpers_agents.agents_browser_declutter_models import (
+        BrowserProfileDeclutterResult,
+        DeclutterProgressCallback,
+    )
+    from stackops.scripts.python.helpers.helpers_agents.agents_browser_declutter_output import (
+        build_browser_declutter_summary,
+        run_declutter_with_progress,
+    )
+
+    console = Console()
+
+    def run_declutter(on_progress: DeclutterProgressCallback) -> tuple[BrowserProfileDeclutterResult, ...]:
+        if profile_names is not None:
+            return declutter_browser_profiles(browser=browser, profile_names=profile_names, dry_run=dry_run, deep=deep, on_progress=on_progress)
+        return declutter_all_browser_profiles(browser=browser, dry_run=dry_run, deep=deep, on_progress=on_progress)
+
+    try:
+        results = run_declutter_with_progress(console=console, run_declutter=run_declutter, dry_run=dry_run)
     except ValueError as error:
         raise typer.BadParameter(str(error)) from error
     except RuntimeError as error:
         typer.echo(str(error), err=True)
         raise typer.Exit(code=1) from error
 
-    total_recovered_bytes = 0
-    for result in results:
-        total_recovered_bytes += result.recovered_bytes
-        typer.echo(f"Decluttered {browser} profile: {result.profile_path}")
-        typer.echo(f"Removed paths: {len(result.removed_paths)}")
-        typer.echo(f"Recovered: {_format_mebibytes(byte_count=result.recovered_bytes)} MiB")
-        typer.echo(f"Profile size: {_format_mebibytes(byte_count=result.size_after_bytes)} MiB")
-    typer.echo(f"Profiles decluttered: {len(results)}")
-    typer.echo(f"Total recovered: {_format_mebibytes(byte_count=total_recovered_bytes)} MiB")
+    console.print(build_browser_declutter_summary(browser=browser, results=results, dry_run=dry_run, deep=deep))
 
 
 def replicate(

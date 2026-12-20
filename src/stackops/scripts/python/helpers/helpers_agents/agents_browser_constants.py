@@ -77,16 +77,45 @@ BROWSER_PROFILES_ROOT: Final[Path] = Path.home().joinpath("data", "browsers-prof
 TEMP_BROWSER_PROFILES_ROOT: Final[Path] = Path(gettempdir()).joinpath("stackops-browser-profiles")
 TEMPORARY_BROWSER_PROFILE_DIRECTORY_NAME: Final[str] = ".tmp"
 TEMPORARY_BROWSER_PROFILE_ALIAS_ATTEMPTS: Final[int] = 32
+BROWSER_PROFILE_FS_WORKERS: Final[int] = 8
+BROWSER_PROFILE_PROGRESS_BATCH_SIZE: Final[int] = 128
+BROWSER_PROFILE_DEEP_HINT_MIN_BYTES: Final[int] = 1024 * 1024
+BROWSER_PROFILE_REMAINING_REPORT_MIN_BYTES: Final[int] = 50 * 1024 * 1024
+BROWSER_PROFILE_TOP_ITEMS_LIMIT: Final[int] = 3
 CHROMIUM_USER_DATA_CLEANUP_PATHS: Final[tuple[tuple[str, ...], ...]] = (
     ("OptGuideOnDeviceModel",),
+    ("OptimizationGuideOnDeviceModel",),
     ("OptGuideOnDeviceClassifierModel",),
+    ("OptGuidePredictionModels",),
     ("OnDeviceHeadSuggestModel",),
     ("optimization_guide_model_store",),
+    ("EdgeOnDeviceModel",),
+    ("ScreenAI",),
+    ("WasmTtsEngine",),
+    ("ClientSidePhishing",),
     ("component_crx_cache",),
     ("extensions_crx_cache",),
+    ("CertificateRevocation",),
+    ("Subresource Filter",),
+    ("Crowd Deny",),
+    ("SafetyTips",),
+    ("ZxcvbnData",),
+    ("hyphen-data",),
+    ("pnacl",),
+    ("Safe Browsing",),
+    ("SmartScreen",),
     ("GPUPersistentCache",),
     ("GrShaderCache",),
+    ("GraphiteDawnCache",),
+    ("DawnGraphiteCache",),
+    ("DawnWebGPUCache",),
     ("ShaderCache",),
+    ("Crashpad",),
+    ("Crash Reports",),
+    ("BrowserMetrics",),
+    ("DeferredBrowserMetrics",),
+    ("Snapshots",),
+    ("Temp",),
 )
 CHROMIUM_PROFILE_CLEANUP_PATHS: Final[tuple[tuple[str, ...], ...]] = (
     ("Cache",),
@@ -94,14 +123,55 @@ CHROMIUM_PROFILE_CLEANUP_PATHS: Final[tuple[tuple[str, ...], ...]] = (
     ("DawnCache",),
     ("DawnGraphiteCache",),
     ("DawnWebGPUCache",),
+    ("GraphiteDawnCache",),
     ("GPUCache",),
     ("GrShaderCache",),
     ("Media Cache",),
     ("ShaderCache",),
+    ("Shared Dictionary",),
+    ("Application Cache",),
     ("AutofillAiModelCache",),
     ("image_cache",),
+    ("blob_storage",),
+    ("optimization_guide_hint_cache_store",),
+    ("Webstore Downloads",),
+    ("Service Worker", "ScriptCache"),
+    ("JumpListIconsRecentClosed",),
+    ("JumpListIconsMostVisited",),
+    ("JumpListIconsOld",),
 )
-FIREFOX_PROFILE_CLEANUP_PATHS: Final[tuple[tuple[str, ...], ...]] = (("cache2",), ("shader-cache",), ("startupCache",))
+CHROMIUM_EXTENSION_STORAGE_CLEANUP_PATHS: Final[tuple[tuple[str, ...], ...]] = (
+    ("Cache",),
+    ("Code Cache",),
+    ("DawnCache",),
+    ("DawnGraphiteCache",),
+    ("DawnWebGPUCache",),
+    ("GraphiteDawnCache",),
+    ("GPUCache",),
+    ("GrShaderCache",),
+    ("Media Cache",),
+    ("ShaderCache",),
+    ("Shared Dictionary",),
+    ("Service Worker", "ScriptCache"),
+)
+CHROMIUM_DEEP_PROFILE_CLEANUP_PATHS: Final[tuple[tuple[str, ...], ...]] = (("Service Worker", "CacheStorage"),)
+CHROMIUM_WEBSTORAGE_CACHE_DIR_NAME: Final[str] = "CacheStorage"
+FIREFOX_PROFILE_CLEANUP_PATHS: Final[tuple[tuple[str, ...], ...]] = (
+    ("cache2",),
+    ("shader-cache",),
+    ("startupCache",),
+    ("jumpListCache",),
+    ("thumbnails",),
+    ("minidumps",),
+    ("crashes",),
+    ("datareporting",),
+    ("saved-telemetry-pings",),
+    ("safebrowsing",),
+    ("OfflineCache",),
+    ("storage", "temporary"),
+    ("storage", "to-be-removed"),
+)
+FIREFOX_DEEP_STORAGE_CACHE_DIR_NAME: Final[str] = "cache"
 CHROMIUM_ACTIVE_PORT_FILE_NAME: Final[str] = "DevToolsActivePort"
 CHROMIUM_EPOCH_OFFSET_SECONDS: Final[int] = 11_644_473_600
 CHROMIUM_COOKIE_DATABASE_PATHS: Final[tuple[tuple[str, ...], ...]] = (("Network", "Cookies"), ("Cookies",))

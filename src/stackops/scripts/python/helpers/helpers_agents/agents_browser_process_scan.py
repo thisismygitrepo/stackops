@@ -14,6 +14,7 @@ from stackops.scripts.python.helpers.helpers_agents.agents_browser_detached_proc
     command_has_option,
     command_option_value,
     normalize_executable_name,
+    process_name_matches_executables,
 )
 
 
@@ -40,9 +41,12 @@ def find_relay_process_id(*, listen_port: int) -> int | None:
 def collect_open_browsers() -> tuple[OpenBrowserProcess, ...]:
     browsers = cast(tuple[BrowserName, ...], get_args(BrowserName))
     executable_names_by_browser: dict[BrowserName, set[str]] = {browser: browser_executable_names(browser=browser) for browser in browsers}
+    all_executable_names: set[str] = set().union(*executable_names_by_browser.values())
     open_browsers: list[OpenBrowserProcess] = []
     for process in psutil.process_iter():
         try:
+            if not process_name_matches_executables(process=process, executable_names=all_executable_names):
+                continue
             command = tuple(process.cmdline())
             if not command or process.status() == psutil.STATUS_ZOMBIE:
                 continue

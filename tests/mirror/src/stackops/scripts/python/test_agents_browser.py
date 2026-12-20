@@ -6,6 +6,7 @@ from typer.testing import CliRunner
 from stackops.scripts.python import agents_browser
 from stackops.scripts.python.helpers.helpers_agents import (
     agents_browser_close,
+    agents_browser_declutter,
     agents_browser_launch,
     agents_browser_profile_listing,
     agents_browser_profiles,
@@ -18,8 +19,15 @@ from stackops.scripts.python.helpers.helpers_agents.agents_browser_close import 
     SingleBrowserLaunch,
 )
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import REMOTE_DEBUGGING_LAN, BrowserRuntime, ProfileBrowserName
+from stackops.scripts.python.helpers.helpers_agents.agents_browser_declutter_models import (
+    BrowserProfileDeclutterResult,
+    DeclutteredTarget,
+    DeclutterProfileDoneEvent,
+    DeclutterProgressCallback,
+    RemainingFolderSummary,
+)
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_launch_models import BrowserLaunchResult, NewBrowserLaunchResult
-from stackops.scripts.python.helpers.helpers_agents.agents_browser_profiles import BrowserProfileDeclutterResult, BrowserProfileReplicationResult
+from stackops.scripts.python.helpers.helpers_agents.agents_browser_profiles import BrowserProfileReplicationResult
 from stackops.utils.network.address import InterfaceIPv4Address
 from stackops.utils.network import address
 from stackops.utils.schemas.config.browser_types import BrowserName
@@ -360,69 +368,170 @@ def test_batch_close_is_idempotent_when_no_launches_are_active(monkeypatch: pyte
     assert "No active Chrome saved-profile launches found." in result.output
 
 
-def test_declutter_defaults_to_chrome_and_reports_recovered_size(monkeypatch: pytest.MonkeyPatch) -> None:
-    calls: list[tuple[BrowserName, str]] = []
+def test_declutter_defaults_to_chrome_and_reports_recovered_size_and_deep_hint(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[BrowserName, tuple[str, ...], bool, bool]] = []
 
-    def declutter(*, browser: BrowserName, profile_name: str) -> BrowserProfileDeclutterResult:
-        calls.append((browser, profile_name))
-        return BrowserProfileDeclutterResult(
+    def declutter_profiles(
+        *,
+        browser: BrowserName,
+        profile_names: tuple[str, ...],
+        dry_run: bool,
+        deep: bool,
+        on_progress: DeclutterProgressCallback | None,
+    ) -> tuple[BrowserProfileDeclutterResult, ...]:
+        calls.append((browser, profile_names, dry_run, deep))
+        declutter_result = BrowserProfileDeclutterResult(
             browser=browser,
             profile_path=Path("C:/Users/eng_a/data/browsers-profiles/chrome/base"),
+            dry_run=dry_run,
+            deep=deep,
+            removed_targets=(
+                DeclutteredTarget(
+                    path=Path("OptGuideOnDeviceModel"),
+                    relative_label="OptGuideOnDeviceModel",
+                    size_bytes=3 * 1024 * 1024,
+                    file_count=5,
+                    kind="cache",
+                ),
+                DeclutteredTarget(
+                    path=Path("Default/Cache"),
+                    relative_label="Default/Cache",
+                    size_bytes=1 * 1024 * 1024,
+                    file_count=120,
+                    kind="cache",
+                ),
+            ),
             removed_paths=(Path("OptGuideOnDeviceModel"), Path("Default/Cache")),
+            skipped_active_temporary_paths=(),
+            deep_reclaimable_bytes=2 * 1024 * 1024,
+            largest_remaining=(RemainingFolderSummary(relative_label="Default/IndexedDB", size_bytes=1 * 1024 * 1024),),
             size_before_bytes=5 * 1024 * 1024,
             size_after_bytes=1 * 1024 * 1024,
             recovered_bytes=4 * 1024 * 1024,
+            removed_file_count=125,
         )
+        if on_progress is not None:
+            on_progress(DeclutterProfileDoneEvent(profile_index=1, profile_count=1, result=declutter_result))
+        return (declutter_result,)
 
-    monkeypatch.setattr(agents_browser_profiles, "declutter_browser_profile", declutter)
+    monkeypatch.setattr(agents_browser_declutter, "declutter_browser_profiles", declutter_profiles)
 
-    result = CliRunner().invoke(agents_browser.get_app(), ["declutter", "--profile", "base"])
+    result = CliRunner().invoke(agents_browser.get_app(), ["declutter", "--profile", "base"], env={"COLUMNS": "160"})
 
     assert result.exit_code == 0, result.output
-    assert calls == [("chrome", "base")]
-    assert "Removed paths: 2" in result.output
-    assert "Recovered: 4.0 MiB" in result.output
-    assert "Profile size: 1.0 MiB" in result.output
+    assert calls == [("chrome", ("base",), False, False)]
+    assert "Decluttered chrome" in result.output
+    assert "4.0 MiB" in result.output
+    assert "1.0 MiB" in result.output
     assert "Profiles decluttered: 1" in result.output
-    assert "Total recovered: 4.0 MiB" in result.output
+    assert "OptGuideOnDeviceModel" in result.output
+    assert "pass --deep to remove it too" in result.output
 
 
-def test_declutter_all_declutters_every_saved_profile_and_reports_totals(monkeypatch: pytest.MonkeyPatch) -> None:
-    calls: list[ProfileBrowserName] = []
+def test_declutter_all_supports_deep_and_dry_run_and_reports_totals(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[ProfileBrowserName, bool, bool]] = []
 
-    def declutter_all(*, browser: ProfileBrowserName) -> tuple[BrowserProfileDeclutterResult, ...]:
-        calls.append(browser)
-        return (
-            BrowserProfileDeclutterResult(
-                browser=browser,
-                profile_path=Path("C:/Users/eng_a/data/browsers-profiles/chrome/base"),
-                removed_paths=(Path("ShaderCache"),),
-                size_before_bytes=3 * 1024 * 1024,
-                size_after_bytes=2 * 1024 * 1024,
-                recovered_bytes=1 * 1024 * 1024,
+    def declutter_all(
+        *,
+        browser: ProfileBrowserName,
+        dry_run: bool,
+        deep: bool,
+        on_progress: DeclutterProgressCallback | None,
+    ) -> tuple[BrowserProfileDeclutterResult, ...]:
+        calls.append((browser, dry_run, deep))
+        first = BrowserProfileDeclutterResult(
+            browser=browser,
+            profile_path=Path("C:/Users/eng_a/data/browsers-profiles/brave/base"),
+            dry_run=dry_run,
+            deep=deep,
+            removed_targets=(
+                DeclutteredTarget(path=Path("ShaderCache"), relative_label="ShaderCache", size_bytes=1 * 1024 * 1024, file_count=10, kind="cache"),
             ),
-            BrowserProfileDeclutterResult(
-                browser=browser,
-                profile_path=Path("C:/Users/eng_a/data/browsers-profiles/chrome/p1"),
-                removed_paths=(),
-                size_before_bytes=2 * 1024 * 1024,
-                size_after_bytes=2 * 1024 * 1024,
-                recovered_bytes=0,
-            ),
+            removed_paths=(Path("ShaderCache"),),
+            skipped_active_temporary_paths=(Path("C:/Users/eng_a/data/browsers-profiles/brave/base/.tmp/live"),),
+            deep_reclaimable_bytes=0,
+            largest_remaining=(),
+            size_before_bytes=3 * 1024 * 1024,
+            size_after_bytes=2 * 1024 * 1024,
+            recovered_bytes=1 * 1024 * 1024,
+            removed_file_count=10,
         )
+        second = BrowserProfileDeclutterResult(
+            browser=browser,
+            profile_path=Path("C:/Users/eng_a/data/browsers-profiles/brave/p1"),
+            dry_run=dry_run,
+            deep=deep,
+            removed_targets=(),
+            removed_paths=(),
+            skipped_active_temporary_paths=(),
+            deep_reclaimable_bytes=0,
+            largest_remaining=(),
+            size_before_bytes=2 * 1024 * 1024,
+            size_after_bytes=2 * 1024 * 1024,
+            recovered_bytes=0,
+            removed_file_count=0,
+        )
+        if on_progress is not None:
+            on_progress(DeclutterProfileDoneEvent(profile_index=1, profile_count=2, result=first))
+            on_progress(DeclutterProfileDoneEvent(profile_index=2, profile_count=2, result=second))
+        return (first, second)
 
-    monkeypatch.setattr(agents_browser_profiles, "declutter_all_browser_profiles", declutter_all)
+    monkeypatch.setattr(agents_browser_declutter, "declutter_all_browser_profiles", declutter_all)
 
-    result = CliRunner().invoke(agents_browser.get_app(), ["declutter", "--all", "--browser", "brave"])
+    result = CliRunner().invoke(
+        agents_browser.get_app(), ["declutter", "--all", "--browser", "brave", "--deep", "--dry-run"], env={"COLUMNS": "160"}
+    )
 
     assert result.exit_code == 0, result.output
-    assert calls == ["brave"]
-    assert result.output.count("Decluttered brave profile:") == 2
-    assert "Profiles decluttered: 2" in result.output
-    assert "Total recovered: 1.0 MiB" in result.output
+    assert calls == [("brave", True, True)]
+    assert "Dry run" in result.output
+    assert "Profiles scanned: 2" in result.output
+    assert "Total reclaimable: 1.0 MiB" in result.output
+    assert "Skipped 1 active .tmp" in result.output
+    assert "Dry run: nothing was deleted." in result.output
 
 
-@pytest.mark.parametrize("arguments", [["declutter"], ["declutter", "--all", "--profile", "base"]])
+def test_declutter_accepts_comma_separated_profiles(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[str, ...]] = []
+
+    def declutter_profiles(
+        *,
+        browser: BrowserName,
+        profile_names: tuple[str, ...],
+        dry_run: bool,
+        deep: bool,
+        on_progress: DeclutterProgressCallback | None,
+    ) -> tuple[BrowserProfileDeclutterResult, ...]:
+        del on_progress
+        calls.append(profile_names)
+        return tuple(
+            BrowserProfileDeclutterResult(
+                browser=browser,
+                profile_path=Path(f"""C:/Users/eng_a/data/browsers-profiles/chrome/{name}"""),
+                dry_run=dry_run,
+                deep=deep,
+                removed_targets=(),
+                removed_paths=(),
+                skipped_active_temporary_paths=(),
+                deep_reclaimable_bytes=0,
+                largest_remaining=(),
+                size_before_bytes=0,
+                size_after_bytes=0,
+                recovered_bytes=0,
+                removed_file_count=0,
+            )
+            for name in profile_names
+        )
+
+    monkeypatch.setattr(agents_browser_declutter, "declutter_browser_profiles", declutter_profiles)
+
+    result = CliRunner().invoke(agents_browser.get_app(), ["d", "-r", "base, p1"])
+
+    assert result.exit_code == 0, result.output
+    assert calls == [("base", "p1")]
+
+
+@pytest.mark.parametrize("arguments", [["declutter"], ["declutter", "--all", "--profile", "base"], ["declutter", "--profile", "p1,,p2"]])
 def test_declutter_requires_exactly_one_of_profile_or_all(arguments: list[str]) -> None:
     result = CliRunner().invoke(agents_browser.get_app(), arguments)
 

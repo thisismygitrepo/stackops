@@ -291,7 +291,7 @@ export const ESSENTIAL_FLAGS = {
   "agents browser batch-close": ["--browser"],
   "agents browser status": ["--all", "--browser"],
   "agents browser profiles": ["--browser", "--native"],
-  "agents browser declutter": ["--browser", "--profile", "--all"],
+  "agents browser declutter": ["--browser", "--profile", "--all", "--deep", "--dry-run"],
   "agents browser replicate": ["--browser", "--profile", "--target", "--native"],
   "agents browser install": ["--tool", "--agent"],
   "agents computer control": ["--headless"],
