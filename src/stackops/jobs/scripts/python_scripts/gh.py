@@ -1537,7 +1537,7 @@ app = typer.Typer(
 @app.callback()
 def select_account(
     ctx: typer.Context,
-    account: Annotated[str | None, typer.Option("--account", metavar="USER", help="Use a saved github.com login only for this command.")] = None,
+    account: Annotated[str | None, typer.Option("--account", "-a", metavar="USER", help="Use a saved github.com login only for this command.")] = None,
 ) -> None:
     if account is None:
         return

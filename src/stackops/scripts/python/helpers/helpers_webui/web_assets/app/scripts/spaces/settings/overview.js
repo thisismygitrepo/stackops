@@ -17,7 +17,7 @@ function capsule({ href, onclick, emoji, name, title }) {
 // It has no page to itself, so it is a section under a heading, and Home shows it with the rest of its overview.
 export function createOverview({ tools }) {
   const filesLine = h("p", { text: "Reading this machine…" });
-  const filesMap = h("div", { class: "settings-ov-map" }, skeleton(11, "row"));
+  const filesMap = h("div", { class: "settings-ov-map" }, skeleton(12, "row"));
   const filesBoard = h(
     "section",
     { class: "settings-ov-files" },

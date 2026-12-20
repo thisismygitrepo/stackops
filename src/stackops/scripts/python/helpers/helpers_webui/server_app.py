@@ -19,11 +19,12 @@ from starlette.websockets import WebSocket
 from stackops.scripts.python.helpers.helpers_webui.access_guard import guard_access
 from stackops.scripts.python.helpers.helpers_webui.capture import CaptureResult, CaptureTimeout, capture_command
 from stackops.scripts.python.helpers.helpers_webui.catalog import ParameterSpec, load_command_parameters, load_command_tree
-from stackops.scripts.python.helpers.helpers_webui.constants import CAPTURE_TIMEOUT_SECONDS, PATIENT_CAPTURE_TIMEOUT_SECONDS
+from stackops.scripts.python.helpers.helpers_webui.constants import CAPTURE_TIMEOUT_SECONDS, PATIENT_CAPTURE_TIMEOUT_SECONDS, REPORT_NAME_PATTERN
 from stackops.scripts.python.helpers.helpers_webui.feature_routes import feature_routes
 from stackops.scripts.python.helpers.helpers_webui.field_choices import read_field_choices
 from stackops.scripts.python.helpers.helpers_webui.other_machines_links import MachineLink, close_links
 from stackops.scripts.python.helpers.helpers_webui.other_machines_marker import MachineSummary, OpenedFrom
+from stackops.scripts.python.helpers.helpers_webui.other_machines_proxy import create_proxy_client, proxy_routes
 from stackops.scripts.python.helpers.helpers_webui.other_machines_routes import other_machines_routes
 from stackops.scripts.python.helpers.helpers_webui.pages import APP_PAGE, DEVELOPER_PAGE
 from stackops.scripts.python.helpers.helpers_webui.run_requests import (
@@ -49,7 +50,7 @@ from stackops.utils.source_of_truth import HTML_REPORTS_ROOT
 from stackops.version import get_stackops_version
 
 WEB_ASSETS_ROOT = Path(__file__).with_name("web_assets")
-REPORT_NAME_PATTERN = re.compile(r"[A-Za-z0-9_-]+\.html")
+REPORT_FILE_MATCH = re.compile(REPORT_NAME_PATTERN)
 
 
 def create_app(token: str, cookie_name: str, stackops_executable: str, working_directory: str, opened_from: OpenedFrom | None, start: ServerStart) -> ASGIApp:
@@ -212,7 +213,7 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
     def report_file(request: Request) -> Response:
         name: str = request.path_params["name"]
         report_path = HTML_REPORTS_ROOT / name
-        if REPORT_NAME_PATTERN.fullmatch(name) is None or not report_path.is_file():
+        if REPORT_FILE_MATCH.fullmatch(name) is None or not report_path.is_file():
             return Response(status_code=404)
         return FileResponse(report_path, media_type="text/html")
 
@@ -230,11 +231,15 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
         for run in registry.runs.values():
             stop_run(run)
 
+    proxy_client = create_proxy_client() if opened_from is None else None
+
     @asynccontextmanager
     async def lifespan(_app: Starlette) -> AsyncGenerator[None]:
         yield
         await shutdown_runs(registry)
         await close_links(machine_links)
+        if proxy_client is not None:
+            await proxy_client.aclose()
 
     app = Starlette(
         routes=[
@@ -256,6 +261,7 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
             # Switcher hook: the machine switcher reads the activity tasks. A sign-in that asks a question runs as one, and a web UI opened from
             # another machine stops itself once none of them is running and no page is open (`other_machines_routes.py`, `other_machines_stay.py`).
             *other_machines_routes(links=machine_links, here=here, opened_from=opened_from, runs=registry.runs),
+            *([] if proxy_client is None else proxy_routes(links=machine_links, here=here, client=proxy_client)),
             Route("/api/runs", list_runs, methods=["GET"]),
             Route("/api/runs", create_run, methods=["POST"]),
             Route("/api/runs/{run_id}/stop", stop_run_endpoint, methods=["POST"]),

@@ -2,37 +2,18 @@ from dataclasses import dataclass
 import os
 from pathlib import Path
 import shutil
-from typing import assert_never
 
-from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import (
-    CHROMIUM_PROFILE_CLEANUP_PATHS,
-    CHROMIUM_USER_DATA_CLEANUP_PATHS,
-    FIREFOX_PROFILE_CLEANUP_PATHS,
-    TEMPORARY_BROWSER_PROFILE_DIRECTORY_NAME,
-    ProfileBrowserName,
-)
+from stackops.scripts.python.helpers.helpers_agents.agents_browser_constants import TEMPORARY_BROWSER_PROFILE_DIRECTORY_NAME
 from stackops.utils.schemas.config.browser_types import BrowserName
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_detached_processes import find_browser_profile_process_ids
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_launch_lock import browser_launch_lock
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_profile_filesystem import (
     copy_directory_tree_excluding,
     directory_size_bytes,
-    path_is_filesystem_boundary,
     remove_owned_profile_directories,
     require_tree_without_filesystem_boundaries,
 )
-from stackops.scripts.python.helpers.helpers_agents.agents_browser_profile_listing import list_browser_profile_paths
 from stackops.scripts.python.helpers.helpers_agents.agents_browser_resolution import resolve_named_profile_path
-
-
-@dataclass(frozen=True, slots=True)
-class BrowserProfileDeclutterResult:
-    browser: BrowserName
-    profile_path: Path
-    removed_paths: tuple[Path, ...]
-    size_before_bytes: int
-    size_after_bytes: int
-    recovered_bytes: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,46 +22,6 @@ class BrowserProfileReplicationResult:
     source_path: Path
     destination_paths: tuple[Path, ...]
     source_size_bytes: int
-
-
-def declutter_browser_profile(*, browser: BrowserName, profile_name: str) -> BrowserProfileDeclutterResult:
-    profile_path = resolve_named_profile_path(browser=browser, profile_name=profile_name)
-    with browser_launch_lock():
-        require_browser_profile_directory(profile_path=profile_path)
-        require_browser_profile_not_in_use(browser=browser, profile_path=profile_path)
-        excluded_root_directory_names = frozenset({TEMPORARY_BROWSER_PROFILE_DIRECTORY_NAME})
-        size_before_bytes = directory_size_bytes(directory=profile_path, excluded_root_directory_names=excluded_root_directory_names)
-        cleanup_paths = _resolve_cleanup_paths(browser=browser, profile_path=profile_path)
-        existing_cleanup_paths = tuple(path for path in cleanup_paths if path.exists() or path.is_symlink())
-        for cleanup_path in existing_cleanup_paths:
-            if cleanup_path.is_dir() and not cleanup_path.is_symlink() and not cleanup_path.is_junction():
-                require_tree_without_filesystem_boundaries(directory=cleanup_path, include_root=True, excluded_root_directory_names=frozenset())
-        removed_paths: list[Path] = []
-        for cleanup_path in existing_cleanup_paths:
-            try:
-                if cleanup_path.is_junction():
-                    cleanup_path.rmdir()
-                elif cleanup_path.is_dir() and not cleanup_path.is_symlink():
-                    shutil.rmtree(cleanup_path)
-                else:
-                    cleanup_path.unlink()
-            except OSError as error:
-                raise RuntimeError(f"""Could not remove browser profile data at {cleanup_path}: {error}""") from error
-            removed_paths.append(cleanup_path)
-        size_after_bytes = directory_size_bytes(directory=profile_path, excluded_root_directory_names=excluded_root_directory_names)
-    return BrowserProfileDeclutterResult(
-        browser=browser,
-        profile_path=profile_path,
-        removed_paths=tuple(removed_paths),
-        size_before_bytes=size_before_bytes,
-        size_after_bytes=size_after_bytes,
-        recovered_bytes=size_before_bytes - size_after_bytes,
-    )
-
-
-def declutter_all_browser_profiles(*, browser: ProfileBrowserName) -> tuple[BrowserProfileDeclutterResult, ...]:
-    profile_paths = list_browser_profile_paths(browser=browser)
-    return tuple(declutter_browser_profile(browser=browser, profile_name=profile_path.name) for profile_path in profile_paths)
 
 
 def replicate_browser_profile(
@@ -207,35 +148,3 @@ def _remove_existing_destination_profiles(*, browser: BrowserName, destination_p
             shutil.rmtree(destination_path)
         except OSError as error:
             raise RuntimeError(f"""Could not remove existing browser profile copy {destination_path}: {error}""") from error
-
-
-def _resolve_cleanup_paths(*, browser: BrowserName, profile_path: Path) -> tuple[Path, ...]:
-    match browser:
-        case "chrome" | "brave" | "edge":
-            cleanup_paths = [profile_path.joinpath(*relative_path) for relative_path in CHROMIUM_USER_DATA_CLEANUP_PATHS]
-            profile_roots = [profile_path]
-            try:
-                for child in profile_path.iterdir():
-                    if not _is_chromium_profile_directory_name(directory_name=child.name):
-                        continue
-                    if not child.is_dir(follow_symlinks=False) or child.is_junction():
-                        continue
-                    if path_is_filesystem_boundary(path=child):
-                        raise RuntimeError(f"""Browser profile operation refuses filesystem boundary: {child}""")
-                    profile_roots.append(child)
-            except OSError as error:
-                raise RuntimeError(f"""Could not inspect browser profile directory {profile_path}: {error}""") from error
-            cleanup_paths.extend(
-                profile_root.joinpath(*relative_path) for profile_root in profile_roots for relative_path in CHROMIUM_PROFILE_CLEANUP_PATHS
-            )
-            return tuple(dict.fromkeys(cleanup_paths))
-        case "firefox":
-            return tuple(profile_path.joinpath(*relative_path) for relative_path in FIREFOX_PROFILE_CLEANUP_PATHS)
-        case "safari":
-            raise ValueError("Safari does not support StackOps browser profiles")
-        case _:
-            assert_never(browser)
-
-
-def _is_chromium_profile_directory_name(*, directory_name: str) -> bool:
-    return directory_name in {"Default", "Guest Profile", "System Profile"} or directory_name.startswith("Profile ")

@@ -28,8 +28,8 @@ type LinkState = Literal["connected", "reconnecting", "lost", "stopped"]
 
 # A machine opened from this server. `terminal` says its sign-in asked a question, answered in the activity terminal; `automatic` that this
 # server may connect again by itself. `state`, `reason`, `attempt` and `next_try_at` are what the page shows. `follower` is the task that
-# waits for the connection to end, and `standin` answers on the tunnel's port while it is down, where `held` are the page's live views waiting
-# for it to come back. `busy` lets one press of a button work at a time.
+# waits for the connection to end, and `reconnect_settled` is cleared while reconnecting so live views wait until the connection is back or
+# gives up. `busy` lets one press of a button work at a time.
 @dataclass
 class MachineLink:
     plan: LinkPlan
@@ -42,8 +42,7 @@ class MachineLink:
     attempt: int
     next_try_at: float | None
     follower: asyncio.Task[None] | None
-    standin: asyncio.Server | None
-    held: set[asyncio.StreamWriter]
+    reconnect_settled: asyncio.Event
     busy: asyncio.Lock
 
 
@@ -149,9 +148,11 @@ async def settle_session(plan: LinkPlan, session: SshSession, batch: bool, secon
             case _:
                 # What is kept from here on is what was said after the web UI came up: the words a connection that ends later ends with.
                 session.output.clear()
+                settled = asyncio.Event()
+                settled.set()
                 link = MachineLink(
                     plan=plan, there=there, session=session, terminal=not batch, automatic=False, state="connected", reason="", attempt=0, next_try_at=None,
-                    follower=None, standin=None, held=set(), busy=asyncio.Lock(),
+                    follower=None, reconnect_settled=settled, busy=asyncio.Lock(),
                 )
                 return link
     finally:
@@ -169,23 +170,13 @@ def find_ssh() -> tuple[str, dict[str, str]] | LinkProblem:
     return ssh, environment
 
 
-# Lets go of the live views that waited for the connection (`other_machines_standin.py`). Each then asks again, at the same address.
-def release_held(link: MachineLink) -> None:
-    for writer in list(link.held):
-        writer.close()
-    link.held.clear()
-
-
 # Ends the connection and everything this server keeps for it. The web UI on the other machine stays as it is.
 async def close_link(link: MachineLink) -> None:
     if link.follower is not None:
         link.follower.cancel()
         await asyncio.gather(link.follower, return_exceptions=True)
         link.follower = None
-    if link.standin is not None:
-        link.standin.close()
-        link.standin = None
-    release_held(link)
+    link.reconnect_settled.set()
     if link.session.exit_code is None:
         link.session.stop()
         try:

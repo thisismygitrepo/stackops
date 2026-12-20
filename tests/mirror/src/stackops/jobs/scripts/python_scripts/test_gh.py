@@ -11,15 +11,15 @@ from typer.testing import CliRunner
 from stackops.jobs.scripts.python_scripts import gh
 
 
-@pytest.mark.parametrize("command", ["ssh", "run-script"])
-def test_account_is_scoped_to_one_invocation(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, command: str) -> None:
+@pytest.mark.parametrize(("account_flag", "command"), [("--account", "ssh"), ("-a", "run-script")])
+def test_account_is_scoped_to_one_invocation(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, account_flag: str, command: str) -> None:
     monkeypatch.setenv("GH_TOKEN", "inherited")
     monkeypatch.setenv("GITHUB_TOKEN", "other")
     monkeypatch.setenv("GH_HOST", "example.org")
     listing = subprocess.CompletedProcess(["gh"], 0, stdout='[{"name":"target"}]')
     run = Mock(side_effect=[subprocess.CompletedProcess(["gh"], 0, stdout="selected\n"), listing, subprocess.CompletedProcess(["gh"], 0), listing])
     monkeypatch.setattr(subprocess, "run", run)
-    args = ["--account", "octocat", command, "-c", "target"]
+    args = [account_flag, "octocat", command, "-c", "target"]
     if command == "run-script":
         script = tmp_path / "hello.sh"
         script.write_text("echo hello", encoding="utf-8")

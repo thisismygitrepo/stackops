@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, TypeAlias
 
-ManagedFileKind: TypeAlias = Literal["config", "layouts", "dotfiles", "data", "secrets", "repos", "software", "prompts", "mcp"]
+ManagedFileKind: TypeAlias = Literal["config", "layouts", "startup", "dotfiles", "data", "secrets", "repos", "software", "prompts", "mcp"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,6 +63,16 @@ def get_managed_file_spec(kind: ManagedFileKind) -> ManagedFileSpec:
                 user_path=DOTFILES_LAYOUT_YAML_PATH,
                 example_source_path=get_path_reference_path(module=layout_assets, path_reference="layout.example.yaml"),
                 schema_source_path=get_path_reference_path(module=layout_assets, path_reference=layout_assets.LAYOUT_SCHEMA_PATH_REFERENCE),
+                file_mode=0o644,
+            )
+        case "startup":
+            import stackops.utils.schemas.startup as startup_assets
+            from stackops.utils.source_of_truth import DOTFILES_STARTUP_YAML_PATH
+
+            return ManagedFileSpec(
+                user_path=DOTFILES_STARTUP_YAML_PATH,
+                example_source_path=get_path_reference_path(module=startup_assets, path_reference=startup_assets.STARTUP_EXAMPLE_PATH_REFERENCE),
+                schema_source_path=get_path_reference_path(module=startup_assets, path_reference=startup_assets.STARTUP_SCHEMA_PATH_REFERENCE),
                 file_mode=0o644,
             )
         case "dotfiles":

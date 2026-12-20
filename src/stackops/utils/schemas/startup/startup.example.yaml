@@ -14,3 +14,9 @@ entries:
     hosts:
       - example-host
     when: boot
+  - kind: command
+    name: dagu start-all
+    os:
+      - linux
+      - darwin
+    when: login

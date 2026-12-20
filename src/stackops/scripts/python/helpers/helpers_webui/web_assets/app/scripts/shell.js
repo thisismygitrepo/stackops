@@ -1,5 +1,5 @@
 import { h, icon, tildify } from "/assets/scripts/dom.js";
-import { api, setSetting, state } from "/assets/scripts/state.js";
+import { api, machinePath, setSetting, state } from "/assets/scripts/state.js";
 import { createThemeButton } from "/assets/scripts/theme_button.js";
 import { SPACES, VIEW_KEY } from "./catalog.js";
 import { markStale } from "./data.js";
@@ -36,7 +36,7 @@ export function createShell({ openSearch, activity }) {
             type: "button",
             onclick: () => {
               localStorage.setItem(VIEW_KEY, "dev");
-              location.href = "/dev";
+              location.href = machinePath("/dev");
             },
           },
           "code",

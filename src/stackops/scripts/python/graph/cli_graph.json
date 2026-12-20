@@ -26435,7 +26435,7 @@
                 "name": "declutter",
                 "fullPath": "agents browser declutter",
                 "shortPath": "a b d",
-                "help": "Remove rebuildable models and caches from closed browser profiles.",
+                "help": "Remove rebuildable models, caches, crash dumps, and closed .tmp copies from closed browser profiles.",
                 "source": {
                   "file": "src/stackops/scripts/python/agents_browser.py",
                   "module": "stackops.scripts.python.agents_browser",
@@ -26445,14 +26445,30 @@
                   "raw_lines": [
                     "def declutter(",
                     "    profile: Annotated[",
-                    "        str | None, typer.Option(\"--profile\", \"-r\", help=\"StackOps profile under ~/data/browsers-profiles/<browser>/<profile>. Omit with --all.\")",
+                    "        str | None,",
+                    "        typer.Option(",
+                    "            \"--profile\",",
+                    "            \"-r\",",
+                    "            help=\"Comma-separated StackOps profiles under ~/data/browsers-profiles/<browser>/<profile>. Omit with --all.\",",
+                    "        ),",
                     "    ] = None,",
                     "    browser: Annotated[",
                     "        ProfileBrowserName | None,",
                     "        typer.Option(\"--browser\", \"-b\", help=f\"Browser whose profile should be decluttered. {DEFAULT_BROWSER_HELP}\", case_sensitive=False, show_choices=True),",
                     "    ] = None,",
                     "    all_profiles: Annotated[",
-                    "        bool, typer.Option(\"--all\", \"-a\", help=\"Declutter every saved profile for the browser instead of one --profile.\")",
+                    "        bool, typer.Option(\"--all\", \"-a\", help=\"Declutter every saved profile for the browser instead of --profile.\")",
+                    "    ] = False,",
+                    "    deep: Annotated[",
+                    "        bool,",
+                    "        typer.Option(",
+                    "            \"--deep\",",
+                    "            \"-D\",",
+                    "            help=\"Also remove site CacheStorage caches (offline PWA caches; preserves cookies, logins, LocalStorage, and IndexedDB).\",",
+                    "        ),",
+                    "    ] = False,",
+                    "    dry_run: Annotated[",
+                    "        bool, typer.Option(\"--dry-run\", \"-d\", help=\"Scan and report what would be removed without deleting anything.\")",
                     "    ] = False,",
                     ") -> None:"
                   ],
@@ -26464,7 +26480,7 @@
                       "type": "str | None",
                       "default": null,
                       "required": false,
-                      "annotation_raw": "Annotated[str | None, typer.Option('--profile', '-r', help='StackOps profile under ~/data/browsers-profiles/<browser>/<profile>. Omit with --all.')]",
+                      "annotation_raw": "Annotated[str | None, typer.Option('--profile', '-r', help='Comma-separated StackOps profiles under ~/data/browsers-profiles/<browser>/<profile>. Omit with --all.')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -26477,7 +26493,7 @@
                         "short_flags": [
                           "-r"
                         ],
-                        "help": "StackOps profile under ~/data/browsers-profiles/<browser>/<profile>. Omit with --all."
+                        "help": "Comma-separated StackOps profiles under ~/data/browsers-profiles/<browser>/<profile>. Omit with --all."
                       }
                     },
                     {
@@ -26507,7 +26523,7 @@
                       "type": "bool",
                       "default": false,
                       "required": false,
-                      "annotation_raw": "Annotated[bool, typer.Option('--all', '-a', help='Declutter every saved profile for the browser instead of one --profile.')]",
+                      "annotation_raw": "Annotated[bool, typer.Option('--all', '-a', help='Declutter every saved profile for the browser instead of --profile.')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -26520,7 +26536,51 @@
                         "short_flags": [
                           "-a"
                         ],
-                        "help": "Declutter every saved profile for the browser instead of one --profile."
+                        "help": "Declutter every saved profile for the browser instead of --profile."
+                      }
+                    },
+                    {
+                      "name": "deep",
+                      "kind": "positional_or_keyword",
+                      "type": "bool",
+                      "default": false,
+                      "required": false,
+                      "annotation_raw": "Annotated[bool, typer.Option('--deep', '-D', help='Also remove site CacheStorage caches (offline PWA caches; preserves cookies, logins, LocalStorage, and IndexedDB).')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--deep",
+                          "-D"
+                        ],
+                        "long_flags": [
+                          "--deep"
+                        ],
+                        "short_flags": [
+                          "-D"
+                        ],
+                        "help": "Also remove site CacheStorage caches (offline PWA caches; preserves cookies, logins, LocalStorage, and IndexedDB)."
+                      }
+                    },
+                    {
+                      "name": "dry_run",
+                      "kind": "positional_or_keyword",
+                      "type": "bool",
+                      "default": false,
+                      "required": false,
+                      "annotation_raw": "Annotated[bool, typer.Option('--dry-run', '-d', help='Scan and report what would be removed without deleting anything.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--dry-run",
+                          "-d"
+                        ],
+                        "long_flags": [
+                          "--dry-run"
+                        ],
+                        "short_flags": [
+                          "-d"
+                        ],
+                        "help": "Scan and report what would be removed without deleting anything."
                       }
                     }
                   ],
@@ -26530,7 +26590,7 @@
                 "typer": {
                   "no_args_is_help": false
                 },
-                "doc": "Remove rebuildable models and caches from closed browser profiles.",
+                "doc": "Remove rebuildable models, caches, crash dumps, and closed .tmp copies from closed browser profiles.",
                 "aliases": [
                   {
                     "name": "d",
@@ -33050,7 +33110,7 @@
                 "name": "autostart-add",
                 "fullPath": "utils machine autostart-add",
                 "shortPath": "u m A",
-                "help": "➕ <A> Start one of your scripts or layouts every time you sign in, or when the computer starts.",
+                "help": "➕ <A> Start a script, layout, or command every time you sign in, or when the computer starts.",
                 "source": {
                   "file": "src/stackops/scripts/python/helpers/helpers_utils/autostart_script_cli.py",
                   "module": "stackops.scripts.python.helpers.helpers_utils.autostart_script_cli",
@@ -33063,26 +33123,29 @@
                     "    name: Annotated[",
                     "        str,",
                     "        typer.Argument(",
-                    "            help=\"A script's name or file path, as `devops scripts run` takes it: a .py (run by uv), a .sh on macOS and Linux, or a .ps1 on Windows. With --kind layout, the name of a layout in your layout.yaml.\"",
+                    "            help=\"A script's name or file path (.py run by uv, .sh on macOS/Linux, .ps1 on Windows); with --kind layout, a layout in your layout.yaml; with --kind command, a command line (executable and arguments, no shell syntax).\"",
                     "        ),",
                     "    ],",
-                    "    kind: Annotated[StartupKindOption, typer.Option(\"--kind\", \"-k\", help=\"What NAME is: one of your scripts, or one of the terminal layouts in the layout.yaml of your dotfiles.\")] = \"script\",",
-                    "    source: Annotated[LocalScriptSource, typer.Option(\"--source\", \"-s\", help=\"Source to search for the script. Layouts are always the ones of your dotfiles.\")] = \"all\",",
+                    "    kind: Annotated[",
+                    "        StartupKindOption,",
+                    "        typer.Option(\"--kind\", \"-k\", help=\"What NAME is: one of your scripts, a terminal layout in your dotfiles layout.yaml, or a direct command.\"),",
+                    "    ] = \"script\",",
+                    "    source: Annotated[LocalScriptSource, typer.Option(\"--source\", \"-s\", help=\"Source to search for the script. Ignored for layouts and commands.\")] = \"all\",",
                     "    when: Annotated[",
                     "        Literal[\"login\", \"boot\"],",
                     "        typer.Option(\"--when\", \"-w\", help=\"login: when you sign in. boot: when the computer starts, before anyone signs in, which can be set up on Linux only.\"),",
                     "    ] = \"login\",",
                     "    other_systems: Annotated[",
                     "        str | None,",
-                    "        typer.Option(\"--os\", \"-o\", help=\"Other systems to list it for in startup.yaml as well, comma-separated from linux,darwin,windows. This system is always listed. For a layout, or a script in your dotfiles.\"),",
+                    "        typer.Option(\"--os\", \"-o\", help=\"Other systems to list it for in startup.yaml as well, comma-separated from linux,darwin,windows. This system is always listed. For a layout, a command, or a script in your dotfiles.\"),",
                     "    ] = None,",
                     "    this_host: Annotated[",
                     "        bool,",
-                    "        typer.Option(\"--this-host\", \"-t\", help=\"List it in startup.yaml for this machine by its name, not for every machine of the listed systems. For a layout, or a script in your dotfiles.\"),",
+                    "        typer.Option(\"--this-host\", \"-t\", help=\"List it in startup.yaml for this machine by name. For a layout, a command, or a script in your dotfiles.\"),",
                     "    ] = False,",
                     "    other_hosts: Annotated[",
                     "        str | None,",
-                    "        typer.Option(\"--hosts\", \"-H\", help=\"List it in startup.yaml for this machine and these others by name only, comma-separated: what `hostname` prints on each, up to the first dot. For a layout, or a script in your dotfiles.\"),",
+                    "        typer.Option(\"--hosts\", \"-H\", help=\"List it in startup.yaml for this machine and the named hosts. Use comma-separated hostnames up to the first dot. For a layout, a command, or a script in your dotfiles.\"),",
                     "    ] = None,",
                     ") -> None:"
                   ],
@@ -33102,13 +33165,13 @@
                       "type": "str",
                       "default": null,
                       "required": true,
-                      "annotation_raw": "Annotated[str, typer.Argument(help=\"A script's name or file path, as `devops scripts run` takes it: a .py (run by uv), a .sh on macOS and Linux, or a .ps1 on Windows. With --kind layout, the name of a layout in your layout.yaml.\")]",
+                      "annotation_raw": "Annotated[str, typer.Argument(help=\"A script's name or file path (.py run by uv, .sh on macOS/Linux, .ps1 on Windows); with --kind layout, a layout in your layout.yaml; with --kind command, a command line (executable and arguments, no shell syntax).\")]",
                       "typer": {
                         "kind": "argument",
                         "param_decls": [],
                         "long_flags": [],
                         "short_flags": [],
-                        "help": "A script's name or file path, as `devops scripts run` takes it: a .py (run by uv), a .sh on macOS and Linux, or a .ps1 on Windows. With --kind layout, the name of a layout in your layout.yaml."
+                        "help": "A script's name or file path (.py run by uv, .sh on macOS/Linux, .ps1 on Windows); with --kind layout, a layout in your layout.yaml; with --kind command, a command line (executable and arguments, no shell syntax)."
                       }
                     },
                     {
@@ -33117,7 +33180,7 @@
                       "type": "StartupKindOption",
                       "default": "script",
                       "required": false,
-                      "annotation_raw": "Annotated[StartupKindOption, typer.Option('--kind', '-k', help='What NAME is: one of your scripts, or one of the terminal layouts in the layout.yaml of your dotfiles.')]",
+                      "annotation_raw": "Annotated[StartupKindOption, typer.Option('--kind', '-k', help='What NAME is: one of your scripts, a terminal layout in your dotfiles layout.yaml, or a direct command.')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -33130,7 +33193,7 @@
                         "short_flags": [
                           "-k"
                         ],
-                        "help": "What NAME is: one of your scripts, or one of the terminal layouts in the layout.yaml of your dotfiles."
+                        "help": "What NAME is: one of your scripts, a terminal layout in your dotfiles layout.yaml, or a direct command."
                       }
                     },
                     {
@@ -33139,7 +33202,7 @@
                       "type": "LocalScriptSource",
                       "default": "all",
                       "required": false,
-                      "annotation_raw": "Annotated[LocalScriptSource, typer.Option('--source', '-s', help='Source to search for the script. Layouts are always the ones of your dotfiles.')]",
+                      "annotation_raw": "Annotated[LocalScriptSource, typer.Option('--source', '-s', help='Source to search for the script. Ignored for layouts and commands.')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -33152,7 +33215,7 @@
                         "short_flags": [
                           "-s"
                         ],
-                        "help": "Source to search for the script. Layouts are always the ones of your dotfiles."
+                        "help": "Source to search for the script. Ignored for layouts and commands."
                       }
                     },
                     {
@@ -33183,7 +33246,7 @@
                       "type": "str | None",
                       "default": null,
                       "required": false,
-                      "annotation_raw": "Annotated[str | None, typer.Option('--os', '-o', help='Other systems to list it for in startup.yaml as well, comma-separated from linux,darwin,windows. This system is always listed. For a layout, or a script in your dotfiles.')]",
+                      "annotation_raw": "Annotated[str | None, typer.Option('--os', '-o', help='Other systems to list it for in startup.yaml as well, comma-separated from linux,darwin,windows. This system is always listed. For a layout, a command, or a script in your dotfiles.')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -33196,7 +33259,7 @@
                         "short_flags": [
                           "-o"
                         ],
-                        "help": "Other systems to list it for in startup.yaml as well, comma-separated from linux,darwin,windows. This system is always listed. For a layout, or a script in your dotfiles."
+                        "help": "Other systems to list it for in startup.yaml as well, comma-separated from linux,darwin,windows. This system is always listed. For a layout, a command, or a script in your dotfiles."
                       }
                     },
                     {
@@ -33205,7 +33268,7 @@
                       "type": "bool",
                       "default": false,
                       "required": false,
-                      "annotation_raw": "Annotated[bool, typer.Option('--this-host', '-t', help='List it in startup.yaml for this machine by its name, not for every machine of the listed systems. For a layout, or a script in your dotfiles.')]",
+                      "annotation_raw": "Annotated[bool, typer.Option('--this-host', '-t', help='List it in startup.yaml for this machine by name. For a layout, a command, or a script in your dotfiles.')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -33218,7 +33281,7 @@
                         "short_flags": [
                           "-t"
                         ],
-                        "help": "List it in startup.yaml for this machine by its name, not for every machine of the listed systems. For a layout, or a script in your dotfiles."
+                        "help": "List it in startup.yaml for this machine by name. For a layout, a command, or a script in your dotfiles."
                       }
                     },
                     {
@@ -33227,7 +33290,7 @@
                       "type": "str | None",
                       "default": null,
                       "required": false,
-                      "annotation_raw": "Annotated[str | None, typer.Option('--hosts', '-H', help='List it in startup.yaml for this machine and these others by name only, comma-separated: what `hostname` prints on each, up to the first dot. For a layout, or a script in your dotfiles.')]",
+                      "annotation_raw": "Annotated[str | None, typer.Option('--hosts', '-H', help='List it in startup.yaml for this machine and the named hosts. Use comma-separated hostnames up to the first dot. For a layout, a command, or a script in your dotfiles.')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -33240,7 +33303,7 @@
                         "short_flags": [
                           "-H"
                         ],
-                        "help": "List it in startup.yaml for this machine and these others by name only, comma-separated: what `hostname` prints on each, up to the first dot. For a layout, or a script in your dotfiles."
+                        "help": "List it in startup.yaml for this machine and the named hosts. Use comma-separated hostnames up to the first dot. For a layout, a command, or a script in your dotfiles."
                       }
                     }
                   ],
@@ -33261,7 +33324,7 @@
                 "name": "autostart-remove",
                 "fullPath": "utils machine autostart-remove",
                 "shortPath": "u m R",
-                "help": "➖ <R> Stop starting a script or layout on its own.",
+                "help": "➖ <R> Stop starting a script, layout, or command on its own.",
                 "source": {
                   "file": "src/stackops/scripts/python/helpers/helpers_utils/autostart_script_cli.py",
                   "module": "stackops.scripts.python.helpers.helpers_utils.autostart_script_cli",
@@ -33270,8 +33333,8 @@
                 "signature": {
                   "raw_lines": [
                     "def remove_autostart_script(",
-                    "    name: Annotated[str, typer.Argument(help=\"The script as it was added, by its name or file path, or with --kind layout the layout's name. The script or layout itself is kept.\")],",
-                    "    kind: Annotated[StartupKindOption, typer.Option(\"--kind\", \"-k\", help=\"What NAME is: a script, or a layout.\")] = \"script\",",
+                    "    name: Annotated[str, typer.Argument(help=\"The script as it was added (name or file path), the layout's name (--kind layout), or the command string (--kind command).\")],",
+                    "    kind: Annotated[StartupKindOption, typer.Option(\"--kind\", \"-k\", help=\"What NAME is: a script, a layout, or a command.\")] = \"script\",",
                     ") -> None:"
                   ],
                   "name": "remove_autostart_script",
@@ -33282,13 +33345,13 @@
                       "type": "str",
                       "default": null,
                       "required": true,
-                      "annotation_raw": "Annotated[str, typer.Argument(help=\"The script as it was added, by its name or file path, or with --kind layout the layout's name. The script or layout itself is kept.\")]",
+                      "annotation_raw": "Annotated[str, typer.Argument(help=\"The script as it was added (name or file path), the layout's name (--kind layout), or the command string (--kind command).\")]",
                       "typer": {
                         "kind": "argument",
                         "param_decls": [],
                         "long_flags": [],
                         "short_flags": [],
-                        "help": "The script as it was added, by its name or file path, or with --kind layout the layout's name. The script or layout itself is kept."
+                        "help": "The script as it was added (name or file path), the layout's name (--kind layout), or the command string (--kind command)."
                       }
                     },
                     {
@@ -33297,7 +33360,7 @@
                       "type": "StartupKindOption",
                       "default": "script",
                       "required": false,
-                      "annotation_raw": "Annotated[StartupKindOption, typer.Option('--kind', '-k', help='What NAME is: a script, or a layout.')]",
+                      "annotation_raw": "Annotated[StartupKindOption, typer.Option('--kind', '-k', help='What NAME is: a script, a layout, or a command.')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -33310,7 +33373,7 @@
                         "short_flags": [
                           "-k"
                         ],
-                        "help": "What NAME is: a script, or a layout."
+                        "help": "What NAME is: a script, a layout, or a command."
                       }
                     }
                   ],
@@ -33342,7 +33405,7 @@
                     "def apply_autostart_file(",
                     "    prune: Annotated[",
                     "        bool,",
-                    "        typer.Option(\"--prune\", \"-p\", help=\"Also stop the layouts and the scripts of your dotfiles that start here without startup.yaml listing them for this machine. Scripts kept elsewhere are left alone.\"),",
+                    "        typer.Option(\"--prune\", \"-p\", help=\"Also stop layouts, commands, and dotfiles scripts that start here unless startup.yaml lists them for this machine. Scripts kept elsewhere are left alone.\"),",
                     "    ] = False,",
                     ") -> None:"
                   ],
@@ -33354,7 +33417,7 @@
                       "type": "bool",
                       "default": false,
                       "required": false,
-                      "annotation_raw": "Annotated[bool, typer.Option('--prune', '-p', help='Also stop the layouts and the scripts of your dotfiles that start here without startup.yaml listing them for this machine. Scripts kept elsewhere are left alone.')]",
+                      "annotation_raw": "Annotated[bool, typer.Option('--prune', '-p', help='Also stop layouts, commands, and dotfiles scripts that start here unless startup.yaml lists them for this machine. Scripts kept elsewhere are left alone.')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -33367,7 +33430,7 @@
                         "short_flags": [
                           "-p"
                         ],
-                        "help": "Also stop the layouts and the scripts of your dotfiles that start here without startup.yaml listing them for this machine. Scripts kept elsewhere are left alone."
+                        "help": "Also stop layouts, commands, and dotfiles scripts that start here unless startup.yaml lists them for this machine. Scripts kept elsewhere are left alone."
                       }
                     }
                   ],

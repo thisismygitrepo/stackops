@@ -36,7 +36,7 @@ export function open(_context, { preset, action }) {
 }
 
 // Home › Settings files, at #/home/files: every file the CLI manages, as a card that says where it is, whether it is there and whether
-// it passes its check, with the one-click ways to create, edit, check and export. A page and not a sheet: eleven cards to compare and filter.
+// it passes its check, with the one-click ways to create, edit, check and export. A page and not a sheet: twelve cards to compare and filter.
 export function createPart({ activity, tools }) {
   let filter = "all";
   let typed = "";

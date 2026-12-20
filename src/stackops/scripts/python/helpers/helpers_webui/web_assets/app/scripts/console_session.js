@@ -1,5 +1,6 @@
 import { h } from "/assets/scripts/dom.js";
 import { TERMINAL_THEME } from "/assets/scripts/presets.js";
+import { machinePath } from "/assets/scripts/state.js";
 
 const TERMINAL_FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace';
 const TERMINAL_STYLES = "/vendor/xterm.css";
@@ -90,7 +91,7 @@ export async function openConsole({ pane, runId, echo, fitNow, onSummary, onDrop
     onAdminAsk?.();
     return true;
   });
-  const socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/runs/${runId}`);
+  const socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}${machinePath(`/ws/runs/${runId}`)}`);
   socket.binaryType = "arraybuffer";
   const send = (message) => socket.readyState === WebSocket.OPEN && (socket.send(JSON.stringify(message)), true);
   let first = true;

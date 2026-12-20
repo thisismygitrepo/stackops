@@ -33,8 +33,8 @@ utils machine [OPTIONS] COMMAND [ARGS]...
 | `specs` | Print machine specifications |
 | `list-devices` | List available devices for mounting |
 | `autostart` | List services and programs that start automatically |
-| `autostart-add` | Start one of your scripts or layouts every time you sign in, or when the computer starts |
-| `autostart-remove` | Stop starting a script or layout on its own |
+| `autostart-add` | Start a script, layout, or command every time you sign in, or when the computer starts |
+| `autostart-remove` | Stop starting a script, layout, or command on its own |
 | `autostart-apply` | Start here what your `startup.yaml` lists for this machine |
 | `mount` | Mount a device by query or through an interactive picker |
 | `window` | Minimize, maximize, unminimize, focus, or close desktop windows on macOS, Windows, and Linux X11 |
@@ -48,9 +48,13 @@ Key behavior:
 - `specs` prints machine specifications; `--json`/`-j` prints them as JSON and `--save`/`-s PATH` also writes them to that JSON file. `specs --hardware`/`-H` shows compute capability details instead and cannot be combined with `--json` or `--save`.
 - `list-devices --json`/`-j` prints device and partition identifiers as JSON.
 - `autostart` lists notable startup entries; `--all`/`-a` adds standard OS services. Filter with `--category`/`-c network|storage|apps|monitoring|desktop|system|other` (repeatable), `--scope`/`-s boot|login`, `--name`/`-n`, and `--source`/`-S` (both case-insensitive substrings); `--json`/`-j` prints the filtered inventory.
-- `autostart-add NAME` takes a script name or file path as `devops scripts run` does: a `.py` (run by uv), a `.sh` on macOS and Linux, or a `.ps1` on Windows. `--source`/`-s all|workspace|user|library` selects where the script is searched. With `--kind`/`-k layout` (the default is `script`), `NAME` is instead a layout in the `layout.yaml` of your dotfiles; it is launched in the background the way `terminal run --source user --choose-layouts NAME` launches it, and `--source` does not apply. `--when`/`-w login|boot` chooses between sign-in (the default) and the start of the computer; `boot` can be set up on Linux only, where it relies on the account's services starting with the computer (lingering, which an administrator may have to allow once with `sudo loginctl enable-linger USER`). `autostart-remove NAME` (with `--kind layout` for a layout) removes the startup entry and keeps the script or layout; sessions a layout has already launched keep running.
-- A layout, or a script kept in `~/dotfiles/stackops/scripts`, is also recorded in `~/dotfiles/stackops/config/startup.yaml` (`kind`, `name`, `os`, `when`, and `hosts` when it is kept to named machines) when it is added, for this system plus any named with `--os`/`-o linux,darwin,windows`. A script kept anywhere else starts on the machine it was added on only. On another machine, `autostart-apply` adds the entries the file lists for that machine; layouts and scripts from the dotfiles that start there without being listed for it are reported, and stopped with `--prune`/`-p`.
-- An entry without `hosts` is for every machine running one of its systems. `autostart-add --this-host`/`-t` lists it for this machine by name instead, and `--hosts`/`-H NAME,NAME` for this machine and the ones named. A machine's name is what `hostname` prints there, in lower case and up to the first dot. Machines the file already names for the entry keep it; a listing for every machine of a system is replaced by the named ones. `autostart-remove` takes this machine's name off the entry, or this system when the entry is for every machine of it.
+- `autostart-add NAME` takes a script name or file path as `devops scripts run` does. It runs `.py` scripts with uv, `.sh` on macOS and Linux, and `.ps1` on Windows. Use `--source`/`-s all|workspace|user|library` to choose where to look for the script.
+- `--kind`/`-k` defaults to `script`. With `--kind layout`, `NAME` is a layout from your dotfiles’ `layout.yaml`. It launches in the background like `terminal run --source user --choose-layouts NAME`. With `--kind command`, pass the entire command as one argument, as in `autostart-add "dagu start-all" --kind command`. StackOps parses the executable and arguments with POSIX quoting and runs them without a shell. `--source` applies only to scripts.
+- `--when`/`-w login|boot` selects sign-in (the default) or computer startup. `boot` requires Linux with lingering enabled for the account. An administrator may need to run `sudo loginctl enable-linger USER` once.
+- StackOps records layouts, commands, and scripts kept in `~/dotfiles/stackops/scripts` in `~/dotfiles/stackops/config/startup.yaml` for this operating system and any others named with `--os`/`-o linux,darwin,windows`. Scripts kept elsewhere start only on the machine where you added them.
+- Entries without `hosts` apply to every machine running a listed operating system. Use `--this-host`/`-t` to name this machine or `--hosts`/`-H NAME,NAME` to include others. Use the lowercase output of `hostname` up to the first dot. Adding named hosts preserves existing named hosts and replaces any system-wide listing for the selected systems.
+- `autostart-remove NAME` removes the local startup entry. Specify `--kind layout` or `--kind command` as needed. It removes this host from `startup.yaml`, or this operating system if the entry covers all its hosts. It leaves scripts, layouts, and running layout sessions intact.
+- `autostart-apply` adds missing entries for this machine and reports layouts, commands, and dotfiles scripts that start here without a matching entry. Use `--prune`/`-p` to remove those startup entries.
 - `mount` requires `--device` unless `--interactive` is set, and requires `--mount-point` unless `--interactive` is set or `--backend udisksctl` is used.
 - `mount --backend` accepts `mount`, `dislocker`, or `udisksctl`; `--key-file`/`-k` supplies an unlock key file for `dislocker` or `udisksctl`.
 - `window` picks a window and an action interactively when options are omitted. `--action`/`-a` accepts `minimize`, `maximize`, `unminimize`, `focus`, or `close`; `--title`/`-t` matches titles case-insensitively and selects directly when exactly one window matches; `--id`/`-I` takes an exact identifier from `--list --json`. `--list`/`-l` lists open windows, including minimized ones, and `--json`/`-j` prints the list or the action receipt without prompting.
@@ -76,6 +80,8 @@ utils machine autostart-add backup.py --hosts homelab,workstation
 utils machine autostart-add linux/mount_drives.sh --when boot
 utils machine autostart-add work --kind layout
 utils machine autostart-remove work --kind layout
+utils machine autostart-add "dagu start-all" --kind command
+utils machine autostart-remove "dagu start-all" --kind command
 utils machine autostart-apply
 utils machine autostart-apply --prune
 utils machine mount --interactive

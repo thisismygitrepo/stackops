@@ -268,3 +268,64 @@ def test_rustdesk_resolves_exact_mocked_github_release_asset_offline(
 
     assert download_url == expected_download_url
     assert resolved_version == release_version
+
+
+@pytest.mark.parametrize(
+    ("app_name", "expected_exe", "expected_by_target"),
+    (
+        (
+            "adb",
+            "adb",
+            {
+                ("linux", "amd64"): "adb.py",
+                ("linux", "arm64"): None,
+                ("darwin", "amd64"): "adb.py",
+                ("darwin", "arm64"): "adb.py",
+                ("windows", "amd64"): "adb.py",
+                ("windows", "arm64"): None,
+            },
+        ),
+        (
+            "android-cmdline-tools",
+            "android",
+            {
+                ("linux", "amd64"): "android_cmdline_tools.py",
+                ("linux", "arm64"): None,
+                ("darwin", "amd64"): "android_cmdline_tools.py",
+                ("darwin", "arm64"): "android_cmdline_tools.py",
+                ("windows", "amd64"): "android_cmdline_tools.py",
+                ("windows", "arm64"): None,
+            },
+        ),
+        (
+            "scrcpy",
+            "scrcpy",
+            {
+                ("linux", "amd64"): "scrcpy.py",
+                ("linux", "arm64"): None,
+                ("darwin", "amd64"): "scrcpy.py",
+                ("darwin", "arm64"): "scrcpy.py",
+                ("windows", "amd64"): "scrcpy.py",
+                ("windows", "arm64"): "scrcpy.py",
+            },
+        ),
+    ),
+)
+def test_android_device_tool_installers_resolve_to_script_installers(
+    app_name: str,
+    expected_exe: str,
+    expected_by_target: dict[tuple[OPERATING_SYSTEMS, CPU_ARCHITECTURES], str | None],
+) -> None:
+    matching_installers = [
+        installer for installer in installer_runner.get_installers(os="darwin", arch="amd64", which_cats=None) if installer["appName"] == app_name
+    ]
+    assert len(matching_installers) == 1
+    installer_data = matching_installers[0]
+    assert Installer(installer_data=installer_data).get_exe_name() == expected_exe
+    for (operating_system, architecture), expected_pattern in expected_by_target.items():
+        resolved_pattern = install_request_logic.resolve_installer_pattern(
+            installer_data=installer_data,
+            operating_system=operating_system,
+            architecture=architecture,
+        )
+        assert resolved_pattern == expected_pattern

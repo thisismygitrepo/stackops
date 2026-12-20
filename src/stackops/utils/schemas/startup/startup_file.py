@@ -5,6 +5,7 @@ from typing import cast
 import yaml
 
 from stackops.profile.dotfiles_constants import ALL_OS_VALUES
+from stackops.utils.schemas.startup.startup_command import parse_startup_command
 from stackops.utils.schemas.startup.startup_constants import (
     STARTUP_ENTRY_KEYS,
     STARTUP_ENTRY_OPTIONAL_KEYS,
@@ -53,6 +54,15 @@ def read_startup_file(path: Path) -> StartupFile:
         hosts = entry.get("hosts")
         if hosts is not None and (not isinstance(hosts, list) or len(hosts) == 0 or any(not isinstance(host, str) or re.fullmatch(STARTUP_HOST_PATTERN, host) is None for host in hosts)):
             raise ValueError(f"""Invalid entry in {location}: 'hosts' must be a non-empty list of machine names, each what `hostname` prints there, in lower case and up to the first dot, got {hosts!r}.""")
+        if entry["when"] == "boot":
+            non_linux = [str(system) for system in systems if system != "linux"]
+            if non_linux:
+                raise ValueError(f"""Invalid entry in {location}: 'when: boot' is supported on linux only, not {", ".join(non_linux)}.""")
+        if entry["kind"] == "command":
+            try:
+                parse_startup_command(command_text=entry["name"])
+            except ValueError as error:
+                raise ValueError(f"""Invalid entry in {location}: {error}""") from error
         for system in systems:
             taken = reached.setdefault((entry["kind"], entry["name"], system), set())
             if taken and (hosts is None or None in taken):

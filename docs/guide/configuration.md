@@ -68,7 +68,7 @@ Use these commands when you need to add new managed dotfiles or inspect the acti
 - `devops config dotfiles status`
 - `devops config edit dotfiles`
 
-`devops config edit` takes the kind of StackOps user file to open: `config`, `layouts`, `dotfiles`, `data`, `secrets`, `repos`, `software`, `prompts`, or `mcp`.
+`devops config edit` takes the kind of StackOps user file to open: `config`, `layouts`, `startup`, `dotfiles`, `data`, `secrets`, `repos`, `software`, `prompts`, or `mcp`.
 
 Dotfile registration accepts `--source user` / `-s user`, which is also the default. It records the mapping in the user mapper and stores files in its `mapper/files` directory. Use `--destination` to choose an explicit storage directory.
 

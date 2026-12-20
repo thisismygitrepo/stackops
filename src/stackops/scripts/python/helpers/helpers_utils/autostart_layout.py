@@ -31,7 +31,15 @@ def add_startup_layout(layout_name: str, search_path: str, when: StartupWhen) ->
         if systemd_run is None:
             return StartupEntryFailure(reason="missing_program", message=f"""Layout {layout_name} is launched through systemd-run, which is not on PATH.""")
         command = (systemd_run, "--user", "--scope", "--quiet", "--", *command)
-    return add_startup_entry(kind="layout", title=f"""Layout {layout_name}""", slug=NAME_GAPS.sub("-", layout_name).strip("-"), command=command, search_path=search_path, when=when)
+    return add_startup_entry(
+        kind="layout",
+        title=f"""Layout {layout_name}""",
+        slug=NAME_GAPS.sub("-", layout_name).strip("-"),
+        target=layout_name,
+        command=command,
+        search_path=search_path,
+        when=when,
+    )
 
 
 def remove_startup_layout(layout_name: str) -> StartupEntryRemoved | StartupEntryFailure:

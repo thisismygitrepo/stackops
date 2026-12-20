@@ -53,7 +53,7 @@ StackOps does not start Dagu and does not keep it running. A routine runs when i
 
 How Dagu starts by itself is your choice:
 
-- an entry in your `startup.yaml`: put `dagu start-all` in one of your scripts and add it with `utils machine autostart-add SCRIPT`
+- an entry in your `startup.yaml`: run `utils machine autostart-add "dagu start-all" --kind command` (or put it in one of your scripts and add it with `utils machine autostart-add SCRIPT`)
 - a service of your operating system
 - by hand, or anything else
 

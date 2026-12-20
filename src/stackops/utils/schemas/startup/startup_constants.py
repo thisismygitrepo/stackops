@@ -3,7 +3,7 @@ from typing import Final
 from stackops.utils.schemas.startup.startup_types import StartupFileVersion, StartupKind, StartupWhen
 
 STARTUP_FILE_VERSION: Final[StartupFileVersion] = "0.1"
-STARTUP_KINDS: Final[tuple[StartupKind, ...]] = ("script", "layout")
+STARTUP_KINDS: Final[tuple[StartupKind, ...]] = ("script", "layout", "command")
 STARTUP_WHENS: Final[tuple[StartupWhen, ...]] = ("login", "boot")
 STARTUP_ENTRY_KEYS: Final[frozenset[str]] = frozenset({"kind", "name", "os", "when"})
 STARTUP_ENTRY_OPTIONAL_KEYS: Final[frozenset[str]] = frozenset({"hosts"})

@@ -1,10 +1,9 @@
-from pathlib import Path
 from typing import Annotated, Literal, TypeAlias
 
 import typer
 
 LocalScriptSource: TypeAlias = Literal["all", "a", "workspace", "w", "user", "u", "library", "l"]
-StartupKindOption: TypeAlias = Literal["script", "layout"]
+StartupKindOption: TypeAlias = Literal["script", "layout", "command"]
 
 
 def add_autostart_script(
@@ -12,26 +11,29 @@ def add_autostart_script(
     name: Annotated[
         str,
         typer.Argument(
-            help="A script's name or file path, as `devops scripts run` takes it: a .py (run by uv), a .sh on macOS and Linux, or a .ps1 on Windows. With --kind layout, the name of a layout in your layout.yaml."
+            help="A script's name or file path (.py run by uv, .sh on macOS/Linux, .ps1 on Windows); with --kind layout, a layout in your layout.yaml; with --kind command, a command line (executable and arguments, no shell syntax)."
         ),
     ],
-    kind: Annotated[StartupKindOption, typer.Option("--kind", "-k", help="What NAME is: one of your scripts, or one of the terminal layouts in the layout.yaml of your dotfiles.")] = "script",
-    source: Annotated[LocalScriptSource, typer.Option("--source", "-s", help="Source to search for the script. Layouts are always the ones of your dotfiles.")] = "all",
+    kind: Annotated[
+        StartupKindOption,
+        typer.Option("--kind", "-k", help="What NAME is: one of your scripts, a terminal layout in your dotfiles layout.yaml, or a direct command."),
+    ] = "script",
+    source: Annotated[LocalScriptSource, typer.Option("--source", "-s", help="Source to search for the script. Ignored for layouts and commands.")] = "all",
     when: Annotated[
         Literal["login", "boot"],
         typer.Option("--when", "-w", help="login: when you sign in. boot: when the computer starts, before anyone signs in, which can be set up on Linux only."),
     ] = "login",
     other_systems: Annotated[
         str | None,
-        typer.Option("--os", "-o", help="Other systems to list it for in startup.yaml as well, comma-separated from linux,darwin,windows. This system is always listed. For a layout, or a script in your dotfiles."),
+        typer.Option("--os", "-o", help="Other systems to list it for in startup.yaml as well, comma-separated from linux,darwin,windows. This system is always listed. For a layout, a command, or a script in your dotfiles."),
     ] = None,
     this_host: Annotated[
         bool,
-        typer.Option("--this-host", "-t", help="List it in startup.yaml for this machine by its name, not for every machine of the listed systems. For a layout, or a script in your dotfiles."),
+        typer.Option("--this-host", "-t", help="List it in startup.yaml for this machine by name. For a layout, a command, or a script in your dotfiles."),
     ] = False,
     other_hosts: Annotated[
         str | None,
-        typer.Option("--hosts", "-H", help="List it in startup.yaml for this machine and these others by name only, comma-separated: what `hostname` prints on each, up to the first dot. For a layout, or a script in your dotfiles."),
+        typer.Option("--hosts", "-H", help="List it in startup.yaml for this machine and the named hosts. Use comma-separated hostnames up to the first dot. For a layout, a command, or a script in your dotfiles."),
     ] = None,
 ) -> None:
     import os
@@ -39,7 +41,7 @@ def add_autostart_script(
 
     from stackops.profile.dotfiles_constants import ALL_OS_VALUES
     from stackops.scripts.python.helpers.helpers_devops.script_resolution import resolve_script
-    from stackops.scripts.python.helpers.helpers_utils.autostart_entry import StartupEntryFailure
+    from stackops.scripts.python.helpers.helpers_utils.autostart_entry import StartupEntryFailure, startup_entry_title
     from stackops.scripts.python.helpers.helpers_utils.autostart_remembered import add_and_remember
     from stackops.utils.source_of_truth import DOTFILES_STARTUP_YAML_PATH, SCRIPTS_ROOT_PRIVATE
 
@@ -49,7 +51,7 @@ def add_autostart_script(
         raise typer.BadParameter(f"""{", ".join(unknown)}: not one of {", ".join(ALL_OS_VALUES)}.""", param_hint="--os")
     named = tuple(token.strip().lower() for token in (other_hosts or "").split(",") if token.strip())
     target = str(resolve_script(ctx=ctx, name=name, source=source, interactive=False, allow_dynamic=False)) if kind == "script" else name
-    title = Path(target).name if kind == "script" else f"""Layout {name}"""
+    title = startup_entry_title(kind=kind, target=target)
     try:
         result = add_and_remember(
             kind=kind, target=target, search_path=os.environ["PATH"], when=when, other_systems=tuple(system for system in ALL_OS_VALUES if system in asked),
@@ -78,10 +80,10 @@ def add_autostart_script(
 
 
 def remove_autostart_script(
-    name: Annotated[str, typer.Argument(help="The script as it was added, by its name or file path, or with --kind layout the layout's name. The script or layout itself is kept.")],
-    kind: Annotated[StartupKindOption, typer.Option("--kind", "-k", help="What NAME is: a script, or a layout.")] = "script",
+    name: Annotated[str, typer.Argument(help="The script as it was added (name or file path), the layout's name (--kind layout), or the command string (--kind command).")],
+    kind: Annotated[StartupKindOption, typer.Option("--kind", "-k", help="What NAME is: a script, a layout, or a command.")] = "script",
 ) -> None:
-    from stackops.scripts.python.helpers.helpers_utils.autostart_entry import StartupEntryFailure
+    from stackops.scripts.python.helpers.helpers_utils.autostart_entry import StartupEntryFailure, startup_entry_title
     from stackops.scripts.python.helpers.helpers_utils.autostart_remembered import remembered_name_of, remove_and_forget
 
     try:
@@ -94,7 +96,7 @@ def remove_autostart_script(
             typer.echo(f"""Not removed from startup: {result.message}""", err=True)
             raise typer.Exit(1)
         case _:
-            typer.echo(f"""✅ {Path(name).name if kind == "script" else f"Layout {name}"} no longer starts on its own here. Removed {result.entry_file}""")
+            typer.echo(f"""✅ {startup_entry_title(kind=kind, target=name)} no longer starts on its own here. Removed {result.entry_file}""")
             if remembered_name_of(kind=kind, target=result.target) is not None:
                 typer.echo("""   startup.yaml no longer lists it for this machine.""")
 
@@ -102,7 +104,7 @@ def remove_autostart_script(
 def apply_autostart_file(
     prune: Annotated[
         bool,
-        typer.Option("--prune", "-p", help="Also stop the layouts and the scripts of your dotfiles that start here without startup.yaml listing them for this machine. Scripts kept elsewhere are left alone."),
+        typer.Option("--prune", "-p", help="Also stop layouts, commands, and dotfiles scripts that start here unless startup.yaml lists them for this machine. Scripts kept elsewhere are left alone."),
     ] = False,
 ) -> None:
     import os

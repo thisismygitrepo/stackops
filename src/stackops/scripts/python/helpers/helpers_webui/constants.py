@@ -15,7 +15,7 @@ type FieldChoiceSource = (
     | KeywordChoiceSource
 )
 
-SERVER_RUNTIME_DEPENDENCIES: Final[tuple[str, ...]] = ("starlette", "uvicorn")
+SERVER_RUNTIME_DEPENDENCIES: Final[tuple[str, ...]] = ("starlette", "uvicorn", "httpx")
 WINDOWS_PTY_DEPENDENCY: Final[str] = "pywinpty"
 
 DEFAULT_HOST: Final[str] = "127.0.0.1"
@@ -106,10 +106,12 @@ SHUTDOWN_JOIN_SECONDS: Final[float] = 2.0
 # How long a stopping server waits for requests in flight before it cancels them; a cancelled capture kills its command.
 GRACEFUL_SHUTDOWN_SECONDS: Final[int] = 3
 
-# Other machines, opened from the page: SSH finds or starts that machine's own web UI and forwards one port to it (`other_machines_links.py`).
-# Switching is offered only to a browser on this machine that reached the server at one of these names: the forwarded ports listen on this
-# machine's loopback, out of reach of any other browser.
+# Loopback hostnames used by `access_guard.py` when checking whether an HTTPS proxy rewrote `Host` to loopback.
 LOOPBACK_HOSTS: Final[frozenset[str]] = frozenset({"127.0.0.1", "::1", "localhost"})
+# Path prefix under which the opener serves and proxies another machine's web UI on its own origin (`other_machines_proxy.py`).
+MACHINE_PROXY_PREFIX: Final[str] = "/m"
+MACHINE_PROXY_CONNECT_SECONDS: Final[float] = 5.0
+MACHINE_PROXY_POOL_SECONDS: Final[float] = 10.0
 # Each machine gets one slot, found from its name: the port its tunnel listens on here and the port its web UI listens on there. A server's
 # sign-in cookie is named after its own port and a browser shares cookies across the ports of one host, so two servers on the same port number
 # would sign each other out. The two ranges differ so that a host sharing this machine's loopback (this machine, a WSL distribution) still
@@ -149,6 +151,7 @@ MACHINE_OPENED_FROM_VARIABLE: Final[str] = "STACKOPS_WEBUI_OPENED_FROM"
 # The only kind of name the page offers and SSH is given: no pattern, no option, no user or port.
 MACHINE_NAME_PATTERN: Final[str] = r"[A-Za-z0-9][A-Za-z0-9._-]*"
 MACHINE_HOME_ADDRESS_PATTERN: Final[str] = r"http://[A-Za-z0-9.\[\]:-]+/"
+REPORT_NAME_PATTERN: Final[str] = r"[A-Za-z0-9_-]+\.html"
 # Entries of the SSH config that are there for git, not to work on: those with `User git` and these hosts.
 SSH_GIT_HOSTS: Final[tuple[str, ...]] = ("github.com", "gitlab.com", "bitbucket.org", "ssh.dev.azure.com")
 SSH_CONFIG_INCLUDE_DEPTH: Final[int] = 8
@@ -218,3 +221,4 @@ APP_CONTENT_SECURITY_POLICY: Final[str] = (
 REPORT_CONTENT_SECURITY_POLICY: Final[str] = (
     "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'self'"
 )
+PROXIED_API_CONTENT_SECURITY_POLICY: Final[str] = "sandbox; default-src 'none'"

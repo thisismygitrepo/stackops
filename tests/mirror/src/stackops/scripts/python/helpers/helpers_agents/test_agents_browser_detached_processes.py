@@ -23,8 +23,13 @@ class FakeTrackedProcess:
     pid: int
     created_at: float
     command: tuple[str, ...]
+    process_name: str | None = None
+    cmdline_reads: int = 0
     terminated: bool = False
     wait_timeout: float | None = None
+
+    def name(self) -> str:
+        return Path(self.command[0]).name if self.process_name is None else self.process_name
 
     def create_time(self) -> float:
         return self.created_at
@@ -36,6 +41,7 @@ class FakeTrackedProcess:
         return psutil.STATUS_RUNNING
 
     def cmdline(self) -> list[str]:
+        self.cmdline_reads += 1
         return list(self.command)
 
     def terminate(self) -> None:
@@ -90,7 +96,9 @@ def test_find_browser_profile_process_ids_matches_only_the_selected_profile(monk
     other_profile_path = tmp_path.joinpath("browsers-profiles", "chrome", "other")
     profile_path.mkdir(parents=True)
     other_profile_path.mkdir()
+    unrelated_process = FakeTrackedProcess(pid=3, created_at=0.5, command=("svchost.exe", "-k", "netsvcs"))
     processes = (
+        unrelated_process,
         FakeTrackedProcess(pid=7, created_at=1.0, command=("chrome", f"--user-data-dir={profile_path}")),
         FakeTrackedProcess(pid=11, created_at=2.0, command=("chrome", f"--user-data-dir={other_profile_path}")),
         FakeTrackedProcess(pid=13, created_at=3.0, command=("chrome", f"--user-data-dir={profile_path}", "--type=renderer")),
@@ -98,6 +106,45 @@ def test_find_browser_profile_process_ids_matches_only_the_selected_profile(monk
     monkeypatch.setattr(agents_browser_detached_processes.psutil, "process_iter", lambda: iter(processes))
 
     assert agents_browser_detached_processes.find_browser_profile_process_ids(browser="chrome", profile_path=profile_path) == (7,)
+    assert unrelated_process.cmdline_reads == 0
+
+
+def test_find_browser_profile_process_ids_by_path_scans_once_and_handles_linux_comm_truncation(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    base_profile = tmp_path.joinpath("browsers-profiles", "chrome", "base")
+    p1_profile = tmp_path.joinpath("browsers-profiles", "chrome", "p1")
+    idle_profile = tmp_path.joinpath("browsers-profiles", "chrome", "p2")
+    base_profile.mkdir(parents=True)
+    p1_profile.mkdir()
+    idle_profile.mkdir()
+    iter_calls = 0
+    unrelated = FakeTrackedProcess(pid=2, created_at=0.1, command=("python3", "worker.py"))
+    processes = (
+        unrelated,
+        FakeTrackedProcess(
+            pid=21,
+            created_at=1.0,
+            command=("google-chrome-stable", f"--user-data-dir={base_profile}"),
+            process_name="google-chrome-s",
+        ),
+        FakeTrackedProcess(pid=22, created_at=2.0, command=("chrome", f"--user-data-dir={p1_profile}")),
+    )
+
+    def scan_processes() -> object:
+        nonlocal iter_calls
+        iter_calls += 1
+        return iter(processes)
+
+    monkeypatch.setattr(agents_browser_detached_processes.psutil, "process_iter", scan_processes)
+
+    found = agents_browser_detached_processes.find_browser_profile_process_ids_by_path(
+        browser="chrome", profile_paths=(base_profile, p1_profile, idle_profile)
+    )
+
+    assert iter_calls == 1
+    assert unrelated.cmdline_reads == 0
+    assert found == {base_profile: (21,), p1_profile: (22,), idle_profile: ()}
 
 
 def test_terminate_browser_launch_process_revalidates_and_terminates_exact_handoff(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

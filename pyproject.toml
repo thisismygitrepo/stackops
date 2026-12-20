@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "stackops"
-version = "26.12.2"
+version = "26.12.3"
 description = "Developer Stack Manager"
 readme = "README.md"
 license = {text = "Apache 2.0"}
@@ -82,6 +82,7 @@ dev = [
     "duckdb>=1.5.4",
     "gdown>=6.1.0",
     "griffe>=2.1.0",
+    "httpx>=0.29.0",
     "ipdb>=0.13.13",
     "ipykernel>=7.3.0",
     "ipython>=9.15.0",

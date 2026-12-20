@@ -1,4 +1,4 @@
-import { request, state } from "/assets/scripts/state.js";
+import { machinePath, request, state } from "/assets/scripts/state.js";
 
 const base = () => state.settings.workingDirectory;
 
@@ -14,7 +14,7 @@ export const checkRegister = (question) => request("GET", `/api/dotfiles/registe
 
 // Saves a file dropped onto the page in the home folder of the machine the page shows, and says where it is.
 export async function receiveArchive(file) {
-  const response = await fetch("/api/dotfiles/import/receive", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file }).catch(() => {
+  const response = await fetch(machinePath("/api/dotfiles/import/receive"), { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file }).catch(() => {
     throw new Error("The StackOps server is not answering. Check that it is still running.");
   });
   const payload = await response.json().catch(() => null);
