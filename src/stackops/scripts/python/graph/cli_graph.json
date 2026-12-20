@@ -28821,6 +28821,365 @@
               },
               {
                 "kind": "command",
+                "name": "pull",
+                "fullPath": "agents local pull",
+                "shortPath": "a l p",
+                "help": "pull",
+                "source": {
+                  "file": "src/stackops/scripts/python/agents_local_ollama.py",
+                  "module": "stackops.scripts.python.agents_local_ollama",
+                  "callable": "pull"
+                },
+                "signature": {
+                  "raw_lines": [
+                    "def pull(",
+                    "    model: Annotated[",
+                    "        str | None,",
+                    "        typer.Argument(help=f\"\"\"Ollama model tag to download (for example, muse-glimmer-1.5 or qwen3.8:27b). {DEFAULT_OLLAMA_MODEL_HELP}\"\"\"),",
+                    "    ] = None,",
+                    "    host: Annotated[",
+                    "        str | None,",
+                    "        typer.Option(\"--host\", \"-H\", help=\"Ollama server address. Defaults to OLLAMA_HOST, then http://127.0.0.1:11434.\"),",
+                    "    ] = None,",
+                    ") -> None:"
+                  ],
+                  "name": "pull",
+                  "parameters": [
+                    {
+                      "name": "model",
+                      "kind": "positional_or_keyword",
+                      "type": "str | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[str | None, typer.Argument(help=f'Ollama model tag to download (for example, muse-glimmer-1.5 or qwen3.8:27b). {DEFAULT_OLLAMA_MODEL_HELP}')]",
+                      "typer": {
+                        "kind": "argument",
+                        "param_decls": [],
+                        "long_flags": [],
+                        "short_flags": []
+                      }
+                    },
+                    {
+                      "name": "host",
+                      "kind": "positional_or_keyword",
+                      "type": "str | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[str | None, typer.Option('--host', '-H', help='Ollama server address. Defaults to OLLAMA_HOST, then http://127.0.0.1:11434.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--host",
+                          "-H"
+                        ],
+                        "long_flags": [
+                          "--host"
+                        ],
+                        "short_flags": [
+                          "-H"
+                        ],
+                        "help": "Ollama server address. Defaults to OLLAMA_HOST, then http://127.0.0.1:11434."
+                      }
+                    }
+                  ],
+                  "return": "None"
+                },
+                "short_help": "📥 <p> Download an Ollama model",
+                "typer": {
+                  "no_args_is_help": false
+                },
+                "aliases": [
+                  {
+                    "name": "p",
+                    "hidden": true
+                  }
+                ]
+              },
+              {
+                "kind": "command",
+                "name": "rm",
+                "fullPath": "agents local rm",
+                "shortPath": "a l r",
+                "help": "rm",
+                "source": {
+                  "file": "src/stackops/scripts/python/agents_local_ollama.py",
+                  "module": "stackops.scripts.python.agents_local_ollama",
+                  "callable": "rm"
+                },
+                "signature": {
+                  "raw_lines": [
+                    "def rm(",
+                    "    models: Annotated[",
+                    "        list[str] | None,",
+                    "        typer.Argument(help=\"One or more downloaded Ollama model tags to remove.\"),",
+                    "    ] = None,",
+                    "    all_models: Annotated[",
+                    "        bool,",
+                    "        typer.Option(\"--all\", \"-a\", help=\"Remove every downloaded local Ollama model.\"),",
+                    "    ] = False,",
+                    "    host: Annotated[",
+                    "        str | None,",
+                    "        typer.Option(\"--host\", \"-H\", help=\"Ollama server address. Defaults to OLLAMA_HOST, then http://127.0.0.1:11434.\"),",
+                    "    ] = None,",
+                    "    timeout: Annotated[",
+                    "        float | None,",
+                    "        typer.Option(\"--timeout\", \"-t\", min=0.1, help=\"Timeout in seconds when listing models for --all (default: 5).\"),",
+                    "    ] = None,",
+                    ") -> None:"
+                  ],
+                  "name": "rm",
+                  "parameters": [
+                    {
+                      "name": "models",
+                      "kind": "positional_or_keyword",
+                      "type": "list[str] | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[list[str] | None, typer.Argument(help='One or more downloaded Ollama model tags to remove.')]",
+                      "typer": {
+                        "kind": "argument",
+                        "param_decls": [],
+                        "long_flags": [],
+                        "short_flags": [],
+                        "help": "One or more downloaded Ollama model tags to remove."
+                      }
+                    },
+                    {
+                      "name": "all_models",
+                      "kind": "positional_or_keyword",
+                      "type": "bool",
+                      "default": false,
+                      "required": false,
+                      "annotation_raw": "Annotated[bool, typer.Option('--all', '-a', help='Remove every downloaded local Ollama model.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--all",
+                          "-a"
+                        ],
+                        "long_flags": [
+                          "--all"
+                        ],
+                        "short_flags": [
+                          "-a"
+                        ],
+                        "help": "Remove every downloaded local Ollama model."
+                      }
+                    },
+                    {
+                      "name": "host",
+                      "kind": "positional_or_keyword",
+                      "type": "str | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[str | None, typer.Option('--host', '-H', help='Ollama server address. Defaults to OLLAMA_HOST, then http://127.0.0.1:11434.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--host",
+                          "-H"
+                        ],
+                        "long_flags": [
+                          "--host"
+                        ],
+                        "short_flags": [
+                          "-H"
+                        ],
+                        "help": "Ollama server address. Defaults to OLLAMA_HOST, then http://127.0.0.1:11434."
+                      }
+                    },
+                    {
+                      "name": "timeout",
+                      "kind": "positional_or_keyword",
+                      "type": "float | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[float | None, typer.Option('--timeout', '-t', min=0.1, help='Timeout in seconds when listing models for --all (default: 5).')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--timeout",
+                          "-t"
+                        ],
+                        "long_flags": [
+                          "--timeout"
+                        ],
+                        "short_flags": [
+                          "-t"
+                        ],
+                        "help": "Timeout in seconds when listing models for --all (default: 5)."
+                      }
+                    }
+                  ],
+                  "return": "None"
+                },
+                "short_help": "🧹 <r> Remove downloaded Ollama models",
+                "typer": {
+                  "no_args_is_help": false
+                },
+                "aliases": [
+                  {
+                    "name": "r",
+                    "hidden": true
+                  }
+                ]
+              },
+              {
+                "kind": "command",
+                "name": "connect",
+                "fullPath": "agents local connect",
+                "shortPath": "a l c",
+                "help": "connect",
+                "source": {
+                  "file": "src/stackops/scripts/python/agents_local_ollama.py",
+                  "module": "stackops.scripts.python.agents_local_ollama",
+                  "callable": "connect"
+                },
+                "signature": {
+                  "raw_lines": [
+                    "def connect(",
+                    "    integration: Annotated[",
+                    "        OllamaLaunchIntegration,",
+                    "        typer.Argument(help=\"Agent or editor integration supported by ollama launch (for example, pi, claude, codex, opencode).\"),",
+                    "    ],",
+                    "    model: Annotated[",
+                    "        str | None,",
+                    "        typer.Option(\"--model\", \"-m\", help=f\"\"\"Ollama model tag to configure. {DEFAULT_OLLAMA_MODEL_HELP}\"\"\"),",
+                    "    ] = None,",
+                    "    restore: Annotated[",
+                    "        bool,",
+                    "        typer.Option(\"--restore\", \"-r\", help=\"Restore the integration to its default profile instead of configuring an Ollama model.\"),",
+                    "    ] = False,",
+                    "    launch: Annotated[",
+                    "        bool,",
+                    "        typer.Option(\"--launch\", \"-l\", help=\"Start the integration interactively after configuring it.\"),",
+                    "    ] = False,",
+                    "    host: Annotated[",
+                    "        str | None,",
+                    "        typer.Option(\"--host\", \"-H\", help=\"Ollama server address. Defaults to OLLAMA_HOST, then http://127.0.0.1:11434.\"),",
+                    "    ] = None,",
+                    ") -> None:"
+                  ],
+                  "name": "connect",
+                  "parameters": [
+                    {
+                      "name": "integration",
+                      "kind": "positional_or_keyword",
+                      "type": "OllamaLaunchIntegration",
+                      "default": null,
+                      "required": true,
+                      "annotation_raw": "Annotated[OllamaLaunchIntegration, typer.Argument(help='Agent or editor integration supported by ollama launch (for example, pi, claude, codex, opencode).')]",
+                      "typer": {
+                        "kind": "argument",
+                        "param_decls": [],
+                        "long_flags": [],
+                        "short_flags": [],
+                        "help": "Agent or editor integration supported by ollama launch (for example, pi, claude, codex, opencode)."
+                      }
+                    },
+                    {
+                      "name": "model",
+                      "kind": "positional_or_keyword",
+                      "type": "str | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[str | None, typer.Option('--model', '-m', help=f'Ollama model tag to configure. {DEFAULT_OLLAMA_MODEL_HELP}')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--model",
+                          "-m"
+                        ],
+                        "long_flags": [
+                          "--model"
+                        ],
+                        "short_flags": [
+                          "-m"
+                        ]
+                      }
+                    },
+                    {
+                      "name": "restore",
+                      "kind": "positional_or_keyword",
+                      "type": "bool",
+                      "default": false,
+                      "required": false,
+                      "annotation_raw": "Annotated[bool, typer.Option('--restore', '-r', help='Restore the integration to its default profile instead of configuring an Ollama model.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--restore",
+                          "-r"
+                        ],
+                        "long_flags": [
+                          "--restore"
+                        ],
+                        "short_flags": [
+                          "-r"
+                        ],
+                        "help": "Restore the integration to its default profile instead of configuring an Ollama model."
+                      }
+                    },
+                    {
+                      "name": "launch",
+                      "kind": "positional_or_keyword",
+                      "type": "bool",
+                      "default": false,
+                      "required": false,
+                      "annotation_raw": "Annotated[bool, typer.Option('--launch', '-l', help='Start the integration interactively after configuring it.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--launch",
+                          "-l"
+                        ],
+                        "long_flags": [
+                          "--launch"
+                        ],
+                        "short_flags": [
+                          "-l"
+                        ],
+                        "help": "Start the integration interactively after configuring it."
+                      }
+                    },
+                    {
+                      "name": "host",
+                      "kind": "positional_or_keyword",
+                      "type": "str | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[str | None, typer.Option('--host', '-H', help='Ollama server address. Defaults to OLLAMA_HOST, then http://127.0.0.1:11434.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--host",
+                          "-H"
+                        ],
+                        "long_flags": [
+                          "--host"
+                        ],
+                        "short_flags": [
+                          "-H"
+                        ],
+                        "help": "Ollama server address. Defaults to OLLAMA_HOST, then http://127.0.0.1:11434."
+                      }
+                    }
+                  ],
+                  "return": "None"
+                },
+                "short_help": "🔌 <c> Configure a coding agent to use an Ollama model",
+                "typer": {
+                  "no_args_is_help": false
+                },
+                "aliases": [
+                  {
+                    "name": "c",
+                    "hidden": true
+                  }
+                ]
+              },
+              {
+                "kind": "command",
                 "name": "install",
                 "fullPath": "agents local install",
                 "shortPath": "a l i",

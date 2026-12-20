@@ -38,7 +38,7 @@ export const WORDS = {
       commands: ["agents add-skill", "agents add-mcp"], detail: "A skill provides instructions. An MCP entry tells the selected agent how to reach a tool, such as desktop control. Installing a connection and starting the service are separate actions.",
     },
     bench: {
-      commands: ["agents local", "agents browser", "agents computer"], detail: "Inspect Ollama or vLLM models, discover models or start a vLLM server. Browser tooling manages automation profiles. Desktop control can expose a local MCP endpoint to a configured agent. These are separate choices.",
+      commands: ["agents local", "agents browser", "agents computer"], detail: "Inspect Ollama or vLLM servers, discover, pull or remove Ollama models, connect coding agents to Ollama, or start a vLLM server. Browser tooling manages automation profiles. Desktop control can expose a local MCP endpoint to a configured agent. These are separate choices.",
     },
     prompt: {
       commands: ["agents run-prompt"], detail: "Select a prompt from the library, your own list, the workspace or a specific file. Add text, context files or a skill reference. Dagu can run the same prompt without a picker.",

@@ -2,6 +2,46 @@ from typing import Final, Literal
 
 CatalogSort = Literal["newest", "popular", "trending"]
 CatalogCapability = Literal["tools", "thinking", "vision", "audio"]
+OllamaLaunchIntegration = Literal[
+    "pi",
+    "claude",
+    "codex",
+    "opencode",
+    "copilot",
+    "omp",
+    "droid",
+    "dsh",
+    "kimi",
+    "muse",
+    "qwen",
+    "vscode",
+    "cline",
+    "hermes",
+    "hermes-desktop",
+    "openclaw",
+    "chatgpt",
+    "pool",
+]
+OLLAMA_LAUNCH_INTEGRATIONS: Final[tuple[OllamaLaunchIntegration, ...]] = (
+    "pi",
+    "claude",
+    "codex",
+    "opencode",
+    "copilot",
+    "omp",
+    "droid",
+    "dsh",
+    "kimi",
+    "muse",
+    "qwen",
+    "vscode",
+    "cline",
+    "hermes",
+    "hermes-desktop",
+    "openclaw",
+    "chatgpt",
+    "pool",
+)
 
 VLLM_DEFAULT_HOST: Final[str] = "http://127.0.0.1:8000"
 VLLM_DEFAULT_PORT: Final[int] = 8000

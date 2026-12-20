@@ -27,7 +27,7 @@ const PLACES = {
   },
   browser: { commands: ["agents browser"] },
   desktop: { commands: ["agents computer"] },
-  models: { commands: ["agents local"] },
+  models: { commands: ["agents local", "devops config setup local-model"] },
   "second-brain": { commands: ["agents second-brain"] },
   loops: { commands: ["agents iter"] },
   setup: {

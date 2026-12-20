@@ -56,7 +56,17 @@ def doctor(
                 api_key=api_key,
             )
             if json_output:
-                emit_agent_json(vllm_status)
+                emit_agent_json({
+                    "host": vllm_status.host,
+                    "cli_path": vllm_status.cli_path,
+                    "healthy": vllm_status.healthy,
+                    "version": vllm_status.version,
+                    "models": vllm_status.models,
+                    "metrics": vllm_status.metrics,
+                    "errors": vllm_status.errors,
+                    "default_backend": local_default.default_backend,
+                    "default_model": local_default.model,
+                })
             else:
                 show_vllm_doctor(status=vllm_status, default_model=local_default.model)
             errors = vllm_status.errors
@@ -69,7 +79,16 @@ def doctor(
                 timeout=timeout if timeout is not None else OLLAMA_TIMEOUT_SECONDS,
             )
             if json_output:
-                emit_agent_json(status)
+                emit_agent_json({
+                    "host": status.host,
+                    "cli_path": status.cli_path,
+                    "version": status.version,
+                    "models": status.models,
+                    "running_models": status.running_models,
+                    "errors": status.errors,
+                    "default_backend": local_default.default_backend,
+                    "default_model": local_default.model,
+                })
             else:
                 show_local_doctor(status=status, default_model=local_default.model)
             errors = status.errors
@@ -151,6 +170,7 @@ def discover(
 
 
 def get_app() -> typer.Typer:
+    from stackops.scripts.python.agents_local_ollama import connect, pull, rm
     from stackops.scripts.python.agents_local_vllm import install, serve
 
     local_app = typer.Typer(
@@ -161,6 +181,12 @@ def get_app() -> typer.Typer:
     local_app.command(name="d", no_args_is_help=False, hidden=True)(doctor)
     local_app.command(name="discover", no_args_is_help=False, short_help="🔎 <D> Discover models from Ollama or Hugging Face for vLLM")(discover)
     local_app.command(name="D", no_args_is_help=False, hidden=True)(discover)
+    local_app.command(name="pull", no_args_is_help=False, short_help="📥 <p> Download an Ollama model")(pull)
+    local_app.command(name="p", no_args_is_help=False, hidden=True)(pull)
+    local_app.command(name="rm", no_args_is_help=False, short_help="🧹 <r> Remove downloaded Ollama models")(rm)
+    local_app.command(name="r", no_args_is_help=False, hidden=True)(rm)
+    local_app.command(name="connect", no_args_is_help=False, short_help="🔌 <c> Configure a coding agent to use an Ollama model")(connect)
+    local_app.command(name="c", no_args_is_help=False, hidden=True)(connect)
     local_app.command(
         name="install", no_args_is_help=False,
         help="Install vLLM for Linux CUDA using uv, or vLLM Metal for Apple Silicon using Homebrew.",
