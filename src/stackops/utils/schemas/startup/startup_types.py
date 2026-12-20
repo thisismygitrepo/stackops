@@ -1,4 +1,4 @@
-from typing import Literal, TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 from stackops.profile.dotfiles_constants import OsName
 
@@ -11,6 +11,7 @@ class StartupEntryConfig(TypedDict):
     kind: StartupKind
     name: str
     os: list[OsName]
+    hosts: NotRequired[list[str]]
     when: StartupWhen
 
 

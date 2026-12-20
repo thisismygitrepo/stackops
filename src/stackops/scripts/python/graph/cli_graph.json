@@ -33076,6 +33076,14 @@
                     "        str | None,",
                     "        typer.Option(\"--os\", \"-o\", help=\"Other systems to list it for in startup.yaml as well, comma-separated from linux,darwin,windows. This system is always listed. For a layout, or a script in your dotfiles.\"),",
                     "    ] = None,",
+                    "    this_host: Annotated[",
+                    "        bool,",
+                    "        typer.Option(\"--this-host\", \"-t\", help=\"List it in startup.yaml for this machine by its name, not for every machine of the listed systems. For a layout, or a script in your dotfiles.\"),",
+                    "    ] = False,",
+                    "    other_hosts: Annotated[",
+                    "        str | None,",
+                    "        typer.Option(\"--hosts\", \"-H\", help=\"List it in startup.yaml for this machine and these others by name only, comma-separated: what `hostname` prints on each, up to the first dot. For a layout, or a script in your dotfiles.\"),",
+                    "    ] = None,",
                     ") -> None:"
                   ],
                   "name": "add_autostart_script",
@@ -33190,6 +33198,50 @@
                         ],
                         "help": "Other systems to list it for in startup.yaml as well, comma-separated from linux,darwin,windows. This system is always listed. For a layout, or a script in your dotfiles."
                       }
+                    },
+                    {
+                      "name": "this_host",
+                      "kind": "positional_or_keyword",
+                      "type": "bool",
+                      "default": false,
+                      "required": false,
+                      "annotation_raw": "Annotated[bool, typer.Option('--this-host', '-t', help='List it in startup.yaml for this machine by its name, not for every machine of the listed systems. For a layout, or a script in your dotfiles.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--this-host",
+                          "-t"
+                        ],
+                        "long_flags": [
+                          "--this-host"
+                        ],
+                        "short_flags": [
+                          "-t"
+                        ],
+                        "help": "List it in startup.yaml for this machine by its name, not for every machine of the listed systems. For a layout, or a script in your dotfiles."
+                      }
+                    },
+                    {
+                      "name": "other_hosts",
+                      "kind": "positional_or_keyword",
+                      "type": "str | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[str | None, typer.Option('--hosts', '-H', help='List it in startup.yaml for this machine and these others by name only, comma-separated: what `hostname` prints on each, up to the first dot. For a layout, or a script in your dotfiles.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--hosts",
+                          "-H"
+                        ],
+                        "long_flags": [
+                          "--hosts"
+                        ],
+                        "short_flags": [
+                          "-H"
+                        ],
+                        "help": "List it in startup.yaml for this machine and these others by name only, comma-separated: what `hostname` prints on each, up to the first dot. For a layout, or a script in your dotfiles."
+                      }
                     }
                   ],
                   "return": "None"
@@ -33279,7 +33331,7 @@
                 "name": "autostart-apply",
                 "fullPath": "utils machine autostart-apply",
                 "shortPath": "u m P",
-                "help": "🔁 <P> Start here what your startup.yaml lists for this system.",
+                "help": "🔁 <P> Start here what your startup.yaml lists for this machine.",
                 "source": {
                   "file": "src/stackops/scripts/python/helpers/helpers_utils/autostart_script_cli.py",
                   "module": "stackops.scripts.python.helpers.helpers_utils.autostart_script_cli",
@@ -33290,7 +33342,7 @@
                     "def apply_autostart_file(",
                     "    prune: Annotated[",
                     "        bool,",
-                    "        typer.Option(\"--prune\", \"-p\", help=\"Also stop the layouts and the scripts of your dotfiles that start here without being listed in startup.yaml. Scripts kept elsewhere are left alone.\"),",
+                    "        typer.Option(\"--prune\", \"-p\", help=\"Also stop the layouts and the scripts of your dotfiles that start here without startup.yaml listing them for this machine. Scripts kept elsewhere are left alone.\"),",
                     "    ] = False,",
                     ") -> None:"
                   ],
@@ -33302,7 +33354,7 @@
                       "type": "bool",
                       "default": false,
                       "required": false,
-                      "annotation_raw": "Annotated[bool, typer.Option('--prune', '-p', help='Also stop the layouts and the scripts of your dotfiles that start here without being listed in startup.yaml. Scripts kept elsewhere are left alone.')]",
+                      "annotation_raw": "Annotated[bool, typer.Option('--prune', '-p', help='Also stop the layouts and the scripts of your dotfiles that start here without startup.yaml listing them for this machine. Scripts kept elsewhere are left alone.')]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -33315,7 +33367,7 @@
                         "short_flags": [
                           "-p"
                         ],
-                        "help": "Also stop the layouts and the scripts of your dotfiles that start here without being listed in startup.yaml. Scripts kept elsewhere are left alone."
+                        "help": "Also stop the layouts and the scripts of your dotfiles that start here without startup.yaml listing them for this machine. Scripts kept elsewhere are left alone."
                       }
                     }
                   ],

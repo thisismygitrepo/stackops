@@ -54,8 +54,8 @@ class UnlistedView(TypedDict):
     name: str
 
 
-# How this machine differs from startup.yaml: what the file lists for this system and is not started here, and what starts here out of
-# the dotfiles without being listed. A script is named by its file, a layout by its own name.
+# How this machine differs from startup.yaml: what the file lists for this machine and is not started here, and what starts here out of
+# the dotfiles without being listed for it. A script is named by its file, a layout by its own name.
 class RememberedView(TypedDict):
     file: str
     missing: list[ListedEntry]
@@ -70,7 +70,7 @@ class AppliedView(TypedDict):
 
 def _added(kind: StartupKind, target: str, when: StartupWhen, other_systems: tuple[OsName, ...]) -> StartupProblem | None:
     try:
-        result = add_and_remember(kind=kind, target=target, search_path=os.environ[LAUNCH_PATH_VARIABLE], when=when, other_systems=other_systems)
+        result = add_and_remember(kind=kind, target=target, search_path=os.environ[LAUNCH_PATH_VARIABLE], when=when, other_systems=other_systems, other_hosts=None)
     except ValueError as error:
         return StartupProblem(reason="failed", message=str(error))
     match result:
@@ -112,7 +112,7 @@ def read_saved_layouts() -> SavedLayouts | StartupProblem:
 
 
 # A launch agent moved to the Trash from the page. When it is one that started a script or a layout, startup.yaml stops listing that for
-# this system, as `utils machine autostart-remove` has it: otherwise the page would go on saying it is not started here yet.
+# this machine, as `utils machine autostart-remove` has it: otherwise the page would go on saying it is not started here yet.
 def remove_startup_agent(identifier: str) -> StartupProblem | None:
     entry_file = Path(identifier.removeprefix("launchd:"))
     started: tuple[StartupKind, str] | None = next(

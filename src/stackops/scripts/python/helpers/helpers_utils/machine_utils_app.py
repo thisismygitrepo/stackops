@@ -293,7 +293,7 @@ def get_app() -> typer.Typer:
     )(remove_autostart_script)
     machine_app.command(name="R", no_args_is_help=True, hidden=True)(remove_autostart_script)
     machine_app.command(
-        name="autostart-apply", no_args_is_help=False, help="🔁 <P> Start here what your startup.yaml lists for this system.",
+        name="autostart-apply", no_args_is_help=False, help="🔁 <P> Start here what your startup.yaml lists for this machine.",
     )(apply_autostart_file)
     machine_app.command(name="P", no_args_is_help=False, hidden=True)(apply_autostart_file)
     machine_app.command(name="mount", no_args_is_help=True, help="🔌 <m> Mount a device to a mount point.")(mount_device)

@@ -14,7 +14,7 @@
     },
     "entries": {
       "type": "array",
-      "description": "What starts on its own. One name may appear more than once, as long as no system is named twice for it.",
+      "description": "What starts on its own. One name may appear more than once, as long as no two of its entries reach the same machine: they name different systems, or different machines of one system in `hosts`.",
       "items": {
         "$ref": "#/definitions/StartupEntry"
       }
@@ -46,6 +46,17 @@
             "type": "string",
             "enum": ["linux", "darwin", "windows"]
           }
+        },
+        "hosts": {
+          "type": "array",
+          "description": "The machines it starts on, out of those running one of the systems in `os`. Each is a machine's name: what `hostname` prints there, in lower case and up to the first dot. Left out, it starts on every machine running one of those systems.",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]+$"
+          },
+          "examples": [["workstation", "homelab"]]
         },
         "when": {
           "type": "string",

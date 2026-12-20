@@ -1,4 +1,5 @@
 import platform
+import socket
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -22,7 +23,8 @@ class UnlistedEntry:
     target: str
 
 
-# What startup.yaml lists for this system and is not started here, and what is started here out of the dotfiles without being listed.
+# What startup.yaml lists for this machine and is not started here, and what is started here out of the dotfiles without being listed
+# for it. An entry is for this machine when it names its system and, where it names machines in `hosts`, this one among them.
 @dataclass(frozen=True)
 class StartupDrift:
     missing: tuple[StartupEntryConfig, ...]
@@ -43,7 +45,12 @@ def read_startup_drift() -> StartupDrift:
     if not DOTFILES_STARTUP_YAML_PATH.is_file():
         return StartupDrift(missing=(), unlisted=())
     system = platform.system()
-    listed: dict[tuple[StartupKind, str], StartupEntryConfig] = {(entry["kind"], entry["name"]): entry for entry in read_startup_file(path=DOTFILES_STARTUP_YAML_PATH)["entries"] if system.lower() in entry["os"]}
+    host = socket.gethostname().partition(".")[0].lower()
+    listed: dict[tuple[StartupKind, str], StartupEntryConfig] = {
+        (entry["kind"], entry["name"]): entry
+        for entry in read_startup_file(path=DOTFILES_STARTUP_YAML_PATH)["entries"]
+        if system.lower() in entry["os"] and ("hosts" not in entry or host in entry["hosts"])
+    }
     started: dict[tuple[StartupKind, str], str] = {
         (kind, name): target
         for kind in STARTUP_KINDS
@@ -56,9 +63,9 @@ def read_startup_drift() -> StartupDrift:
     )
 
 
-# This machine is made to match startup.yaml: what the file lists for this system and is not started here is added. What starts here out
-# of the dotfiles without being listed is stopped from starting when `prune` says so, and named otherwise: the file may have lost it, so
-# taking it away is asked for. A script that is kept outside the dotfiles is never touched.
+# This machine is made to match startup.yaml: what the file lists for this machine and is not started here is added. What starts here out
+# of the dotfiles without being listed for it is stopped from starting when `prune` says so, and named otherwise: the file may have lost
+# it, so taking it away is asked for. A script that is kept outside the dotfiles is never touched.
 def apply_startup_file(search_path: str, prune: bool) -> StartupApplied:
     drift = read_startup_drift()
     added: list[str] = []

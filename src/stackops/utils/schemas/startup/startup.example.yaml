@@ -11,4 +11,6 @@ entries:
     name: example
     os:
       - linux
+    hosts:
+      - example-host
     when: boot
