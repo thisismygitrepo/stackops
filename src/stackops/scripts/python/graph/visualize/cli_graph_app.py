@@ -134,7 +134,7 @@ def search(
 
 def reference(
     json_output: Annotated[
-        bool, typer.Option("--json", "-j", help="Print paths, aliases, and which commands only read, as JSON.")
+        bool, typer.Option("--json", "-j", help="Print paths, aliases, which commands only read, and which options run a shell line, as JSON.")
     ] = False,
     graph_path: Annotated[Path | None, typer.Option("--graph-path", "-g", help="Path to cli_graph.json")] = None,
 ) -> None:

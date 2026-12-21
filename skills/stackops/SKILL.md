@@ -15,7 +15,7 @@ Use this skill to run StackOps, or to move from a StackOps request to the comman
 
 ## Usage
 
-Commands below use installed entrypoints. Run them from the target project, because local configuration can depend on the current directory. Find anything else with `<entrypoint> --help`, repeating for each command segment. To read every command with its arguments and options at once, run `devops self explore-cli reference`; with `--json` it prints each command's path and aliases and whether it only reads.
+Commands below use installed entrypoints. Run them from the target project, because local configuration can depend on the current directory. Find anything else with `<entrypoint> --help`, repeating for each command segment. To read every command with its arguments and options at once, run `devops self explore-cli reference`; with `--json` it prints each command's path and aliases, whether it only reads, and the options that run a shell line.
 
 ### Run without prompts
 

@@ -27,7 +27,6 @@ READ_ONLY_COMMANDS: frozenset[str] = frozenset(
         "devops routines path",
         "devops routines status",
         "devops scripts list",
-        "devops scripts path",
         "devops security history",
         "devops security list",
         "devops security report",
@@ -62,4 +61,10 @@ CHANGES_WITH_OPTIONS: dict[str, tuple[str, ...]] = {
     "agents browser status": ("--tabs", "--focus"),
     "devops self status": ("--as-html",),
     "utils machine specs": ("--save",),
+}
+
+SHELL_WITH_OPTIONS: dict[str, tuple[str, ...]] = {
+    "devops scripts run": ("--command",),
+    "devops repos action": ("--command",),
+    "devops network share-terminal": ("--start-command",),
 }

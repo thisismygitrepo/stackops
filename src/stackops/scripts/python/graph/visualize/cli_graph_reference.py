@@ -3,7 +3,12 @@ import re
 from pathlib import Path
 from typing import TypedDict, cast
 
-from stackops.scripts.python.graph.visualize.cli_graph_read_only import CHANGES_WITH_OPTIONS, READ_ONLY_COMMANDS, READ_ONLY_WITH_OPTIONS
+from stackops.scripts.python.graph.visualize.cli_graph_read_only import (
+    CHANGES_WITH_OPTIONS,
+    READ_ONLY_COMMANDS,
+    READ_ONLY_WITH_OPTIONS,
+    SHELL_WITH_OPTIONS,
+)
 from stackops.scripts.python.graph.visualize.cli_graph_search import CliGraphSearchEntry, JsonObject, load_search_entries
 
 
@@ -15,6 +20,7 @@ class ReferenceCommand(TypedDict):
     readOnly: bool
     readOnlyWith: list[str]
     changesWith: list[str]
+    shellWith: list[str]
 
 
 ALIAS_MARK = re.compile(r"<[^<>\s]{1,3}>\s*")
@@ -53,6 +59,7 @@ def reference_command(entry: CliGraphSearchEntry) -> ReferenceCommand:
         readOnly=path in READ_ONLY_COMMANDS,
         readOnlyWith=every_name(node=node, long_flags=READ_ONLY_WITH_OPTIONS[path]) if path in READ_ONLY_WITH_OPTIONS else [],
         changesWith=every_name(node=node, long_flags=CHANGES_WITH_OPTIONS[path]) if path in CHANGES_WITH_OPTIONS else [],
+        shellWith=every_name(node=node, long_flags=SHELL_WITH_OPTIONS[path]) if path in SHELL_WITH_OPTIONS else [],
     )
 
 
@@ -82,6 +89,7 @@ def option_line(parameter: JsonObject, typer_info: JsonObject, command: Referenc
     mark = (
         " [read-only with this option]" if flag in command["readOnlyWith"]
         else " [changes something]" if flag in command["changesWith"]
+        else " [runs a shell line]" if flag in command["shellWith"]
         else ""
     )
     return f"""  {flag}{"" if is_flag else " VALUE"}{shown_default}{required}: {plain_help(typer_info.get("help"))}{mark}"""

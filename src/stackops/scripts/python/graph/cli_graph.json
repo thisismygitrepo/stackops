@@ -18482,7 +18482,7 @@
                       "raw_lines": [
                         "def reference(",
                         "    json_output: Annotated[",
-                        "        bool, typer.Option(\"--json\", \"-j\", help=\"Print paths, aliases, and which commands only read, as JSON.\")",
+                        "        bool, typer.Option(\"--json\", \"-j\", help=\"Print paths, aliases, which commands only read, and which options run a shell line, as JSON.\")",
                         "    ] = False,",
                         "    graph_path: Annotated[Path | None, typer.Option(\"--graph-path\", \"-g\", help=\"Path to cli_graph.json\")] = None,",
                         ") -> None:"
@@ -18495,7 +18495,7 @@
                           "type": "bool",
                           "default": false,
                           "required": false,
-                          "annotation_raw": "Annotated[bool, typer.Option('--json', '-j', help='Print paths, aliases, and which commands only read, as JSON.')]",
+                          "annotation_raw": "Annotated[bool, typer.Option('--json', '-j', help='Print paths, aliases, which commands only read, and which options run a shell line, as JSON.')]",
                           "typer": {
                             "kind": "option",
                             "param_decls": [
@@ -18508,7 +18508,7 @@
                             "short_flags": [
                               "-j"
                             ],
-                            "help": "Print paths, aliases, and which commands only read, as JSON."
+                            "help": "Print paths, aliases, which commands only read, and which options run a shell line, as JSON."
                           }
                         },
                         {
