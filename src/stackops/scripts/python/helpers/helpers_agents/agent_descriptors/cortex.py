@@ -1,3 +1,4 @@
+import platform
 from pathlib import Path
 from typing import Final
 
@@ -35,11 +36,11 @@ def _doctor_definition() -> DoctorAgentDefinition:
 
 
 def _session_command(initial_prompt: str | None) -> list[str]:
-    from stackops.scripts.python.helpers.helpers_agents.cortex_launch import build_cortex_command
+    from stackops.scripts.python.helpers.helpers_agents.cortex_launch import build_cortex_command, cortex_prompt_argument
 
     command = build_cortex_command(model=None, provider=None, reasoning_effort=None, directory=Path.cwd())
     if initial_prompt is not None:
-        command.extend(["--", initial_prompt])
+        command.extend(["--", cortex_prompt_argument(prompt=initial_prompt, is_windows=platform.system() == "Windows")])
     return command
 
 
@@ -51,10 +52,10 @@ def _headless_command(request: HeadlessRequest) -> str:
 
 
 def _interactive_prompt_command(request: InteractivePromptRequest) -> list[str]:
-    from stackops.scripts.python.helpers.helpers_agents.cortex_launch import build_cortex_command
+    from stackops.scripts.python.helpers.helpers_agents.cortex_launch import build_cortex_command, cortex_prompt_argument
 
     command = build_cortex_command(model=None, provider=None, reasoning_effort=request.reasoning_effort, directory=Path.cwd())
-    command.extend(["--", request.prompt])
+    command.extend(["--", cortex_prompt_argument(prompt=request.prompt, is_windows=platform.system() == "Windows")])
     return command
 
 
