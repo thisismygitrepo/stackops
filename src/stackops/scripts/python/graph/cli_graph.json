@@ -18469,6 +18469,86 @@
                   },
                   {
                     "kind": "command",
+                    "name": "reference",
+                    "fullPath": "devops self explore-cli reference",
+                    "shortPath": "d s e f",
+                    "help": "📖 <f> Print every command with its arguments and options as one text, for an agent to read.",
+                    "source": {
+                      "file": "src/stackops/scripts/python/graph/visualize/cli_graph_app.py",
+                      "module": "stackops.scripts.python.graph.visualize.cli_graph_app",
+                      "callable": "reference"
+                    },
+                    "signature": {
+                      "raw_lines": [
+                        "def reference(",
+                        "    json_output: Annotated[",
+                        "        bool, typer.Option(\"--json\", \"-j\", help=\"Print paths, aliases, and which commands only read, as JSON.\")",
+                        "    ] = False,",
+                        "    graph_path: Annotated[Path | None, typer.Option(\"--graph-path\", \"-g\", help=\"Path to cli_graph.json\")] = None,",
+                        ") -> None:"
+                      ],
+                      "name": "reference",
+                      "parameters": [
+                        {
+                          "name": "json_output",
+                          "kind": "positional_or_keyword",
+                          "type": "bool",
+                          "default": false,
+                          "required": false,
+                          "annotation_raw": "Annotated[bool, typer.Option('--json', '-j', help='Print paths, aliases, and which commands only read, as JSON.')]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--json",
+                              "-j"
+                            ],
+                            "long_flags": [
+                              "--json"
+                            ],
+                            "short_flags": [
+                              "-j"
+                            ],
+                            "help": "Print paths, aliases, and which commands only read, as JSON."
+                          }
+                        },
+                        {
+                          "name": "graph_path",
+                          "kind": "positional_or_keyword",
+                          "type": "Path | None",
+                          "default": null,
+                          "required": false,
+                          "annotation_raw": "Annotated[Path | None, typer.Option('--graph-path', '-g', help='Path to cli_graph.json')]",
+                          "typer": {
+                            "kind": "option",
+                            "param_decls": [
+                              "--graph-path",
+                              "-g"
+                            ],
+                            "long_flags": [
+                              "--graph-path"
+                            ],
+                            "short_flags": [
+                              "-g"
+                            ],
+                            "help": "Path to cli_graph.json"
+                          }
+                        }
+                      ],
+                      "return": "None"
+                    },
+                    "typer": {
+                      "no_args_is_help": false
+                    },
+                    "aliases": [
+                      {
+                        "name": "f",
+                        "hidden": true,
+                        "help": "Print every command with its arguments and options as one text, for an agent to read."
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "command",
                     "name": "run",
                     "fullPath": "devops self explore-cli run",
                     "shortPath": "d s e r",

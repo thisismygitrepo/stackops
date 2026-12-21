@@ -132,6 +132,26 @@ def search(
         raise typer.Exit(code=return_code)
 
 
+def reference(
+    json_output: Annotated[
+        bool, typer.Option("--json", "-j", help="Print paths, aliases, and which commands only read, as JSON.")
+    ] = False,
+    graph_path: Annotated[Path | None, typer.Option("--graph-path", "-g", help="Path to cli_graph.json")] = None,
+) -> None:
+    from stackops.scripts.python.graph.visualize.cli_graph_reference import render_reference
+    from stackops.scripts.python.graph.visualize.graph_paths import DEFAULT_GRAPH_PATH
+    from stackops.version import get_stackops_version
+
+    try:
+        text = render_reference(
+            graph_path=graph_path if graph_path is not None else DEFAULT_GRAPH_PATH, version=get_stackops_version(), json_output=json_output
+        )
+    except (OSError, ValueError) as error:
+        typer.echo(f"""Reference failed: {error}""", err=True)
+        raise typer.Exit(code=1) from error
+    typer.echo(text, nl=json_output)
+
+
 def run(
     query: Annotated[str, typer.Argument(help="Case-insensitive search terms to narrow the command picker; omit to list all.")] = "",
     action: Annotated[
@@ -168,6 +188,8 @@ def get_app() -> typer.Typer:
     )
     cli_app.command(name="search", no_args_is_help=False, help="🔎 <s> Search CLI graph entries and show the selected command summary.")(search)
     cli_app.command(name="s", no_args_is_help=False, help="Search CLI graph entries and show the selected command summary.", hidden=True)(search)
+    cli_app.command(name="reference", no_args_is_help=False, help="📖 <f> Print every command with its arguments and options as one text, for an agent to read.")(reference)
+    cli_app.command(name="f", no_args_is_help=False, help="Print every command with its arguments and options as one text, for an agent to read.", hidden=True)(reference)
     cli_app.command(name="run", no_args_is_help=False, help="🚀 <r> Pick a CLI command, fill its arguments and options, then type, run, or print it.")(run)
     cli_app.command(name="r", no_args_is_help=False, help="Pick a CLI command, fill its arguments and options, then type, run, or print it.", hidden=True)(run)
     cli_app.command(name="tree", no_args_is_help=False, help="🌳 <t> Render a rich tree view in the terminal.")(tree)
