@@ -162,7 +162,7 @@ findBugsOrImprovementRoom:
     Find bugs or room for improvement in this repo. Work in two phases: analysis first, then fixes only for what the user approves.
 
     - This is a fresh run. Do not rely on old files, memory, or runs unless the user explicitly says we are following up on an old run.
-    - When finished, do not close the sub agents' Herdr workspaces or tabs, as the user might have follow-up questions for those agents.
+    - When finished, please tidy up after yourself and close the sub agents, and their worskpace if in herdr/tuios, unless user explicitly asked to keep them open as they might have follow-up questions for those agents.
 
     Scope:
     ------
@@ -188,8 +188,7 @@ findBugsOrImprovementRoom:
 
     Agent multiplexer:
     ------------------
-    Use Herdr by default, as described above. If you find yourself running inside a T3 Code environment (a `t3-code` MCP server is available to you with tools like `delegate_task`, or your instructions include T3 Code orchestration guidance), do not use Herdr: create each sub agent with `delegate_task` (one task per agent, same harness rules as above), wait for them with T3 Code's task/thread status tools, and leave their threads open for follow-up questions instead of the Herdr workspaces and tabs.
-
+    Use Herdr by default, as described above. If you find yourself running inside a T3 Code environment, then delegate to subtasks, do not use Herdr: create each sub agent with `delegate_task` (one task per agent, same harness rules as above), wait for them with T3 Code's task/thread status tools, and leave their threads open for follow-up questions instead of the Herdr workspaces and tabs.
     In case of tuios and herdr environments, please organize the layout of panes so they are equally spaced, as much as possible, do so upon creating them or launching the agents.
 
 
