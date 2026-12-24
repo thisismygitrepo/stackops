@@ -29983,15 +29983,23 @@
                 "    skill_name: Annotated[",
                 "        str | None,",
                 "        typer.Argument(",
-                "            help=\"Name(s) of the skills to add, comma-separated. If omitted without --reference, opens an interactive group:name multi-select picker.\"",
+                "            help=\"Name(s) of the skills to add, comma-separated, or of saved prompts with --prompts. If omitted without --reference, opens an interactive multi-select picker.\"",
                 "        ),",
                 "    ] = None,",
                 "    group: Annotated[",
                 "        str | None,",
                 "        typer.Option(",
-                "            \"--group\", \"-g\", help=\"Filter skills by exact group, including interactive choices and reference output.\"",
+                "            \"--group\", \"-g\", help=\"Filter skills by exact group, including interactive choices and reference output. With --prompts, filters by prompt group.\"",
                 "        ),",
                 "    ] = None,",
+                "    from_prompts: Annotated[",
+                "        bool,",
+                "        typer.Option(",
+                "            \"--prompts\",",
+                "            \"-p\",",
+                "            help=\"Turn saved prompts (agents run-prompt --list) into skills you invoke by name, written to .agents/skills and .claude/skills.\",",
+                "        ),",
+                "    ] = False,",
                 "    agent: Annotated[",
                 "        str | None,",
                 "        typer.Option(",
@@ -30037,13 +30045,13 @@
                   "type": "str | None",
                   "default": null,
                   "required": false,
-                  "annotation_raw": "Annotated[str | None, typer.Argument(help='Name(s) of the skills to add, comma-separated. If omitted without --reference, opens an interactive group:name multi-select picker.')]",
+                  "annotation_raw": "Annotated[str | None, typer.Argument(help='Name(s) of the skills to add, comma-separated, or of saved prompts with --prompts. If omitted without --reference, opens an interactive multi-select picker.')]",
                   "typer": {
                     "kind": "argument",
                     "param_decls": [],
                     "long_flags": [],
                     "short_flags": [],
-                    "help": "Name(s) of the skills to add, comma-separated. If omitted without --reference, opens an interactive group:name multi-select picker."
+                    "help": "Name(s) of the skills to add, comma-separated, or of saved prompts with --prompts. If omitted without --reference, opens an interactive multi-select picker."
                   }
                 },
                 {
@@ -30052,7 +30060,7 @@
                   "type": "str | None",
                   "default": null,
                   "required": false,
-                  "annotation_raw": "Annotated[str | None, typer.Option('--group', '-g', help='Filter skills by exact group, including interactive choices and reference output.')]",
+                  "annotation_raw": "Annotated[str | None, typer.Option('--group', '-g', help='Filter skills by exact group, including interactive choices and reference output. With --prompts, filters by prompt group.')]",
                   "typer": {
                     "kind": "option",
                     "param_decls": [
@@ -30065,7 +30073,29 @@
                     "short_flags": [
                       "-g"
                     ],
-                    "help": "Filter skills by exact group, including interactive choices and reference output."
+                    "help": "Filter skills by exact group, including interactive choices and reference output. With --prompts, filters by prompt group."
+                  }
+                },
+                {
+                  "name": "from_prompts",
+                  "kind": "positional_or_keyword",
+                  "type": "bool",
+                  "default": false,
+                  "required": false,
+                  "annotation_raw": "Annotated[bool, typer.Option('--prompts', '-p', help='Turn saved prompts (agents run-prompt --list) into skills you invoke by name, written to .agents/skills and .claude/skills.')]",
+                  "typer": {
+                    "kind": "option",
+                    "param_decls": [
+                      "--prompts",
+                      "-p"
+                    ],
+                    "long_flags": [
+                      "--prompts"
+                    ],
+                    "short_flags": [
+                      "-p"
+                    ],
+                    "help": "Turn saved prompts (agents run-prompt --list) into skills you invoke by name, written to .agents/skills and .claude/skills."
                   }
                 },
                 {
