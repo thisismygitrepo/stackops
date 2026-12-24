@@ -94,8 +94,14 @@ namespace StackOps {
         [DllImport("user32.dll")]
         private static extern bool SetProcessDPIAware();
 
+        [DllImport("user32.dll")]
+        private static extern short GetAsyncKeyState(int vKey);
+
         private const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
         private const uint MOUSEEVENTF_LEFTUP = 0x0004;
+        private const int VK_SHIFT = 0x10;
+        private const int VK_CONTROL = 0x11;
+        private const int VK_MENU = 0x12;
 
         private sealed class WindowInfo {
             public IntPtr Handle;
@@ -124,7 +130,12 @@ namespace StackOps {
             string browser = "brave";
             string url = "";
             string titlePattern = "";
+            string navTitlePattern = "";
+            string navLink = "";
             string clickButton = "";
+            string fallbackButton = "";
+            string expandButton = "";
+            string pickOptionPattern = "";
             string focusEdit = "";
 
             for (int i = 0; i < args.Length; i++) {
@@ -135,8 +146,18 @@ namespace StackOps {
                     url = args[++i];
                 } else if ((arg == "--title" || arg == "-t") && i + 1 < args.Length) {
                     titlePattern = args[++i];
+                } else if (arg == "--nav-title" && i + 1 < args.Length) {
+                    navTitlePattern = args[++i];
+                } else if (arg == "--nav-link" && i + 1 < args.Length) {
+                    navLink = args[++i];
                 } else if ((arg == "--click-button" || arg == "-c") && i + 1 < args.Length) {
                     clickButton = args[++i];
+                } else if (arg == "--fallback-button" && i + 1 < args.Length) {
+                    fallbackButton = args[++i];
+                } else if (arg == "--expand-button" && i + 1 < args.Length) {
+                    expandButton = args[++i];
+                } else if (arg == "--pick-option" && i + 1 < args.Length) {
+                    pickOptionPattern = args[++i];
                 } else if ((arg == "--focus-edit" || arg == "-f") && i + 1 < args.Length) {
                     focusEdit = args[++i];
                 }
@@ -159,26 +180,20 @@ namespace StackOps {
                     : Regex.Escape(url);
             }
             Regex titleRegex = new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            Regex navTitleRegex = string.IsNullOrWhiteSpace(navTitlePattern)
+                ? null
+                : new Regex(navTitlePattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
             List<WindowInfo> windows = FindBrowserWindows(browserInfo.ProcessName);
             IntPtr targetWindow = IntPtr.Zero;
-            int clickWaitMs = 1200;
+            int clickWaitMs = 1500;
 
-            foreach (WindowInfo win in windows) {
-                if (titleRegex.IsMatch(win.Title)) {
-                    FocusWindow(win.Handle);
-                    targetWindow = win.Handle;
-                    break;
-                }
+            // Prefer an existing window/tab already matching --nav-title before broader --title matches.
+            if (navTitleRegex != null) {
+                targetWindow = FindAndFocusMatchingWindowOrTab(windows, navTitleRegex);
             }
-
             if (targetWindow == IntPtr.Zero) {
-                foreach (WindowInfo win in windows) {
-                    if (TrySelectMatchingTab(win.Handle, titleRegex)) {
-                        targetWindow = win.Handle;
-                        break;
-                    }
-                }
+                targetWindow = FindAndFocusMatchingWindowOrTab(windows, titleRegex);
             }
 
             if (targetWindow == IntPtr.Zero) {
@@ -195,7 +210,7 @@ namespace StackOps {
                     Thread.Sleep(100);
                     List<WindowInfo> afterWindows = FindBrowserWindows(browserInfo.ProcessName);
                     foreach (WindowInfo win in afterWindows) {
-                        if (titleRegex.IsMatch(win.Title)) {
+                        if ((navTitleRegex != null && navTitleRegex.IsMatch(win.Title)) || titleRegex.IsMatch(win.Title)) {
                             FocusWindow(win.Handle);
                             targetWindow = win.Handle;
                             break;
@@ -220,16 +235,97 @@ namespace StackOps {
                 }
             }
 
-            if (targetWindow != IntPtr.Zero && !string.IsNullOrWhiteSpace(clickButton)) {
-                TryClickButton(targetWindow, clickButton, clickWaitMs);
-                if (!string.IsNullOrWhiteSpace(focusEdit)) {
-                    Thread.Sleep(120);
+            bool hasActions =
+                !string.IsNullOrWhiteSpace(navLink) ||
+                !string.IsNullOrWhiteSpace(clickButton) ||
+                !string.IsNullOrWhiteSpace(fallbackButton) ||
+                !string.IsNullOrWhiteSpace(focusEdit);
+
+            if (targetWindow != IntPtr.Zero && hasActions) {
+                WaitModifiersReleased(350);
+            }
+
+            if (targetWindow != IntPtr.Zero && !string.IsNullOrWhiteSpace(navLink)) {
+                string currentTitle = GetWindowTitle(targetWindow);
+                bool alreadyAtNavTarget = navTitleRegex != null && navTitleRegex.IsMatch(currentTitle);
+                if (!alreadyAtNavTarget) {
+                    if (TryActivateNavLink(targetWindow, navLink, clickWaitMs)) {
+                        if (navTitleRegex != null) {
+                            WaitForWindowTitle(targetWindow, navTitleRegex, Math.Max(clickWaitMs, 3000));
+                        } else {
+                            Thread.Sleep(150);
+                        }
+                        if (clickWaitMs < 3000) {
+                            clickWaitMs = 3000;
+                        }
+                    }
+                }
+            }
+
+            bool clickedAction = false;
+            if (targetWindow != IntPtr.Zero && (!string.IsNullOrWhiteSpace(clickButton) || !string.IsNullOrWhiteSpace(fallbackButton))) {
+                clickedAction = TryClickButtonWithFallback(
+                    targetWindow,
+                    clickButton,
+                    fallbackButton,
+                    expandButton,
+                    pickOptionPattern,
+                    clickWaitMs
+                );
+                if (clickedAction && !string.IsNullOrWhiteSpace(focusEdit)) {
+                    Thread.Sleep(150);
                 }
             }
             if (targetWindow != IntPtr.Zero && !string.IsNullOrWhiteSpace(focusEdit)) {
                 TryFocusEdit(targetWindow, focusEdit, clickWaitMs);
             }
             return 0;
+        }
+
+        private static IntPtr FindAndFocusMatchingWindowOrTab(List<WindowInfo> windows, Regex regex) {
+            foreach (WindowInfo win in windows) {
+                if (regex.IsMatch(win.Title)) {
+                    FocusWindow(win.Handle);
+                    return win.Handle;
+                }
+            }
+            foreach (WindowInfo win in windows) {
+                if (TrySelectMatchingTab(win.Handle, regex)) {
+                    return win.Handle;
+                }
+            }
+            return IntPtr.Zero;
+        }
+
+        private static string GetWindowTitle(IntPtr hWnd) {
+            int length = GetWindowTextLength(hWnd);
+            if (length <= 0) return "";
+            StringBuilder sb = new StringBuilder(length + 1);
+            GetWindowText(hWnd, sb, sb.Capacity);
+            return sb.ToString();
+        }
+
+        private static void WaitForWindowTitle(IntPtr hWnd, Regex expectedTitle, int maxWaitMs) {
+            Stopwatch sw = Stopwatch.StartNew();
+            while (sw.ElapsedMilliseconds < maxWaitMs) {
+                if (expectedTitle.IsMatch(GetWindowTitle(hWnd))) {
+                    return;
+                }
+                Thread.Sleep(50);
+            }
+        }
+
+        private static void WaitModifiersReleased(int maxWaitMs) {
+            Stopwatch sw = Stopwatch.StartNew();
+            while (sw.ElapsedMilliseconds < maxWaitMs) {
+                bool shiftDown = (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0;
+                bool ctrlDown = (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0;
+                bool altDown = (GetAsyncKeyState(VK_MENU) & 0x8000) != 0;
+                if (!shiftDown && !ctrlDown && !altDown) {
+                    return;
+                }
+                Thread.Sleep(15);
+            }
         }
 
         private static BrowserInfo ResolveBrowser(string browser) {
@@ -423,10 +519,75 @@ namespace StackOps {
             return false;
         }
 
-        private static bool TryClickButton(IntPtr windowHandle, string buttonName, int maxWaitMs) {
-            Condition exactButtonCondition = new AndCondition(
-                new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button),
-                new PropertyCondition(AutomationElement.NameProperty, buttonName)
+        private static bool ActivateElement(IntPtr windowHandle, AutomationElement element, bool preferClick) {
+            if (element == null) return false;
+            if (!preferClick) {
+                object patternObj;
+                try {
+                    if (element.TryGetCurrentPattern(InvokePattern.Pattern, out patternObj)) {
+                        ((InvokePattern)patternObj).Invoke();
+                        FocusWindow(windowHandle);
+                        return true;
+                    }
+                } catch {
+                    // Fall through to other patterns or physical click.
+                }
+                try {
+                    if (element.TryGetCurrentPattern(TogglePattern.Pattern, out patternObj)) {
+                        ((TogglePattern)patternObj).Toggle();
+                        FocusWindow(windowHandle);
+                        return true;
+                    }
+                } catch {
+                    // Fall through.
+                }
+                try {
+                    if (element.TryGetCurrentPattern(SelectionItemPattern.Pattern, out patternObj)) {
+                        ((SelectionItemPattern)patternObj).Select();
+                        FocusWindow(windowHandle);
+                        return true;
+                    }
+                } catch {
+                    // Fall through to physical click.
+                }
+            }
+
+            System.Windows.Rect rect = System.Windows.Rect.Empty;
+            try {
+                rect = element.Current.BoundingRectangle;
+            } catch {
+                rect = System.Windows.Rect.Empty;
+            }
+            if (rect.IsEmpty || rect.Width < 2 || rect.Height < 2) {
+                return false;
+            }
+
+            FocusWindow(windowHandle);
+            ClickCenterPreservingCursor(rect);
+            return true;
+        }
+
+        private static void ClickCenterPreservingCursor(System.Windows.Rect rect) {
+            int clickX = (int)(rect.Left + rect.Width / 2.0);
+            int clickY = (int)(rect.Top + rect.Height / 2.0);
+            POINT savedCursor;
+            bool hasCursor = GetCursorPos(out savedCursor);
+            SetCursorPos(clickX, clickY);
+            mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, UIntPtr.Zero);
+            mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, UIntPtr.Zero);
+            if (hasCursor) {
+                SetCursorPos(savedCursor.X, savedCursor.Y);
+            }
+        }
+
+        private static bool TryActivateNavLink(IntPtr windowHandle, string linkName, int maxWaitMs) {
+            Condition linkCondition = new AndCondition(
+                new PropertyCondition(AutomationElement.NameProperty, linkName),
+                new OrCondition(
+                    new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Hyperlink),
+                    new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button),
+                    new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.TabItem)
+                )
             );
 
             Stopwatch sw = Stopwatch.StartNew();
@@ -434,13 +595,142 @@ namespace StackOps {
                 try {
                     AutomationElement root = AutomationElement.FromHandle(windowHandle);
                     if (root != null) {
-                        AutomationElement button = root.FindFirst(TreeScope.Descendants, exactButtonCondition);
-                        if (button != null) {
-                            object patternObj;
-                            if (button.TryGetCurrentPattern(InvokePattern.Pattern, out patternObj)) {
-                                ((InvokePattern)patternObj).Invoke();
-                                FocusWindow(windowHandle);
+                        AutomationElement el = root.FindFirst(TreeScope.Descendants, linkCondition);
+                        if (el != null && ActivateElement(windowHandle, el, false)) {
+                            return true;
+                        }
+                    }
+                } catch {
+                    // Tree may be mid-render.
+                }
+
+                if (sw.ElapsedMilliseconds >= maxWaitMs) {
+                    return false;
+                }
+                Thread.Sleep(60);
+            }
+        }
+
+        private static AutomationElement FindExactButton(AutomationElement root, string buttonName) {
+            if (root == null || string.IsNullOrWhiteSpace(buttonName)) return null;
+            Condition cond = new AndCondition(
+                new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button),
+                new PropertyCondition(AutomationElement.NameProperty, buttonName)
+            );
+            return root.FindFirst(TreeScope.Descendants, cond);
+        }
+
+        private static bool TryPickOption(IntPtr windowHandle, string optionPattern, int maxWaitMs) {
+            Regex optionRegex = new Regex(optionPattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            Condition optionCondition = new OrCondition(
+                new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem),
+                new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.MenuItem),
+                new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button)
+            );
+
+            Stopwatch sw = Stopwatch.StartNew();
+            while (true) {
+                try {
+                    AutomationElement root = AutomationElement.FromHandle(windowHandle);
+                    if (root != null) {
+                        AutomationElementCollection items = root.FindAll(TreeScope.Descendants, optionCondition);
+                        AutomationElement fallbackMatch = null;
+                        foreach (AutomationElement item in items) {
+                            string name = "";
+                            ControlType ct = null;
+                            System.Windows.Rect rect = System.Windows.Rect.Empty;
+                            bool offscreen = false;
+                            try {
+                                name = item.Current.Name ?? "";
+                                ct = item.Current.ControlType;
+                                rect = item.Current.BoundingRectangle;
+                                offscreen = item.Current.IsOffscreen;
+                            } catch {
+                                continue;
+                            }
+                            if (offscreen || rect.IsEmpty || rect.Width < 4 || rect.Height < 4) {
+                                continue;
+                            }
+                            if (!optionRegex.IsMatch(name)) {
+                                continue;
+                            }
+                            // Prefer ListItem / MenuItem options inside modals over generic buttons.
+                            if (ct == ControlType.ListItem || ct == ControlType.MenuItem) {
+                                if (ActivateElement(windowHandle, item, false)) {
+                                    return true;
+                                }
+                                if (ActivateElement(windowHandle, item, true)) {
+                                    return true;
+                                }
+                            } else if (fallbackMatch == null) {
+                                fallbackMatch = item;
+                            }
+                        }
+                        if (fallbackMatch != null && ActivateElement(windowHandle, fallbackMatch, false)) {
+                            return true;
+                        }
+                    }
+                } catch {
+                    // Picker modal may still be animating/mounting.
+                }
+
+                if (sw.ElapsedMilliseconds >= maxWaitMs) {
+                    return false;
+                }
+                Thread.Sleep(60);
+            }
+        }
+
+        private static bool TryClickButtonWithFallback(
+            IntPtr windowHandle,
+            string primaryButtonName,
+            string fallbackButtonName,
+            string expandButtonName,
+            string pickOptionPattern,
+            int maxWaitMs
+        ) {
+            bool expanded = false;
+            Stopwatch sw = Stopwatch.StartNew();
+            while (true) {
+                try {
+                    AutomationElement root = AutomationElement.FromHandle(windowHandle);
+                    if (root != null) {
+                        if (!string.IsNullOrWhiteSpace(primaryButtonName)) {
+                            AutomationElement primary = FindExactButton(root, primaryButtonName);
+                            if (primary != null && ActivateElement(windowHandle, primary, false)) {
                                 return true;
+                            }
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(fallbackButtonName)) {
+                            AutomationElement fallback = FindExactButton(root, fallbackButtonName);
+                            if (fallback != null && ActivateElement(windowHandle, fallback, false)) {
+                                bool picked = true;
+                                if (!string.IsNullOrWhiteSpace(pickOptionPattern)) {
+                                    Thread.Sleep(80);
+                                    picked = TryPickOption(windowHandle, pickOptionPattern, Math.Max(maxWaitMs, 2500));
+                                }
+                                if (expanded && !string.IsNullOrWhiteSpace(expandButtonName)) {
+                                    try {
+                                        AutomationElement rootAfter = AutomationElement.FromHandle(windowHandle);
+                                        AutomationElement toggleBack = FindExactButton(rootAfter, expandButtonName);
+                                        if (toggleBack != null) {
+                                            ActivateElement(windowHandle, toggleBack, false);
+                                        }
+                                    } catch {
+                                        // Best-effort restore of collapsed state.
+                                    }
+                                }
+                                return picked;
+                            }
+                        }
+
+                        if (!expanded && !string.IsNullOrWhiteSpace(expandButtonName)) {
+                            AutomationElement expander = FindExactButton(root, expandButtonName);
+                            if (expander != null && ActivateElement(windowHandle, expander, false)) {
+                                expanded = true;
+                                Thread.Sleep(100);
+                                continue;
                             }
                         }
                     }

@@ -4,6 +4,7 @@ from typing import Literal
 
 from stackops.secrets.constants import SECRETS_FILE_VERSION
 from stackops.secrets.loader import SecretsSchemaError, load_secrets_file
+from stackops.secrets.lock import LockedSecretsFile, lock_secrets_file
 from stackops.secrets.models import Login, SecretRecord, SecretsFile, SecretValueMap
 from stackops.secrets.writer import create_secrets_file, replace_secrets_file
 from stackops.utils.cloud.onedrive.constants import CLIENT_ID_KEY, LOGIN_NAME, LOGIN_TAG, REFRESH_TOKEN_KEY, SCOPES, SECRET_NAME
@@ -104,6 +105,15 @@ def load_account_registry(secrets_path: Path) -> LoadedAccountRegistry:
 def add_account(secrets_path: Path, account_name: str, client_id: str) -> None:
     validate_account_name(account_name)
     validate_client_id(client_id)
+    try:
+        with lock_secrets_file(secrets_path) as locked:
+            _add_account(locked=locked, account_name=account_name, client_id=client_id)
+    except (OSError, SecretsSchemaError) as exc:
+        raise OneDriveError(f"Unable to add OneDrive CLI account {account_name!r} to {secrets_path}: {exc}") from exc
+
+
+def _add_account(*, locked: LockedSecretsFile, account_name: str, client_id: str) -> None:
+    secrets_path = locked.path
     create_catalog = not secrets_path.exists()
     if create_catalog:
         secrets_file: SecretsFile = {"version": SECRETS_FILE_VERSION, "entries": []}
@@ -113,13 +123,10 @@ def add_account(secrets_path: Path, account_name: str, client_id: str) -> None:
     if any(account.account_name == account_name for account in accounts):
         raise OneDriveError(f"OneDrive CLI account {account_name!r} is already defined in {secrets_path}.")
     secrets_file["entries"].append(build_account_login(account_name=account_name, client_id=client_id, refresh_token=None))
-    try:
-        if create_catalog:
-            create_secrets_file(secrets_path=secrets_path, secrets_file=secrets_file)
-        else:
-            replace_secrets_file(secrets_path=secrets_path, secrets_file=secrets_file)
-    except (OSError, SecretsSchemaError) as exc:
-        raise OneDriveError(f"Unable to add OneDrive CLI account {account_name!r} to {secrets_path}: {exc}") from exc
+    if create_catalog:
+        create_secrets_file(secrets_path=secrets_path, secrets_file=secrets_file)
+    else:
+        replace_secrets_file(locked=locked, secrets_file=secrets_file)
 
 
 def list_accounts(secrets_path: Path) -> tuple[OneDriveAccountSummary, ...]:

@@ -7,7 +7,8 @@ from stackops.scripts.python.helpers.helpers_webui.vault_file_fixes import NOT_T
 from stackops.scripts.python.helpers.helpers_webui.vault_file_outside import run_git
 from stackops.scripts.python.helpers.helpers_webui.vault_form import VaultProblem
 from stackops.scripts.python.helpers.helpers_webui.vault_views import vault_sources
-from stackops.secrets.writer import PRIVATE_SECRETS_FILE_MODE
+from stackops.secrets.lock import lock_secrets_file
+from stackops.secrets.writer import PRIVATE_SECRETS_FILE_MODE, replace_secrets_text
 from stackops.utils.managed_file_operations import render_managed_file_content
 from stackops.utils.managed_files import ensure_managed_schema, get_managed_file_spec
 
@@ -68,14 +69,15 @@ def repair_vault_file(body: object) -> VaultFixed | VaultProblem:
             spec = get_managed_file_spec("secrets")
             try:
                 ensure_managed_schema(spec=spec, data_path=path)
-                content = path.read_text(encoding="utf-8")
-                try:
-                    document: object = json.loads(content)
-                except json.JSONDecodeError:
-                    document = None
-                # The line that names the schema file is only added to a file that reads and has none: one the person wrote is theirs.
-                if isinstance(document, dict) and "$schema" not in cast(dict[str, object], document):
-                    path.write_text(render_managed_file_content(spec=spec, data_path=path, content=content), encoding="utf-8")
+                with lock_secrets_file(path) as locked:
+                    content = path.read_text(encoding="utf-8")
+                    try:
+                        document: object = json.loads(content)
+                    except json.JSONDecodeError:
+                        document = None
+                    # The line that names the schema file is only added to a file that reads and has none: one the person wrote is theirs.
+                    if isinstance(document, dict) and "$schema" not in cast(dict[str, object], document):
+                        replace_secrets_text(locked=locked, text=render_managed_file_content(spec=spec, data_path=path, content=content))
             except (OSError, UnicodeDecodeError) as error:
                 return VaultProblem(status=422, message=f"""The schema file could not be set up. {error}""")
             return {"path": str(path)}

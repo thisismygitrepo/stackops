@@ -1,3 +1,4 @@
+import os
 import shutil
 import subprocess
 import tempfile
@@ -27,6 +28,10 @@ from stackops.utils.source_of_truth import LIBRARY_ROOT
 WINDOWS_DOTNET_FRAMEWORK_DIR: Final[Path] = Path(r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319")
 FOCUS_OR_OPEN_URL_SOURCE_RELATIVE: Final[Path] = Path("scripts", "windows", "focus_or_open_url.cs")
 FOCUS_OR_OPEN_URL_EXE_NAME: Final[str] = "focus-or-open-url.exe"
+WINDOWS_VC_RUNTIME_WINGET_IDS: Final[dict[CPU_ARCHITECTURES, str]] = {
+    "amd64": "Microsoft.VCRedist.2015+.x64",
+    "arm64": "Microsoft.VCRedist.2015+.arm64",
+}
 
 
 KANATA_RELEASE_FILE_NAME_PATTERN: Final[InstallerFileNamePatterns] = {
@@ -75,7 +80,29 @@ def stage_kanata_binaries(
         source_path = extracted_root.joinpath(source_name)
         if not source_path.is_file():
             raise FileNotFoundError(f"""{source_name} not found inside extracted kanata archive at {extracted_root}""")
-        shutil.copy2(source_path, staged_root.joinpath(target_name))
+        staged_path = staged_root.joinpath(target_name)
+        shutil.copy2(source_path, staged_path)
+        staged_path.chmod(0o755)
+
+
+def ensure_windows_vc_runtime(architecture: CPU_ARCHITECTURES) -> None:
+    if Path(os.environ["SystemRoot"], "System32", "vcruntime140.dll").is_file():
+        return
+    print("📦 Installing the Visual C++ runtime, which kanata needs...")
+    winget_id = WINDOWS_VC_RUNTIME_WINGET_IDS[architecture]
+    subprocess.run(
+        ["winget", "install", "--id", winget_id, "--exact", "--source", "winget", "--accept-package-agreements", "--accept-source-agreements"],
+        check=True,
+    )
+
+
+def verify_kanata_runs(binary: Path) -> None:
+    result = subprocess.run([str(binary), "--version"], capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        message = f"""The downloaded kanata does not start on this machine (exit code {result.returncode}): {result.stderr.strip()}"""
+        if "GLIBC_" in result.stderr:
+            message += "\nThis release needs a newer glibc. Upgrade the distribution, or build it here: cargo install kanata --features cmd"
+        raise RuntimeError(message)
 
 
 def build_windows_focus_helper_compile_command(
@@ -134,7 +161,8 @@ def main(installer_data: InstallerData, version: str | None, update: bool) -> No
     )
     downloaded_root, resolved_version = Installer(installer_data=release_installer_data).binary_download(version=version)
     install_root = Path.home().joinpath(".local", "share", "kanata")
-    staged_root = Path(tempfile.mkdtemp(prefix="kanata-stage-"))
+    install_root.parent.mkdir(parents=True, exist_ok=True)
+    staged_root = Path(tempfile.mkdtemp(prefix="kanata-stage-", dir=install_root.parent))
     try:
         extracted_root = select_single_root_directory(extracted_path=downloaded_root)
         stage_kanata_binaries(
@@ -143,7 +171,9 @@ def main(installer_data: InstallerData, version: str | None, update: bool) -> No
             binary_mappings=binary_mappings,
         )
         if operating_system == "windows":
+            ensure_windows_vc_runtime(architecture=architecture)
             compile_windows_focus_helper(staged_root=staged_root)
+        verify_kanata_runs(binary=staged_root.joinpath(binary_mappings[0][1]))
         replace_install_directory(
             source_dir=staged_root,
             install_root=install_root,
@@ -153,11 +183,21 @@ def main(installer_data: InstallerData, version: str | None, update: bool) -> No
         delete_path(staged_root, verbose=False)
         delete_path(downloaded_root, verbose=False)
 
-    if operating_system == "windows":
-        ensure_windows_user_path(directory=install_root, prepend=False)
-        print(f"""✅ Installed kanata {resolved_version} (kanata.exe, kanata-gui.exe, {FOCUS_OR_OPEN_URL_EXE_NAME}) at {install_root}""")
-        return
-    link_unix_binary(target=install_root.joinpath("kanata"), link_name="kanata")
+    match operating_system:
+        case "windows":
+            ensure_windows_user_path(directory=install_root, prepend=False)
+            print(f"""ℹ️ Next to kanata.exe: kanata-gui.exe (tray icon, no console window) and {FOCUS_OR_OPEN_URL_EXE_NAME}""")
+        case "linux":
+            from stackops.utils.installer_utils.kanata_linux_access import ensure_linux_input_access
+
+            link_unix_binary(target=install_root.joinpath("kanata"), link_name="kanata")
+            ensure_linux_input_access()
+        case "darwin":
+            from stackops.utils.installer_utils.kanata_macos_driver import ensure_macos_driver, print_macos_approval_steps
+
+            link_unix_binary(target=install_root.joinpath("kanata"), link_name="kanata")
+            ensure_macos_driver()
+            print_macos_approval_steps(kanata_binary=install_root.joinpath("kanata"))
     print(f"""✅ Installed kanata {resolved_version} at {install_root}""")
 
 

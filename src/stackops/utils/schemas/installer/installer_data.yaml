@@ -6340,16 +6340,24 @@ installers:
   - appName: kanata
     license: LGPL-3.0
     repoURL: https://github.com/jtroo/kanata
-    doc: 'Cross-platform software keyboard remapper and shortcut daemon (cmd_allowed build; installs kanata and kanata-gui on Windows).'
+    doc: 'Cross-platform software keyboard remapper and shortcut daemon (cmd_allowed build; installs kanata and kanata-gui on Windows, sets up keyboard and uinput access on Linux, and installs the Karabiner virtual keyboard driver on macOS).'
     categoryLabels:
       - productivity-knowledge
       - system-setup
     fileNamePattern:
       amd64:
-        linux: kanata.py
+        linux:
+          apk: null
+          apt: kanata.py
+          dnf: kanata.py
+          pacman: kanata.py
         darwin: kanata.py
         windows: kanata.py
       arm64:
-        linux: kanata.py
+        linux:
+          apk: null
+          apt: kanata.py
+          dnf: kanata.py
+          pacman: kanata.py
         darwin: kanata.py
         windows: kanata.py

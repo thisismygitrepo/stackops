@@ -8,6 +8,7 @@ from stackops.scripts.python.helpers.helpers_webui.vault_file_problem import exp
 from stackops.scripts.python.helpers.helpers_webui.vault_form import VaultProblem, login_from_form
 from stackops.scripts.python.helpers.helpers_webui.vault_views import vault_sources
 from stackops.secrets.loader import SecretsSchemaError, load_secrets_file
+from stackops.secrets.lock import LockedSecretsFile, lock_secrets_file
 
 
 # What a save wrote: the file, whether the save created it, the login's place in it, and how many logins the file and secrets the login now hold.
@@ -37,13 +38,19 @@ def add_vault_secret(body: object) -> VaultAdded | VaultProblem:
         return VaultProblem(status=400, message=str(error))
     if path is None:
         return VaultProblem(status=404, message=f"""There is no vault file called {source} for this folder.""")
+    with lock_secrets_file(path) as locked:
+        return _add_to_file(locked=locked, form=payload.get("login"), version=version, how=how)
+
+
+def _add_to_file(*, locked: LockedSecretsFile, form: object, version: str, how: object) -> VaultAdded | VaultProblem:
+    path = locked.path
     try:
         content = path.read_bytes() if path.is_file() else None
     except OSError as error:
         return VaultProblem(status=422, message=f"""Nothing was saved. This machine does not let the vault file be opened: {error.strerror}.""")
     if version != ("" if content is None else hashlib.sha256(content).hexdigest()):
         return VaultProblem(status=409, message=VAULT_ADD_MOVED_ON)
-    entry = login_from_form(form=payload.get("login"), original=None)
+    entry = login_from_form(form=form, original=None)
     match entry:
         case VaultProblem():
             return entry
@@ -75,7 +82,7 @@ def add_vault_secret(body: object) -> VaultAdded | VaultProblem:
         case _:
             return VaultProblem(status=400, message="`how` must be new, join or replace.")
     try:
-        saved = add_secrets_entry(secrets_path=path, read_entry=lambda: written, create=content is None, replace=how != "new", dry_run=False)
+        saved = add_secrets_entry(locked, entry=written, create=content is None, replace=how != "new", dry_run=False)
     except SecretsSchemaError as error:
         return VaultProblem(status=422, message=f"""Nothing was saved. {explain_vault_problem(message=str(error), path=path)["what"]}""")
     except UnicodeError:

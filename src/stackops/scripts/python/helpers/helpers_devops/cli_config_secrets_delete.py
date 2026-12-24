@@ -5,6 +5,7 @@ import typer
 
 from stackops.scripts.python.helpers.helpers_devops.cli_config_secrets_candidates import SecretCandidate
 from stackops.scripts.python.helpers.helpers_devops.cli_config_secrets_constants import SecretsSource
+from stackops.secrets.lock import LockedSecretsFile
 
 SECRETS_DELETE_HELP = "Remove secret bundles, whole logins, or single keys from a secrets file."
 SECRETS_DELETE_EPILOG = """Examples:
@@ -83,6 +84,7 @@ def delete(
 
     from stackops.scripts.python.helpers.helpers_devops.cli_config_secrets_selection import SecretSelectionRequest, resolve_selection
     from stackops.scripts.python.helpers.helpers_devops.cli_config_secrets_support import candidate_source_path, clean_selector_values, fail
+    from stackops.secrets.lock import lock_secrets_file
     from stackops.utils.cli_utils.interaction import require_interactive
 
     confirm = not (yes or dry_run)
@@ -131,7 +133,8 @@ def delete(
                 typer.echo("Nothing was deleted.")
                 raise typer.Exit(code=1)
         if not dry_run:
-            _apply_deletion(secrets_path=secrets_path, candidates=candidates, removed_keys=removed_keys)
+            with lock_secrets_file(secrets_path) as locked:
+                _apply_deletion(locked=locked, candidates=candidates, removed_keys=removed_keys)
 
     if json_output:
         typer.echo(json.dumps(receipt))
@@ -154,7 +157,7 @@ def _render_receipt(*, receipt: DeletionReceipt, heading: str) -> str:
     return "\n".join(lines)
 
 
-def _apply_deletion(*, secrets_path: Path, candidates: tuple[SecretCandidate, ...], removed_keys: tuple[str, ...]) -> None:
+def _apply_deletion(*, locked: LockedSecretsFile, candidates: tuple[SecretCandidate, ...], removed_keys: tuple[str, ...]) -> None:
     import json
     from typing import cast
 
@@ -163,6 +166,7 @@ def _apply_deletion(*, secrets_path: Path, candidates: tuple[SecretCandidate, ..
     from stackops.secrets.models import SecretsFile
     from stackops.secrets.writer import replace_secrets_file
 
+    secrets_path = locked.path
     try:
         if load_secrets_file(secrets_path) != candidates[0].secrets_file:
             fail(f"""{secrets_path} changed on disk after the selection was made. Nothing was deleted; run the command again.""")
@@ -178,7 +182,7 @@ def _apply_deletion(*, secrets_path: Path, candidates: tuple[SecretCandidate, ..
                 del entries[candidate.entry_index]["secrets"][candidate.secret_index]
             entries[:] = [entry for entry in entries if entry["secrets"]]
         if entries:
-            replace_secrets_file(secrets_path=secrets_path, secrets_file=secrets_file)
+            replace_secrets_file(locked=locked, secrets_file=secrets_file)
         else:
             secrets_path.unlink()
     except SecretsSchemaError as error:

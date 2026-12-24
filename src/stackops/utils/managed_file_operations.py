@@ -67,6 +67,10 @@ def render_managed_file_content(*, spec: ManagedFileSpec, data_path: Path, conte
 
 
 def initialize_managed_file(*, spec: ManagedFileSpec, data_path: Path) -> None:
+    from stackops.secrets.lock import lock_secrets_file
+    from stackops.secrets.paths import SECRETS_DOFILE
+    from stackops.secrets.writer import replace_secrets_text
+
     if data_path.exists() and not data_path.is_file():
         raise IsADirectoryError(f"""Configuration path is not a file: {data_path}""")
     schema_path = managed_schema_path(spec=spec, data_path=data_path)
@@ -78,8 +82,13 @@ def initialize_managed_file(*, spec: ManagedFileSpec, data_path: Path) -> None:
     original_content = source_path.read_text(encoding="utf-8")
     content = render_managed_file_content(spec=spec, data_path=data_path, content=original_content)
     if existed:
-        if content != original_content:
-            data_path.write_text(content, encoding="utf-8")
+        if content == original_content:
+            return
+        if spec.user_path == SECRETS_DOFILE:
+            with lock_secrets_file(data_path) as locked:
+                replace_secrets_text(locked=locked, text=render_managed_file_content(spec=spec, data_path=data_path, content=data_path.read_text(encoding="utf-8")))
+            return
+        data_path.write_text(content, encoding="utf-8")
         return
     with data_path.open("x", encoding="utf-8") as stream:
         data_path.chmod(spec.file_mode)
