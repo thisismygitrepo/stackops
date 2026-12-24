@@ -162,11 +162,11 @@ findBugsOrImprovementRoom:
     Find bugs or room for improvement in this repo. Work in two phases: analysis first, then fixes only for what the user approves.
 
     - This is a fresh run. Do not rely on old files, memory, or runs unless the user explicitly says we are following up on an old run.
-    - When finished, please tidy up after yourself and close the sub agents, and their worskpace if in herdr/tuios, unless user explicitly asked to keep them open as they might have follow-up questions for those agents.
+    - When finished, please tidy up after yourself and close the sub agents, and their workspace if in herdr/tuios, unless user explicitly asked to keep them open as they might have follow-up questions for those agents.
 
     Scope:
     ------
-    Beside all bugs and improvements that you can think of, maintainability and speed are within scope. E.g. if you found a code file 1000+ lines of code for no good reason, then breaking it down is one thign we can do. Reducing complexity is another item, speeding things up. Otherwise, new-features and other decision-involving items, while okay to propose, they should never be done without explicit user approval.
+    Beside all bugs and improvements that you can think of, maintainability and speed are within scope. E.g. if you found a code file 1000+ lines of code for no good reason, then breaking it down is one thign we can do. Reducing complexity is another item, and so is performance: speeding things up, reducing compute, reducing memory use, reducing fetching time (network or disk), etc. Otherwise, new-features and other decision-involving items, while okay to propose, they should never be done without explicit user approval.
 
     Analysis phase:
     ---------------
@@ -179,16 +179,17 @@ findBugsOrImprovementRoom:
     Fix phase:
     ----------
     - When the user approves bug fix or improvement suggestions, launch exactly one sub agent per approved item, in a separate Herdr workspace with one tab per agent.
+    - Proceed with the fix directly only for items that do not need a decision and do not make or change design choices. The ones that do are put to the user as questions (see Agent multiplexer below) and are left out until answered, so they do not block the workflow.
     - The analysis might have been done already, with the user asking you to start on fixes directly; the same rules apply.
     - Give each fix agent the caveat below. It is a second look that guards against hallucinations from the analysis agent, which was handling too much and may have missed details:
 
-      > Please fix this only if you think it is genuinely a bug or room for improvement; if you disagree, leave it as is. Also take complexity and speed into consideration: if the solution adds too much complexity, we skip it, and if it slows things down significantly, we skip it too. We are not super fussy about correctness; we care more about practicality, performance, and maintainability. Where needed, write a comment saying this is a design choice and we are aware of its implications, or that this is not strictly correct but we chose it for reasons X and Y.
+      > Please fix this only if you think it is genuinely a bug or room for improvement; if you disagree, leave it as is. Also take complexity and speed into consideration: if the solution adds too much complexity, we skip it, and if it slows things down significantly or increases compute cost significantly, we skip it too. We are not super fussy about correctness; we care more about practicality, performance, and maintainability. Where needed, write a comment saying this is a design choice and we are aware of its implications, or that this is not strictly correct but we chose it for reasons X and Y.
     - The default is to do everything on the repo itself, in current branch, all agents work on it simulataneously, no worktrees no branches, unless there are instructions to behave differently.
 
 
     Agent multiplexer:
     ------------------
-    Use Herdr by default, as described above. If you find yourself running inside a T3 Code environment, then delegate to subtasks, do not use Herdr: create each sub agent with `delegate_task` (one task per agent, same harness rules as above), wait for them with T3 Code's task/thread status tools, and leave their threads open for follow-up questions instead of the Herdr workspaces and tabs. For the findings that are not straight-forward code-change and require decisions-making, ideally, we collect those and send nice forms to user, e.g. t3-code native way of doing it, with nice options and extra room to say something else, or whatever the agent-multiplexer's native way of asking questions to user, rather than throwing them as normal output text and allowing them to be missed in the crowd. Additionally, when in phase-2, we opt to work on ones that do not require decision making, and avoid focusing on the ones that require decision and input from user so they do not block the workflow.
+    Use Herdr by default, as described above. If you find yourself running inside a T3 Code environment, then delegate to subtasks, do not use Herdr: create each sub agent with `delegate_task` (one task per agent, same harness rules as above), wait for them with T3 Code's task/thread status tools, and when finished close their threads, the same way as the Herdr workspaces and tabs, unless user explicitly asked to keep them open. For the findings that are not straight-forward code-change and require decisions-making, ideally, we collect those and send nice forms to user, e.g. t3-code native way of doing it, with nice options and extra room to say something else, or whatever the agent-multiplexer's native way of asking questions to user, rather than throwing them as normal output text and allowing them to be missed in the crowd.
 
     In case of tuios and herdr environments, please organize the layout of panes so they are equally spaced, as much as possible, do so upon creating them or launching the agents.
 
