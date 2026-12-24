@@ -5,6 +5,8 @@ import typer
 
 from stackops.scripts.python.helpers.helpers_devops.cli_config_secrets_candidates import SecretCandidate
 from stackops.scripts.python.helpers.helpers_devops.cli_config_secrets_constants import SecretsSource
+from stackops.secrets.lock import LockedSecretsFile
+from stackops.secrets.models import SecretRotation
 
 SECRETS_ROTATE_HELP = "Replace values in one secret bundle and record its rotation date."
 SECRETS_ROTATE_EPILOG = """Examples:
@@ -75,6 +77,7 @@ def rotate(
 
     from stackops.scripts.python.helpers.helpers_devops.cli_config_secrets_selection import SecretSelectionRequest, resolve_selection
     from stackops.scripts.python.helpers.helpers_devops.cli_config_secrets_support import candidate_source_path, clean_selector_values
+    from stackops.secrets.lock import lock_secrets_file
     from stackops.utils.cli_utils.interaction import is_interactive
 
     if input_path is None and (json_output or not is_interactive()):
@@ -95,7 +98,9 @@ def rotate(
         prompt_keys = clean_selector_values(keys) or tuple(candidate.key_values)
         replacements = _read_input_replacements(input_path) if input_path is not None else _prompt_replacements(candidate=candidate, prompt_keys=prompt_keys)
         rotated_on = date.today().isoformat()
-        changed_keys = _apply_rotation(secrets_path=secrets_path, candidate=candidate, replacements=replacements, rotated_on=rotated_on, dry_run=dry_run)
+        rotation: SecretRotation = {**candidate.login_entry["secrets"][candidate.secret_index].get("rotation", {}), "lastRotated": rotated_on}
+        with lock_secrets_file(secrets_path) as locked:
+            changed_keys = _apply_rotation(locked=locked, candidate=candidate, replacements=replacements, rotation=rotation, dry_run=dry_run)
 
     receipt: RotationReceipt = {
         "status": "validated" if dry_run else "rotated", "login": candidate.login_name, "secret": candidate.secret_name,
@@ -138,12 +143,16 @@ def _prompt_replacements(*, candidate: SecretCandidate, prompt_keys: tuple[str, 
     return replacements
 
 
-def _apply_rotation(*, secrets_path: Path, candidate: SecretCandidate, replacements: dict[str, object], rotated_on: str, dry_run: bool) -> list[str]:
+# `candidate` was read before the new values were typed, and the file may have changed since. So the login is looked for again and must be the one
+# that was chosen, whole: its place alone may by now belong to another login. `rotation` is the whole record the secret is left with.
+def _apply_rotation(
+    *, locked: LockedSecretsFile, candidate: SecretCandidate, replacements: dict[str, object], rotation: SecretRotation, dry_run: bool
+) -> list[str]:
     import json
     from typing import cast
 
     from stackops.scripts.python.helpers.helpers_devops.cli_config_secrets_support import fail
-    from stackops.secrets.loader import SecretsSchemaError
+    from stackops.secrets.loader import SecretsSchemaError, load_secrets_file
     from stackops.secrets.models import SecretsFile
     from stackops.secrets.writer import replace_secrets_file
 
@@ -156,14 +165,25 @@ def _apply_rotation(*, secrets_path: Path, candidate: SecretCandidate, replaceme
     changed_keys = [key for key, value in replacements.items() if candidate.key_values[key] != value]
     if not changed_keys:
         fail("No values changed; the secrets file was not modified.")
+    secrets_path = locked.path
+    try:
+        places = [index for index, login in enumerate(load_secrets_file(secrets_path)["entries"]) if login == candidate.login_entry]
+    except SecretsSchemaError as error:
+        fail(f"""Nothing was rotated in {secrets_path}: {error}""")
+    if candidate.entry_index in places:
+        entry_index = candidate.entry_index
+    elif len(places) == 1:
+        entry_index = places[0]
+    else:
+        fail(f"""{candidate.login_name} changed or was removed in {secrets_path} after it was selected. Nothing was rotated; run the command again.""")
     secrets_file = cast(SecretsFile, json.loads(secrets_path.read_text(encoding="utf-8")))
-    secret = secrets_file["entries"][candidate.entry_index]["secrets"][candidate.secret_index]
+    secret = secrets_file["entries"][entry_index]["secrets"][candidate.secret_index]
     for key in changed_keys:
         secret["keyValues"][key] = replacements[key]
-    secret["rotation"] = {**secret.get("rotation", {}), "lastRotated": rotated_on}
+    secret["rotation"] = rotation
     if not dry_run:
         try:
-            replace_secrets_file(secrets_path=secrets_path, secrets_file=secrets_file)
+            replace_secrets_file(locked=locked, secrets_file=secrets_file)
         except SecretsSchemaError as error:
             fail(f"""Rotated secrets file failed validation; {secrets_path} was not modified: {error}""")
     return changed_keys

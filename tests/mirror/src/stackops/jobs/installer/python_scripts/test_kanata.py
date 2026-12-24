@@ -6,6 +6,7 @@ from stackops.jobs.installer.python_scripts.kanata import (
     build_windows_focus_helper_compile_command,
     resolve_kanata_binary_mappings,
     stage_kanata_binaries,
+    verify_kanata_runs,
 )
 from stackops.utils.schemas.installer.installer_types import CPU_ARCHITECTURES, OPERATING_SYSTEMS
 
@@ -97,3 +98,22 @@ def test_build_windows_focus_helper_compile_command_targets_winexe_with_uia(tmp_
         f"""/out:{output_exe}""",
         str(source_path),
     ]
+
+
+@pytest.mark.parametrize(
+    ("stderr", "expected"),
+    (
+        ("version `GLIBC_2.39' not found", "cargo install kanata --features cmd"),
+        ("Bad CPU type", "exit code 1.*Bad CPU type"),
+    ),
+)
+def test_verify_kanata_runs_explains_why_the_binary_does_not_start(tmp_path: Path, stderr: str, expected: str) -> None:
+    binary = tmp_path.joinpath("kanata")
+    binary.write_text(f"""#!/bin/sh
+echo "{stderr.replace("`", "")}" >&2
+exit 1
+""", encoding="utf-8")
+    binary.chmod(0o755)
+
+    with pytest.raises(RuntimeError, match=expected):
+        verify_kanata_runs(binary=binary)

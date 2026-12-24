@@ -3,6 +3,7 @@ import shlex
 from typing import TypedDict
 
 from stackops.secrets.loader import SecretsSchemaError
+from stackops.secrets.lock import lock_secrets_file
 from stackops.secrets.models import SecretsFile
 from stackops.secrets.paths import SECRETS_DOFILE
 from stackops.secrets.writer import replace_secrets_file
@@ -61,11 +62,12 @@ def save_refresh_token(account_name: str, client_id: str, refresh_token: str) ->
     if refresh_token == "" or refresh_token != refresh_token.strip():
         raise OneDriveError("Microsoft refresh token must be non-empty and must not start or end with whitespace.")
 
-    secrets_file, account = _load_account(account_name)
-    if account.client_id != client_id:
-        raise OneDriveError(f"Refusing to save authentication for OneDrive account {account_name!r}: {CLIENT_ID_KEY} changed in {SECRETS_DOFILE}.")
-    account.secret["keyValues"][REFRESH_TOKEN_KEY] = refresh_token
     try:
-        replace_secrets_file(secrets_path=SECRETS_DOFILE, secrets_file=secrets_file)
+        with lock_secrets_file(SECRETS_DOFILE) as locked:
+            secrets_file, account = _load_account(account_name)
+            if account.client_id != client_id:
+                raise OneDriveError(f"Refusing to save authentication for OneDrive account {account_name!r}: {CLIENT_ID_KEY} changed in {SECRETS_DOFILE}.")
+            account.secret["keyValues"][REFRESH_TOKEN_KEY] = refresh_token
+            replace_secrets_file(locked=locked, secrets_file=secrets_file)
     except (OSError, SecretsSchemaError) as exc:
         raise OneDriveError(f"Unable to update OneDrive authentication in {SECRETS_DOFILE}: {exc}") from exc

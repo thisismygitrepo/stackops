@@ -1,7 +1,6 @@
 import json
 import sys
 from contextlib import redirect_stdout
-from functools import partial
 from pathlib import Path
 from typing import Annotated, cast
 
@@ -49,9 +48,10 @@ def add(
         bool, typer.Option("--dry-run", "-d", help="Validate the entry and destination without writing the secrets file or schema.")
     ] = False,
 ) -> None:
-    from stackops.scripts.python.helpers.helpers_devops.cli_config_secrets_actions import add_secrets_entry
+    from stackops.scripts.python.helpers.helpers_devops.cli_config_secrets_actions import add_secrets_entry, require_add_target
     from stackops.scripts.python.helpers.helpers_devops.cli_config_secrets_prompts import prompt_secret_login
     from stackops.scripts.python.helpers.helpers_devops.cli_config_secrets_support import resolve_single_secret_source
+    from stackops.secrets.lock import lock_secrets_file
 
     if schema:
         _print_input_schema()
@@ -63,9 +63,11 @@ def add(
 
     with redirect_stdout(sys.stderr):
         secret_source = resolve_single_secret_source(secrets_path=custom_path, secrets_source=secrets_source)
-    read_entry = partial(_read_input_entry, input_path) if input_path is not None else prompt_secret_login
     try:
-        entry = add_secrets_entry(secrets_path=secret_source.path, read_entry=read_entry, create=create, replace=replace, dry_run=dry_run)
+        require_add_target(secret_source.path, create=create)
+        given_entry = _read_input_entry(input_path) if input_path is not None else prompt_secret_login()
+        with lock_secrets_file(secret_source.path) as locked:
+            entry = add_secrets_entry(locked, entry=given_entry, create=create, replace=replace, dry_run=dry_run)
     except UnicodeError as error:
         typer.echo("Error: Secrets input and destination must contain UTF-8 text.", err=True)
         raise typer.Exit(code=1) from error

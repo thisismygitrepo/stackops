@@ -1,6 +1,7 @@
 import json
 from typing import Final, Literal, TypedDict, cast
 
+from stackops.secrets.lock import LockedSecretsFile, lock_secrets_file
 from stackops.secrets.models import Login, SecretsFile
 from stackops.secrets.paths import SECRETS_DOFILE
 
@@ -61,6 +62,11 @@ def find_saved_network(wanted: str, saved: list[SavedWifi]) -> SavedWifi | None:
 
 
 def save_network(ssid: str, password: str) -> SaveOutcome:
+    with lock_secrets_file(SECRETS_DOFILE) as locked:
+        return _save_network(locked=locked, ssid=ssid, password=password)
+
+
+def _save_network(*, locked: LockedSecretsFile, ssid: str, password: str) -> SaveOutcome:
     from stackops.secrets.writer import create_secrets_file, replace_secrets_file
 
     login: Login = {"name": ssid, "tags": [WIFI_TAG], "secrets": [{"name": "credentials", "tags": [], "scopes": [], "keyValues": {"ssid": ssid, "password": password}}]}
@@ -90,5 +96,5 @@ def save_network(ssid: str, password: str) -> SaveOutcome:
     else:
         secrets_file["entries"].append(login)
         outcome = {"change": "added", "entry": ssid}
-    replace_secrets_file(secrets_path=SECRETS_DOFILE, secrets_file=secrets_file)
+    replace_secrets_file(locked=locked, secrets_file=secrets_file)
     return outcome

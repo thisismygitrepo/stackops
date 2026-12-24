@@ -12,6 +12,7 @@ from stackops.scripts.python.helpers.helpers_webui.vault_delete_receipt import d
 from stackops.scripts.python.helpers.helpers_webui.vault_form import VaultProblem
 from stackops.scripts.python.helpers.helpers_webui.vault_store import MOVED_ON
 from stackops.secrets.loader import SecretsSchemaError, load_secrets_file
+from stackops.secrets.lock import lock_secrets_file
 
 
 # What `devops vault delete --dry-run` answers, for everything ticked at once: nothing is written.
@@ -75,11 +76,12 @@ def _remove_from_file(file: FilePicks) -> tuple[tuple[SecretPick, ...], str]:
     for keys, picks in [*runs.items(), *([((), whole)] if len(whole) > 0 else [])]:
         places = {(pick.login, pick.secret) for pick in picks}
         try:
-            secrets_file = load_secrets_file(file.path)
-            if secrets_file != expected:
-                return tuple(finished), STOPPED
-            candidates = tuple(candidate for candidate in build_secret_candidates(secrets_file) if (candidate.entry_index, candidate.secret_index) in places)
-            _apply_deletion(secrets_path=file.path, candidates=candidates, removed_keys=keys)
+            with lock_secrets_file(file.path) as locked:
+                secrets_file = load_secrets_file(locked.path)
+                if secrets_file != expected:
+                    return tuple(finished), STOPPED
+                candidates = tuple(candidate for candidate in build_secret_candidates(secrets_file) if (candidate.entry_index, candidate.secret_index) in places)
+                _apply_deletion(locked=locked, candidates=candidates, removed_keys=keys)
         except (typer.Exit, SecretsSchemaError):
             return tuple(finished), STOPPED
         except OSError as error:

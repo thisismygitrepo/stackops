@@ -1,4 +1,3 @@
-from collections.abc import Callable
 from pathlib import Path
 from typing import Mapping, NoReturn, TypedDict, cast
 
@@ -10,37 +9,42 @@ from stackops.scripts.python.helpers.helpers_devops.cli_interactive_picker impor
     choose_interactive_options,
 )
 from stackops.scripts.python.helpers.helpers_devops.cli_subset_support import SubsetOutputConflictAction
+from stackops.secrets.lock import LockedSecretsFile
 from stackops.secrets.models import Login, SecretsFile
 
 
-def add_secrets_entry(
-    secrets_path: Path,
-    *,
-    read_entry: Callable[[], object],
-    create: bool,
-    replace: bool,
-    dry_run: bool,
-) -> Login:
-    from stackops.secrets.loader import parse_secret_login
+# Raises what adding to this file would, so a person is not asked for a whole login that cannot be saved.
+def require_add_target(secrets_path: Path, *, create: bool) -> None:
+    _load_or_initialize_add_target(secrets_path=secrets_path, create=create)
 
+
+# `entry` is complete by the time the lock is held, so the file is read after the last question and nothing saved meanwhile is overwritten.
+def add_secrets_entry(locked: LockedSecretsFile, *, entry: object, create: bool, replace: bool, dry_run: bool) -> Login:
+    from stackops.secrets.loader import parse_secret_login
+    from stackops.secrets.writer import create_secrets_file, replace_secrets_file
+
+    secrets_path = locked.path
     secrets_file, created_file = _load_or_initialize_add_target(secrets_path=secrets_path, create=create)
-    entry = parse_secret_login(entry=read_entry(), entry_index=0)
+    login = parse_secret_login(entry=entry, entry_index=0)
     entries = _secrets_entries(secrets_file)
     if replace:
-        same_name_indices = [index for index, existing in enumerate(entries) if isinstance(existing, dict) and existing.get("name") == entry["name"]]
+        same_name_indices = [index for index, existing in enumerate(entries) if isinstance(existing, dict) and existing.get("name") == login["name"]]
         if len(same_name_indices) != 1:
-            raise ValueError(f"""--replace needs exactly one login named '{entry["name"]}' in {secrets_path}, found {len(same_name_indices)}.""")
-        entries[same_name_indices[0]] = entry
+            raise ValueError(f"""--replace needs exactly one login named '{login["name"]}' in {secrets_path}, found {len(same_name_indices)}.""")
+        entries[same_name_indices[0]] = login
     else:
-        entries.append(entry)
+        entries.append(login)
     if dry_run:
-        return entry
-    _write_secrets_file(secrets_path=secrets_path, secrets_file=secrets_file, created_file=created_file)
+        return login
+    if created_file:
+        create_secrets_file(secrets_path=secrets_path, secrets_file=cast(SecretsFile, secrets_file))
+    else:
+        replace_secrets_file(locked=locked, secrets_file=cast(SecretsFile, secrets_file))
     if create:
         from stackops.utils.managed_files import ensure_managed_schema, get_managed_file_spec
 
         ensure_managed_schema(spec=get_managed_file_spec("secrets"), data_path=secrets_path)
-    return entry
+    return login
 
 
 class SubsetReceipt(TypedDict):
@@ -56,10 +60,11 @@ def subset_secrets_file(
     source_path: Path, output_path: Path, *, on_conflict: SubsetOutputConflictAction, preview_secrets: bool,
     names: list[str], entry_indices: list[int], all_matches: bool, dry_run: bool,
 ) -> SubsetReceipt:
-    import json
     from copy import deepcopy
 
     from stackops.secrets.loader import SecretsSchemaError, load_secrets_file
+    from stackops.secrets.lock import lock_secrets_file
+    from stackops.secrets.writer import create_secrets_file, replace_secrets_file
     from stackops.scripts.python.helpers.helpers_devops.cli_config_secrets_subset_selection import select_subset_indices
     from stackops.utils.cli_utils.interaction import require_interactive
 
@@ -74,12 +79,7 @@ def subset_secrets_file(
         _fail(str(exc))
     if source_path.resolve(strict=False) == output_path.resolve(strict=False):
         _fail("Subset output path must be different from the source secrets file.")
-    existing_output_file = _load_existing_subset_output(output_path=output_path, on_conflict=on_conflict)
-    if existing_output_file is not None and existing_output_file["version"] != secrets_file["version"]:
-        _fail(
-            f"Cannot append to {output_path}: output version {existing_output_file['version']} "
-            + f"does not match source version {secrets_file['version']}."
-        )
+    _load_existing_subset_output(output_path=output_path, on_conflict=on_conflict, source_version=secrets_file["version"])
     selected_indices = (
         select_subset_indices(entries=secrets_file["entries"], names=names, entry_indices=entry_indices, all_matches=all_matches)
         if explicit else _choose_subset_login_indices(secrets_file=secrets_file, source_path=source_path, preview_secrets=preview_secrets)
@@ -90,11 +90,17 @@ def subset_secrets_file(
     selected_entries = [deepcopy(entry) for index, entry in enumerate(secrets_file["entries"]) if index in selected_index_set]
     if not selected_entries:
         _fail("No secrets entries selected.")
-    subset_file = _build_subset_file(source_file=secrets_file, selected_entries=selected_entries, existing_output_file=existing_output_file)
-    if not dry_run:
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(json.dumps(subset_file, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        _chmod_private(output_path, 0o600)
+    with lock_secrets_file(output_path) as locked:
+        # The output is read again here: it may have changed while the logins were being chosen.
+        existing_output_file = _load_existing_subset_output(output_path=output_path, on_conflict=on_conflict, source_version=secrets_file["version"])
+        subset_file = _build_subset_file(source_file=secrets_file, selected_entries=selected_entries, existing_output_file=existing_output_file)
+        if not dry_run:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            if output_path.exists():
+                _chmod_private(output_path, 0o600)
+                replace_secrets_file(locked=locked, secrets_file=subset_file)
+            else:
+                create_secrets_file(secrets_path=output_path, secrets_file=subset_file)
     secret_count = sum(len(entry["secrets"]) for entry in selected_entries)
     return {"status": "validated" if dry_run else "appended" if on_conflict == "append" else "written", "path": str(output_path),
             "selected_entries": len(selected_entries), "secret_bundles": secret_count,
@@ -131,7 +137,7 @@ def write_env_handoff(key_values: Mapping[str, object], *, verbose: bool) -> Non
     _chmod_private(op_program_path, 0o700)
 
 
-def _load_existing_subset_output(*, output_path: Path, on_conflict: SubsetOutputConflictAction) -> SecretsFile | None:
+def _load_existing_subset_output(*, output_path: Path, on_conflict: SubsetOutputConflictAction, source_version: str) -> SecretsFile | None:
     from stackops.secrets.loader import SecretsSchemaError, load_secrets_file
 
     if on_conflict == "throw-error":
@@ -149,9 +155,12 @@ def _load_existing_subset_output(*, output_path: Path, on_conflict: SubsetOutput
             + "Use --on-conflict throw-error to create a new output file."
         )
     try:
-        return load_secrets_file(output_path)
+        existing_output_file = load_secrets_file(output_path)
     except SecretsSchemaError as exc:
         _fail(f"Cannot append to invalid subset output file: {exc}")
+    if existing_output_file["version"] != source_version:
+        _fail(f"Cannot append to {output_path}: output version {existing_output_file['version']} does not match source version {source_version}.")
+    return existing_output_file
 
 
 def _build_subset_file(*, source_file: SecretsFile, selected_entries: list[Login], existing_output_file: SecretsFile | None) -> SecretsFile:
@@ -203,15 +212,6 @@ def _secrets_entries(secrets_file: Mapping[str, object]) -> list[object]:
     if not isinstance(entries, list):
         raise ValueError("Secrets file must define an entries array.")
     return cast(list[object], entries)
-
-
-def _write_secrets_file(*, secrets_path: Path, secrets_file: Mapping[str, object], created_file: bool) -> None:
-    import json
-
-    secrets_path.parent.mkdir(parents=True, exist_ok=True)
-    secrets_path.write_text(json.dumps(secrets_file, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    if created_file:
-        _chmod_private(secrets_path, 0o600)
 
 
 def _choose_subset_login_indices(*, secrets_file: SecretsFile, source_path: Path, preview_secrets: bool) -> list[int]:
