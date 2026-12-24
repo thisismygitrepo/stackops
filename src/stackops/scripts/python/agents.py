@@ -659,15 +659,23 @@ def add_skill(
     skill_name: Annotated[
         str | None,
         typer.Argument(
-            help="Name(s) of the skills to add, comma-separated. If omitted without --reference, opens an interactive group:name multi-select picker."
+            help="Name(s) of the skills to add, comma-separated, or of saved prompts with --prompts. If omitted without --reference, opens an interactive multi-select picker."
         ),
     ] = None,
     group: Annotated[
         str | None,
         typer.Option(
-            "--group", "-g", help="Filter skills by exact group, including interactive choices and reference output."
+            "--group", "-g", help="Filter skills by exact group, including interactive choices and reference output. With --prompts, filters by prompt group."
         ),
     ] = None,
+    from_prompts: Annotated[
+        bool,
+        typer.Option(
+            "--prompts",
+            "-p",
+            help="Turn saved prompts (agents run-prompt --list) into skills you invoke by name, written to .agents/skills and .claude/skills.",
+        ),
+    ] = False,
     agent: Annotated[
         str | None,
         typer.Option(
@@ -707,6 +715,18 @@ def add_skill(
     """Install a skill or generate the supported-skill reference."""
     if json_output and not list_names:
         raise typer.BadParameter("--json requires --list")
+    if from_prompts:
+        if list_names or reference or agent is not None or backend in ("bunx", "npx"):
+            raise typer.BadParameter("--prompts cannot be combined with --list, --reference, --agent or --backend bunx/npx; list prompts with agents run-prompt --list")
+        if skill_name is None:
+            require_interactive("Choosing prompts; supply prompt names from agents run-prompt --list")
+        from stackops.scripts.python.helpers.helpers_agents.agents_skill_from_prompts import add_prompt_skills
+
+        try:
+            add_prompt_skills(prompt_names=skill_name, group=group, scope="workspace" if scope in ("workspace", "w") else "user", directory=directory)
+        except ValueError as error:
+            raise typer.BadParameter(str(error)) from error
+        return
     if list_names:
         if skill_name is not None or reference:
             raise typer.BadParameter("--list cannot be combined with names or --reference")

@@ -4,7 +4,7 @@
 # Nested keys can be selected via --context-name with dot-path syntax (example: team.backend).
 # Each entry can be a plain string or an object with prompt metadata.
 
-maintainPakageManager:
+maintainPackageManager:
   group: stackopsDev
   description: Use agent-ops parallel-agents to update installer filename patterns.
   prompt: |

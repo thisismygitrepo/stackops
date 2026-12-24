@@ -275,7 +275,7 @@ export const HOME_PATH_FIELDS = { "devops repos register": ["directory"] };
 export const ESSENTIAL_FLAGS = {
   "devops software install": ["--update"],
   "agents run-prompt": ["--agent", "--reasoning", "--interactive"],
-  "agents add-skill": ["--scope"],
+  "agents add-skill": ["--scope", "--prompts"],
   "agents add-mcp": ["--agent", "--scope"],
   "agents run-interactive": ["--agent", "--followup", "--fork"],
   "terminal run": ["--choose-layouts", "--backend", "--on-conflict"],
