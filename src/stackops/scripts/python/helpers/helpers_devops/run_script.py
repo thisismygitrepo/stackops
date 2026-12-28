@@ -79,6 +79,7 @@ def run_py_script(
     ctx: typer.Context,
     name: str,
     source: SCRIPT_SOURCE,
+    github: str | None,
     interactive: bool,
     command: bool,
     run_in_subprocess: bool,
@@ -98,9 +99,14 @@ def run_py_script(
         typer.echo("The shell's working directory no longer exists. Run 'cd ~' or change to an existing project directory, then retry.", err=True)
         raise typer.Exit(code=1) from error
 
-    from stackops.scripts.python.helpers.helpers_devops.script_resolution import resolve_script
+    if github is None:
+        from stackops.scripts.python.helpers.helpers_devops.script_resolution import resolve_script
 
-    target_file = resolve_script(ctx=ctx, name=name, source=source, interactive=interactive, allow_dynamic=True)
+        target_file = resolve_script(ctx=ctx, name=name, source=source, interactive=interactive, allow_dynamic=True)
+    else:
+        from stackops.scripts.python.helpers.helpers_devops.script_github import resolve_github_script
+
+        target_file = resolve_github_script(github_user=github, name=name, interactive=interactive)
     typer.echo(typer.style(f"✅ Found script at: {target_file}", fg=typer.colors.GREEN))
     if target_file.suffix == ".py":
         from stackops.utils.code import get_uv_command_executing_python_file, exit_then_run_shell_script

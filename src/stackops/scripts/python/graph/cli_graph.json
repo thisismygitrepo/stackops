@@ -11988,6 +11988,10 @@
                     "    ctx: typer.Context,",
                     "    name: Annotated[str, typer.Argument(help=\"Script name, file path, or shell command. Following arguments are passed through.\")] = \"\",",
                     "    source: Annotated[SCRIPT_SOURCE, typer.Option(\"--source\", \"-s\", help=\"Source to search for the script.\")] = \"all\",",
+                    "    github: Annotated[",
+                    "        str | None,",
+                    "        typer.Option(\"--github\", \"-g\", help=\"Search github.com/<username>/machineconfig/scripts for .py, .sh and .ps1 scripts instead of --source.\"),",
+                    "    ] = None,",
                     "    interactive: Annotated[bool, typer.Option(\"--interactive\", \"-i\", help=\"Choose from matching scripts interactively.\")] = False,",
                     "    command: Annotated[bool, typer.Option(\"--command\", \"-c\", help=\"Run NAME as a shell command.\")] = False,",
                     "    run_in_subprocess: Annotated[",
@@ -12040,6 +12044,28 @@
                           "-s"
                         ],
                         "help": "Source to search for the script."
+                      }
+                    },
+                    {
+                      "name": "github",
+                      "kind": "positional_or_keyword",
+                      "type": "str | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[str | None, typer.Option('--github', '-g', help='Search github.com/<username>/machineconfig/scripts for .py, .sh and .ps1 scripts instead of --source.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--github",
+                          "-g"
+                        ],
+                        "long_flags": [
+                          "--github"
+                        ],
+                        "short_flags": [
+                          "-g"
+                        ],
+                        "help": "Search github.com/<username>/machineconfig/scripts for .py, .sh and .ps1 scripts instead of --source."
                       }
                     },
                     {

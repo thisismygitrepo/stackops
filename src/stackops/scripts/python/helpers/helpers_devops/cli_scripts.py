@@ -15,6 +15,10 @@ def run_script(
     ctx: typer.Context,
     name: Annotated[str, typer.Argument(help="Script name, file path, or shell command. Following arguments are passed through.")] = "",
     source: Annotated[SCRIPT_SOURCE, typer.Option("--source", "-s", help="Source to search for the script.")] = "all",
+    github: Annotated[
+        str | None,
+        typer.Option("--github", "-g", help="Search github.com/<username>/machineconfig/scripts for .py, .sh and .ps1 scripts instead of --source."),
+    ] = None,
     interactive: Annotated[bool, typer.Option("--interactive", "-i", help="Choose from matching scripts interactively.")] = False,
     command: Annotated[bool, typer.Option("--command", "-c", help="Run NAME as a shell command.")] = False,
     run_in_subprocess: Annotated[
@@ -23,10 +27,15 @@ def run_script(
 ) -> None:
     from stackops.scripts.python.helpers.helpers_devops.run_script import run_py_script
 
+    if github is not None and command:
+        raise typer.BadParameter("Choose one of --github and --command.")
+    if github is not None and source not in {"all", "a"}:
+        raise typer.BadParameter("Choose one of --github and --source.")
     run_py_script(
         ctx=ctx,
         name=name,
         source=source,
+        github=github,
         interactive=interactive,
         command=command,
         run_in_subprocess=run_in_subprocess,

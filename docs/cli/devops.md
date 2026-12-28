@@ -286,6 +286,7 @@ Current behavior:
 - when `NAME` is a direct script file path, `run` executes it without searching the configured script roots. An explicit file overrides `--source`, including `--source dynamic`
 - `--source`, `-s` selects search locations: `all/a`, `workspace/w`, `user/u`, `library/l`, or `dynamic/d`
 - `--source workspace` or `-s w` searches `<workspace-root>/.stackops/scripts` and `.stackops/scripts` in each immediate child directory of the root that has one, labelled `workspace:<child>`. The root is the enclosing Git repository root, including from a subdirectory, or the current directory when it contains at least two immediate child Git repositories. Outside these locations, explicit `workspace` fails and `all` searches the remaining sources
+- `--github USERNAME`, `-g USERNAME` searches only `github.com/USERNAME/machineconfig/scripts`, subfolders included, for `.py`, `.sh`, and `.ps1` scripts on the default branch of that public repository, then downloads the match to `~/tmp_results/tmp_scripts/github/USERNAME` and runs it. A local file named `NAME` is ignored. It cannot be combined with `--source` or `--command`
 - `--interactive`, `-i` enables interactive selection, so `NAME` can be omitted
 - `--command`, `-c` runs the input as a command
 - `scripts list` prints available scripts (`--json`, `-j` for names, paths, and sources); `scripts path [NAME]` prints a resolved path or the search locations; `scripts edit NAME` opens a script from `workspace/w`, `user/u`, or `library/l`, or searches those locations with `all/a`, in the `--editor`, `-e` of choice (`hx`, `nano`, or `code`; omitted, `default_editor` from the StackOps config, else `hx`)
@@ -299,6 +300,7 @@ devops scripts list
 devops scripts run -s library deploy
 devops scripts run -s workspace deploy
 devops scripts run -S deploy.sh
+devops scripts run --github thisismygitrepo gh accounts
 devops scripts run --command "echo hello"
 devops scripts path deploy
 devops scripts edit deploy --source user

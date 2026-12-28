@@ -16,6 +16,7 @@ The group alias is `x`; command aliases are `run/r`, `list/l`, `path/p`, and `ed
 | Option | Short | Description |
 |--------|-------|-------------|
 | `--source` | `-s` | Script location: `all/a`, `workspace/w`, `user/u`, `library/l`, or `dynamic/d`; defaults to `all` |
+| `--github` | `-g` | For `run`: search `github.com/<username>/machineconfig/scripts` for `.py`, `.sh`, and `.ps1` scripts instead of `--source` |
 | `--interactive` | `-i` | Choose matching scripts interactively for run, path, or edit |
 | `--command` | `-c` | Run NAME as a shell command |
 | `--subprocess` | `-S` | Run shell scripts in a child shell instead of sourcing them |
@@ -33,6 +34,7 @@ devops scripts run my_script
 devops scripts list
 devops scripts run --interactive
 devops scripts run --source user my_script
+devops scripts run --github thisismygitrepo gh accounts
 devops scripts run --source workspace my_script --script-option value
 devops scripts path my_script
 devops scripts edit my_script --editor code
