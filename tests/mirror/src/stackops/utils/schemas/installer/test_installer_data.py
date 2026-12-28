@@ -341,3 +341,45 @@ def test_android_device_tool_installers_resolve_to_script_installers(
             architecture=architecture,
         )
         assert resolved_pattern == expected_pattern
+
+
+@pytest.fixture(scope="module")
+def tailremote_installer_data() -> InstallerData:
+    matching_installers = [
+        installer for installer in installer_runner.get_installers(os="linux", arch="amd64", which_cats=None) if installer["appName"] == "tailremote"
+    ]
+    assert len(matching_installers) == 1
+    return matching_installers[0]
+
+
+@pytest.mark.parametrize(
+    ("architecture", "distribution_id", "expected_pattern"),
+    (
+        ("amd64", "alpine", None),
+        ("amd64", "ubuntu", "tailremote-amd64.deb"),
+        ("amd64", "fedora", None),
+        ("amd64", "arch", "tailremote-x86_64.pkg.tar.zst"),
+        ("arm64", "alpine", None),
+        ("arm64", "ubuntu", "tailremote-arm64.deb"),
+        ("arm64", "fedora", None),
+        ("arm64", "arch", None),
+    ),
+)
+def test_tailremote_resolves_linux_package_for_distribution_and_architecture(
+    architecture: CPU_ARCHITECTURES,
+    distribution_id: LinuxDistributionId,
+    expected_pattern: str | None,
+    tailremote_installer_data: InstallerData,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def detect_distribution() -> LinuxDistribution:
+        return LinuxDistribution(distribution_id=distribution_id)
+
+    monkeypatch.setattr(install_request_logic, "detect_current_linux_distribution", detect_distribution)
+
+    resolved_pattern = install_request_logic.resolve_installer_pattern(
+        installer_data=tailremote_installer_data, operating_system="linux", architecture=architecture
+    )
+
+    assert resolved_pattern == expected_pattern
+    assert Installer(installer_data=tailremote_installer_data).get_exe_name() == "tailremote"

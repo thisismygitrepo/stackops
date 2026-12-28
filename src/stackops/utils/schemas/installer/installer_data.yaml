@@ -2477,6 +2477,31 @@ installers:
         linux: rustdesk_server.py
         darwin: null
         windows: null
+  - appName: tailremote
+    license: GNU Affero General Public License v3.0
+    repoURL: https://github.com/LewisOrton/tailremote
+    lastCommitDate: '2026-12-26T20:52:17Z'
+    lastCommitDateCheckDate: '2026-12-28T05:03:54Z'
+    doc: 🖥️ Ultra-lightweight, zero-relay P2P remote desktop host (macOS, Windows, Linux Wayland) over Tailscale & LAN with any-browser viewer.
+    categoryLabels:
+      - tunnels-remote-access
+    fileNamePattern:
+      amd64:
+        linux:
+          apk: null
+          apt: tailremote-amd64.deb
+          dnf: null
+          pacman: tailremote-x86_64.pkg.tar.zst
+        darwin: null
+        windows: null
+      arm64:
+        linux:
+          apk: null
+          apt: tailremote-arm64.deb
+          dnf: null
+          pacman: null
+        darwin: null
+        windows: null
   - appName: evcxr
     license: MIT License and Apache License 2.0
     repoURL: https://github.com/evcxr/evcxr
