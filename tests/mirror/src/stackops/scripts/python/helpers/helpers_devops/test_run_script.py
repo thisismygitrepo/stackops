@@ -13,7 +13,7 @@ def test_run_requires_a_valid_working_directory(monkeypatch: pytest.MonkeyPatch,
     monkeypatch.setattr(script_resolution, "resolve_script", resolve)
     monkeypatch.setattr(Path, "cwd", Mock(side_effect=FileNotFoundError))
 
-    result = CliRunner().invoke(cli_scripts.get_app(), ["r", *options, "chatgpt_random_questions.py"])
+    result = CliRunner().invoke(cli_scripts.get_app(), ["r", *options, "hollywood.sh"])
 
     assert result.exit_code == 1
     assert "working directory" in result.stderr
