@@ -2771,6 +2771,43 @@ installers:
         linux: linux-arm64-filebrowser.tar.gz
         darwin: darwin-arm64-filebrowser.tar.gz
         windows: windows-arm64-filebrowser.zip
+  - appName: filebrowser-quantum
+    license: Apache-2.0 license
+    repoURL: https://github.com/gtsteffaniak/filebrowser
+    lastCommitDate: '2026-12-26T01:09:13Z'
+    lastCommitDateCheckDate: '2026-12-26T02:02:00Z'
+    doc: 🗂️ FileBrowser Quantum — modern web file manager with multi-source indexing, search, and previews
+    categoryLabels:
+      - file-managers
+      - file-transfer-sharing
+    fileNamePattern:
+      amd64:
+        linux: linux-amd64-filebrowser
+        darwin: darwin-amd64-filebrowser
+        windows: filebrowser.exe
+      arm64:
+        linux: linux-arm64-filebrowser
+        darwin: darwin-arm64-filebrowser
+        windows: null
+  - appName: openlist
+    license: AGPL-3.0 license
+    repoURL: https://github.com/OpenListTeam/OpenList
+    lastCommitDate: '2026-12-26T00:48:49Z'
+    lastCommitDateCheckDate: '2026-12-26T02:02:00Z'
+    doc: 🌐 Unified web file browser and WebDAV gateway for local drives, SMB/SFTP, and cloud storage (community fork of AList)
+    categoryLabels:
+      - file-managers
+      - storage-backup-sync
+      - file-transfer-sharing
+    fileNamePattern:
+      amd64:
+        linux: openlist-linux-amd64.tar.gz
+        darwin: openlist-darwin-amd64.tar.gz
+        windows: openlist-windows-amd64.zip
+      arm64:
+        linux: openlist-linux-arm64.tar.gz
+        darwin: openlist-darwin-arm64.tar.gz
+        windows: openlist-windows-arm64.zip
   - appName: miniserve
     license: MIT license
     repoURL: https://github.com/svenstaro/miniserve

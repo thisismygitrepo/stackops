@@ -175,6 +175,8 @@ findBugsOrImprovementRoom:
     - Create the sub agents with the latest Herdr CLI: one workspace with one clearly named tab per agent. Use the same agent harness as yours unless the user specifies another, e.g. codex, pi, omp, or opencode.
     - Wait until they all finish, collect their results, and pass the final reports to the user so they decide what to do next.
     - Nothing is fixed or improved in this phase; it is analysis only.
+    - When presenting findings to the user, do not present per launched agent, put it all together, deduplicate, group by topic or any other meaningful way, etc and present.
+
 
     Fix phase:
     ----------

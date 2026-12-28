@@ -135,6 +135,8 @@ PACKAGES_FILE_SHARING = [
     "qrcp",
     "termscp",
     "filebrowser",
+    "filebrowser-quantum",
+    "openlist",
     "qr",
     "qrscan",
     "sharewifi",
