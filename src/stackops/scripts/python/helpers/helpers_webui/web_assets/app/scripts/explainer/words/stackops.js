@@ -95,7 +95,7 @@ export const WORDS = {
       commands: ["devops network share-server", "devops network share-terminal", "devops network vscode-share"], detail: "Start a folder server, a shared terminal or an editor workspace. You can also issue a temporary file link. These give someone access to a running service. Sending a copy uses a different path.",
     },
     send: {
-      commands: ["devops network send"], detail: "For a receiver-proposed transfer, the sender needs the proposal and the requested file. A person or agent supplies them. StackOps encrypts the payload, then croc carries it to the receiver. Fetching a file from cloud storage is a separate step.",
+      commands: ["devops network send"], detail: "For a receiver-proposed transfer, the sender needs the proposal and the requested file. A person or agent supplies them. StackOps encrypts the payload, then croc carries it to the receiver. With --propose the sender makes the QR code instead, and it holds the matching receive command. Fetching a file from cloud storage is a separate step.",
     },
     recv: {
       commands: ["devops network receive --propose"], detail: "The receiver can make a QR code containing the matching send command and wait. A person passes it to the sender. In password mode the QR contains the password. Key mode uses a fingerprint and keeps the private key here. The receiver decrypts the arriving file.",

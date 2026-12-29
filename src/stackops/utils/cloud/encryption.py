@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Literal, TypeAlias
 
 EncryptionMode: TypeAlias = Literal["symmetric", "asymmetric"]
@@ -5,6 +6,8 @@ EncryptionModeChoice: TypeAlias = Literal["symmetric", "s", "asymmetric", "a"]
 EncryptionModeOrNoneChoice: TypeAlias = Literal["symmetric", "s", "asymmetric", "a", "none", "n"]
 ENCRYPTION_MODES: tuple[EncryptionMode, ...] = ("symmetric", "asymmetric")
 ENCRYPTION_MODES_DISPLAY = "symmetric, s, asymmetric, a"
+# A key in the local keyring, public key files that need no import or trust, or None for your own key.
+GpgRecipient: TypeAlias = str | tuple[Path, ...] | None
 
 
 def parse_encryption_mode(value: object, *, label: str = "encryption") -> EncryptionMode:

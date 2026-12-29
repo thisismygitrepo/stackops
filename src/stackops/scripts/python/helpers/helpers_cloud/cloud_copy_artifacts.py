@@ -145,7 +145,7 @@ def restore_staged_download(
     restored_artifact = staged.artifact_path
     match encryption_mode:
         case "asymmetric":
-            restored_artifact = decrypt_file_asymmetric(file_path=restored_artifact)
+            restored_artifact = decrypt_file_asymmetric(file_path=restored_artifact, gpg_home=None)
         case "symmetric":
             restored_artifact = decrypt_file_symmetric(file_path=restored_artifact, pwd=_symmetric_password(pwd))
         case None:

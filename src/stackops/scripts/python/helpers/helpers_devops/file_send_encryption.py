@@ -4,10 +4,10 @@ from tempfile import mkdtemp
 
 import typer
 
-from stackops.utils.cloud.encryption import EncryptionMode
+from stackops.utils.cloud.encryption import EncryptionMode, GpgRecipient
 
 
-def stage_encrypted_payload(*, path: str, mode: EncryptionMode, pwd: str | None, recipient: str | None) -> Path:
+def stage_encrypted_payload(*, path: str, mode: EncryptionMode, pwd: str | None, recipient: GpgRecipient) -> Path:
     from stackops.scripts.python.helpers.helpers_devops.cli_data_encrypt import (
         _default_encrypted_output,  # pyright: ignore[reportPrivateUsage]
         _encrypt_to_output,  # pyright: ignore[reportPrivateUsage]

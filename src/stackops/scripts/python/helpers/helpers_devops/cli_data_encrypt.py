@@ -6,7 +6,7 @@ from typing import Annotated, Literal, NoReturn, TypeAlias
 import typer
 
 from stackops.utils.cli_utils.secret_input import read_secret_input
-from stackops.utils.cloud.encryption import ENCRYPTION_MODES_DISPLAY, EncryptionMode, EncryptionModeChoice
+from stackops.utils.cloud.encryption import ENCRYPTION_MODES_DISPLAY, EncryptionMode, EncryptionModeChoice, GpgRecipient
 from stackops.utils.files.compression_constants import DECOMPRESS_SUPPORTED_FORMATS
 
 DATA_ENCRYPT_HELP = "🔐 <E> Encrypt a file or folder with symmetric or asymmetric GPG."
@@ -128,7 +128,7 @@ def decrypt(
     try:
         validate_output(source=source, output_path=output_path, overwrite=overwrite)
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        _decrypt_to_output(source=source, mode=mode, pwd=pwd, archive_suffix=archive_suffix, output_path=output_path, overwrite=overwrite)
+        _decrypt_to_output(source=source, mode=mode, pwd=pwd, gpg_home=None, archive_suffix=archive_suffix, output_path=output_path, overwrite=overwrite)
     except (OSError, ValueError, RuntimeError) as exc:
         _fail(str(exc))
     typer.echo(typer.style("✅ Success: ", fg=typer.colors.GREEN) + f"Decrypted {source} ==> {output_path}")
@@ -152,7 +152,7 @@ def _encrypt_to_output(
     source: Path,
     mode: EncryptionMode,
     pwd: str | None,
-    recipient: str | None,
+    recipient: GpgRecipient,
     compression: FolderArchiveFormat,
     output_path: Path,
     overwrite: bool,
@@ -209,7 +209,7 @@ def _stage_input(source: Path, *, compression: FolderArchiveFormat, staging_root
 
 
 def _decrypt_to_output(
-    *, source: Path, mode: EncryptionMode, pwd: str | None, archive_suffix: str | None, output_path: Path, overwrite: bool
+    *, source: Path, mode: EncryptionMode, pwd: str | None, gpg_home: Path | None, archive_suffix: str | None, output_path: Path, overwrite: bool
 ) -> None:
     from stackops.scripts.python.helpers.helpers_devops.cli_data_encrypt_output import publish_output
     from stackops.utils.io import decrypt_file_asymmetric, decrypt_file_symmetric
@@ -225,7 +225,7 @@ def _decrypt_to_output(
                     file_path=staged_encrypted, pwd=_symmetric_password(pwd, prompt="🔑 Enter symmetric GPG decryption password: ")
                 )
             case "asymmetric":
-                decrypted_artifact = decrypt_file_asymmetric(file_path=staged_encrypted)
+                decrypted_artifact = decrypt_file_asymmetric(file_path=staged_encrypted, gpg_home=gpg_home)
         staged_output = decrypted_artifact if archive_suffix is None else _restore_archive(artifact=decrypted_artifact, staging_root=staging_root)
         publish_output(source=source, staged_path=staged_output, output_path=output_path, overwrite=overwrite)
 

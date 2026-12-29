@@ -1,5 +1,5 @@
 // The words of the Receive explainer (devops network receive --propose). The drawing is app/explainers/receive_propose.svg.
-// Sources: helpers_devops/file_receive_proposal.py, cli_share_file.py, file_send_runtime.py, file_send_encryption.py and SECURITY.md.
+// Sources: helpers_devops/file_receive_proposal.py, gpg_one_time_key.py, cli_share_file.py, file_send_runtime.py, file_send_encryption.py and SECURITY.md.
 const CODE = "Xk3f…9Qa";
 const PASSWORD = "Tz7c…m2B";
 const KEY = "9F2C…41D7!";
@@ -17,7 +17,7 @@ export const WORDS = {
       name: "Propose", where: "on the receiving computer", tone: "plain", places: ["pc"],
       text: {
         pw: "You run this where the file should land. It makes up a 32-character code and a 32-character password, keeps both in memory, and draws a QR code that holds the matching send command. Then it waits, trying again every 10 seconds until a sender shows up.",
-        key: "You run this where the file should land. It makes up a 32-character code and picks one encryption subkey of a GPG key on this machine. The QR code holds the send command with the code and that subkey's fingerprint. Then it waits, trying again every 10 seconds until a sender shows up.",
+        key: "You run this where the file should land. It makes up a 32-character code and picks one encryption subkey of a GPG key on this machine. The QR code holds the send command with the code and that subkey's fingerprint. A machine with no such key makes a one-time key, puts its public half in the QR code and deletes it at the end. Then it waits, trying again every 10 seconds until a sender shows up.",
       },
       command: { pw: "devops network receive --propose", key: "devops network receive --propose --encryption asymmetric" },
       sees: {
@@ -50,7 +50,7 @@ export const WORDS = {
       name: "Encrypt and send", where: "on the agent's server", tone: "lock", places: ["agent"],
       text: {
         pw: "The agent runs the command. StackOps encrypts file X with GPG, AES-256 under the password, into a staging folder and starts croc send under the code. A folder is zipped first. With `--json` and `--timeout` the agent gets a line when the transfer completes or gives up.",
-        key: "The agent runs the command. StackOps encrypts file X with GPG to the receiver's subkey, into a staging folder, and starts croc send under the code. A folder is zipped first. The server must already hold that public key, imported and trusted.",
+        key: "The agent runs the command. StackOps encrypts file X with GPG to the receiver's subkey, into a staging folder, and starts croc send under the code. A folder is zipped first. The server must already hold that public key, imported and trusted, unless it is a one-time key, which comes with the command.",
       },
       command: {
         pw: `devops network send ~/report.pdf --code ${CODE} --encryption symmetric --password ${PASSWORD}`,

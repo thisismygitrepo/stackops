@@ -88,7 +88,7 @@ def download_repo_archive(repo_remote_root: Path, cloud: str, remote_path: Path,
     encrypted_archive_path = Path(f"{repo_remote_root}.zip.gpg")
     rclone_wrapper.from_cloud(local_path=encrypted_archive_path, cloud=cloud, remote_path=remote_path, transfers=10, verbose=True, show_progress=True)
     if pwd is None:
-        archive_path = decrypt_file_asymmetric(file_path=encrypted_archive_path)
+        archive_path = decrypt_file_asymmetric(file_path=encrypted_archive_path, gpg_home=None)
     else:
         archive_path = decrypt_file_symmetric(file_path=encrypted_archive_path, pwd=pwd)
     delete_path(encrypted_archive_path, verbose=False)

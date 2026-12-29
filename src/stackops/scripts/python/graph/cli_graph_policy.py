@@ -59,6 +59,7 @@ SHORT_OVERRIDES: dict[tuple[str, str], str] = {
     ("agents add-mcp", "--source"): "-S",
     ("devops network share-terminal", "--password"): "-w",
     ("devops network share-server", "--password"): "-w",
+    ("devops network receive", "--password"): "-w",
     ("utils file download", "--output-dir"): "-O",
     ("utils file ocr", "--package-spec"): "-P",
     ("utils machine autostart", "--source"): "-S",

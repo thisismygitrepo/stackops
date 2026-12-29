@@ -91,6 +91,25 @@ encrypted file in place of the receiver, or send a file of their own. This mode
 resists a quantum computer only when that subkey is a Kyber one, which the
 receiver reports; the symmetric mode does so on any GnuPG.
 
+When the receiving machine has no key that can decrypt, that mode makes a
+one-time key without a passphrase in a temporary folder only the user can read,
+and shows its public half. The key is deleted when the command ends, including on
+Ctrl-C, a termination signal or a closed terminal. A crash, power loss or forced
+kill can leave it behind; it expires after a day and opens only files sent to it.
+
+`devops network send --propose` works the other way around: the sending machine
+makes up the croc code and shows a QR code holding the receive command. With
+`--github-key` the file is encrypted to the public GPG keys that GitHub lists for
+that account, so the QR code cannot open it, and no secret of the receiver
+touches the sending machine. That trusts GitHub, over HTTPS, to return the right
+keys. Someone who has the code can still take the encrypted file first, which
+makes the real receiver's attempt fail, or send a file of their own to the
+receiver. Encryption to a public key does not prove who sent a file. Without
+`--github-key` or `--recipient` the QR code also holds the made-up password, and
+whoever sees it can open the file. Neither mode protects the file from the
+sending machine itself. An agent that acts on the QR code receives a file from a
+machine you may not control and should treat it as untrusted.
+
 ## Remote code and installer provenance
 
 StackOps can obtain and execute code from several places:

@@ -14528,7 +14528,10 @@
                     "                    encryption: Annotated[EncryptionModeChoice | None, typer.Option(\"--encryption\", \"-e\", help=\"GPG-encrypt the file or directory before sending: symmetric/s (password) or asymmetric/a (keys). Unlike --code, it stays encrypted after the transfer.\")] = None,",
                     "                    pwd: Annotated[str | None, typer.Option(\"--password\", \"-p\", help=\"Symmetric GPG password. Prompts with a hidden prompt when omitted.\")] = None,",
                     "                    recipient: Annotated[str | None, typer.Option(\"--recipient\", \"-r\", help=\"Asymmetric GPG recipient key (id, email, or fingerprint). Defaults to your own key.\")] = None,",
-                    "                    install_missing_dependencies: Annotated[bool, typer.Option(\"--install-dep\", \"-D\", help=\"Install missing dependencies\", show_default=False)] = False,",
+                    "                    github_key: Annotated[str | None, typer.Option(\"--github-key\", \"-g\", help=\"Encrypt to the public GPG key of this GitHub account, given as its name or a repo address. It is fetched from GitHub; nothing to import or trust. Implies --encryption asymmetric.\")] = None,",
+                    "                    public_key: Annotated[str | None, typer.Option(\"--public-key\", \"-k\", help=\"Encrypt to this public GPG key, given as the text that `receive --propose` puts in its QR code. Nothing to import or trust. Implies --encryption asymmetric.\")] = None,",
+                    "                    propose: Annotated[bool, typer.Option(\"--propose\", \"-P\", help=\"Make up the code here and show a QR code that tells your agent the whole story: what is coming and the command that receives and decrypts it. Give --github-key so nothing in the QR code can open the file; otherwise it is encrypted with a made-up password that the QR code holds.\")] = False,",
+                    "                    install_missing_dependencies: Annotated[bool, typer.Option(\"--install-dep\", \"-D\", help=\"Install missing dependencies: croc, and gpg when the file is encrypted\", show_default=False)] = False,",
                     "                    output_json: Annotated[bool, typer.Option(\"--json\", \"-j\", help=\"Emit JSON Lines with transfer code/PID, then completion status.\")] = False,",
                     "                    timeout: Annotated[float | None, typer.Option(\"--timeout\", \"-T\", min=1, help=\"Maximum seconds to wait for transfer completion.\")] = None,",
                     "                    ) -> None:"
@@ -14751,12 +14754,78 @@
                       }
                     },
                     {
+                      "name": "github_key",
+                      "kind": "positional_or_keyword",
+                      "type": "str | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[str | None, typer.Option('--github-key', '-g', help='Encrypt to the public GPG key of this GitHub account, given as its name or a repo address. It is fetched from GitHub; nothing to import or trust. Implies --encryption asymmetric.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--github-key",
+                          "-g"
+                        ],
+                        "long_flags": [
+                          "--github-key"
+                        ],
+                        "short_flags": [
+                          "-g"
+                        ],
+                        "help": "Encrypt to the public GPG key of this GitHub account, given as its name or a repo address. It is fetched from GitHub; nothing to import or trust. Implies --encryption asymmetric."
+                      }
+                    },
+                    {
+                      "name": "public_key",
+                      "kind": "positional_or_keyword",
+                      "type": "str | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[str | None, typer.Option('--public-key', '-k', help='Encrypt to this public GPG key, given as the text that `receive --propose` puts in its QR code. Nothing to import or trust. Implies --encryption asymmetric.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--public-key",
+                          "-k"
+                        ],
+                        "long_flags": [
+                          "--public-key"
+                        ],
+                        "short_flags": [
+                          "-k"
+                        ],
+                        "help": "Encrypt to this public GPG key, given as the text that `receive --propose` puts in its QR code. Nothing to import or trust. Implies --encryption asymmetric."
+                      }
+                    },
+                    {
+                      "name": "propose",
+                      "kind": "positional_or_keyword",
+                      "type": "bool",
+                      "default": false,
+                      "required": false,
+                      "annotation_raw": "Annotated[bool, typer.Option('--propose', '-P', help='Make up the code here and show a QR code that tells your agent the whole story: what is coming and the command that receives and decrypts it. Give --github-key so nothing in the QR code can open the file; otherwise it is encrypted with a made-up password that the QR code holds.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--propose",
+                          "-P"
+                        ],
+                        "long_flags": [
+                          "--propose"
+                        ],
+                        "short_flags": [
+                          "-P"
+                        ],
+                        "help": "Make up the code here and show a QR code that tells your agent the whole story: what is coming and the command that receives and decrypts it. Give --github-key so nothing in the QR code can open the file; otherwise it is encrypted with a made-up password that the QR code holds."
+                      }
+                    },
+                    {
                       "name": "install_missing_dependencies",
                       "kind": "positional_or_keyword",
                       "type": "bool",
                       "default": false,
                       "required": false,
-                      "annotation_raw": "Annotated[bool, typer.Option('--install-dep', '-D', help='Install missing dependencies', show_default=False)]",
+                      "annotation_raw": "Annotated[bool, typer.Option('--install-dep', '-D', help='Install missing dependencies: croc, and gpg when the file is encrypted', show_default=False)]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -14769,7 +14838,7 @@
                         "short_flags": [
                           "-D"
                         ],
-                        "help": "Install missing dependencies"
+                        "help": "Install missing dependencies: croc, and gpg when the file is encrypted"
                       }
                     },
                     {
@@ -14822,7 +14891,7 @@
                 "typer": {
                   "no_args_is_help": true
                 },
-                "doc": "Send a file, directory, or text.",
+                "doc": "Send a file, directory, or text.\nUsage examples:\n    devops network send ./report.pdf\n    devops network send ./report.pdf --propose --github-key octocat\n    devops network send ./report.pdf --encryption symmetric",
                 "aliases": [
                   {
                     "name": "f",
@@ -14846,9 +14915,10 @@
                   "raw_lines": [
                     "def share_file_receive(code_args: Annotated[list[str] | None, typer.Argument(help=\"Receive code or relay command. Examples: '7121-donor-olympic-bicycle' or '--relay 10.17.62.206:443 7121-donor-olympic-bicycle'. Leave out with --propose.\")] = None,",
                     "    propose: Annotated[bool, typer.Option(\"--propose\", \"-p\", help=\"Make up the code and the encryption password here, show them as a QR code holding the matching send command, then wait for the file and decrypt it.\")] = False,",
-                    "    encryption: Annotated[EncryptionModeChoice | None, typer.Option(\"--encryption\", \"-e\", help=\"With --propose: symmetric/s (the default) makes up a password; asymmetric/a has the sender encrypt to this machine's GPG key instead, so nothing shown can decrypt. The sender needs that public key. Post-quantum when the key has a Kyber subkey (GnuPG 2.5+).\")] = None,",
+                    "    encryption: Annotated[EncryptionModeChoice | None, typer.Option(\"--encryption\", \"-e\", help=\"How the sender encrypted: decrypts what arrives into this folder, with a password (symmetric/s) or this machine's GPG key (asymmetric/a). With --propose, how the sender should: symmetric/s (the default) makes up a password; asymmetric/a has it encrypt to this machine's GPG key instead, so nothing shown can decrypt; the sender needs that public key, and it is post-quantum when the key has a Kyber subkey (GnuPG 2.5+). A machine with no key makes a one-time one, shows its public half in the QR code, and deletes it afterwards.\")] = None,",
+                    "    pwd: Annotated[str | None, typer.Option(\"--password\", \"-w\", help=\"The password for --encryption symmetric. Prompts with a hidden prompt when omitted.\")] = None,",
                     "    output_json: Annotated[bool, typer.Option(\"--json\", \"-j\", help=\"With --propose: print the code, the password or the key to encrypt to, and the send command as JSON instead of a QR code.\")] = False,",
-                    "    install_missing_dependencies: Annotated[bool, typer.Option(\"--install-dep\", \"-D\", help=\"Install missing dependencies\", show_default=False)] = False,",
+                    "    install_missing_dependencies: Annotated[bool, typer.Option(\"--install-dep\", \"-D\", help=\"Install missing dependencies: croc, and gpg when the file is encrypted\", show_default=False)] = False,",
                     "    backend: Annotated[Literal[\"wormhole\", \"w\", \"croc\", \"c\"], typer.Option(\"--backend\", \"-b\", help=\"Backend the sender used\")] = \"croc\",",
                     "    ) -> None:"
                   ],
@@ -14897,7 +14967,7 @@
                       "type": "EncryptionModeChoice | None",
                       "default": null,
                       "required": false,
-                      "annotation_raw": "Annotated[EncryptionModeChoice | None, typer.Option('--encryption', '-e', help=\"With --propose: symmetric/s (the default) makes up a password; asymmetric/a has the sender encrypt to this machine's GPG key instead, so nothing shown can decrypt. The sender needs that public key. Post-quantum when the key has a Kyber subkey (GnuPG 2.5+).\")]",
+                      "annotation_raw": "Annotated[EncryptionModeChoice | None, typer.Option('--encryption', '-e', help=\"How the sender encrypted: decrypts what arrives into this folder, with a password (symmetric/s) or this machine's GPG key (asymmetric/a). With --propose, how the sender should: symmetric/s (the default) makes up a password; asymmetric/a has it encrypt to this machine's GPG key instead, so nothing shown can decrypt; the sender needs that public key, and it is post-quantum when the key has a Kyber subkey (GnuPG 2.5+). A machine with no key makes a one-time one, shows its public half in the QR code, and deletes it afterwards.\")]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -14910,7 +14980,29 @@
                         "short_flags": [
                           "-e"
                         ],
-                        "help": "With --propose: symmetric/s (the default) makes up a password; asymmetric/a has the sender encrypt to this machine's GPG key instead, so nothing shown can decrypt. The sender needs that public key. Post-quantum when the key has a Kyber subkey (GnuPG 2.5+)."
+                        "help": "How the sender encrypted: decrypts what arrives into this folder, with a password (symmetric/s) or this machine's GPG key (asymmetric/a). With --propose, how the sender should: symmetric/s (the default) makes up a password; asymmetric/a has it encrypt to this machine's GPG key instead, so nothing shown can decrypt; the sender needs that public key, and it is post-quantum when the key has a Kyber subkey (GnuPG 2.5+). A machine with no key makes a one-time one, shows its public half in the QR code, and deletes it afterwards."
+                      }
+                    },
+                    {
+                      "name": "pwd",
+                      "kind": "positional_or_keyword",
+                      "type": "str | None",
+                      "default": null,
+                      "required": false,
+                      "annotation_raw": "Annotated[str | None, typer.Option('--password', '-w', help='The password for --encryption symmetric. Prompts with a hidden prompt when omitted.')]",
+                      "typer": {
+                        "kind": "option",
+                        "param_decls": [
+                          "--password",
+                          "-w"
+                        ],
+                        "long_flags": [
+                          "--password"
+                        ],
+                        "short_flags": [
+                          "-w"
+                        ],
+                        "help": "The password for --encryption symmetric. Prompts with a hidden prompt when omitted."
                       }
                     },
                     {
@@ -14941,7 +15033,7 @@
                       "type": "bool",
                       "default": false,
                       "required": false,
-                      "annotation_raw": "Annotated[bool, typer.Option('--install-dep', '-D', help='Install missing dependencies', show_default=False)]",
+                      "annotation_raw": "Annotated[bool, typer.Option('--install-dep', '-D', help='Install missing dependencies: croc, and gpg when the file is encrypted', show_default=False)]",
                       "typer": {
                         "kind": "option",
                         "param_decls": [
@@ -14954,7 +15046,7 @@
                         "short_flags": [
                           "-D"
                         ],
-                        "help": "Install missing dependencies"
+                        "help": "Install missing dependencies: croc, and gpg when the file is encrypted"
                       }
                     },
                     {
@@ -14985,7 +15077,7 @@
                 "typer": {
                   "no_args_is_help": true
                 },
-                "doc": "Receive a file using croc (optionally through a relay server) or magic-wormhole.\nUsage examples:\n    devops network receive 7121-donor-olympic-bicycle\n    devops network receive -- --relay 10.17.62.206:443 7121-donor-olympic-bicycle\n    devops network receive -- croc --relay 10.17.62.206:443 7121-donor-olympic-bicycle\n    devops network receive --backend wormhole 7-guitarist-revenge\n    devops network receive --propose\n    devops network receive --propose --encryption asymmetric",
+                "doc": "Receive a file using croc (optionally through a relay server) or magic-wormhole.\nUsage examples:\n    devops network receive 7121-donor-olympic-bicycle\n    devops network receive -- --relay 10.17.62.206:443 7121-donor-olympic-bicycle\n    devops network receive -- croc --relay 10.17.62.206:443 7121-donor-olympic-bicycle\n    devops network receive --backend wormhole 7-guitarist-revenge\n    devops network receive 7121-donor-olympic-bicycle --encryption asymmetric\n    devops network receive --propose\n    devops network receive --propose --encryption asymmetric\n    devops network receive --propose --encryption asymmetric --install-dep",
                 "aliases": [
                   {
                     "name": "r",

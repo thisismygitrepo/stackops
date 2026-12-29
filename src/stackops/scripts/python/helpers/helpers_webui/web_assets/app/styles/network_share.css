@@ -11,13 +11,14 @@
 .share-outcome:empty { display: none; }
 .share-outcome .sec-outcome-text { gap: 12px; }
 .share-link { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 18px; }
-.share-qr { display: grid; flex: none; padding: 6px; background: #fff; border-radius: 12px; box-shadow: var(--shadow); }
-.share-qr svg { display: block; }
+.share-qr { display: grid; flex: none; max-width: 100%; padding: 6px; background: #fff; border-radius: 12px; box-shadow: var(--shadow); }
+.share-qr svg { display: block; max-width: 100%; height: auto; }
 .share-link-text { display: grid; flex: 1 1 260px; justify-items: start; gap: 6px; min-width: 0; }
 .share-link-text .copy-chip { margin-left: -8px; font-size: 17px; font-weight: 700; color: var(--ink); }
 .share-link-text .copy-chip span { white-space: normal; overflow-wrap: anywhere; text-align: left; }
 .share-link-text .copy-chip svg { flex: none; opacity: 0.45; }
 .share-link-text .dim { font-size: 12.5px; }
+.share-story { margin: 0; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .share-qr-pop { display: grid; justify-items: center; gap: 10px; max-width: 280px; }
 .share-qr-pop code { font-size: 12px; color: var(--ink-soft); text-align: center; overflow-wrap: anywhere; }
 .share-secret { padding: 2px 8px; font-size: 14px; font-weight: 650; background: var(--well); border-radius: 8px; user-select: all; }

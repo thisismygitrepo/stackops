@@ -10,6 +10,8 @@ import shlex
 import subprocess
 import sys
 
+from stackops.utils.cloud.encryption import GpgRecipient
+
 
 PathLike = Union[str, Path]
 
@@ -289,10 +291,16 @@ def decrypt_file_symmetric(file_path: PathLike, pwd: str) -> Path:
     return output_path
 
 
-def encrypt_file_asymmetric(file_path: PathLike, *, recipient: str | None) -> Path:
+def encrypt_file_asymmetric(file_path: PathLike, *, recipient: GpgRecipient) -> Path:
     source = _ensure_file(file_path)
     output_path = _encrypted_gpg_path(source)
-    recipient_args = ["--default-recipient-self"] if recipient is None else ["--recipient", recipient]
+    match recipient:
+        case None:
+            recipient_args = ["--default-recipient-self"]
+        case str():
+            recipient_args = ["--recipient", recipient]
+        case tuple():
+            recipient_args = [argument for key_file in recipient for argument in ("--recipient-file", str(key_file))]
     _run_gpg(
         [
             "gpg",
@@ -308,12 +316,13 @@ def encrypt_file_asymmetric(file_path: PathLike, *, recipient: str | None) -> Pa
     return output_path
 
 
-def decrypt_file_asymmetric(file_path: PathLike) -> Path:
+def decrypt_file_asymmetric(file_path: PathLike, *, gpg_home: Path | None) -> Path:
     source = _ensure_file(file_path)
     output_path = _decrypted_gpg_path(source)
     _run_gpg(
         [
             "gpg",
+            *([] if gpg_home is None else ["--homedir", str(gpg_home)]),
             "--batch",
             "--yes",
             "--decrypt",
