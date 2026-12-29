@@ -1,4 +1,5 @@
 import os
+import platform
 import shutil
 import sys
 from typing import Literal, TypeAlias
@@ -25,6 +26,13 @@ def install_missing_programs(programs: tuple[TransferProgram, ...]) -> None:
 
 
 def require_programs(programs: tuple[TransferProgram, ...]) -> None:
+    from stackops.utils.source_of_truth import LINUX_INSTALL_PATH, WINDOWS_INSTALL_PATH
+
+    # A computer that StackOps was not set up on does not have the folder StackOps installs programs into on its PATH.
+    install_folder = WINDOWS_INSTALL_PATH if platform.system() == "Windows" else LINUX_INSTALL_PATH
+    folders = os.environ["PATH"].split(os.pathsep)
+    if install_folder not in folders:
+        os.environ["PATH"] = os.pathsep.join([*folders, install_folder])
     for program in programs:
         if shutil.which(program) is None:
             typer.echo(f"❌ Error: {program} is not installed. Add --install-dep to install it.", err=True)
