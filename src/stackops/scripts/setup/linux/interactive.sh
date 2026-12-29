@@ -9,14 +9,14 @@
 # live from github version
 # alias stackops='$HOME/.local/bin/uvx --python 3.15 --from "git+https://github.com/thisismygitrepo/stackops" stackops'
 
-alias devops='$HOME/.local/bin/uvx --python 3.15 --from "stackops>=26.12.3" devops'
-alias cloud='$HOME/.local/bin/uvx --python 3.15 --from "stackops>=26.12.3" cloud'
-alias agents='$HOME/.local/bin/uvx --python 3.15 --from "stackops>=26.12.3" agents'
-alias fire='$HOME/.local/bin/uvx --python 3.15 --from "stackops>=26.12.3" fire'
-alias preview='$HOME/.local/bin/uvx --python 3.15 --from "stackops>=26.12.3" preview'
-alias utils='$HOME/.local/bin/uvx --python 3.15 --from "stackops>=26.12.3" utils'
-alias terminal='$HOME/.local/bin/uvx --python 3.15 --from "stackops>=26.12.3" terminal'
-function seek { "$HOME/.local/bin/uvx" --python 3.15 --from "stackops>=26.12.3" seek "$@"; }
+alias devops='$HOME/.local/bin/uvx --python 3.15 --from "stackops>=26.12.4" devops'
+alias cloud='$HOME/.local/bin/uvx --python 3.15 --from "stackops>=26.12.4" cloud'
+alias agents='$HOME/.local/bin/uvx --python 3.15 --from "stackops>=26.12.4" agents'
+alias fire='$HOME/.local/bin/uvx --python 3.15 --from "stackops>=26.12.4" fire'
+alias preview='$HOME/.local/bin/uvx --python 3.15 --from "stackops>=26.12.4" preview'
+alias utils='$HOME/.local/bin/uvx --python 3.15 --from "stackops>=26.12.4" utils'
+alias terminal='$HOME/.local/bin/uvx --python 3.15 --from "stackops>=26.12.4" terminal'
+function seek { "$HOME/.local/bin/uvx" --python 3.15 --from "stackops>=26.12.4" seek "$@"; }
 
 alias d='wrap_in_shell_script devops'
 alias c='wrap_in_shell_script cloud'
