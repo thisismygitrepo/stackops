@@ -70,10 +70,11 @@ def resolve_github_script(*, github_user: str, name: str, interactive: bool) -> 
         typer.echo("❌ ERROR: You must provide a script name or use --interactive to select a script.", err=True)
         raise typer.Exit(code=1)
 
+    source_url = f"""https://github.com/{github_user}/machineconfig/tree/HEAD/scripts"""
     scripts = _list_github_scripts(github_user=github_user)
     matches = {script["path"]: script for script in _match_github_scripts(scripts=scripts, name=name)}
     if not matches:
-        typer.echo(f"""❌ ERROR: Could not find script '{name}' in https://github.com/{github_user}/machineconfig/tree/HEAD/scripts""", err=True)
+        typer.echo(f"""❌ ERROR: Could not find script '{name}' in {source_url}""", err=True)
         typer.echo("Available scripts:", err=True)
         for script in scripts:
             typer.echo(f"""  - {script["path"]}""", err=True)
@@ -84,13 +85,14 @@ def resolve_github_script(*, github_user: str, name: str, interactive: bool) -> 
     elif interactive:
         from stackops.utils.options_utils.options import choose_from_options
 
-        chosen_path = choose_from_options(list(matches), multi=False, msg="Select a script:", tv=True)
+        chosen_path = choose_from_options(list(matches), multi=False, msg=f"""Select a script from {source_url}:""", tv=True)
         if chosen_path is None:
             typer.echo(typer.style("❌ Selection cancelled.", fg=typer.colors.YELLOW), err=True)
             raise typer.Exit(code=1)
         selected_path = chosen_path
     else:
         typer.echo(f"""❌ ERROR: Found {len(matches)} scripts matching '{name}'.""", err=True)
+        typer.echo(f"""Source: {source_url}""", err=True)
         for path in matches:
             typer.echo(f"""  - {path}""", err=True)
         typer.echo("Give the full path or re-run with --interactive to choose one.", err=True)

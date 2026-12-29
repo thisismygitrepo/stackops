@@ -71,7 +71,6 @@ def test_github_script_is_downloaded_and_run(launched: Mock, tmp_path: Path, mon
 @pytest.mark.parametrize(
     ("arguments", "exit_code", "message"),
     (
-        (["-g", "octocat", "setup"], 1, "windows/setup.ps1"),
         (["-g", "octocat", "legacy"], 1, "Could not find script"),
         (["-g", "octocat", "link"], 1, "Could not find script"),
         (["-g", "someone-else", "gh"], 1, "No public scripts folder"),
@@ -87,6 +86,38 @@ def test_github_script_is_not_run(launched: Mock, arguments: list[str], exit_cod
     assert result.exit_code == exit_code, result.output
     assert message in result.stderr
     launched.assert_not_called()
+
+
+def test_ambiguous_github_scripts_show_source(launched: Mock) -> None:
+    result = CliRunner().invoke(cli_scripts.get_app(), ["run", "-g", "octocat", "setup", "--help"])
+
+    assert result.exit_code == 1, result.output
+    assert "Found 2 scripts matching 'setup'." in result.stderr
+    assert (
+        """Source: https://github.com/octocat/machineconfig/tree/HEAD/scripts
+  - shell/setup.sh
+  - windows/setup.ps1"""
+        in result.stderr
+    )
+    assert "Give the full path or re-run with --interactive to choose one." in result.stderr
+    launched.assert_not_called()
+
+
+def test_interactive_github_scripts_show_source(launched: Mock, monkeypatch: pytest.MonkeyPatch) -> None:
+    choose = Mock(return_value="shell/setup.sh")
+    monkeypatch.setattr("stackops.utils.cli_utils.interaction.require_interactive", Mock())
+    monkeypatch.setattr("stackops.utils.options_utils.options.choose_from_options", choose)
+
+    result = CliRunner().invoke(cli_scripts.get_app(), ["run", "-g", "octocat", "--interactive", "setup", "--help"])
+
+    assert result.exit_code == 0, result.output
+    choose.assert_called_once_with(
+        ["shell/setup.sh", "windows/setup.ps1"],
+        multi=False,
+        msg="Select a script from https://github.com/octocat/machineconfig/tree/HEAD/scripts:",
+        tv=True,
+    )
+    launched.assert_called_once()
 
 
 def test_exhausted_rate_limit_is_explained(launched: Mock, monkeypatch: pytest.MonkeyPatch) -> None:
