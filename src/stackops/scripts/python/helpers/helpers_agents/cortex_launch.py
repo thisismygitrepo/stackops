@@ -24,6 +24,14 @@ def build_cortex_command(
     return command
 
 
+def cortex_prompt_argument(*, prompt: str, is_windows: bool) -> str:
+    # On Windows, `cortex` resolves to the cortex.cmd shim, and cmd.exe ends the command line at the first newline,
+    # so a multi-line prompt reaches cortex as its first line only. Same design choice as -p below: flatten to spaces.
+    if is_windows:
+        return " ".join(prompt.splitlines())
+    return prompt
+
+
 def render_cortex_prompt_command(*, command: list[str], prompt_file: Path, is_windows: bool) -> str:
     prompt_path = quote_for_shell(str(prompt_file), is_windows=is_windows)
     if is_windows:
