@@ -1,1 +1,0 @@
-import{t}from"./locker-9GBcu0L7.js";var e=(e,n)=>t(e,`decrypt`,n);export{e as open};

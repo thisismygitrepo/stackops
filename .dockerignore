@@ -8,3 +8,5 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+webui/node_modules/
+src/stackops/scripts/python/helpers/helpers_webui/web_assets/bundle/

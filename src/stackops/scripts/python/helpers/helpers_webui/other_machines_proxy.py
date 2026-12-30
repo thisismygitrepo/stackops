@@ -28,7 +28,6 @@ from stackops.scripts.python.helpers.helpers_webui.other_machines_proxy_rules im
 )
 from stackops.scripts.python.helpers.helpers_webui.other_machines_proxy_ws import relay_proxied_socket
 from stackops.scripts.python.helpers.helpers_webui.other_machines_watch import press_reconnect
-from stackops.scripts.python.helpers.helpers_webui.pages import APP_PAGE
 
 ANY_HTTP_METHOD: Final[list[str]] = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 NO_BODY_STATUSES: Final[frozenset[int]] = frozenset({204, 304})
@@ -129,6 +128,8 @@ def proxy_routes(links: dict[str, MachineLink], here: MachineSummary, client: ht
             return Response(status_code=404)
         if name not in links:
             return HTMLResponse(render_disconnected_page(machine=name, here_name=here["name"]), status_code=503)
+        from stackops.scripts.python.helpers.helpers_webui.pages import APP_PAGE
+
         return HTMLResponse(APP_PAGE)
 
     async def link_status(request: Request) -> Response:

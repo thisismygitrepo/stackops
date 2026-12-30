@@ -1,3 +1,10 @@
+FROM node:24-trixie AS webui
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+WORKDIR /app
+COPY .python-version ./
+COPY src/ src/
+COPY webui/ webui/
+RUN cd webui && npm run build:clean
 
 # FROM python:3.13.7-alpine3.19
 # FROM python:3.13.7-bookworm
@@ -13,6 +20,7 @@ RUN apt-get update && apt-get install -y bash sudo xz-utils unzip curl git
 RUN curl -LsSf https://astral.sh/uv/install.sh | sh
 WORKDIR /app
 COPY . /app
+COPY --from=webui /app/src/stackops/scripts/python/helpers/helpers_webui/web_assets/bundle/ /app/src/stackops/scripts/python/helpers/helpers_webui/web_assets/bundle/
 RUN /root/.local/bin/uv tool install --python 3.15 --editable .
 # RUN /root/.local/bin/uv tool install --python 3.15 stackops>=26.12.4
 

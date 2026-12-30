@@ -1,0 +1,13 @@
+[build]
+artifacts = ["/src/stackops/scripts/python/helpers/helpers_webui/web_assets/bundle/**"]
+
+[build.hooks.custom]
+
+[build.targets.sdist]
+exclude = ["/webui/node_modules/**"]
+
+[build.targets.wheel]
+packages = ["src/stackops"]
+
+[build.targets.wheel.force-include]
+skills = "stackops/skills"

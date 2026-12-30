@@ -20,7 +20,7 @@ from starlette.websockets import WebSocket
 from stackops.scripts.python.helpers.helpers_webui.access_guard import guard_access
 from stackops.scripts.python.helpers.helpers_webui.capture import CaptureResult, CaptureTimeout, capture_command
 from stackops.scripts.python.helpers.helpers_webui.catalog import ParameterSpec, load_command_parameters, load_command_tree
-from stackops.scripts.python.helpers.helpers_webui.constants import CAPTURE_TIMEOUT_SECONDS, PATIENT_CAPTURE_TIMEOUT_SECONDS, REPORT_NAME_PATTERN
+from stackops.scripts.python.helpers.helpers_webui.constants import CAPTURE_TIMEOUT_SECONDS, ENTRY_PAGE, PATIENT_CAPTURE_TIMEOUT_SECONDS, REPORT_NAME_PATTERN, WEB_ASSETS_ROOT
 from stackops.scripts.python.helpers.helpers_webui.feature_routes import feature_routes
 from stackops.scripts.python.helpers.helpers_webui.field_choices import read_field_choices
 from stackops.scripts.python.helpers.helpers_webui.machine_desktop_routes import machine_desktop_routes
@@ -31,7 +31,6 @@ from stackops.scripts.python.helpers.helpers_webui.other_machines_links import M
 from stackops.scripts.python.helpers.helpers_webui.other_machines_marker import MachineSummary, OpenedFrom
 from stackops.scripts.python.helpers.helpers_webui.other_machines_proxy import create_proxy_client, proxy_routes
 from stackops.scripts.python.helpers.helpers_webui.other_machines_routes import other_machines_routes
-from stackops.scripts.python.helpers.helpers_webui.pages import ENTRY_PAGE, WEB_ASSETS_ROOT
 from stackops.scripts.python.helpers.helpers_webui.responses import Bootstrap, CommandChoices, CommandDetail, Directory, PathSuggestions, RunList
 from stackops.scripts.python.helpers.helpers_webui.run_requests import (
     CaptureRequest,

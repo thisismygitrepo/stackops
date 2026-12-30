@@ -1,1 +1,0 @@
-import{i as e}from"./react-Dg_KzGtI.js";var t=e();function n(){let e=t.useRef(!0),n=t.useRef(void 0);return t.useEffect(()=>(e.current=!0,()=>{e.current=!1,n.current?.show()}),[]),async t=>{e.current||t.show(),n.current=t;try{return await t.ended}finally{n.current=void 0}}}export{n as t};

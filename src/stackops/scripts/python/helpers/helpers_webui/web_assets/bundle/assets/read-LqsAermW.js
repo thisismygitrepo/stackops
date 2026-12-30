@@ -1,1 +1,0 @@
-import{i}from"./react-Dg_KzGtI.js";import{r}from"./use_read-DARMNuJo.js";import{n}from"./hooks-CfuTFcd6.js";var t=i();function e(i){let{load:e,...a}=r(i),o=t.useCallback(i=>e(!1,i?`quiet`:`clear`),[e]),s=t.useCallback(async()=>{await o(!1)},[o]);return n(s),{...a,load:o,refresh:s}}function a(i,r){let n=new Set(i);return n.delete(r)||n.add(r),n}export{e as n,a as t};

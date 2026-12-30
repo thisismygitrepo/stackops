@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 from typing import TypedDict, cast
 
-from stackops.scripts.python.helpers.helpers_webui.pages import ENTRY_PAGE
+from stackops.scripts.python.helpers.helpers_webui.constants import ENTRY_PAGE
 from stackops.scripts.python.helpers.helpers_webui.vendor_assets import VENDOR_ASSETS
 from stackops.scripts.python.helpers.helpers_webui.webui_check_constants import NODE_FLAGS, NODE_PROGRAM, SCRIPTS_FOLDER, STATIC_SCRIPT, STATIC_SECONDS
 from stackops.scripts.python.helpers.helpers_webui.webui_check_model import Finding, FindingKind, StaticPass

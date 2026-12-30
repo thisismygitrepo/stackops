@@ -31,6 +31,17 @@ jobs:
       with:
         enable-cache: true
 
+    - name: Set up Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version: '24'
+        cache: npm
+        cache-dependency-path: webui/package-lock.json
+
+    - name: Build Web UI for tests
+      working-directory: webui
+      run: npm run build:clean
+
     - name: Run tests
       env:
         _TYPER_FORCE_DISABLE_TERMINAL: '1'
@@ -117,6 +128,13 @@ jobs:
       uses: astral-sh/setup-uv@v7
       with:
         enable-cache: true
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version: '24'
+        cache: npm
+        cache-dependency-path: webui/package-lock.json
 
     - name: Clean previous build artifacts
       run: |

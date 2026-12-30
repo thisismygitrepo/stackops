@@ -4,5 +4,4 @@
 *.{bat,[bB][aA][tT]} text eol=crlf
 *.{ps1,[pP][sS]1} text eol=crlf
 
-src/stackops/scripts/python/helpers/helpers_webui/web_assets/bundle/** linguist-generated=true
 webui/src/api/contracts.ts linguist-generated=true
