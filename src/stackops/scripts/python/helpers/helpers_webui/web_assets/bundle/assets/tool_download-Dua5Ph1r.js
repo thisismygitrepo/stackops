@@ -1,0 +1,1 @@
+import{c as e}from"./words-D0DFNUar.js";var t=(t,{preset:n})=>e(`download`,n);export{t as open};

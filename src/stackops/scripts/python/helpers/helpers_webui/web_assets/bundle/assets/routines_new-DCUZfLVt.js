@@ -1,1 +1,0 @@
-import{open as e}from"./routines-CvpEnSdK.js";var t=t=>e(t,{preset:{new_routine:`true`}});export{t as open};

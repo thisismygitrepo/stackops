@@ -1,0 +1,1 @@
+import{openPart as e}from"./update-BRimbcA0.js";var t=(t,{preset:n})=>e(`install`,n??{});export{t as open};

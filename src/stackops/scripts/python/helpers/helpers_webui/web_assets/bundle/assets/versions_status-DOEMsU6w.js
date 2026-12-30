@@ -1,0 +1,1 @@
+import{Page as e,open as t}from"./versions-C1KWiQ6K.js";var n=(e,n)=>t(e,n,`status`);export{e as Page,n as open};

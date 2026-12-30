@@ -1,1 +1,0 @@
-import{h as e,i}from"./search_words-Bk3tfK7V.js";import{d as n}from"./tools_kit-FscpgEsp.js";function r({tools:r},{preset:t}){if(t.custom_path)return r.open(i,{plain:!0,preset:t});n({query:e(t)})}export{r as open};

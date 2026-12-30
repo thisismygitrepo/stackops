@@ -1,0 +1,1 @@
+import{open as e}from"./routines-y8mc2ET5.js";var t=t=>e(t,{preset:{new_routine:`true`}});export{t as open};
