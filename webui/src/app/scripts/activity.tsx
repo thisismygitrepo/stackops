@@ -1,7 +1,6 @@
 import { createRef, useEffect, useRef, useSyncExternalStore } from "react";
 import { FINISHED_RUNS_KEPT, type RunRequest, type RunSummary } from "../../api/contracts";
-import { Icon } from "../../scripts/DomNode";
-import { toast } from "../../scripts/dom";
+import { Icon, toast } from "../../scripts/dom";
 import { api, emit, state } from "../../scripts/state";
 import { createTask, fit, TaskConsole, type ActivityTask } from "./activity_console";
 import { closeEditor, EditorBar } from "./activity_editor";
@@ -44,8 +43,8 @@ export function createActivity() {
 
   function snapshot() {
     const all = [...tasks.values()];
-    const visible = all.filter((task) => !task.quiet);
-    const running = visible.filter((task) => task.summary.exit_code === null).length;
+    const visible = all.filter(task => !task.quiet);
+    const running = visible.filter(task => task.summary.exit_code === null).length;
     return { active, all, visible, running, mode, focus, completed };
   }
   let current = snapshot();
@@ -56,8 +55,12 @@ export function createActivity() {
 
   function setMode(next: Mode) {
     window.clearTimeout(closing);
-    if (next === "closed" && mode !== "closed" &&
-      current.all.some(({ summary }) => summary.exit_code === null && isOneOf(CHAT_RUNS, summary.arguments))) markStale();
+    if (
+      next === "closed" &&
+      mode !== "closed" &&
+      current.all.some(({ summary }) => summary.exit_code === null && isOneOf(CHAT_RUNS, summary.arguments))
+    )
+      markStale();
     mode = next;
     if (mode !== "closed" && active) {
       active.linked = true;
@@ -96,16 +99,16 @@ export function createActivity() {
   }
 
   async function remove(...ids: string[]) {
-    const gone = ids.map((id) => tasks.get(id)).filter((task) => task !== undefined);
+    const gone = ids.map(id => tasks.get(id)).filter(task => task !== undefined);
     if (!gone.length) return;
-    await Promise.all(gone.map((task) => api.deleteRun(task.id).catch((error: Error) => toast(error.message))));
+    await Promise.all(gone.map(task => api.deleteRun(task.id).catch((error: Error) => toast(error.message))));
     for (const task of gone) {
       if (task.summary.exit_code === null) task.settle({ ...task.summary, exit_code: -1, stopped: true, finished_at: Date.now() / 1000 });
       adminAsks.forget(task);
       tasks.delete(task.id);
     }
     if (active && !tasks.has(active.id)) {
-      active = [...tasks.values()].findLast((task) => !task.quiet);
+      active = [...tasks.values()].findLast(task => !task.quiet);
       setMode(mode);
     } else publish();
     emit("runs");
@@ -114,9 +117,16 @@ export function createActivity() {
   async function start({ arguments: args, interactive, reveal: show, wide, title, emoji, workingDirectory }: StartOptions) {
     if (show) window.clearTimeout(closing);
     const width = Math.min(panel.current?.offsetWidth || 760, window.innerWidth);
-    const size = active?.terminal && fit(active) ? { rows: active.terminal.rows, columns: active.terminal.cols }
-      : { rows: 28, columns: Math.max(60, Math.floor((width - 64) / 7.85)) };
-    const summary = await api.startRun({ arguments: args, working_directory: workingDirectory ?? state.settings.workingDirectory, interactive, ...size });
+    const size =
+      active?.terminal && fit(active)
+        ? { rows: active.terminal.rows, columns: active.terminal.cols }
+        : { rows: 28, columns: Math.max(60, Math.floor((width - 64) / 7.85)) };
+    const summary = await api.startRun({
+      arguments: args,
+      working_directory: workingDirectory ?? state.settings.workingDirectory,
+      interactive,
+      ...size,
+    });
     // The server trims finished runs in launch order just before registering a new one.
     if (tasks.size > FINISHED_RUNS_KEPT) {
       const finished = current.all.filter(task => task.summary.exit_code !== null);
@@ -143,7 +153,7 @@ export function createActivity() {
       const { title, emoji } = describe(run.arguments);
       tasks.set(run.id, createTask(run, title, emoji, false));
     }
-    active ??= [...tasks.values()].findLast((task) => !task.quiet);
+    active ??= [...tasks.values()].findLast(task => !task.quiet);
     setMode(mode);
     emit("runs");
   }
@@ -155,15 +165,32 @@ export function createActivity() {
   }
 
   return {
-    start, restore, reveal, remove, panel, setMode, publish, finish, adminAsks, closeOnPageClick,
+    start,
+    restore,
+    reveal,
+    remove,
+    panel,
+    setMode,
+    publish,
+    finish,
+    adminAsks,
+    closeOnPageClick,
     getSnapshot: () => current,
     subscribe(notify: () => void) {
       listeners.add(notify);
-      return () => { listeners.delete(notify); };
+      return () => {
+        listeners.delete(notify);
+      };
     },
-    runs: () => current.visible.map(({ summary, title, emoji }) => ({
-      ...summary, title, emoji, get tile() { return emojiTile(emoji || "✨", title, 34); },
-    })),
+    runs: () =>
+      current.visible.map(({ summary, title, emoji }) => ({
+        ...summary,
+        title,
+        emoji,
+        get tile() {
+          return emojiTile(emoji || "✨", title, 34);
+        },
+      })),
   };
 }
 
@@ -175,11 +202,19 @@ export function ActivityIndicator({ activity }: { activity: Activity }) {
   useEffect(() => {
     if (completed && pill.current && !document.hidden) replay(pill.current, "pulse");
   }, [completed]);
-  return <button ref={pill} className={running ? "activity-pill busy" : "activity-pill"} type="button" title="Show what is running"
-    data-count={visible.length || ""} onClick={() => activity.setMode(mode === "closed" ? "open" : "closed")}>
-    <span className="activity-glyph">{running ? <i className="ring" /> : <Icon name="bolt" size={15} />}</span>
-    <span>{running ? `${running} running` : "Activity"}</span>
-  </button>;
+  return (
+    <button
+      ref={pill}
+      className={running ? "activity-pill busy" : "activity-pill"}
+      type="button"
+      title="Show what is running"
+      data-count={visible.length || ""}
+      onClick={() => activity.setMode(mode === "closed" ? "open" : "closed")}
+    >
+      <span className="activity-glyph">{running ? <i className="ring" /> : <Icon name="bolt" size={15} />}</span>
+      <span>{running ? `${running} running` : "Activity"}</span>
+    </button>
+  );
 }
 
 function watchVisibility(update: () => void) {
@@ -191,7 +226,7 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
   const { active, all, visible, mode, focus } = useSyncExternalStore(activity.subscribe, activity.getSnapshot);
   const pageVisible = useSyncExternalStore(watchVisibility, () => !document.hidden);
   const open = pageVisible && mode !== "closed";
-  const finished = visible.filter((task) => task.summary.exit_code !== null);
+  const finished = visible.filter(task => task.summary.exit_code !== null);
   const sizeLabel = mode === "max" ? "Back to the usual size" : "Fill the window";
   useEffect(() => {
     if (!open) return;
@@ -203,36 +238,88 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
     if (task.summary.exit_code === null && task.editor) {
       if (!(await closeEditor(task))) return;
       await task.done;
-    } else if (task.summary.exit_code === null && !(await confirmAction({
-      title: `Stop “${task.title}”?`, body: "It is still running. Removing it stops it.", confirm: "Stop and remove", tone: "danger",
-    }))) return;
+    } else if (
+      task.summary.exit_code === null &&
+      !(await confirmAction({
+        title: `Stop “${task.title}”?`,
+        body: "It is still running. Removing it stops it.",
+        confirm: "Stop and remove",
+        tone: "danger",
+      }))
+    )
+      return;
     await activity.remove(task.id);
   }
 
-  return <aside className="activity" ref={activity.panel} data-mode={mode} aria-label="Activity" inert={mode === "closed"}>
-    <header className="activity-head">
-      <h2>Activity</h2><span className="spacer" />
-      <button type="button" className="icon-btn" title="Clear finished tasks" aria-label="Clear finished tasks" hidden={!finished.length}
-        onClick={() => activity.remove(...finished.map((task) => task.id))}><Icon name="trash" size={16} /></button>
-      <button type="button" className="icon-btn" title={sizeLabel} aria-label={sizeLabel}
-        onClick={() => activity.setMode(mode === "max" ? "open" : "max")}><Icon name={mode === "max" ? "shrink" : "expand"} size={16} /></button>
-      <button type="button" className="icon-btn" title="Hide activity" aria-label="Hide activity" onClick={() => activity.setMode("closed")}><Icon name="close" size={16} /></button>
-    </header>
-    <div className="task-chips" role="tablist">
-      {visible.map((task) => <div className="task-chip" role="presentation" key={task.id} data-status={statusOf(task.summary)}>
-        <button type="button" className="chip-tab" role="tab" aria-selected={task === active} onClick={() => activity.reveal(task.id)}>
-          <i className="dot" /><span>{task.title}</span>
+  return (
+    <aside className="activity" ref={activity.panel} data-mode={mode} aria-label="Activity" inert={mode === "closed"}>
+      <header className="activity-head">
+        <h2>Activity</h2>
+        <span className="spacer" />
+        <button
+          type="button"
+          className="icon-btn"
+          title="Clear finished tasks"
+          aria-label="Clear finished tasks"
+          hidden={!finished.length}
+          onClick={() => activity.remove(...finished.map(task => task.id))}
+        >
+          <Icon name="trash" size={16} />
         </button>
-        <button type="button" className="chip-close" title="Remove" aria-label={`Remove ${task.title}`} onClick={() => removeTask(task)}><Icon name="close" size={11} /></button>
-      </div>)}
-    </div>
-    {active ? <ActivityHero key={active.id} task={active} visible={open} start={activity.start} /> :
-      <div className="task-hero"><div className="notice"><span className="notice-glyph"><Icon name="bolt" size={22} /></span>
-        <h3>Nothing running</h3><p>Whatever you start shows up here, live.</p></div></div>}
-    {open && active?.editor === "hx" && active.summary.exit_code === null && <EditorBar task={active} />}
-    <div className="task-consoles">
-      {all.filter(task => task.linked || (task === active && open)).map(task => <TaskConsole key={task.id} activity={activity} task={task}
-        active={task === active && open} running={task.summary.exit_code === null} focus={task === active && open ? focus : 0} />)}
-    </div>
-  </aside>;
+        <button
+          type="button"
+          className="icon-btn"
+          title={sizeLabel}
+          aria-label={sizeLabel}
+          onClick={() => activity.setMode(mode === "max" ? "open" : "max")}
+        >
+          <Icon name={mode === "max" ? "shrink" : "expand"} size={16} />
+        </button>
+        <button type="button" className="icon-btn" title="Hide activity" aria-label="Hide activity" onClick={() => activity.setMode("closed")}>
+          <Icon name="close" size={16} />
+        </button>
+      </header>
+      <div className="task-chips" role="tablist">
+        {visible.map(task => (
+          <div className="task-chip" role="presentation" key={task.id} data-status={statusOf(task.summary)}>
+            <button type="button" className="chip-tab" role="tab" aria-selected={task === active} onClick={() => activity.reveal(task.id)}>
+              <i className="dot" />
+              <span>{task.title}</span>
+            </button>
+            <button type="button" className="chip-close" title="Remove" aria-label={`Remove ${task.title}`} onClick={() => removeTask(task)}>
+              <Icon name="close" size={11} />
+            </button>
+          </div>
+        ))}
+      </div>
+      {active ? (
+        <ActivityHero key={active.id} task={active} visible={open} start={activity.start} />
+      ) : (
+        <div className="task-hero">
+          <div className="notice">
+            <span className="notice-glyph">
+              <Icon name="bolt" size={22} />
+            </span>
+            <h3>Nothing running</h3>
+            <p>Whatever you start shows up here, live.</p>
+          </div>
+        </div>
+      )}
+      {open && active?.editor === "hx" && active.summary.exit_code === null && <EditorBar task={active} />}
+      <div className="task-consoles">
+        {all
+          .filter(task => task.linked || (task === active && open))
+          .map(task => (
+            <TaskConsole
+              key={task.id}
+              activity={activity}
+              task={task}
+              active={task === active && open}
+              running={task.summary.exit_code === null}
+              focus={task === active && open ? focus : 0}
+            />
+          ))}
+      </div>
+    </aside>
+  );
 }

@@ -1,1 +1,0 @@
-import{s as e}from"./words-TvqEtu20.js";var t=(t,{preset:n})=>e(`download`,n);export{t as open};

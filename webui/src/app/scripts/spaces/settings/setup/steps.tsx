@@ -1,8 +1,7 @@
-import { useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { ListState, SetupState } from "../../../../../api/contracts";
-import { DomNode, Icon } from "../../../../../scripts/DomNode";
-import { toast } from "../../../../../scripts/dom";
-import { createCombo } from "../../../combo";
+import { Icon, toast } from "../../../../../scripts/dom";
+import { Combo } from "../../../combo";
 import type { AppContext } from "../../../context";
 import { confirmAction } from "../../../overlays";
 import { plural } from "../../../words";
@@ -11,7 +10,12 @@ import { quietRun, reasonOf } from "../model";
 import type { STEPS, stepsDone } from "../words";
 
 const UNREAD = "This cannot be read or set while the StackOps defaults file fails its check.";
-const pageLink = (href: string, label: string) => <a className="settings-step-link" href={href}><span>{label}</span><Icon name="arrow" size={13} /></a>;
+const pageLink = (href: string, label: string) => (
+  <a className="settings-step-link" href={href}>
+    <span>{label}</span>
+    <Icon name="arrow" size={13} />
+  </a>
+);
 
 type PickerProps = Pick<AppContext, "activity"> & {
   value: SetupState;
@@ -21,20 +25,33 @@ type PickerProps = Pick<AppContext, "activity"> & {
 
 export function AgentPicker({ activity, value, picked, pick }: PickerProps) {
   const [saving, setSaving] = useState(false);
-  const combo = useMemo(() => createCombo({
-    label: "Default coding agent", readOnly: true, emptyText: "No agents to choose from",
-    placeholder: value.agent ? `Yours: ${value.agent}` : `Default: ${value.agent_in_use}`,
-    suggest: () => value.agents.map((name) => ({
-      value: name, label: name, hint: name === value.agent ? "Your choice now" : name === value.agent_in_use ? "In use now, not chosen" : "",
-    })),
-    onPick: (option) => pick(option.value),
-  }), [value, pick]);
-  useLayoutEffect(() => { combo.setValue(picked); }, [combo, picked]);
+  const combo = (
+    <Combo
+      value={picked}
+      {...{
+        label: "Default coding agent",
+        readOnly: true,
+        emptyText: "No agents to choose from",
+        placeholder: value.agent ? `Yours: ${value.agent}` : `Default: ${value.agent_in_use}`,
+        suggest: () =>
+          value.agents.map(name => ({
+            value: name,
+            label: name,
+            hint: name === value.agent ? "Your choice now" : name === value.agent_in_use ? "In use now, not chosen" : "",
+          })),
+        onPick: option => pick(option.value),
+      }}
+    />
+  );
 
   async function save() {
     setSaving(true);
     try {
-      const saved = await quietRun(activity, { title: `Make ${picked} the default agent`, emoji: "🤖", runArguments: ["devops", "config", "setup", "agent", "--agent", picked] });
+      const saved = await quietRun(activity, {
+        title: `Make ${picked} the default agent`,
+        emoji: "🤖",
+        runArguments: ["devops", "config", "setup", "agent", "--agent", picked],
+      });
       if (saved) {
         pick("");
         toast(`${picked} is now the default coding agent.`, "info");
@@ -48,20 +65,37 @@ export function AgentPicker({ activity, value, picked, pick }: PickerProps) {
 
   return (
     <div className="settings-step-pick">
-      <DomNode node={combo.element} />
-      <Button data-action="main" small primary onClick={save} disabled={saving || !picked || picked === value.agent}>Save</Button>
+      {combo}
+      <Button data-action="main" small primary onClick={save} disabled={saving || !picked || picked === value.agent}>
+        Save
+      </Button>
     </div>
   );
 }
 
-type Step = typeof STEPS[number];
+type Step = (typeof STEPS)[number];
 type StepDetail = { about: string; state: string; problem?: string; actions: ReactNode };
 
-export function describeStep(step: Step, value: SetupState, done: ReturnType<typeof stepsDone>, { activity, tools }: AppContext, agentPicker: ReactNode): StepDetail {
+export function describeStep(
+  step: Step,
+  value: SetupState,
+  done: ReturnType<typeof stepsDone>,
+  { activity, tools }: AppContext,
+  agentPicker: ReactNode,
+): StepDetail {
   const unread = done[step.id] === null;
   const guided = (label: string, title: string, hint: string) => (
-    <Button data-action="main" small primary={!done[step.id]} title={hint}
-      onClick={() => activity.start({ title, emoji: step.emoji, arguments: step.path.split(" "), interactive: true, reveal: true }).catch((error) => toast(error.message))}>
+    <Button
+      data-action="main"
+      small
+      primary={!done[step.id]}
+      title={hint}
+      onClick={() =>
+        activity
+          .start({ title, emoji: step.emoji, arguments: step.path.split(" "), interactive: true, reveal: true })
+          .catch(error => toast(error.message))
+      }
+    >
       {label}
     </Button>
   );
@@ -71,69 +105,139 @@ export function describeStep(step: Step, value: SetupState, done: ReturnType<typ
   switch (step.id) {
     case "cloud":
       return {
-        about: "Where backups go when a command names no cloud. StackOps keeps the name of one of your rclone remotes, and the sign-in stays with rclone.",
+        about:
+          "Where backups go when a command names no cloud. StackOps keeps the name of one of your rclone remotes, and the sign-in stays with rclone.",
         state: unread ? UNREAD : value.cloud ? `Backups go to ${value.cloud}.` : "No cloud chosen. Backing up asks which one every time.",
-        actions: !unread && <><Button data-action="main" small primary={!value.cloud} onClick={() => tools.open(step.path)}>{value.cloud ? "Change" : "Choose a cloud"}</Button>{pageLink("#/data", "Data")}</>,
+        actions: !unread && (
+          <>
+            <Button data-action="main" small primary={!value.cloud} onClick={() => tools.open(step.path)}>
+              {value.cloud ? "Change" : "Choose a cloud"}
+            </Button>
+            {pageLink("#/data", "Data")}
+          </>
+        ),
       };
     case "agent":
       return {
         about: "The coding agent that agent commands start when you name none.",
-        state: unread ? UNREAD : value.agent ? `${value.agent} is your choice.` : `Not chosen. Commands use ${value.agent_in_use} until you pick one.`,
-        actions: !unread && <>{agentPicker}{pageLink("#/agents", "Agents")}</>,
+        state: unread
+          ? UNREAD
+          : value.agent
+            ? `${value.agent} is your choice.`
+            : `Not chosen. Commands use ${value.agent_in_use} until you pick one.`,
+        actions: !unread && (
+          <>
+            {agentPicker}
+            {pageLink("#/agents", "Agents")}
+          </>
+        ),
       };
     case "multiplexer": {
-      const role = (chosen: string, used: string, what: string) => (chosen ? `${used} for ${what} is your choice` : `${used} for ${what} is the built-in default`);
+      const role = (chosen: string, used: string, what: string) =>
+        chosen ? `${used} for ${what} is your choice` : `${used} for ${what} is the built-in default`;
       // The step is set up once both defaults are the person's own choice. While only one of them is, the button names the other and opens
       // the page on it. A bare "Choose" would lead to a page whose first default already reads "Your choice".
       const unpicked = unread ? [] : [!value.session_multiplexer && "session", !value.agent_multiplexer && "agent"].filter(Boolean);
-      const label = done.multiplexer ? "Change" : unpicked.length === 1 ? `Choose for ${unpicked[0] === "session" ? "sessions" : "agents"}` : "Choose";
+      const label = done.multiplexer
+        ? "Change"
+        : unpicked.length === 1
+          ? `Choose for ${unpicked[0] === "session" ? "sessions" : "agents"}`
+          : "Choose";
       const href = unpicked.length === 1 ? `#/sessions/multiplexer/${unpicked[0]}` : "#/sessions/multiplexer";
       return {
         about: "The program that holds your terminal sessions, and the one agents are looked for in.",
-        state: unread ? UNREAD : `${role(value.session_multiplexer, value.session_multiplexer_in_use, "sessions")}; ${role(value.agent_multiplexer, value.agent_multiplexer_in_use, "agents")}.`,
-        actions: !unread && <a data-action="main" className={`btn small ${done.multiplexer ? "plain" : "primary"}`} href={href}><span>{label}</span></a>,
+        state: unread
+          ? UNREAD
+          : `${role(value.session_multiplexer, value.session_multiplexer_in_use, "sessions")}; ${role(value.agent_multiplexer, value.agent_multiplexer_in_use, "agents")}.`,
+        actions: !unread && (
+          <a data-action="main" className={`btn small ${done.multiplexer ? "plain" : "primary"}`} href={href}>
+            <span>{label}</span>
+          </a>
+        ),
       };
     }
     case "data":
       return {
         about: "Files and folders StackOps keeps a copy of in your cloud storage.",
-        state: listed(value.backups, "backup", "Your backup list is empty.", "No backup list yet."), problem: value.backups.problem,
-        actions: <>{guided("Add one, step by step", "Add a backup, step by step", "Asks what to back up and where, in the activity panel")}{pageLink("#/data", "Data")}</>,
+        state: listed(value.backups, "backup", "Your backup list is empty.", "No backup list yet."),
+        problem: value.backups.problem,
+        actions: (
+          <>
+            {guided("Add one, step by step", "Add a backup, step by step", "Asks what to back up and where, in the activity panel")}
+            {pageLink("#/data", "Data")}
+          </>
+        ),
       };
     case "dotfiles":
       return {
         about: "Settings files of your tools, kept in your dotfiles folder and linked back to where each tool looks.",
-        state: listed(value.dotfiles, "file", "Your dotfiles list is empty.", "No dotfiles list yet."), problem: value.dotfiles.problem,
-        actions: <>{guided("Add one, step by step", "Add a dotfile, step by step", "Asks which file to take in, in the activity panel")}{pageLink("#/dotfiles", "Dotfiles")}</>,
+        state: listed(value.dotfiles, "file", "Your dotfiles list is empty.", "No dotfiles list yet."),
+        problem: value.dotfiles.problem,
+        actions: (
+          <>
+            {guided("Add one, step by step", "Add a dotfile, step by step", "Asks which file to take in, in the activity panel")}
+            {pageLink("#/dotfiles", "Dotfiles")}
+          </>
+        ),
       };
     case "layouts": {
       const install = async (overwrite: boolean) => {
-        const sure = !overwrite || (await confirmAction({
-          title: "Replace your layouts?", confirm: "Replace them", tone: "danger",
-          body: `Your layouts file${value.layouts.count ? ` and the ${plural(value.layouts.count ?? 0, "layout")} in it` : ""} are overwritten with the starter layouts StackOps ships. There is no undo.`,
-        }));
+        const sure =
+          !overwrite ||
+          (await confirmAction({
+            title: "Replace your layouts?",
+            confirm: "Replace them",
+            tone: "danger",
+            body: `Your layouts file${value.layouts.count ? ` and the ${plural(value.layouts.count ?? 0, "layout")} in it` : ""} are overwritten with the starter layouts StackOps ships. There is no undo.`,
+          }));
         if (!sure) return;
-        const went = await quietRun(activity, { title: "Install the starter layouts", emoji: step.emoji, runArguments: [...step.path.split(" "), ...(overwrite ? ["--overwrite"] : [])] }).catch((error) => toast(error.message));
+        const went = await quietRun(activity, {
+          title: "Install the starter layouts",
+          emoji: step.emoji,
+          runArguments: [...step.path.split(" "), ...(overwrite ? ["--overwrite"] : [])],
+        }).catch(error => toast(error.message));
         if (went) toast("The starter layouts are in your layouts file.", "info");
       };
       return {
         about: "Ready-made terminal workspaces to start from. Edit them or add your own on Sessions.",
-        state: value.layouts.problem ? "" : value.layouts.exists ? `${plural(value.layouts.count ?? 0, "layout")} in your file.` : "No layouts file yet.", problem: value.layouts.problem,
-        actions: <>
-          {value.layouts.exists
-            ? <Button data-action="main" small title="Overwrites your layouts file. Asks first." onClick={() => install(true)}>Replace with the starters</Button>
-            : <Button data-action="main" small primary onClick={() => install(false)}>Install starter layouts</Button>}
-          {pageLink("#/sessions", "Sessions")}
-        </>,
+        state: value.layouts.problem
+          ? ""
+          : value.layouts.exists
+            ? `${plural(value.layouts.count ?? 0, "layout")} in your file.`
+            : "No layouts file yet.",
+        problem: value.layouts.problem,
+        actions: (
+          <>
+            {value.layouts.exists ? (
+              <Button data-action="main" small title="Overwrites your layouts file. Asks first." onClick={() => install(true)}>
+                Replace with the starters
+              </Button>
+            ) : (
+              <Button data-action="main" small primary onClick={() => install(false)}>
+                Install starter layouts
+              </Button>
+            )}
+            {pageLink("#/sessions", "Sessions")}
+          </>
+        ),
       };
     }
     case "secrets":
       return {
         about: "Logins and keys StackOps can hand to the commands that need them. Only you can read the file.",
-        state: value.logins.problem ? "" : value.logins.exists ? `${plural(value.logins.count ?? 0, "login")} saved.` : "No vault yet.", problem: value.logins.problem,
-        actions: value.logins.exists
-          ? <a data-action="main" className="btn small plain" href="#/vault"><span>Open the vault</span></a>
-          : guided("Create it, step by step", "Create the vault", "Asks for a first login in the activity panel. What you type for a secret stays hidden."),
+        state: value.logins.problem ? "" : value.logins.exists ? `${plural(value.logins.count ?? 0, "login")} saved.` : "No vault yet.",
+        problem: value.logins.problem,
+        actions: value.logins.exists ? (
+          <a data-action="main" className="btn small plain" href="#/vault">
+            <span>Open the vault</span>
+          </a>
+        ) : (
+          guided(
+            "Create it, step by step",
+            "Create the vault",
+            "Asks for a first login in the activity panel. What you type for a secret stays hidden.",
+          )
+        ),
       };
   }
 }

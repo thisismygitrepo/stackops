@@ -1,0 +1,1 @@
+import{openPart as e}from"./update-CVu51yAc.js";var t=(t,{preset:n})=>e(`install`,n??{});export{t as open};

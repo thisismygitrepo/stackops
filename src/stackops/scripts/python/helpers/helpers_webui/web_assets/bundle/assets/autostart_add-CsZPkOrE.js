@@ -1,0 +1,1 @@
+import{open as e}from"./autostart-DMle9owt.js";var t=t=>e(t,{preset:{add_entry:`true`}});export{t as open};

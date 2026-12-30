@@ -47,16 +47,8 @@ function linkProvider(terminal: Terminal): ILinkProvider {
 export type TerminalMessage = { type: "input"; data: string } | { type: "resize"; rows: number; columns: number };
 
 export async function mountTerminal(pane: HTMLElement, kind: "console" | "machine-term") {
-  const loaded = await loadLibrary().catch(() => null);
+  const loaded = await loadLibrary();
   if (!pane.isConnected || !pane.parentElement) return null;
-  pane.replaceChildren();
-  if (!loaded) {
-    const note = document.createElement("p");
-    note.className = kind + "-error";
-    note.textContent = "The terminal library could not be loaded. Check the connection and try again.";
-    pane.append(note);
-    return null;
-  }
   const terminal = new loaded.Terminal({
     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace',
     fontSize: kind === "console" ? 13 : 13.5,

@@ -11,12 +11,24 @@ export function createTask(summary: RunSummary, title: string, emoji: string, qu
   const { promise, resolve } = Promise.withResolvers<RunSummary>();
   if (summary.exit_code !== null) resolve(summary);
   return {
-    id: summary.id, summary, title, emoji, quiet, done: promise, settle: resolve,
-    editor: editorOf(summary), closing: null as Promise<boolean> | null,
-    pane: createRef<HTMLDivElement>(), linked: summary.exit_code === null,
+    id: summary.id,
+    summary,
+    title,
+    emoji,
+    quiet,
+    done: promise,
+    settle: resolve,
+    editor: editorOf(summary),
+    closing: null as Promise<boolean> | null,
+    pane: createRef<HTMLDivElement>(),
+    linked: summary.exit_code === null,
     session: null as Session | null,
-    get terminal() { return this.session?.terminal ?? null; },
-    get sendKeys() { return this.session?.sendKeys ?? null; },
+    get terminal() {
+      return this.session?.terminal ?? null;
+    },
+    get sendKeys() {
+      return this.session?.sendKeys ?? null;
+    },
   };
 }
 
@@ -101,11 +113,21 @@ export const TaskConsole = memo(function TaskConsole({ activity, task, running, 
       if (!mounted || !task.pane.current) return;
       setProblem("");
       const session = await openConsole({
-        pane: task.pane.current, runId: task.id, fitNow: () => fit(task),
-        onAdminAsk: () => { if (mounted) void activity.adminAsks.look(task); },
-        onSummary: (summary: RunSummary) => { if (mounted) activity.finish(task, summary); },
+        pane: task.pane.current,
+        runId: task.id,
+        fitNow: () => fit(task),
+        onAdminAsk: () => {
+          if (mounted) void activity.adminAsks.look(task);
+        },
+        onSummary: (summary: RunSummary) => {
+          if (mounted) activity.finish(task, summary);
+        },
         onDrop: dropped,
+      }).catch(() => {
+        if (mounted) setProblem("The terminal could not be loaded. Check the connection and try again.");
+        return undefined;
       });
+      if (session === undefined) return;
       if (!session) {
         if (mounted && task.summary.exit_code === null) dropped();
         return;
@@ -116,7 +138,13 @@ export const TaskConsole = memo(function TaskConsole({ activity, task, running, 
         return;
       }
       task.session = session;
-      session.socket.addEventListener("message", () => { drops = 0; }, { once: true });
+      session.socket.addEventListener(
+        "message",
+        () => {
+          drops = 0;
+        },
+        { once: true },
+      );
       if (task.editor) activity.publish();
       if (focusWanted.current && fit(task)) session.terminal.focus();
       focusWanted.current = false;
@@ -153,8 +181,10 @@ export const TaskConsole = memo(function TaskConsole({ activity, task, running, 
     };
   }, [focus, task]);
 
-  return <>
-    <div className={active ? "console active" : "console"} hidden={!active} ref={task.pane} />
-    {active && problem && <p className="console active console-error">{problem}</p>}
-  </>;
+  return (
+    <>
+      <div className={active ? "console active" : "console"} hidden={!active} ref={task.pane} />
+      {active && problem && <p className="console active console-error">{problem}</p>}
+    </>
+  );
 });

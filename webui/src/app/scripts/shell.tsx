@@ -1,6 +1,5 @@
 import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Icon } from "../../scripts/DomNode";
-import { h, tildify, toast } from "../../scripts/dom";
+import { Icon, tildify, toast } from "../../scripts/dom";
 import { api, setWorkingDirectory, state } from "../../scripts/state";
 import { currentTheme, onThemeChange, toggleTheme } from "../../scripts/theme";
 import { ActivityIndicator } from "./activity";
@@ -35,28 +34,54 @@ export const Rail = memo(function Rail({ active }: { active: SpaceId }) {
   }, [active]);
 
   function showAdvanced(anchor: HTMLButtonElement) {
-    const menu = h("div", { class: "rail-menu" }, h("h3", { text: "Advanced" }));
-    const popover = openPopover(anchor, menu, { align: "beside" });
-    for (const item of advanced) {
-      menu.append(h("a", { class: "rail-menu-row", href: item.hash, "aria-current": String(active === item.id), onclick: popover.close },
-        glyphTile(item.glyph, 245, 36),
-        h("span", { class: "rail-menu-text" }, h("strong", { text: item.title }), h("span", { text: item.blurb })),
-      ));
-    }
+    const popover = openPopover(
+      anchor,
+      <div className="rail-menu">
+        <h3>Advanced</h3>
+        {advanced.map(item => (
+          <a key={item.id} className="rail-menu-row" href={item.hash} aria-current={active === item.id} onClick={() => popover.close()}>
+            {glyphTile(item.glyph, 245, 36)}
+            <span className="rail-menu-text">
+              <strong>{item.title}</strong>
+              <span>{item.blurb}</span>
+            </span>
+          </a>
+        ))}
+      </div>,
+      { align: "beside" },
+    );
   }
-  return <nav className="rail" aria-label="Pages">
-    <div className="rail-items">
-      <i ref={marker} className="rail-marker" />
-      {primary.map(item => <a key={item.id} ref={item.id === active ? current : null} className="rail-item"
-        aria-current={item.id === active} href={item.hash} title={item.title}>
-        <Icon name={item.glyph} size={21} /><span>{item.label}</span>
-      </a>)}
-    </div>
-    <button type="button" className="rail-item rail-advanced" aria-haspopup="dialog" title="Scripts and Toolbox"
-      aria-current={advanced.some(item => item.id === active)} onClick={event => showAdvanced(event.currentTarget)}>
-      <Icon name="sliders" size={20} /><span>Advanced</span>
-    </button>
-  </nav>;
+  return (
+    <nav className="rail" aria-label="Pages">
+      <div className="rail-items">
+        <i ref={marker} className="rail-marker" />
+        {primary.map(item => (
+          <a
+            key={item.id}
+            ref={item.id === active ? current : null}
+            className="rail-item"
+            aria-current={item.id === active}
+            href={item.hash}
+            title={item.title}
+          >
+            <Icon name={item.glyph} size={21} />
+            <span>{item.label}</span>
+          </a>
+        ))}
+      </div>
+      <button
+        type="button"
+        className="rail-item rail-advanced"
+        aria-haspopup="dialog"
+        title="Scripts and Toolbox"
+        aria-current={advanced.some(item => item.id === active)}
+        onClick={event => showAdvanced(event.currentTarget)}
+      >
+        <Icon name="sliders" size={20} />
+        <span>Advanced</span>
+      </button>
+    </nav>
+  );
 });
 
 function WorkingDirectory() {
@@ -64,7 +89,7 @@ function WorkingDirectory() {
   const picker = useRef(0);
   async function select(anchor: HTMLButtonElement) {
     const current = ++picker.current;
-    const [{ createPathField }, { noteRecentPath }] = await Promise.all([import("./path_picker/field"), import("./path_picker/api")]);
+    const [{ PathField }, { noteRecentPath }] = await Promise.all([import("./path_picker/field"), import("./path_picker/api")]);
     if (current !== picker.current || !anchor.isConnected) return;
     let chosen = directory;
     let revision = 0;
@@ -86,42 +111,86 @@ function WorkingDirectory() {
         toast(error instanceof Error ? error.message : String(error));
       }
     };
-    const box = createPathField({
-      value: chosen, label: "Working folder", kind: "folder", purpose, placeholder: "Type a folder",
-      emptyText: "No folders to suggest", places: true, remembers: false,
-      onInput(text: string) { chosen = text; },
-      onPick(path: string, how: {by: string}) { chosen = path; if (how.by !== "list") void apply(); },
+    function Folder() {
+      const [path, setPath] = useState(directory);
+      const input = useRef<HTMLInputElement>(null);
+      useLayoutEffect(() => {
+        input.current?.select();
+      }, []);
+      return (
+        <div className="tune-panel folder-panel">
+          <div className="tune-head">
+            <h3>Working folder</h3>
+            {button({ label: "Use this folder", tone: "primary", small: true, onclick: apply })}
+          </div>
+          <p className="dim">Tasks run here, and pages show what belongs to this folder.</p>
+          <PathField
+            ref={input}
+            autoFocus
+            value={path}
+            label="Working folder"
+            kind="folder"
+            purpose={purpose}
+            placeholder="Type a folder"
+            emptyText="No folders to suggest"
+            places
+            remembers={false}
+            onInput={text => {
+              chosen = text;
+              setPath(text);
+              revision++;
+            }}
+            onPick={(next, how) => {
+              chosen = next;
+              setPath(next);
+              revision++;
+              if (how.by !== "list") void apply();
+            }}
+            onKeyDown={event => {
+              if (event.key === "Enter" && !event.defaultPrevented) void apply();
+            }}
+          />
+        </div>
+      );
+    }
+    const popover = openPopover(anchor, <Folder />, {
+      onClose: () => {
+        revision++;
+      },
     });
-    box.input.addEventListener("keydown", (event: KeyboardEvent) => {
-      if (event.key === "Enter" && !event.defaultPrevented) void apply();
-    });
-    const popover = openPopover(anchor, h("div", { class: "tune-panel folder-panel" },
-      h("div", { class: "tune-head" }, h("h3", { text: "Working folder" }), button({ label: "Use this folder", tone: "primary", small: true, onclick: apply })),
-      h("p", { class: "dim", text: "Tasks run here, and pages show what belongs to this folder." }), box.element,
-    ));
-    box.input.focus();
-    box.input.select();
   }
-  return <button className="folder-chip" type="button" title="Change the folder tasks run in" onClick={event => select(event.currentTarget)}>
-    <Icon name="folder" size={15} /><span>‎{tildify(directory, state.boot.home)}</span>
-  </button>;
+  return (
+    <button className="folder-chip" type="button" title="Change the folder tasks run in" onClick={event => select(event.currentTarget)}>
+      <Icon name="folder" size={15} />
+      <span>‎{tildify(directory, state.boot.home)}</span>
+    </button>
+  );
 }
 
 function ThemeButton() {
   const theme = useSyncExternalStore(onThemeChange, currentTheme);
   const title = `Switch to ${theme === "dark" ? "light" : "dark"} mode`;
-  return <button className="theme-toggle" type="button" title={title} aria-label={title} onClick={toggleTheme}>
-    <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
-  </button>;
+  return (
+    <button className="theme-toggle" type="button" title={title} aria-label={title} onClick={toggleTheme}>
+      <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
+    </button>
+  );
 }
 
 export const Topbar = memo(function Topbar({ context }: { context: AppContext }) {
-  return <header className="topbar">
-    <button type="button" className="search-pill" onClick={() => context.openSearch()}>
-      <Icon name="search" /><span>Search apps, tools, and pages</span><kbd>{navigator.platform.startsWith("Mac") ? "⌘K" : "Ctrl K"}</kbd>
-    </button>
-    <span className="spacer" />
-    <RestartChip /><MachineChip activity={context.activity} />
-    <WorkingDirectory /><ActivityIndicator activity={context.activity} /><ThemeButton />
-  </header>;
+  return (
+    <header className="topbar">
+      <button type="button" className="search-pill" onClick={() => context.openSearch()}>
+        <Icon name="search" />
+        <span>Search apps, tools, and pages</span>
+        <kbd>{navigator.platform.startsWith("Mac") ? "⌘K" : "Ctrl K"}</kbd>
+      </button>
+      <span className="spacer" />
+      <RestartChip />
+      <MachineChip activity={context.activity} />
+      <WorkingDirectory />
+      <ActivityIndicator activity={context.activity} />
+      <ThemeButton />
+    </header>
+  );
 });

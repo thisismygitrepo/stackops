@@ -8,6 +8,14 @@ import { request, state } from "../../../../scripts/state";
 const base = () => state.settings.workingDirectory;
 
 // `preset` is what the view was opened with, by the command's parameter names: the server says which secrets it selects.
-export const readTree = (preset: Preset) => request<Wire.VaultDeleteTree>("GET", `/api/vault/delete/tree?${new URLSearchParams({ base: base(), preset: JSON.stringify(preset) })}`);
-export const planRemoval = (files: ReturnType<Ticks["request"]>, signal: AbortSignal) => request<Wire.VaultRemovalReceipt>("POST", "/api/vault/delete/plan", { base: base(), files }, signal);
-export const removeTicked = (files: ReturnType<Ticks["request"]>) => request<Wire.VaultRemovalReceipt>("POST", "/api/vault/delete/remove", { base: base(), files });
+export const readTree = (preset: Preset, signal: AbortSignal) =>
+  request<Wire.VaultDeleteTree>(
+    "GET",
+    `/api/vault/delete/tree?${new URLSearchParams({ base: base(), preset: JSON.stringify(preset) })}`,
+    undefined,
+    signal,
+  );
+export const planRemoval = (files: ReturnType<Ticks["request"]>, signal: AbortSignal) =>
+  request<Wire.VaultRemovalReceipt>("POST", "/api/vault/delete/plan", { base: base(), files }, signal);
+export const removeTicked = (files: ReturnType<Ticks["request"]>) =>
+  request<Wire.VaultRemovalReceipt>("POST", "/api/vault/delete/remove", { base: base(), files });

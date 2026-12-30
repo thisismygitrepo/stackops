@@ -1,16 +1,23 @@
-import type { Feature } from "../context";
+import type { Feature, PageFeature } from "../context";
 
 // The purpose-built views of the Vault page, in the shape features.ts describes. `load` paths are relative to this folder.
 // One view can stand behind several commands. `aimed` tells the view which of them was opened: `path` is the command and `focus` the part of the
 // view it is about.
 const loadFile = () => import("../spaces/vault/file_page");
 const loadBitwarden = () => import("../spaces/vault/bitwarden_page");
-const aimed = (load: typeof loadFile | typeof loadBitwarden, path: string, focus: string): Feature["load"] => async () => {
-  const view = await load();
-  return { createPart: view.createPart, open: (context, given) => view.open(context, { ...given, path, focus }) };
-};
+const aimed =
+  (load: typeof loadFile | typeof loadBitwarden, path: string, focus: string): PageFeature["load"] =>
+  async () => {
+    const view = await load();
+    return { Page: view.Page, open: (context, given) => view.open(context, { ...given, path, focus }) };
+  };
 const filePage = (path: string, focus: string): Feature => ({ path, space: "vault", part: "file", load: aimed(loadFile, path, focus) });
-const bitwardenPage = (path: string, focus: string): Feature => ({ path, space: "vault", part: "bitwarden", load: aimed(loadBitwarden, path, focus) });
+const bitwardenPage = (path: string, focus: string): Feature => ({
+  path,
+  space: "vault",
+  part: "bitwarden",
+  load: aimed(loadBitwarden, path, focus),
+});
 
 export const VAULT_FEATURES: Feature[] = [
   filePage("devops vault validate", "check"),

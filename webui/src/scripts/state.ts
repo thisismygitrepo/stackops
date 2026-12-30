@@ -42,7 +42,9 @@ export function on(event: Signal, listener: () => void) {
   const listeners = subscriptions.get(event) ?? new Set<() => void>();
   listeners.add(listener);
   subscriptions.set(event, listeners);
-  return () => { listeners.delete(listener); };
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 export function emit(event: Signal) {
@@ -63,13 +65,15 @@ export function lineage(node: CommandNode) {
   return chain;
 }
 
-const connectionGone = () => state?.boot.opened_from && `The connection to ${state.boot.opened_from.machine} is down. The capsule at the top right says what is being done about it.`;
+const connectionGone = () =>
+  state?.boot.opened_from &&
+  `The connection to ${state.boot.opened_from.machine} is down. The capsule at the top right says what is being done about it.`;
 
 type HttpCall = {
-  [M in Wire.ApiMethod]: [method: M, path: Wire.ApiPath<M>, body?: unknown, signal?: AbortSignal]
+  [M in Wire.ApiMethod]: [method: M, path: Wire.ApiPath<M>, body?: unknown, signal?: AbortSignal];
 }[Wire.ApiMethod];
 
-export const asError = (cause: unknown) => cause instanceof Error ? cause : new Error(String(cause));
+export const asError = (cause: unknown) => (cause instanceof Error ? cause : new Error(String(cause)));
 
 export class HttpError extends Error {
   readonly status: number;
@@ -84,7 +88,8 @@ export class HttpError extends Error {
 
 export async function request<T>(...[method, path, body, signal]: HttpCall): Promise<T> {
   const response = await fetch(machinePath(path), {
-    method, signal,
+    method,
+    signal,
     headers: body === undefined ? {} : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   }).catch((error: unknown) => {
@@ -94,16 +99,23 @@ export async function request<T>(...[method, path, body, signal]: HttpCall): Pro
   const payload: unknown = response.status === 204 ? null : await response.json().catch(() => null);
   signal?.throwIfAborted();
   if (response.ok) return payload as T;
-  const problem = payload != null && typeof payload === "object" && !Array.isArray(payload) ? payload as Wire.JsonObject : null;
+  const problem = payload != null && typeof payload === "object" && !Array.isArray(payload) ? (payload as Wire.JsonObject) : null;
   const detail = typeof problem?.error === "string" ? problem.error : null;
-  const message = response.status === 401
-    ? connectionGone() || "This session's access expired because the server restarted. Open the new link it printed."
-    : detail ?? `${method} ${path} failed with status ${response.status}.`;
+  const message =
+    response.status === 401
+      ? connectionGone() || "This session's access expired because the server restarted. Open the new link it printed."
+      : (detail ?? `${method} ${path} failed with status ${response.status}.`);
   throw new HttpError(message, response.status, problem);
 }
 
 type VaultEntry = { source: string; index: number; version: string };
-type VaultEdit = { base: string; source: string; index: number | null; version: string | null; login: Omit<Wire.Login, "secrets"> & { secrets: Wire.JsonObject[] } };
+type VaultEdit = {
+  base: string;
+  source: string;
+  index: number | null;
+  version: string | null;
+  login: Omit<Wire.Login, "secrets"> & { secrets: Wire.JsonObject[] };
+};
 type ScriptName = Pick<Wire.ScriptCreated, "source" | "name">;
 const loginPath = (base: string, { source, index, version }: VaultEntry) =>
   `/api/vault/login?${new URLSearchParams({ base, source, index: String(index), version })}` as const;
@@ -114,18 +126,24 @@ export const api = {
   choices: (path: string) => request<Wire.CommandChoices>("GET", `/api/choices?path=${encodeURIComponent(path)}`),
   paths: (prefix: string, base: string) => request<Wire.PathSuggestions>("GET", `/api/paths?${new URLSearchParams({ prefix, base })}`),
   directory: (path: string, base: string) => request<Wire.Directory>("GET", `/api/directory?${new URLSearchParams({ path, base })}`),
-  capture: (body: Omit<Wire.CaptureRequest, "patient"> & { patient?: boolean }, signal?: AbortSignal) => request<Wire.CaptureResult>("POST", "/api/capture", body, signal),
+  capture: (body: Omit<Wire.CaptureRequest, "patient"> & { patient?: boolean }, signal?: AbortSignal) =>
+    request<Wire.CaptureResult>("POST", "/api/capture", body, signal),
   software: () => request<Wire.SoftwareCatalog>("GET", "/api/software"),
-  softwareVersion: (name: string, fresh: boolean) => request<Wire.SoftwareVersion>("GET", `/api/software/version?name=${encodeURIComponent(name)}${fresh ? "&fresh=1" : ""}`),
+  softwareVersion: (name: string, fresh: boolean) =>
+    request<Wire.SoftwareVersion>("GET", `/api/software/version?name=${encodeURIComponent(name)}${fresh ? "&fresh=1" : ""}`),
   file: (path: string) => request<Wire.TextFile>("GET", `/api/file?path=${encodeURIComponent(path)}`),
   saveFile: (body: Wire.TextFile) => request<Wire.TextFile>("PUT", "/api/file", body),
-  vault: (base: string, reveal: Wire.VaultReveal) => request<Wire.VaultView>("GET", `/api/vault?${new URLSearchParams({ base, reveal })}`),
-  vaultLogin: (base: string, login: VaultEntry) => request<Wire.VaultLoginView>("GET", loginPath(base, login)),
+  vault: (base: string, reveal: Wire.VaultReveal, signal?: AbortSignal) =>
+    request<Wire.VaultView>("GET", `/api/vault?${new URLSearchParams({ base, reveal })}`, undefined, signal),
+  vaultLogin: (base: string, login: VaultEntry, signal?: AbortSignal) =>
+    request<Wire.VaultLoginView>("GET", loginPath(base, login), undefined, signal),
   saveVaultLogin: (body: VaultEdit) => request<Wire.VaultSaved>("PUT", "/api/vault/login", body),
   deleteVaultLogin: (base: string, login: VaultEntry) => request<void>("DELETE", loginPath(base, login)),
-  scripts: (base: string, signal?: AbortSignal) => request<Wire.ScriptsView>("GET", `/api/scripts?${new URLSearchParams({ base })}`, undefined, signal),
+  scripts: (base: string, signal?: AbortSignal) =>
+    request<Wire.ScriptsView>("GET", `/api/scripts?${new URLSearchParams({ base })}`, undefined, signal),
   onlineScripts: (signal?: AbortSignal) => request<Wire.OnlineScriptsView>("GET", "/api/scripts/online", undefined, signal),
-  scriptText: (base: string, { source, name }: ScriptName, signal?: AbortSignal) => request<Wire.ScriptText>("GET", `/api/scripts/text?${new URLSearchParams({ base, source, name })}`, undefined, signal),
+  scriptText: (base: string, { source, name }: ScriptName, signal?: AbortSignal) =>
+    request<Wire.ScriptText>("GET", `/api/scripts/text?${new URLSearchParams({ base, source, name })}`, undefined, signal),
   createScript: (body: ScriptName & { base: string; suffix: string; summary: string }) => request<Wire.ScriptCreated>("POST", "/api/scripts", body),
   runs: (signal?: AbortSignal) => request<Wire.RunList>("GET", "/api/runs", undefined, signal),
   startRun: (body: Wire.RunRequest) => request<Wire.RunSummary>("POST", "/api/runs", body),

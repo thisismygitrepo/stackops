@@ -6,5 +6,6 @@ import { request, state } from "../../../../scripts/state";
 // goes in the body of the save and nowhere else.
 const base = () => state.settings.workingDirectory;
 
-export const readState = () => request<Wire.VaultAddView>("GET", `/api/vault/add/state?${new URLSearchParams({ base: base() })}`);
+export const readState = (signal: AbortSignal) =>
+  request<Wire.VaultAddView>("GET", `/api/vault/add/state?${new URLSearchParams({ base: base() })}`, undefined, signal);
 export const saveSecret = (body: AddPlan["body"]) => request<Wire.VaultAdded>("POST", "/api/vault/add/save", { base: base(), ...body });

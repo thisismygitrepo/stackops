@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { toast } from "../../scripts/dom";
+import { toast, Toasts } from "../../scripts/dom";
 import { state } from "../../scripts/state";
 import { createActivity, ActivityPanel } from "./activity";
 import { agentButton } from "./agent_ask";
@@ -7,8 +7,8 @@ import { PLACES } from "./agent_places";
 import { SPACES } from "./catalog";
 import type { AppContext, Guides } from "./context";
 import { createGuides, partLoaders } from "./features";
-import { installPointerEffects } from "./motion";
-import { closeAll, setQuestionAsk } from "./overlays";
+import { Effects, installPointerEffects } from "./motion";
+import { closeAll, Layers, setQuestionAsk } from "./overlays";
 import { Page } from "./pages";
 import { Rail, Topbar } from "./shell";
 
@@ -25,11 +25,17 @@ function route() {
 
 export function createContext(): AppContext {
   const activity = createActivity();
-  setQuestionAsk(({ title, body }) => agentButton(activity, () => ({
-    title: title.replace(/\?$/, ""),
-    ideas: ["Explain what this would do before I decide"],
-    notes: [...(location.hash.startsWith("#/vault") ? PLACES.vault.notes : []), `The web UI is asking the person: ${title} ${body}`],
-  }), { small: true }));
+  setQuestionAsk(({ title, body }) =>
+    agentButton(
+      activity,
+      () => ({
+        title: title.replace(/\?$/, ""),
+        ideas: ["Explain what this would do before I decide"],
+        notes: [...(location.hash.startsWith("#/vault") ? PLACES.vault.notes : []), `The web UI is asking the person: ${title} ${body}`],
+      }),
+      { small: true },
+    ),
+  );
 
   const guides: Guides = {};
   const context: AppContext = {
@@ -55,9 +61,13 @@ export function createContext(): AppContext {
           home: state.boot.home,
           addresses: [
             ...SPACES.map(space => ({ kind: "page", address: space.hash })),
-            ...SPACES.flatMap(space => Object.keys(partLoaders(space.id)).map(part => ({ kind: "view", address: `#/${space.id}/${encodeURIComponent(part)}` }))),
+            ...SPACES.flatMap(space =>
+              Object.keys(partLoaders(space.id)).map(part => ({ kind: "view", address: `#/${space.id}/${encodeURIComponent(part)}` })),
+            ),
             ...nodes.filter(node => node.kind === "group" && inToolbox(node)).map(node => ({ kind: "collection", address: toolboxHash(node) })),
-            ...nodes.filter(node => node.kind === "command" && Object.hasOwn(guides, node.path)).map(node => ({ kind: "tool", address: toolboxHash(node) })),
+            ...nodes
+              .filter(node => node.kind === "command" && Object.hasOwn(guides, node.path))
+              .map(node => ({ kind: "tool", address: toolboxHash(node) })),
           ],
         };
       },
@@ -100,17 +110,22 @@ export function App({ context }: { context: AppContext }) {
     return () => document.removeEventListener("keydown", shortcut);
   }, [context]);
 
-  return <>
-    <div className="aurora" aria-hidden="true" />
-    <div className="frame">
-      <Rail active={space.id} />
-      <div className="column">
-        <Topbar context={context} />
-        <main className="stage" ref={stage}>
-          <Page space={space.id} rest={rest} context={context} />
-        </main>
+  return (
+    <>
+      <div className="aurora" aria-hidden="true" />
+      <div className="frame">
+        <Rail active={space.id} />
+        <div className="column">
+          <Topbar context={context} />
+          <main className="stage" ref={stage}>
+            <Page space={space.id} rest={rest} context={context} />
+          </main>
+        </div>
       </div>
-    </div>
-    <ActivityPanel activity={context.activity} />
-  </>;
+      <ActivityPanel activity={context.activity} />
+      <Layers />
+      <Toasts />
+      <Effects />
+    </>
+  );
 }

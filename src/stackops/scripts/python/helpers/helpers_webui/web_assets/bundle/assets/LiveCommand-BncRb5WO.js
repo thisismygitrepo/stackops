@@ -1,0 +1,1 @@
+import{t}from"./live_panel-1pnRoaQh.js";function e({options:e,count:n,children:r,busy:i}){return t({...e,busy:i,children:r,render(t,e){return e.setCount(n(t,e)),null}}).view}export{e as t};

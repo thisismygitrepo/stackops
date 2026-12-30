@@ -1,9 +1,7 @@
 import "../../styles/stackops_guide.css";
 import { useMemo } from "react";
-import { DomNode } from "../../../scripts/DomNode";
 import { renderMarkdown } from "../spaces/stackops/guide/markdown";
 import { fileAddress } from "./api";
-import { colourCode } from "./preview_code";
 
 const PICTURES = /\.(png|jpe?g|gif|webp|avif|bmp|ico)$/i;
 const NAMED = /^[a-z][a-z0-9+.-]*:|^\/\//i;
@@ -21,12 +19,13 @@ function plain(path: string) {
 // (`onOpen`, where there is one), and a picture is shown when it is a file on this machine. `folder` is the folder the file is in.
 function layMarkdown(text: string, folder: string, onOpen: (path: string) => void) {
   const beside = (path: string) => (/^([\\/]|~)/.test(path) ? path : `${folder}/${path}`);
-  let headings: { slug: string; element: HTMLElement }[] = [];
+  let headings: { slug: string; ref: React.RefObject<HTMLHeadingElement | null> }[] = [];
   const made = renderMarkdown(text, {
+    highlight: true,
     link(address: string) {
       if (address.startsWith("#")) {
         const wanted = plain(address.slice(1)).toLowerCase().replace(/^-+/, "");
-        return { jump: () => headings.find((heading) => heading.slug === wanted)?.element.scrollIntoView({ behavior: "smooth", block: "start" }) };
+        return { jump: () => headings.find(heading => heading.slug === wanted)?.ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }) };
       }
       if (/^(https?:|mailto:)/i.test(address)) return { href: address };
       const path = plain(address.split("#")[0]);
@@ -38,16 +37,10 @@ function layMarkdown(text: string, folder: string, onOpen: (path: string) => voi
     },
   });
   headings = made.headings;
-  // The lines of code in it get their colours once the library is there. The renderer names each block's language over it.
-  for (const block of made.element.querySelectorAll(".stackops-guide-md-code")) {
-    const code = block.querySelector("code");
-    const language = block.querySelector("header span");
-    if (code && language) void colourCode(code, code.textContent ?? "", language.textContent?.toLowerCase() ?? "");
-  }
   return made.element;
 }
 
 export default function Markdown({ text, folder, onOpen }: { text: string; folder: string; onOpen: (path: string) => void }) {
   const article = useMemo(() => layMarkdown(text, folder, onOpen), [text, folder, onOpen]);
-  return <DomNode node={article} />;
+  return article;
 }

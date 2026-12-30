@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Icon } from "../../../../scripts/DomNode";
+import { Icon } from "../../../../scripts/dom";
 import { relativeTime } from "../../words";
 import type { Project } from "./activity_model";
 import { dayText, spanText } from "./activity_words";
@@ -11,11 +11,16 @@ const ProjectRow = memo(function ProjectRow({ project, longest, onOpen }: Omit<P
   const lastCommit = project.days !== null ? relativeTime(project.last_commit) : null;
   const open = () => onOpen(project.name);
   return (
-    <li className={`session-row apps-activity-row${project.offered ? " opens" : ""}`}
-        tabIndex={project.offered ? 0 : undefined} role={project.offered ? "button" : undefined}
-        aria-label={project.offered ? `${project.name}, last commit ${lastCommit ?? "not saved"}. Opens the app.` : undefined}
-        onClick={project.offered ? open : undefined}
-        onKeyDown={(event) => { if (project.offered && event.key === "Enter" && event.target === event.currentTarget) open(); }}>
+    <li
+      className={`session-row apps-activity-row${project.offered ? " opens" : ""}`}
+      tabIndex={project.offered ? 0 : undefined}
+      role={project.offered ? "button" : undefined}
+      aria-label={project.offered ? `${project.name}, last commit ${lastCommit ?? "not saved"}. Opens the app.` : undefined}
+      onClick={project.offered ? open : undefined}
+      onKeyDown={event => {
+        if (project.offered && event.key === "Enter" && event.target === event.currentTarget) open();
+      }}
+    >
       <Avatar name={project.name} size={36} />
       <div className="apps-activity-name">
         <strong>
@@ -25,11 +30,19 @@ const ProjectRow = memo(function ProjectRow({ project, longest, onOpen }: Omit<P
           {project.replaced && <span className="pill">Replaced by mine</span>}
           {!project.offered && <span className="pill">Not for this system</span>}
         </strong>
-        <a className="link update-repo" href={`https://github.com/${project.repository}`} target="_blank" rel="noopener noreferrer"
-          title="Opens the project on GitHub" onClick={(event) => event.stopPropagation()}>{project.repository}</a>
+        <a
+          className="link update-repo"
+          href={`https://github.com/${project.repository}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Opens the project on GitHub"
+          onClick={event => event.stopPropagation()}
+        >
+          {project.repository}
+        </a>
       </div>
       <span className="apps-activity-meter" data-band={project.band}>
-        {project.days !== null && <i style={{ width: `${Math.max(1.5, project.days / longest * 100).toFixed(2)}%` }} />}
+        {project.days !== null && <i style={{ width: `${Math.max(1.5, (project.days / longest) * 100).toFixed(2)}%` }} />}
       </span>
       <span className="apps-activity-when" title={project.last_commit && new Date(project.last_commit).toLocaleString()}>
         <strong>{lastCommit ?? "No date saved"}</strong>
@@ -47,11 +60,19 @@ export function ProjectList({ projects, longest, onOpen }: Props) {
   return (
     <div className="apps-activity-list">
       <div className="apps-activity-row apps-activity-heads">
-        <span /><span>App</span><span>Quiet for<span className="dim"> · a full bar is {spanText(longest)}</span></span>
-        <span>Last commit</span><span>Date read</span><span />
+        <span />
+        <span>App</span>
+        <span>
+          Quiet for<span className="dim"> · a full bar is {spanText(longest)}</span>
+        </span>
+        <span>Last commit</span>
+        <span>Date read</span>
+        <span />
       </div>
       <ul className="session-list apps-activity-rows">
-        {projects.map((project) => <ProjectRow key={`${project.catalog}:${project.name}`} project={project} longest={longest} onOpen={onOpen} />)}
+        {projects.map(project => (
+          <ProjectRow key={`${project.catalog}:${project.name}`} project={project} longest={longest} onOpen={onOpen} />
+        ))}
       </ul>
     </div>
   );

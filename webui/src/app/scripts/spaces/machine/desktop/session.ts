@@ -14,6 +14,7 @@ export function useDesktopSession() {
   const [badge, setBadge] = useState<Badge>();
   const [peek, setPeek] = useState(false);
   const [fit, setFit] = useState(true);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   const vnc = useRef<VncClient | null>(null);
   const settings = useEffectEvent(() => ({ peek, fit }));
@@ -50,7 +51,10 @@ export function useDesktopSession() {
     if (target.kind === "peek") {
       try {
         connectPeekStream({
-          screen: element, signal, onClose: () => closed(true), onError: toast,
+          canvas: canvas.current!,
+          signal,
+          onClose: () => closed(true),
+          onError: toast,
           onFrame(width, height) {
             setPhase("");
             setBadge({ label: `Live · Peek only (${width}×${height})`, tone: "good" });
@@ -62,7 +66,10 @@ export function useDesktopSession() {
     } else {
       let securityError = "";
       connectVnc({
-        screen: element, signal, port: target.port, settings,
+        screen: element,
+        signal,
+        port: target.port,
+        settings,
         onPhase: setPhase,
         onConnect() {
           setPhase("");
@@ -79,7 +86,9 @@ export function useDesktopSession() {
           toast(message);
         },
         onDesktopName: desktop => setName(`${desktop} · loopback port ${target.port}`),
-      }).then(client => { if (!signal.aborted) vnc.current = client; }, failed);
+      }).then(client => {
+        if (!signal.aborted) vnc.current = client;
+      }, failed);
     }
     return () => {
       vnc.current = null;
@@ -118,5 +127,21 @@ export function useDesktopSession() {
     }
   }
 
-  return { target, phase, name, badge, peek, fit, screen, start, disconnect, mode, scale, signIn, paste, ctrlAltDel: () => vnc.current?.sendCtrlAltDel() };
+  return {
+    target,
+    phase,
+    name,
+    badge,
+    peek,
+    fit,
+    screen,
+    canvas,
+    start,
+    disconnect,
+    mode,
+    scale,
+    signIn,
+    paste,
+    ctrlAltDel: () => vnc.current?.sendCtrlAltDel(),
+  };
 }

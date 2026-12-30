@@ -1,5 +1,5 @@
 import type { ParameterSpec, FieldChoices, CommandDetail, CommandChoices, SoftwareCatalog } from "../../api/contracts";
-import { api, emit, on, state } from "../../scripts/state";
+import { api, emit, state } from "../../scripts/state";
 
 export type FormSpec = ParameterSpec & Partial<Omit<FieldChoices, "default">> & { listed?: boolean };
 export type Capture<T = unknown> = { json: T | undefined; text: string; notes: string; exitCode: number };
@@ -20,8 +20,12 @@ const ANSI_PATTERN = /\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07]*\x07/g;
 // What a failed command said, in one line: from its first "Error" line to the end, so the cause is not dropped for the hint under it and a
 // wrapped message stays whole. With no such line it is the last line, which is where a traceback names the exception.
 function failureText(text: string) {
-  const lines = text.replace(ANSI_PATTERN, "").split("\n").map((line) => line.replace(/[│╭╮╰╯─]/g, "").trim()).filter(Boolean);
-  const start = lines.findIndex((line) => /^error(:|$)/i.test(line));
+  const lines = text
+    .replace(ANSI_PATTERN, "")
+    .split("\n")
+    .map(line => line.replace(/[│╭╮╰╯─]/g, "").trim())
+    .filter(Boolean);
+  const start = lines.findIndex(line => /^error(:|$)/i.test(line));
   return (start < 0 ? lines.slice(-1) : lines.slice(/^error$/i.test(lines[start]) ? start + 1 : start)).join(" ");
 }
 
@@ -42,7 +46,8 @@ export async function capture<T = unknown>(runArguments: string[], signal?: Abor
       json = undefined;
     }
   }
-  if (json === undefined && result.exit_code !== 0) throw new Error(failureText(result.stderr) || failureText(result.stdout) || `It stopped with code ${result.exit_code}.`);
+  if (json === undefined && result.exit_code !== 0)
+    throw new Error(failureText(result.stderr) || failureText(result.stdout) || `It stopped with code ${result.exit_code}.`);
   return { json, text: text.replace(/\s+$/, ""), notes: result.stderr.replace(ANSI_PATTERN, "").trim(), exitCode: result.exit_code };
 }
 
@@ -70,14 +75,17 @@ export function query<T = unknown>(runArguments: string[], fresh = false): Promi
     cache.set(key, pending);
     running.add(pending);
     pending.catch(() => cache.get(key) === pending && cache.delete(key));
-    pending.then(result => {
-      running.delete(pending);
-      if (result.text.length + result.notes.length > MAX_CACHED_CHARACTERS && cache.get(key) === pending) cache.delete(key);
-      for (const [name, entry] of cache) {
-        if (cache.size <= MAX_CACHED_RESULTS) break;
-        if (!running.has(entry)) cache.delete(name);
-      }
-    }, () => running.delete(pending));
+    pending.then(
+      result => {
+        running.delete(pending);
+        if (result.text.length + result.notes.length > MAX_CACHED_CHARACTERS && cache.get(key) === pending) cache.delete(key);
+        for (const [name, entry] of cache) {
+          if (cache.size <= MAX_CACHED_RESULTS) break;
+          if (!running.has(entry)) cache.delete(name);
+        }
+      },
+      () => running.delete(pending),
+    );
   }
   return cache.get(key) as Promise<Capture<T>>;
 }
@@ -105,8 +113,14 @@ export function commandDetail(path: string) {
 // offers it. A server that cannot give them leaves every field the way the CLI declares it.
 export async function formDetail(path: string): Promise<{ parameters: FormSpec[] | null }> {
   const [{ parameters }, { fields }] = await Promise.all([commandDetail(path), api.choices(path).catch((): CommandChoices => ({ fields: {} }))]);
-  const listed = (spec: ParameterSpec): FormSpec => ({ ...spec, control: "choice", listed: true, ...fields[spec.name], default: fields[spec.name].default ?? spec.default });
-  return { parameters: parameters && parameters.map((spec) => (fields[spec.name] ? listed(spec) : spec)) };
+  const listed = (spec: ParameterSpec): FormSpec => ({
+    ...spec,
+    control: "choice",
+    listed: true,
+    ...fields[spec.name],
+    default: fields[spec.name].default ?? spec.default,
+  });
+  return { parameters: parameters && parameters.map(spec => (fields[spec.name] ? listed(spec) : spec)) };
 }
 
 export function markStale() {
@@ -114,22 +128,6 @@ export function markStale() {
   cache.clear();
   catalog = null;
   emit("data-stale");
-}
-
-// The bookkeeping of a view that shows fetched data, kept in one place. Its data starts out stale. `load` runs the view's `loader` and lowers the
-// flag; a loader whose answer did not arrive calls `spoil`, so the next visit asks again. `ensure` is for each time the view is shown.
-// With `signalled`, the refresh signal raises the flag too, and reloads at once when `element` is on screen.
-export function staleKeeper<Args extends unknown[], Result>(element: HTMLElement, loader: (...args: Args | []) => Result, signalled = true) {
-  let stale = true;
-  const load = (...given: Args | []) => {
-    stale = false;
-    return loader(...given);
-  };
-  const dispose = signalled ? on("data-stale", () => {
-    stale = true;
-    if (element.isConnected && !element.closest("[hidden]")) load();
-  }) : undefined;
-  return { load, ensure: () => stale && load(), spoil: () => (stale = true), dispose };
 }
 
 export function watchWhileVisible(element: HTMLElement, run: () => void, delay: number) {

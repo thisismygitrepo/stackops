@@ -1,0 +1,1 @@
+import{c as e}from"./words-CxgL0D4p.js";var t=(t,{preset:n})=>e(`build`,n);export{t as open};

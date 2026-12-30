@@ -1,10 +1,9 @@
 import { useCallback, useSyncExternalStore } from "react";
 import type { RunSummary } from "../../api/contracts";
-import { Icon } from "../../scripts/DomNode";
-import { h, toast } from "../../scripts/dom";
+import { Icon, toast } from "../../scripts/dom";
 import { api, state } from "../../scripts/state";
 import type { ActivityTask } from "./activity_console";
-import { confirmAction, openDialog, questionAsk } from "./overlays";
+import { confirmAction, showDialog, questionAsk } from "./overlays";
 import { button } from "./widgets";
 
 const CLOSE_WAIT_MILLISECONDS = 1500;
@@ -31,13 +30,15 @@ export function editorOf(summary: RunSummary): "hx" | "nano" | null {
 function left(task: ActivityTask): Promise<boolean> {
   const terminal = task.terminal;
   if (!terminal) return Promise.resolve(false);
-  return new Promise<boolean>((resolve) => {
+  return new Promise<boolean>(resolve => {
     const finish = (answer: boolean) => {
       watch.dispose();
       window.clearTimeout(timer);
       resolve(answer);
     };
-    const watch = terminal.buffer.onBufferChange((buffer) => { if (buffer.type === "normal") finish(true); });
+    const watch = terminal.buffer.onBufferChange(buffer => {
+      if (buffer.type === "normal") finish(true);
+    });
     const timer = window.setTimeout(() => finish(false), CLOSE_WAIT_MILLISECONDS);
     task.done.then(() => finish(true));
   });
@@ -56,18 +57,18 @@ async function saveAndClose(task: ActivityTask): Promise<boolean> {
 
 function askAboutUnsaved() {
   const question = { title: "Save before closing?", body: "The editor is still open. It stays open while a change is not saved." };
-  const dialog = openDialog<"stay" | "discard" | "save">({ label: question.title, size: "small editor-ask" });
-  dialog.body.append(
-    h("h2", { text: question.title }),
-    h("p", { text: question.body }),
-    h("div", { class: "dialog-actions" },
-      questionAsk(question),
-      button({ label: "Keep editing", onclick: () => dialog.close("stay") }),
-      button({ label: "Close without saving", tone: "danger", onclick: () => dialog.close("discard") }),
-      button({ label: "Save and close", tone: "primary", onclick: () => dialog.close("save") }),
-    ),
-  );
-  return dialog.closed;
+  return showDialog<"stay" | "discard" | "save">({ label: question.title, size: "small editor-ask" }, close => (
+    <>
+      <h2>{question.title}</h2>
+      <p>{question.body}</p>
+      <div className="dialog-actions">
+        {questionAsk(question)}
+        {button({ label: "Keep editing", onclick: () => close("stay") })}
+        {button({ label: "Close without saving", tone: "danger", onclick: () => close("discard") })}
+        {button({ label: "Save and close", tone: "primary", onclick: () => close("save") })}
+      </div>
+    </>
+  ));
 }
 
 async function attemptClose(task: ActivityTask): Promise<boolean> {
@@ -76,8 +77,10 @@ async function attemptClose(task: ActivityTask): Promise<boolean> {
   if (!onScreen() || !task.sendKeys?.(task.editor === "hx" ? HELIX.close : NANO_CLOSE)) {
     const why = task.terminal && !onScreen() ? "is not on screen" : "cannot be reached";
     const sure = await confirmAction({
-      title: "Stop the editor?", body: `The editor ${why} right now, so it cannot be asked to save. Stopping it loses any change that is not saved.`,
-      confirm: "Stop the editor", tone: "danger",
+      title: "Stop the editor?",
+      body: `The editor ${why} right now, so it cannot be asked to save. Stopping it loses any change that is not saved.`,
+      confirm: "Stop the editor",
+      tone: "danger",
     });
     if (sure && task.summary.exit_code === null) await stop();
     return sure;
@@ -100,31 +103,51 @@ async function attemptClose(task: ActivityTask): Promise<boolean> {
 }
 
 export function closeEditor(task: ActivityTask): Promise<boolean> {
-  task.closing ??= attemptClose(task).finally(() => { task.closing = null; });
+  task.closing ??= attemptClose(task).finally(() => {
+    task.closing = null;
+  });
   return task.closing;
 }
 
 export function EditorBar({ task }: { task: ActivityTask }) {
   const terminal = task.terminal;
-  const subscribe = useCallback((refresh: () => void) => {
-    const watch = terminal?.buffer.onBufferChange(refresh);
-    return () => watch?.dispose();
-  }, [terminal]);
+  const subscribe = useCallback(
+    (refresh: () => void) => {
+      const watch = terminal?.buffer.onBufferChange(refresh);
+      return () => watch?.dispose();
+    },
+    [terminal],
+  );
   const ready = useSyncExternalStore(subscribe, () => terminal?.buffer.active.type === "alternate");
   const disabledHint = "Works while the editor is on screen.";
 
-  return <div className="editor-bar">
-    <span className="pill accent">Helix</span>
-    <p>Press <kbd>i</kbd> to type and <kbd>Esc</kbd> when done. If keys do something odd, press <kbd>Esc</kbd>, then <kbd>u</kbd> to undo.</p>
-    <div className="task-actions">
-      <button className="btn plain small" type="button" disabled={!ready}
-        title={ready ? "Writes the file and keeps the editor open. By hand: Esc, then :w and Enter." : disabledHint}
-        onClick={() => task.sendKeys?.(HELIX.save) ? terminal?.focus() : toast(UNREACHABLE)}>
-        <Icon name="check" size={14} /><span>Save</span>
-      </button>
-      <button className="btn primary small" type="button" disabled={!ready}
-        title={ready ? "Writes the file and closes the editor. By hand: Esc, then :wq and Enter." : disabledHint}
-        onClick={() => saveAndClose(task)}><span>Save and close</span></button>
+  return (
+    <div className="editor-bar">
+      <span className="pill accent">Helix</span>
+      <p>
+        Press <kbd>i</kbd> to type and <kbd>Esc</kbd> when done. If keys do something odd, press <kbd>Esc</kbd>, then <kbd>u</kbd> to undo.
+      </p>
+      <div className="task-actions">
+        <button
+          className="btn plain small"
+          type="button"
+          disabled={!ready}
+          title={ready ? "Writes the file and keeps the editor open. By hand: Esc, then :w and Enter." : disabledHint}
+          onClick={() => (task.sendKeys?.(HELIX.save) ? terminal?.focus() : toast(UNREACHABLE))}
+        >
+          <Icon name="check" size={14} />
+          <span>Save</span>
+        </button>
+        <button
+          className="btn primary small"
+          type="button"
+          disabled={!ready}
+          title={ready ? "Writes the file and closes the editor. By hand: Esc, then :wq and Enter." : disabledHint}
+          onClick={() => saveAndClose(task)}
+        >
+          <span>Save and close</span>
+        </button>
+      </div>
     </div>
-  </div>;
+  );
 }

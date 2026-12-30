@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { RestartStatus } from "../../api/contracts";
-import { Icon } from "../../scripts/DomNode";
-import { h, icon, toast, type DomChild } from "../../scripts/dom";
+import { Icon, icon, toast } from "../../scripts/dom";
 import { on, request } from "../../scripts/state";
-import { openDialog, openPopover } from "./overlays";
+import { showDialog, openPopover, hasModal } from "./overlays";
 import { button } from "./widgets";
 import { plural } from "./words";
 
@@ -33,8 +32,17 @@ let asking: Promise<void> | null = null;
 let timer = 0;
 let chip: HTMLDivElement | null = null;
 let notify: ((value: ReturnType<typeof sayNow>) => void) | null = null;
-let veil: { layer: ReturnType<typeof openDialog>; slow: number } | null = null;
-let panel: { box: HTMLElement; layer: ReturnType<typeof openPopover> } | null = null;
+let veil: (() => void) | null = null;
+let panel: ReturnType<typeof openPopover> | null = null;
+let revision = 0;
+const listeners = new Set<() => void>();
+function subscribe(refresh: () => void) {
+  listeners.add(refresh);
+  return () => {
+    listeners.delete(refresh);
+  };
+}
+const snapshot = () => revision;
 
 const busy = () => status?.phase === "checking" || status?.phase === "restarting";
 const older = () => missing || claim !== "" || Boolean(status?.stale);
@@ -69,9 +77,9 @@ async function read(): Promise<void> {
 // The server restarted under this page. The page is loaded again from the new one: same address, same sign-in, and it comes back on the page
 // it was on. A sheet or dialog that is open may hold something half typed, so then the notice offers the reload instead.
 function carryOn() {
-  veil?.layer.close();
+  veil?.();
   veil = null;
-  if (document.querySelector(".backdrop:not(.closing)")) {
+  if (hasModal()) {
     replaced = true;
     return paint();
   }
@@ -79,7 +87,7 @@ function carryOn() {
 }
 
 async function restart(when: "now" | "after_tasks") {
-  panel?.layer.close();
+  panel?.close();
   try {
     status = await request<RestartStatus>("POST", ADDRESS, { when });
   } catch (error) {
@@ -100,9 +108,17 @@ async function press(anchor: HTMLElement) {
 function describe() {
   if (missing || !status) {
     return [
-      h("div", { class: "tune-head" }, h("h3", { text: "The server is older than this page" })),
-      h("p", { text: "The web UI server that is running was started before it could restart itself from the page." }),
-      h("p", {}, "Go to the terminal it runs in, press ", h("kbd", { text: "Ctrl" }), " ", h("kbd", { text: "C" }), ", start it again with ", h("code", { text: "stackops webui" }), " and open the link it prints. From then on this notice has a Restart button."),
+      <div className="tune-head">
+        <h3>The server is older than this page</h3>
+      </div>,
+      <p>The web UI server that is running was started before it could restart itself from the page.</p>,
+      <p>
+        {"Go to the terminal it runs in, press "}
+        <kbd>Ctrl</kbd> <kbd>C</kbd>
+        {", start it again with "}
+        <code>stackops webui</code>
+        {" and open the link it prints. From then on this notice has a Restart button."}
+      </p>,
     ];
   }
   const { running_tasks: tasks, open_machines: machines } = status;
@@ -111,51 +127,137 @@ function describe() {
     status.disk_version !== status.started_version && `StackOps ${status.disk_version} is installed now.`,
     status.changed > 0 && `${plural(status.changed, "file")} of StackOps changed on this machine since then.`,
     !status.stale && claim,
-  ].filter(Boolean).join(" ");
+  ]
+    .filter(Boolean)
+    .join(" ");
   const parts = [
-    h("div", { class: "tune-head" }, h("h3", { text: status.stale ? "The server is older than its code" : "The server needs a restart" })),
-    h("p", { text: `This web UI server started on ${since} with StackOps ${status.started_version}. ${what}${status.stale ? " Pages already use the new files and the server does not, so some pages fail until it restarts." : ""}` }),
-    status.changed > 0 && h("ul", { class: "restart-files" }, status.changed_names.map((name) => h("li", { text: name })), status.changed > status.changed_names.length && h("li", { class: "dim", text: `and ${(status.changed - status.changed_names.length).toLocaleString()} more` })),
+    <div className="tune-head">
+      <h3>{status.stale ? "The server is older than its code" : "The server needs a restart"}</h3>
+    </div>,
+    <p>{`This web UI server started on ${since} with StackOps ${status.started_version}. ${what}${status.stale ? " Pages already use the new files and the server does not, so some pages fail until it restarts." : ""}`}</p>,
+    status.changed > 0 && (
+      <ul className="restart-files">
+        {status.changed_names.map(name => (
+          <li>{name}</li>
+        ))}
+        {status.changed > status.changed_names.length && (
+          <li className="dim">{`and ${(status.changed - status.changed_names.length).toLocaleString()} more`}</li>
+        )}
+      </ul>
+    ),
   ];
   if (status.problem) {
     // What the check printed ends with the error itself, so that end is what shows first.
-    const said = status.problem_detail && h("pre", { text: status.problem_detail });
-    if (said) requestAnimationFrame(() => (said.scrollTop = said.scrollHeight));
-    parts.push(h("div", { class: "restart-problem" }, h("strong", {}, icon("alert", 15), "The last restart did not happen"), h("p", { text: status.problem }), said));
+    const said = status.problem_detail && (
+      <pre
+        ref={el => {
+          if (el) el.scrollTop = el.scrollHeight;
+        }}
+      >
+        {status.problem_detail}
+      </pre>
+    );
+    parts.push(
+      <div className="restart-problem">
+        <strong>{icon("alert", 15)}The last restart did not happen</strong>
+        <p>{status.problem}</p>
+        {said}
+      </div>,
+    );
   }
   if (!status.available) {
-    parts.push(h("p", { text: "This server was not started by the stackops webui command, so it cannot start itself again. Stop it and start it again where it was started." }));
+    parts.push(
+      <p>
+        This server was not started by the stackops webui command, so it cannot start itself again. Stop it and start it again where it was started.
+      </p>,
+    );
     return parts;
   }
-  parts.push(h("p", { text: "A restart keeps this address and your sign-in. Open tabs carry on by themselves." }));
-  if (machines > 0) parts.push(h("p", { class: "restart-ends", text: `${plural(machines, "other machine")} ${machines === 1 ? "is" : "are"} open through this server. A restart disconnects ${machines === 1 ? "it" : "them"}. StackOps there keeps running with its tasks; open ${machines === 1 ? "it" : "them"} again from the machine list afterwards.` }));
-  const now = button({ label: tasks === 1 ? "Restart now and stop it" : "Restart now and stop them", glyph: "power", tone: "danger", small: true, onclick: () => restart("now") });
+  parts.push(<p>A restart keeps this address and your sign-in. Open tabs carry on by themselves.</p>);
+  if (machines > 0)
+    parts.push(
+      <p className="restart-ends">{`${plural(machines, "other machine")} ${machines === 1 ? "is" : "are"} open through this server. A restart disconnects ${machines === 1 ? "it" : "them"}. StackOps there keeps running with its tasks; open ${machines === 1 ? "it" : "them"} again from the machine list afterwards.`}</p>,
+    );
+  const now = button({
+    label: tasks === 1 ? "Restart now and stop it" : "Restart now and stop them",
+    glyph: "power",
+    tone: "danger",
+    small: true,
+    onclick: () => restart("now"),
+  });
   if (status.phase === "waiting") {
     parts.push(
-      h("p", { class: "restart-ends", text: `The server restarts when the ${plural(tasks, "running task")} ${tasks === 1 ? "has" : "have"} finished.` }),
-      h("div", { class: "dialog-actions" }, button({ label: "Do not restart", small: true, onclick: () => request("DELETE", ADDRESS).then(checkServer, (error) => toast(error.message)) }), now),
+      <p className="restart-ends">{`The server restarts when the ${plural(tasks, "running task")} ${tasks === 1 ? "has" : "have"} finished.`}</p>,
+      <div className="dialog-actions">
+        {button({ label: "Do not restart", small: true, onclick: () => request("DELETE", ADDRESS).then(checkServer, error => toast(error.message)) })}
+        {now}
+      </div>,
     );
   } else if (tasks > 0) {
     parts.push(
-      h("p", { class: "restart-ends", text: `${plural(tasks, "task")} ${tasks === 1 ? "is" : "are"} running. A restart ends ${tasks === 1 ? "it" : "them"}.` }),
-      h("div", { class: "dialog-actions" }, button({ label: tasks === 1 ? "Restart when it has finished" : "Restart when they have finished", glyph: "clock", tone: "primary", small: true, onclick: () => restart("after_tasks") }), now),
+      <p className="restart-ends">{`${plural(tasks, "task")} ${tasks === 1 ? "is" : "are"} running. A restart ends ${tasks === 1 ? "it" : "them"}.`}</p>,
+      <div className="dialog-actions">
+        {button({
+          label: tasks === 1 ? "Restart when it has finished" : "Restart when they have finished",
+          glyph: "clock",
+          tone: "primary",
+          small: true,
+          onclick: () => restart("after_tasks"),
+        })}
+        {now}
+      </div>,
     );
   } else {
-    parts.push(h("div", { class: "dialog-actions" }, button({ label: status.problem ? "Try again" : "Restart", glyph: "power", tone: "primary", small: true, onclick: () => restart("after_tasks") })));
+    parts.push(
+      <div className="dialog-actions">
+        {button({
+          label: status.problem ? "Try again" : "Restart",
+          glyph: "power",
+          tone: "primary",
+          small: true,
+          onclick: () => restart("after_tasks"),
+        })}
+      </div>,
+    );
   }
   return parts;
 }
 
 async function openPanel(anchor: HTMLElement) {
   await styled();
-  const box = h("div", { class: "tune-panel restart-panel" }, describe());
-  panel = { box, layer: openPopover(anchor, box) };
+  panel = openPopover(anchor, <RestartPanel />, {
+    onClose: () => {
+      panel = null;
+    },
+  });
+}
+
+function RestartPanel() {
+  useSyncExternalStore(subscribe, snapshot);
+  return <div className="tune-panel restart-panel">{describe()}</div>;
+}
+
+function Restarting() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), SLOW_AFTER);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <div className="restart-veil">
+      <i className="ring" />
+      <h2>Restarting the web UI server</h2>
+      <p>The code on disk is loaded once as a check, then the server starts again on it. This page carries on by itself.</p>
+      {slow && <p>It has not come back yet. The terminal it runs in says why.</p>}
+    </div>
+  );
 }
 
 // What the notice in the top bar says, or null while there is nothing to say.
 function sayNow() {
   if (replaced) return { tone: "calm", glyph: "refresh", text: "Server restarted", action: "Reload", run: () => location.reload() };
-  if (status?.phase === "waiting") return { tone: "calm", glyph: "clock", text: `Restarts after ${plural(status.running_tasks, "task")}`, action: "Change", run: openPanel };
+  if (status?.phase === "waiting")
+    return { tone: "calm", glyph: "clock", text: `Restarts after ${plural(status.running_tasks, "task")}`, action: "Change", run: openPanel };
   if (status?.problem) return { tone: "bad", glyph: "alert", text: "Restart did not happen", action: "Why", run: openPanel };
   if (missing) return { tone: "", glyph: "power", text: "Server older than this page", action: "What to do", run: openPanel };
   if (older()) return { tone: "", glyph: "power", text: "Server out of date", action: "Restart", run: press };
@@ -166,17 +268,15 @@ async function paint() {
   const say = sayNow();
   if (say || busy()) await styled();
   notify?.(say);
-  for (const offer of document.querySelectorAll<HTMLElement>(".restart-offer")) offer.hidden = !older();
-  if (panel?.box.isConnected) panel.box.replaceChildren(...describe().filter(item => item !== false));
+  revision++;
+  listeners.forEach(refresh => refresh());
   if (busy() && !veil) {
-    const slow = h("p", { hidden: true, text: "It has not come back yet. The terminal it runs in says why." });
-    const layer = openDialog({ label: "Restarting the web UI server", size: "small", canDismiss: () => false, holdsWork: () => true });
-    layer.body.append(h("div", { class: "restart-veil" }, h("i", { class: "ring" }), h("h2", { text: "Restarting the web UI server" }), h("p", { text: "The code on disk is loaded once as a check, then the server starts again on it. This page carries on by itself." }), slow));
-    veil = { layer, slow: window.setTimeout(() => (slow.hidden = false), SLOW_AFTER) };
+    void showDialog({ label: "Restarting the web UI server", size: "small", canDismiss: () => false, holdsWork: () => true }, close => {
+      veil = close;
+      return <Restarting />;
+    });
   } else if (!busy() && veil) {
-    // The server still answers as the one it was: the restart did not happen, and the notice says why.
-    clearTimeout(veil.slow);
-    veil.layer.close();
+    veil();
     veil = null;
     if (status?.problem && chip) openPanel(chip);
   }
@@ -203,31 +303,58 @@ export function RestartChip() {
       document.removeEventListener("visibilitychange", checkVisible);
     };
   }, []);
-  return <div ref={element => { chip = host.current = element; }} className={"restart-chip " + (say?.tone ?? "")} hidden={!say} role="status">
-    {say && <>
-      <button className="restart-chip-words" type="button" title="Show server changes" onClick={() => openPanel(host.current!)}>
-        <Icon name={say.glyph} size={15} /><span>{say.text}</span>
-      </button>
-      <button className="btn primary small" type="button" onClick={() => say.run(host.current!)}>{say.action}</button>
-    </>}
-  </div>;
+  return (
+    <div
+      ref={element => {
+        chip = host.current = element;
+      }}
+      className={"restart-chip " + (say?.tone ?? "")}
+      hidden={!say}
+      role="status"
+    >
+      {say && (
+        <>
+          <button className="restart-chip-words" type="button" title="Show server changes" onClick={() => openPanel(host.current!)}>
+            <Icon name={say.glyph} size={15} />
+            <span>{say.text}</span>
+          </button>
+          <button className="btn primary small" type="button" onClick={() => say.run(host.current!)}>
+            {say.action}
+          </button>
+        </>
+      )}
+    </div>
+  );
 }
 
 // The Restart button for a view. Without `reason` it is for a view that could not be read, where an old server is one possible cause: it
 // shows only once the server is known to be older than its code, and the server is asked about that now. With `reason`, the view knows a
 // restart is due (the Update page after an update, a view that met a route the server lacks): the button shows at once, and the notice in
 // the top bar comes up with that reason.
-export function restartOffer(reason = "") {
-  const element = button({ label: "Restart the web UI", glyph: "power", tone: "primary", small: true, title: "Restarts the server in place. This address and your sign-in stay.", onclick: () => press(element) });
-  element.classList.add("restart-offer");
-  if (reason) claim = reason;
-  element.hidden = !older();
-  void checkServer();
-  return element;
+function RestartOffer({ reason }: { reason: string }) {
+  useSyncExternalStore(subscribe, snapshot);
+  useEffect(() => {
+    if (reason) claim = reason;
+    void checkServer();
+  }, [reason]);
+  return button({
+    label: "Restart the web UI",
+    glyph: "power",
+    tone: "primary",
+    small: true,
+    title: "Restarts the server in place. This address and your sign-in stay.",
+    className: "restart-offer",
+    hidden: !reason && !older(),
+    onclick: event => press(event.currentTarget),
+  });
 }
-
-// The row of buttons under a view that could not be read: the view's own, and Restart once the server turns out to be older than its code.
-export const orRestart = (...actions: DomChild[]) => h("div", { class: "dialog-actions" }, ...actions, restartOffer());
+export const restartOffer = (reason = "") => <RestartOffer reason={reason} />;
+export const orRestart = (...actions: React.ReactNode[]) => (
+  <div className="dialog-actions">
+    {actions}
+    {restartOffer()}
+  </div>
+);
 
 // For a view that met a route this server does not have and only has room for words. Brings up the notice in the top bar, where the button is.
 export function olderServer() {

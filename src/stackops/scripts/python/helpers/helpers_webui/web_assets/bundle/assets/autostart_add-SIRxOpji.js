@@ -1,1 +1,0 @@
-import{open as e}from"./autostart-F_goArV5.js";var t=t=>e(t,{preset:{add_entry:`true`}});export{t as open};

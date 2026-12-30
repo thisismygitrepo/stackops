@@ -1,0 +1,1 @@
+import{Page as e,open as t}from"./versions-BmdoojRQ.js";var n=(e,n)=>t(e,n,`declare`);export{e as Page,n as open};

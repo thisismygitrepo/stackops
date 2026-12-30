@@ -1,6 +1,6 @@
 import type * as Wire from "../../../../../api/contracts";
 import { type givenFilters, HEAVY_CPU, HEAVY_MEMORY, statusOf } from "./words";
-import type { createOutcome } from "./outcome";
+import type { noteFor } from "./outcome";
 
 export interface ProcessNode extends Wire.ProcessRow {
   key: string;
@@ -39,7 +39,7 @@ export interface TableView {
   tree(): boolean;
   scale: ProcessPage["scale"];
   now(): number;
-  noteOf: ReturnType<typeof createOutcome>["noteOf"];
+  noteOf(key: string): ReturnType<typeof noteFor>;
   onPick(process: ProcessNode, on: boolean): void;
   onPickMany(processes: ProcessNode[], on: boolean): void;
   onOpen(process: ProcessNode): void;
@@ -55,10 +55,10 @@ const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "bas
 export const keyOf = (process: Wire.StopTarget) => `${process.pid}:${process.started}`;
 
 export const FLAGS: Record<ProcessFlag, (process: Wire.ProcessRow) => boolean> = {
-  cpu: (process) => (process.cpu ?? 0) >= HEAVY_CPU,
-  memory: (process) => (process.memory ?? 0) >= HEAVY_MEMORY,
-  ports: (process) => process.ports.length > 0,
-  apps: (process) => process.role !== "system",
+  cpu: process => (process.cpu ?? 0) >= HEAVY_CPU,
+  memory: process => (process.memory ?? 0) >= HEAVY_MEMORY,
+  ports: process => process.ports.length > 0,
+  apps: process => process.role !== "system",
 };
 
 function addUp(process: ProcessNode) {
@@ -79,12 +79,20 @@ function addUp(process: ProcessNode) {
 // One reading of the machine, with what the page works out from it: each process's place under the one that started it, the totals of each
 // such group, and why a process cannot be stopped from here (`lock`).
 export function buildModel(snapshot: Wire.ProcessSnapshot) {
-  const processes = snapshot.processes.map((row): ProcessNode => ({
-    ...row, key: keyOf(row), children: [], parentRef: null, groupCpu: row.cpu, groupMemory: row.memory, groupSize: 0,
-    lock: row.status === "zombie" ? "ended" : row.mine || snapshot.privileged ? "" : "foreign",
-    text: `${row.name} ${row.command} ${row.pid} ${row.user} ${row.ports.join(" ")}`.toLowerCase(),
-  }));
-  const byPid = new Map(processes.map((process) => [process.pid, process]));
+  const processes = snapshot.processes.map(
+    (row): ProcessNode => ({
+      ...row,
+      key: keyOf(row),
+      children: [],
+      parentRef: null,
+      groupCpu: row.cpu,
+      groupMemory: row.memory,
+      groupSize: 0,
+      lock: row.status === "zombie" ? "ended" : row.mine || snapshot.privileged ? "" : "foreign",
+      text: `${row.name} ${row.command} ${row.pid} ${row.user} ${row.ports.join(" ")}`.toLowerCase(),
+    }),
+  );
+  const byPid = new Map(processes.map(process => [process.pid, process]));
   const roots = [];
   for (const process of processes) {
     // What the system's first process started sits at the top level. Nearly everything hangs off that one, and a single tree of the whole machine says nothing.
@@ -105,44 +113,50 @@ export function buildModel(snapshot: Wire.ProcessSnapshot) {
   roots.forEach(reach);
   for (const process of processes) {
     if (reached.has(process)) continue;
-    if (process.parentRef) process.parentRef.children = process.parentRef.children.filter((child) => child !== process);
+    if (process.parentRef) process.parentRef.children = process.parentRef.children.filter(child => child !== process);
     process.parentRef = null;
     roots.push(process);
     reach(process);
   }
   roots.forEach(addUp);
-  return { ...snapshot, processes, roots, byPid, byKey: new Map(processes.map((process) => [process.key, process])) };
+  return { ...snapshot, processes, roots, byPid, byKey: new Map(processes.map(process => [process.key, process])) };
 }
 
-export const isNarrowed = (filters: ProcessFilters) => filters.term !== "" || filters.flags.size > 0 || filters.status !== "" || filters.given.length > 0;
+export const isNarrowed = (filters: ProcessFilters) =>
+  filters.term !== "" || filters.flags.size > 0 || filters.status !== "" || filters.given.length > 0;
 
 export function matcher(filters: ProcessFilters) {
-  const flags = [...filters.flags].map((flag) => FLAGS[flag]);
+  const flags = [...filters.flags].map(flag => FLAGS[flag]);
   const words = filters.term.toLowerCase().split(/\s+/).filter(Boolean);
   return (process: ProcessNode) =>
     (filters.scope === "all" || process.mine) &&
-    words.every((word) => process.text.includes(word)) &&
-    flags.every((test) => test(process)) &&
+    words.every(word => process.text.includes(word)) &&
+    flags.every(test => test(process)) &&
     (filters.status === "" || process.status === filters.status) &&
-    filters.given.every((condition) => condition.test(process));
+    filters.given.every(condition => condition.test(process));
 }
 
 const READERS: Record<Column, (process: ProcessNode) => string | number | null> = {
-  name: (process) => process.name,
-  pid: (process) => process.pid,
-  user: (process) => process.user,
-  cpu: (process) => process.cpu,
-  memory: (process) => process.memory,
-  status: (process) => statusOf(process.status).label,
-  started: (process) => process.started,
-  ports: (process) => process.ports[0] ?? null,
-  command: (process) => process.command || null,
+  name: process => process.name,
+  pid: process => process.pid,
+  user: process => process.user,
+  cpu: process => process.cpu,
+  memory: process => process.memory,
+  status: process => statusOf(process.status).label,
+  started: process => process.started,
+  ports: process => process.ports[0] ?? null,
+  command: process => process.command || null,
 };
 
 // A process with nothing to compare goes last whichever way the column is sorted, and equal ones keep the order of their IDs, so rows do not
 // change places from one reading to the next for no reason. `grouped` compares a process together with everything it started.
 export function comparer({ column, descending }: Sort, grouped: boolean) {
-  const read = grouped && column === "cpu" ? (process: ProcessNode) => process.groupCpu : grouped && column === "memory" ? (process: ProcessNode) => process.groupMemory : READERS[column];
+  const read =
+    grouped && column === "cpu"
+      ? (process: ProcessNode) => process.groupCpu
+      : grouped && column === "memory"
+        ? (process: ProcessNode) => process.groupMemory
+        : READERS[column];
   return (left: ProcessNode, right: ProcessNode) => {
     const [first, second] = [read(left), read(right)];
     if (first === null || second === null) return first === second ? left.pid - right.pid : first === null ? 1 : -1;
@@ -152,7 +166,10 @@ export function comparer({ column, descending }: Sort, grouped: boolean) {
 }
 
 export function listRows(model: ProcessModel, filters: ProcessFilters, sort: Sort) {
-  const rows = model.processes.filter(matcher(filters)).sort(comparer(sort, false)).map((process) => ({ process, depth: 0, inside: 0, expanded: false, context: false }));
+  const rows = model.processes
+    .filter(matcher(filters))
+    .sort(comparer(sort, false))
+    .map(process => ({ process, depth: 0, inside: 0, expanded: false, context: false }));
   return { rows, matched: rows.length };
 }
 
@@ -173,22 +190,25 @@ export function treeRows(model: ProcessModel, filters: ProcessFilters, sort: Sor
   const openAll = isNarrowed(filters);
   const rows: RowItem[] = [];
   const walk = (process: ProcessNode, depth: number) => {
-    const inside = process.children.filter((child) => kept.has(child)).sort(compare);
+    const inside = process.children.filter(child => kept.has(child)).sort(compare);
     const expanded = inside.length > 0 && (openAll ? !closed.has(process.key) : open.has(process.key));
     rows.push({ process, depth, inside: inside.length, expanded, context: !matched.has(process) });
     if (expanded) for (const child of inside) walk(child, depth + 1);
   };
-  for (const root of model.roots.filter((process) => kept.has(process)).sort(compare)) walk(root, 0);
+  for (const root of model.roots.filter(process => kept.has(process)).sort(compare)) walk(root, 0);
   return { rows, matched: matched.size };
 }
 
 // The groups that use the most of one thing right now: a process together with everything it started, largest first.
 export function topGroups(model: ProcessModel, field: "groupCpu" | "groupMemory", count: number) {
-  return model.roots.filter((process) => (process[field] ?? 0) > 0).sort((left, right) => right[field]! - left[field]!).slice(0, count);
+  return model.roots
+    .filter(process => (process[field] ?? 0) > 0)
+    .sort((left, right) => right[field]! - left[field]!)
+    .slice(0, count);
 }
 
 export function descendants(process: ProcessNode): ProcessNode[] {
-  return process.children.flatMap((child) => [child, ...descendants(child)]);
+  return process.children.flatMap(child => [child, ...descendants(child)]);
 }
 
 export function ancestors(process: ProcessNode) {
@@ -212,7 +232,9 @@ export function tally(model: ProcessModel, scope: ProcessFilters["scope"]) {
     if (FLAGS.apps(process)) flags.apps++;
   }
   return {
-    mine, all: model.processes.length, flags,
+    mine,
+    all: model.processes.length,
+    flags,
     statuses: [...statuses].sort(([left], [right]) => collator.compare(statusOf(left).label, statusOf(right).label)),
   };
 }

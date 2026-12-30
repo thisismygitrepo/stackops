@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { DomNode, Icon } from "../../../scripts/DomNode";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Icon } from "../../../scripts/dom";
 import { on } from "../../../scripts/state";
 import { agentButton } from "../agent_ask";
 import { filePlace, PLACES } from "../agent_places";
@@ -16,14 +16,18 @@ export function usePanelQuery<T>(args: string[]) {
   useEffect(() => on("data-stale", () => setAttempt({ fresh: false })), []);
   useEffect(() => {
     let current = true;
-    setState(previous => previous.loading ? previous : { ...previous, loading: true });
-    query<T>(args, attempt.fresh).then(({ json }) => {
-      if (json === undefined) throw new Error("The command did not return a JSON report.");
-      if (current) setState({ data: json, loading: false });
-    }).catch((error: unknown) => {
-      if (current) setState({ error: error instanceof Error ? error.message : String(error), loading: false });
-    });
-    return () => { current = false; };
+    setState(previous => (previous.loading ? previous : { ...previous, loading: true }));
+    query<T>(args, attempt.fresh)
+      .then(({ json }) => {
+        if (json === undefined) throw new Error("The command did not return a JSON report.");
+        if (current) setState({ data: json, loading: false });
+      })
+      .catch((error: unknown) => {
+        if (current) setState({ error: error instanceof Error ? error.message : String(error), loading: false });
+      });
+    return () => {
+      current = false;
+    };
   }, [args, attempt]);
   return { ...state, refresh: () => setAttempt({ fresh: true }) };
 }
@@ -46,22 +50,45 @@ export function QueryPanel({ context, kind, result, count, controls, children, e
   const { title, shape, file, edit } = PANELS[kind];
   const { error, data, loading, refresh } = result;
   const label = `Refresh ${title.toLowerCase()}`;
-  const actions = useMemo(() => [
-    agentButton(context.activity, filePlace(file, { ideas: PLACES[kind].ideas }), { small: true }),
-    editButton(context.activity, file, { label: edit, small: true }),
-  ], [context.activity, file, edit, kind]);
-  return <section className={loading ? "panel loading" : "panel"}>
-    <header className="panel-head">
-      <h2>{title}</h2><span className="count">{count}</span><span className="spacer" />
-      {controls}
-      {actions.map((action, index) => <DomNode key={index} node={action} />)}
-      <button type="button" className="icon-btn" title={label} aria-label={label} onClick={refresh}><Icon name="refresh" /></button>
-    </header>
-    <div className="panel-body">
-      {error ? explain?.(error) ?? <div className="notice bad">
-        <span className="notice-glyph"><Icon name="alert" size={22} /></span>
-        <h3>This didn't load</h3><p>{error}</p><Button small glyph="refresh" onClick={refresh}>Try again</Button>
-      </div> : data === undefined ? Array.from({ length: 3 }, (_, index) => <div key={index} className={`skeleton ${shape}`} />) : children}
-    </div>
-  </section>;
+  const actions = useMemo(
+    () => [
+      agentButton(context.activity, filePlace(file, { ideas: PLACES[kind].ideas }), { small: true }),
+      editButton(context.activity, file, { label: edit, small: true }),
+    ],
+    [context.activity, file, edit, kind],
+  );
+  return (
+    <section className={loading ? "panel loading" : "panel"}>
+      <header className="panel-head">
+        <h2>{title}</h2>
+        <span className="count">{count}</span>
+        <span className="spacer" />
+        {controls}
+        {actions.map((action, index) => (
+          <Fragment key={index}>{action}</Fragment>
+        ))}
+        <button type="button" className="icon-btn" title={label} aria-label={label} onClick={refresh}>
+          <Icon name="refresh" />
+        </button>
+      </header>
+      <div className="panel-body">
+        {error
+          ? (explain?.(error) ?? (
+              <div className="notice bad">
+                <span className="notice-glyph">
+                  <Icon name="alert" size={22} />
+                </span>
+                <h3>This didn't load</h3>
+                <p>{error}</p>
+                <Button small glyph="refresh" onClick={refresh}>
+                  Try again
+                </Button>
+              </div>
+            ))
+          : data === undefined
+            ? Array.from({ length: 3 }, (_, index) => <div key={index} className={`skeleton ${shape}`} />)
+            : children}
+      </div>
+    </section>
+  );
 }

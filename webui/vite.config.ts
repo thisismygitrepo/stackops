@@ -15,7 +15,7 @@ export default defineConfig({
           includeDependenciesRecursively: false,
           groups: [
             { name: "react", test: /node_modules\/(react|react-dom|scheduler)\// },
-            { name: "core", test: /src\/scripts\/(theme|state|dom|DomNode)\./ },
+            { name: "core", test: /src\/scripts\/(theme|state|dom)\./ },
           ],
         },
       },

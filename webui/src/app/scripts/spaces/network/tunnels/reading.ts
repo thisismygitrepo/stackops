@@ -1,3 +1,5 @@
+import { useEffect, useSyncExternalStore } from "react";
+import { useStale } from "../../../hooks";
 import type * as Wire from "../../../../../api/contracts";
 import { on, request } from "../../../../../scripts/state";
 import { query } from "../../../data";
@@ -19,7 +21,15 @@ const FRESH_MILLISECONDS = 30000;
 // other asks neither this machine nor Cloudflare a second time. `local` is what this machine holds and `account` Cloudflare's list of the
 // account's tunnels, which arrives after it; `problem` is the error of a reading that did not arrive. `health` holds each tunnel's health
 // by its handle, once someone asked for it: null while it is on its way.
-export const reading: Reading = { local: null, account: null, accountProblem: "", accountPending: false, problem: null, health: new Map(), readAt: 0 };
+export const reading: Reading = {
+  local: null,
+  account: null,
+  accountProblem: "",
+  accountPending: false,
+  problem: null,
+  health: new Map(),
+  readAt: 0,
+};
 const watchers = new Set<() => void>();
 let ticket = 0;
 let stale = true;
@@ -28,7 +38,11 @@ let pending = Promise.resolve();
 // A run that ended may have changed any of it, so the next view to ask reads again.
 on("data-stale", () => (stale = true));
 
-const tell = () => watchers.forEach((heard) => heard());
+let snapshot = { ...reading };
+const tell = () => {
+  snapshot = { ...reading, health: new Map(reading.health) };
+  watchers.forEach(heard => heard());
+};
 
 // Hears each step of a reading as it arrives. Returns the way to stop listening, for a view that goes away.
 export function watch(heard: () => void) {
@@ -59,7 +73,7 @@ export function refresh() {
     tell();
     if (!reading.accountPending) return;
     try {
-      const answer = await request<{tunnels: Wire.AccountTunnel[]}>("GET", `${API}/tunnels/account`);
+      const answer = await request<{ tunnels: Wire.AccountTunnel[] }>("GET", `${API}/tunnels/account`);
       if (mine !== ticket) return;
       Object.assign(reading, { account: answer.tunnels, accountProblem: "" });
     } catch (error) {
@@ -84,8 +98,18 @@ export async function checkHealth(tunnel: Tunnel) {
   health.set(handle, null);
   tell();
   const config = local.service_config.exists ? local.service_config : local.config;
-  const hostnames = tunnel.routes.filter((route) => route.hostname && !route.hostname.includes("*")).map((route) => route.hostname);
-  const check = [...PATHS.tunnelStatus.split(" "), "--json", "--cloudflared", local.binary, ...(local.service_known && config.exists ? ["--config", config.path, ...hostnames.flatMap((hostname) => ["--hostname", hostname])] : ["--no-local"]), "--", handle];
+  const hostnames = tunnel.routes.filter(route => route.hostname && !route.hostname.includes("*")).map(route => route.hostname);
+  const check = [
+    ...PATHS.tunnelStatus.split(" "),
+    "--json",
+    "--cloudflared",
+    local.binary,
+    ...(local.service_known && config.exists
+      ? ["--config", config.path, ...hostnames.flatMap(hostname => ["--hostname", hostname])]
+      : ["--no-local"]),
+    "--",
+    handle,
+  ];
   try {
     health.set(handle, (await query<Health>(check, true)).json ?? { error: "The command gave no answer to read." });
   } catch (error) {
@@ -93,4 +117,13 @@ export async function checkHealth(tunnel: Tunnel) {
     health.set(handle, { error: error.message });
   }
   tell();
+}
+
+export function useTunnels() {
+  const current = useSyncExternalStore(watch, () => snapshot);
+  useEffect(() => {
+    void ensure();
+  }, []);
+  useStale(ensure);
+  return current;
 }

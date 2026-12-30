@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import type { RepositoryListing, SessionMultiplexer, StatusLevel, StatusSection, StatusSnapshot } from "../../../api/contracts";
-import { Icon } from "../../../scripts/DomNode";
+import { Icon } from "../../../scripts/dom";
 import { on } from "../../../scripts/state";
 import { query, software } from "../data";
 
@@ -17,36 +17,48 @@ type Metric = {
 
 const METRICS = [
   {
-    glyph: "apps", hue: 252, label: "Apps installed", href: "#/apps",
+    glyph: "apps",
+    hue: 252,
+    label: "Apps installed",
+    href: "#/apps",
     async read() {
       const { apps } = await software();
-      return { count: apps.filter((app) => app.installed).length, hint: `of ${apps.length} in the catalog` };
+      return { count: apps.filter(app => app.installed).length, hint: `of ${apps.length} in the catalog` };
     },
   },
   {
-    glyph: "branch", hue: 150, label: "Projects", href: "#/projects",
+    glyph: "branch",
+    hue: 150,
+    label: "Projects",
+    href: "#/projects",
     async read() {
       const { json } = await query<RepositoryListing[]>(["devops", "repos", "list", "--json"]);
       const repos = Array.isArray(json) ? json : [];
-      const changed = repos.filter((repo) => repo.state === "Changed").length;
+      const changed = repos.filter(repo => repo.state === "Changed").length;
       return { count: repos.length, hint: changed ? `${changed} with changes` : "all clean" };
     },
   },
   {
-    glyph: "layers", hue: 290, label: "Sessions", href: "#/sessions",
+    glyph: "layers",
+    hue: 290,
+    label: "Sessions",
+    href: "#/sessions",
     async read() {
       const { json } = await query<Sessions>(["terminal", "summary", "--json"]);
       const sessions = json?.sessions ?? [];
-      const hint = json?.backend === "tuios" ? `${sessions.filter((session) => session.attached).length} attached` : `on ${json?.backend}`;
+      const hint = json?.backend === "tuios" ? `${sessions.filter(session => session.attached).length} attached` : `on ${json?.backend}`;
       return { count: sessions.length, hint };
     },
   },
   {
-    glyph: "bot", hue: 20, label: "Agents", href: "#/agents",
+    glyph: "bot",
+    hue: 20,
+    label: "Agents",
+    href: "#/agents",
     async read() {
       const { json } = await query<StatusSnapshot>(["agents", "status", "--json"]);
       const agents = json?.agents ?? [];
-      const working = agents.filter((agent) => agent.status === "working").length;
+      const working = agents.filter(agent => agent.status === "working").length;
       return { count: agents.length, hint: agents.length ? `${working} working` : "none running" };
     },
   },
@@ -71,8 +83,12 @@ function useOverviewValue<T>(read: () => Promise<T>) {
     function refresh() {
       const current = ++revision;
       read().then(
-        (next) => { if (revision === current) setValue(next); },
-        () => { if (revision === current) setValue(null); },
+        next => {
+          if (revision === current) setValue(next);
+        },
+        () => {
+          if (revision === current) setValue(null);
+        },
       );
     }
     refresh();
@@ -106,7 +122,9 @@ export function HomeStatus() {
   return (
     <>
       <div className="stats">
-        {METRICS.map((metric, index) => <Stat key={metric.href} metric={metric} index={index} />)}
+        {METRICS.map((metric, index) => (
+          <Stat key={metric.href} metric={metric} index={index} />
+        ))}
       </div>
       <div className="home-health">
         {CHECKS.map(([key, label, href]) => {
@@ -115,7 +133,7 @@ export function HomeStatus() {
             <a href={href} key={key}>
               <span>{label}</span>
               <span className={`pill ${status ? TONES[status.level] : ""}`}>
-                {health === undefined ? "Checking…" : status?.summary ?? "Unavailable"}
+                {health === undefined ? "Checking…" : (status?.summary ?? "Unavailable")}
               </span>
             </a>
           );

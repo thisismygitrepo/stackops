@@ -1,5 +1,5 @@
 import { memo, useMemo, type ReactNode } from "react";
-import { DomNode, Icon } from "../../../../scripts/DomNode";
+import { Icon } from "../../../../scripts/dom";
 import { agentButton } from "../../agent_ask";
 import type { AppContext } from "../../context";
 import { Button } from "../../controls";
@@ -22,13 +22,21 @@ export function Header({ context, title, lede, place, children, refresh }: Heade
   return (
     <header className="view-head">
       <div className="view-title">
-        <a href={HASH} className="part-back" title={`Back to ${BACK_LABEL}`}><Icon name="back" size={18} /><span>{BACK_LABEL}</span></a>
-        <h1>{title}</h1><p>{lede}</p>
+        <a href={HASH} className="part-back" title={`Back to ${BACK_LABEL}`}>
+          <Icon name="back" size={18} />
+          <span>{BACK_LABEL}</span>
+        </a>
+        <h1>{title}</h1>
+        <p>{lede}</p>
       </div>
       <div className="view-actions">
-        <DomNode node={ask} />
+        {ask}
         {children}
-        {refresh && <Button glyph="refresh" title={refresh.title} className="settings-again" onClick={refresh.reload}>Check again</Button>}
+        {refresh && (
+          <Button glyph="refresh" title={refresh.title} className="settings-again" onClick={refresh.reload}>
+            Check again
+          </Button>
+        )}
       </div>
     </header>
   );
@@ -36,15 +44,20 @@ export function Header({ context, title, lede, place, children, refresh }: Heade
 
 export const Path = memo(function Path({ path }: { path: string }) {
   const chip = useMemo(() => pathChip(path), [path]);
-  return <DomNode node={chip} />;
+  return chip;
 });
 
 export function Retry({ title, error, retry }: { title: string; error: unknown; retry: () => void }) {
   return (
     <div className="notice bad">
-      <span className="notice-glyph"><Icon name="alert" size={22} /></span>
-      <h3>{title}</h3><p>{reasonOf(error)}</p>
-      <Button glyph="refresh" small onClick={retry}>Try again</Button>
+      <span className="notice-glyph">
+        <Icon name="alert" size={22} />
+      </span>
+      <h3>{title}</h3>
+      <p>{reasonOf(error)}</p>
+      <Button glyph="refresh" small onClick={retry}>
+        Try again
+      </Button>
     </div>
   );
 }

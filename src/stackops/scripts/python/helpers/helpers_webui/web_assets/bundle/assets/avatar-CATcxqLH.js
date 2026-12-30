@@ -1,1 +1,0 @@
-import{i,t}from"./react-Dg_KzGtI.js";import{c as n,o}from"./words-CPY4ud3Y.js";var e=i(),a=t(),r=e.memo(function({name:i,size:t}){let e={"--hue":o(i),"--size":`${t}px`};return a.jsx(`span`,{className:`avatar`,style:e,children:n(i)})});export{r as t};

@@ -1,5 +1,5 @@
 import { memo, type CSSProperties } from "react";
-import { Icon } from "../../scripts/DomNode";
+import { Icon } from "../../scripts/dom";
 import { SPACES } from "./catalog";
 
 const RINGS = [
@@ -7,7 +7,7 @@ const RINGS = [
   { inset: 34, start: "36deg", tone: "--azure" },
   { inset: 70, start: "-54deg", tone: "--mint" },
 ];
-const spaces = SPACES.filter((space) => space.id !== "home");
+const spaces = SPACES.filter(space => space.id !== "home");
 
 export const HeroOrbit = memo(function HeroOrbit() {
   return (

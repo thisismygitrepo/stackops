@@ -1,20 +1,17 @@
 import { desktopApi } from "./api";
 
 interface PeekOptions {
-  screen: HTMLElement;
+  canvas: HTMLCanvasElement;
   signal: AbortSignal;
   onFrame: (width: number, height: number) => void;
   onError: (message: string) => void;
   onClose: () => void;
 }
 
-export function connectPeekStream({ screen, signal, onFrame, onError, onClose }: PeekOptions) {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 0;
-  canvas.className = "machine-desk-peek-canvas";
+export function connectPeekStream({ canvas, signal, onFrame, onError, onClose }: PeekOptions) {
   const context = canvas.getContext("2d", { alpha: false });
   if (!context) throw new Error("This browser cannot display the desktop stream.");
-  screen.replaceChildren(canvas);
+
   let socket: WebSocket | undefined;
   let drawing = false;
 
@@ -66,7 +63,7 @@ export function connectPeekStream({ screen, signal, onFrame, onError, onClose }:
     };
   }
 
-  signal.addEventListener("abort", () => { stop(); canvas.remove(); }, { once: true });
+  signal.addEventListener("abort", stop, { once: true });
   document.addEventListener("visibilitychange", handleVisibility, { signal });
   handleVisibility();
 }

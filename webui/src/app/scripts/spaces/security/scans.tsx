@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import type { ScanOverviewRunSummary } from "../../../../api/contracts";
-import { Icon } from "../../../../scripts/DomNode";
+import { Icon } from "../../../../scripts/dom";
 import { Tile } from "../../cards";
 import { Button } from "../../controls";
 import { LiveCommand } from "../../LiveCommand";
@@ -22,30 +22,55 @@ function count(runs: ScanOverviewRunSummary[], { options }: LiveHooks) {
 
 function RunList({ runs, starter }: { runs: ScanOverviewRunSummary[]; starter: ScanStarter }) {
   const list = useRef<HTMLUListElement>(null);
-  useLayoutEffect(() => { if (list.current) rise(list.current); }, [runs]);
-  if (!runs.length) return <div className="notice">
-    <span className="notice-glyph"><Icon name="clock" size={22} /></span><h3>No scans yet</h3>
-    <p>Every scan is kept here with what it found, so you can come back to it.</p>
-    <Button primary glyph="shield" onClick={starter.everything}>Scan every app</Button>
-  </div>;
-  return <ul className="session-list" ref={list}>
-    {runs.map(run => {
-      const [label, tone] = RUN_STATES[run.status];
-      return <li key={run.run_id}>
-        <a className="session-row scan-run" href={`${SCANS_HASH}/${run.run_id}`} title="Open this scan">
-          <Tile icon={SCOPE_GLYPHS[run.scope]} hue={STATE_HUES[tone]} size={40} />
-          <div className="session-text"><strong>{scopeTitle(run)}</strong><span className="dim">{runTiming(run)}</span></div>
-          <span className="dim scan-counts">{plural(run.targets, "file")} · {countsLine(run.counts)}</span>
-          <span className={`pill ${tone}`}>{label}</span>
-          <span className="scan-go"><Icon name="chevron" size={14} /></span>
-        </a>
-      </li>;
-    })}
-  </ul>;
+  useLayoutEffect(() => {
+    if (list.current) rise(list.current);
+  }, [runs]);
+  if (!runs.length)
+    return (
+      <div className="notice">
+        <span className="notice-glyph">
+          <Icon name="clock" size={22} />
+        </span>
+        <h3>No scans yet</h3>
+        <p>Every scan is kept here with what it found, so you can come back to it.</p>
+        <Button primary glyph="shield" onClick={starter.everything}>
+          Scan every app
+        </Button>
+      </div>
+    );
+  return (
+    <ul className="session-list" ref={list}>
+      {runs.map(run => {
+        const [label, tone] = RUN_STATES[run.status];
+        return (
+          <li key={run.run_id}>
+            <a className="session-row scan-run" href={`${SCANS_HASH}/${run.run_id}`} title="Open this scan">
+              <Tile icon={SCOPE_GLYPHS[run.scope]} hue={STATE_HUES[tone]} size={40} />
+              <div className="session-text">
+                <strong>{scopeTitle(run)}</strong>
+                <span className="dim">{runTiming(run)}</span>
+              </div>
+              <span className="dim scan-counts">
+                {plural(run.targets, "file")} · {countsLine(run.counts)}
+              </span>
+              <span className={`pill ${tone}`}>{label}</span>
+              <span className="scan-go">
+                <Icon name="chevron" size={14} />
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
 }
 
 export default function Scans({ starter }: { starter: ScanStarter }) {
-  return <div className="security-section">
-    <LiveCommand options={OPTIONS} count={count}>{runs => <RunList runs={runs} starter={starter} />}</LiveCommand>
-  </div>;
+  return (
+    <div className="security-section">
+      <LiveCommand options={OPTIONS} count={count}>
+        {runs => <RunList runs={runs} starter={starter} />}
+      </LiveCommand>
+    </div>
+  );
 }

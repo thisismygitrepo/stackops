@@ -1,1 +1,0 @@
-import{t}from"./locker-CX08wJED.js";var e=(e,n)=>t(e,`encrypt`,n);export{e as open};

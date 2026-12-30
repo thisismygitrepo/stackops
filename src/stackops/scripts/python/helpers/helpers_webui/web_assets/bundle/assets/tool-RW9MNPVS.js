@@ -1,1 +1,0 @@
-import{a,s}from"./words-BIJkTxu0.js";import{r}from"./words-DzWjqlje.js";var n=[`assets`,`json_output`],i=a=>a!=null&&a!==``&&a!==!1&&a!==`false`;function e({tools:e},o){let t=o?.preset??{};if(n.some(a=>i(t[a])))return e.open(r,{plain:!0,preset:t});s(a(`check`))}export{e as open};

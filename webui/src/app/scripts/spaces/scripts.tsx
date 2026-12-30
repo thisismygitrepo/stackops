@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent } from "react";
 import type { ScriptCreated, ScriptPlaceView } from "../../../api/contracts";
-import { DomNode, Icon } from "../../../scripts/DomNode";
+import { Icon } from "../../../scripts/dom";
 import { api, on, state } from "../../../scripts/state";
 import { agentButton } from "../agent_ask";
 import { PLACES } from "../agent_places";
@@ -31,31 +31,37 @@ function useScripts(base: string) {
     const request = new AbortController();
     const { signal } = request;
     setLoading(true);
-    api.scripts(base, signal).then(({ places }) => {
-      if (signal.aborted) return;
-      setProblem("");
-      setPlaces(places);
-      setLoading(false);
-      api.onlineScripts(signal).then(({ scripts }) => {
+    api.scripts(base, signal).then(
+      ({ places }) => {
         if (signal.aborted) return;
-        setOnline(scripts.map((script) => ({ ...script, source: ONLINE, summary: "" })));
-        setOffline("");
-      }, (error: Error) => {
+        setProblem("");
+        setPlaces(places);
+        setLoading(false);
+        api.onlineScripts(signal).then(
+          ({ scripts }) => {
+            if (signal.aborted) return;
+            setOnline(scripts.map(script => ({ ...script, source: ONLINE, summary: "" })));
+            setOffline("");
+          },
+          (error: Error) => {
+            if (signal.aborted) return;
+            setOnline([]);
+            setOffline(error.message);
+          },
+        );
+      },
+      (error: Error) => {
         if (signal.aborted) return;
-        setOnline([]);
-        setOffline(error.message);
-      });
-    }, (error: Error) => {
-      if (signal.aborted) return;
-      setProblem(error.message);
-      setLoading(false);
-    });
+        setProblem(error.message);
+        setLoading(false);
+      },
+    );
     return () => request.abort();
   }, [base, revision]);
 
   const entries = useMemo(() => {
-    const local = places?.flatMap((place) => place.scripts.map((script) => ({ ...script, source: place.name }))) ?? [];
-    return [...local, ...online].map((script) => ({ script, key: keyOf(script), haystack: haystackOf(script), here: runsHere(script) }));
+    const local = places?.flatMap(place => place.scripts.map(script => ({ ...script, source: place.name }))) ?? [];
+    return [...local, ...online].map(script => ({ script, key: keyOf(script), haystack: haystackOf(script), here: runsHere(script) }));
   }, [places, online]);
   return { places, entries, loading, problem, reload, offline };
 }
@@ -78,7 +84,7 @@ export function Scripts({ context }: { context: AppContext }) {
   }, [search, place, selected, everySystem]);
 
   const { foreign, offered, counts, options } = useMemo(() => {
-    const localSystem = entries.filter((entry) => entry.here);
+    const localSystem = entries.filter(entry => entry.here);
     const offered = everySystem ? entries : localSystem;
     const counts = new Map<string, number>();
     for (const { script } of offered) counts.set(script.source, (counts.get(script.source) ?? 0) + 1);
@@ -90,11 +96,15 @@ export function Scripts({ context }: { context: AppContext }) {
   }, [entries, everySystem]);
 
   const source = counts.has(place) ? place : EVERYWHERE;
-  const shown = useMemo(() => offered.filter(({ script, haystack }) =>
-    (source === EVERYWHERE || source === script.source) && haystack.includes(term)), [offered, source, term]);
-  const current = shown.find((item) => item.key === selected) ?? shown[0];
+  const shown = useMemo(
+    () => offered.filter(({ script, haystack }) => (source === EVERYWHERE || source === script.source) && haystack.includes(term)),
+    [offered, source, term],
+  );
+  const current = shown.find(item => item.key === selected) ?? shown[0];
 
-  useEffect(() => { if (list.current) rise(list.current); }, [Boolean(places)]);
+  useEffect(() => {
+    if (list.current) rise(list.current);
+  }, [Boolean(places)]);
   const back = useCallback(() => setPane("list"), []);
   const pick = useCallback((script: Script) => {
     setSelected(keyOf(script));
@@ -119,51 +129,113 @@ export function Scripts({ context }: { context: AppContext }) {
     void editFile(activity, { title: fileOf(made), kind: "script", path: made.path });
   }
 
-  return <section className="view">
-    <header className="view-head">
-      <div className="view-title"><h1>Scripts</h1><p>Small programs kept to hand: your own, this project's, and the ones StackOps comes with. Pick one to read it, then run it.</p></div>
-      <div className="view-actions">
-        <DomNode node={ask} />
-        <NewScript activity={activity} base={base} place={source} places={places ?? []} onCreated={created} />
-      </div>
-    </header>
-    <section className={`panel prompts-panel${loading ? " loading" : ""}`}>
-      <header className="panel-head">
-        <h2>Scripts</h2><span className="count">{places && !problem && `${plural(offered.length, "script")} from ${plural(counts.size, "place")}`}</span>
-        <span className="spacer" />
-        <div className="panel-quick">
-          {offline && <span className="dim script-unreached" title={offline}>The scripts kept online are out of reach</span>}
-          {foreign > 0 && <button className="mini-toggle" type="button" role="switch" aria-checked={everySystem}
-            title="Also list scripts written for another operating system" onClick={() => setEverySystem(!everySystem)}>
-            <i className="switch" /><span>Other systems · {foreign}</span>
-          </button>}
+  return (
+    <section className="view">
+      <header className="view-head">
+        <div className="view-title">
+          <h1>Scripts</h1>
+          <p>Small programs kept to hand: your own, this project's, and the ones StackOps comes with. Pick one to read it, then run it.</p>
         </div>
-        <button type="button" className="icon-btn" title="Refresh scripts" aria-label="Refresh scripts" onClick={reload}><Icon name="refresh" /></button>
+        <div className="view-actions">
+          {ask}
+          <NewScript activity={activity} base={base} place={source} places={places ?? []} onCreated={created} />
+        </div>
       </header>
-      <div className="panel-body">
-        {problem ? <div className="notice bad" role="alert">
-          <span className="notice-glyph"><Icon name="alert" size={22} /></span>
-          <h3>This didn't load</h3><p>{problem}</p><Button glyph="refresh" small onClick={reload}>Try again</Button>
-        </div> : !places ? [0, 1, 2].map((index) => <div key={index} className="skeleton row" />) :
-          <div className="prompts scripts">
-            <div className="prompt-tools" onKeyDown={(event) => { if (event.target instanceof HTMLInputElement) step(event); }}>
-              <Search label="Search scripts" text={search} change={setSearch} />
-              <div className="prompt-places">{counts.size > 1 && <Segments options={options} chosen={source} onPick={setPlace} />}</div>
+      <section className={`panel prompts-panel${loading ? " loading" : ""}`}>
+        <header className="panel-head">
+          <h2>Scripts</h2>
+          <span className="count">{places && !problem && `${plural(offered.length, "script")} from ${plural(counts.size, "place")}`}</span>
+          <span className="spacer" />
+          <div className="panel-quick">
+            {offline && (
+              <span className="dim script-unreached" title={offline}>
+                The scripts kept online are out of reach
+              </span>
+            )}
+            {foreign > 0 && (
+              <button
+                className="mini-toggle"
+                type="button"
+                role="switch"
+                aria-checked={everySystem}
+                title="Also list scripts written for another operating system"
+                onClick={() => setEverySystem(!everySystem)}
+              >
+                <i className="switch" />
+                <span>Other systems · {foreign}</span>
+              </button>
+            )}
+          </div>
+          <button type="button" className="icon-btn" title="Refresh scripts" aria-label="Refresh scripts" onClick={reload}>
+            <Icon name="refresh" />
+          </button>
+        </header>
+        <div className="panel-body">
+          {problem ? (
+            <div className="notice bad" role="alert">
+              <span className="notice-glyph">
+                <Icon name="alert" size={22} />
+              </span>
+              <h3>This didn't load</h3>
+              <p>{problem}</p>
+              <Button glyph="refresh" small onClick={reload}>
+                Try again
+              </Button>
             </div>
-            <div className={current ? "prompt-panes" : "prompt-panes empty"} data-pane={pane}>
-              <div ref={list} className="prompt-list" role="listbox" aria-label="Scripts" onKeyDown={step}>
-                {shown.map(({ key, script }) => <ScriptRow key={key} script={script} chosen={current.key === key}
-                  term={term} several={counts.size > 1 && source === EVERYWHERE} onPick={pick} />)}
+          ) : !places ? (
+            [0, 1, 2].map(index => <div key={index} className="skeleton row" />)
+          ) : (
+            <div className="prompts scripts">
+              <div
+                className="prompt-tools"
+                onKeyDown={event => {
+                  if (event.target instanceof HTMLInputElement) step(event);
+                }}
+              >
+                <Search label="Search scripts" text={search} change={setSearch} />
+                <div className="prompt-places">{counts.size > 1 && <Segments options={options} chosen={source} onPick={setPlace} />}</div>
               </div>
-              {current && <ScriptReader key={current.script.path} script={current.script} activity={activity} base={base} drafts={drafts} onBack={back} />}
-              {!current && <div className="prompt-blank"><div className="notice">
-                <span className="notice-glyph"><Icon name="search" size={22} /></span>
-                <h3>No script matches</h3><p>Try a different word, or look in every place.</p>
-                <Button small onClick={() => { setSearch(""); setPlace(EVERYWHERE); }}>Show everything</Button>
-              </div></div>}
+              <div className={current ? "prompt-panes" : "prompt-panes empty"} data-pane={pane}>
+                <div ref={list} className="prompt-list" role="listbox" aria-label="Scripts" onKeyDown={step}>
+                  {shown.map(({ key, script }) => (
+                    <ScriptRow
+                      key={key}
+                      script={script}
+                      chosen={current.key === key}
+                      term={term}
+                      several={counts.size > 1 && source === EVERYWHERE}
+                      onPick={pick}
+                    />
+                  ))}
+                </div>
+                {current && (
+                  <ScriptReader key={current.script.path} script={current.script} activity={activity} base={base} drafts={drafts} onBack={back} />
+                )}
+                {!current && (
+                  <div className="prompt-blank">
+                    <div className="notice">
+                      <span className="notice-glyph">
+                        <Icon name="search" size={22} />
+                      </span>
+                      <h3>No script matches</h3>
+                      <p>Try a different word, or look in every place.</p>
+                      <Button
+                        small
+                        onClick={() => {
+                          setSearch("");
+                          setPlace(EVERYWHERE);
+                        }}
+                      >
+                        Show everything
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>}
-      </div>
+          )}
+        </div>
+      </section>
     </section>
-  </section>;
+  );
 }

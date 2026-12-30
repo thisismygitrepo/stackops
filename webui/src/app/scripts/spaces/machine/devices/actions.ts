@@ -1,4 +1,4 @@
-import { type DeviceView, type VolumeGroup, isMounted } from "./model";
+import { type VolumeGroup, isMounted } from "./model";
 import type * as Wire from "../../../../../api/contracts";
 import type { AppContext } from "../../../context";
 import { toast } from "../../../../../scripts/dom";
@@ -11,12 +11,21 @@ const listed = (names: string[]) => (names.length < 2 ? names.join("") : `${name
 
 // What the page does to a volume or a disk. Mounting in the usual place and unmounting are done by the server straight away; ejecting and
 // unmounting ask first, since something may be in the middle of using the disk. Mounting with choices is handed to the mount tool.
-// `view.busy` holds what is being worked on, so its button shows that and cannot be pressed twice.
-export function createDeviceActions({ tools, view, repaint, reload }: { tools: AppContext["tools"]; view: DeviceView; repaint(): void; reload(): Promise<void> }) {
+// `busy` holds what is being worked on, so its button shows that and cannot be pressed twice.
+export function createDeviceActions({
+  tools,
+  busy,
+  setBusy,
+  reload,
+}: {
+  tools: AppContext["tools"];
+  busy: Set<string>;
+  setBusy: React.Dispatch<React.SetStateAction<Set<string>>>;
+  reload(): Promise<void>;
+}) {
   async function run(action: Wire.VolumeAction | "eject", id: string, done: string) {
-    if (view.busy.has(id)) return;
-    view.busy.add(id);
-    repaint();
+    if (busy.has(id)) return;
+    setBusy(prev => new Set(prev).add(id));
     try {
       await request("POST", `/api/machine/devices/${action}`, { id });
       toast(done, "info");
@@ -24,7 +33,11 @@ export function createDeviceActions({ tools, view, repaint, reload }: { tools: A
       if (!(error instanceof Error)) throw error;
       toast(error.message);
     }
-    view.busy.delete(id);
+    setBusy(prev => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
     await reload();
   }
 
@@ -41,8 +54,11 @@ export function createDeviceActions({ tools, view, repaint, reload }: { tools: A
       const names = group.volumes.filter(isMounted).map(volumeName);
       const first = names.length ? `${listed(names)} ${names.length === 1 ? "is" : "are"} unmounted first. ` : "";
       const image = group.disk.place === "image";
-      const body = image ? `${first}The image is then closed. Its file stays where it is. ${BUSY_NOTE}` : `${first}After that the disk can be unplugged. ${BUSY_NOTE}`;
-      if (await confirmAction({ title: `Eject ${group.title}?`, body, confirm: "Eject" })) await run("eject", group.disk.id, image ? `${group.title} is closed.` : `${group.title} is ejected. It can be unplugged now.`);
+      const body = image
+        ? `${first}The image is then closed. Its file stays where it is. ${BUSY_NOTE}`
+        : `${first}After that the disk can be unplugged. ${BUSY_NOTE}`;
+      if (await confirmAction({ title: `Eject ${group.title}?`, body, confirm: "Eject" }))
+        await run("eject", group.disk.id, image ? `${group.title} is closed.` : `${group.title} is ejected. It can be unplugged now.`);
     },
   };
 }

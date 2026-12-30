@@ -16,15 +16,8 @@ import { DOTFILES_FEATURES } from "./feature_lists/dotfiles";
 import { NETWORK_FEATURES } from "./feature_lists/network";
 import { SECURITY_FEATURES } from "./feature_lists/security";
 import { VAULT_FEATURES } from "./feature_lists/vault";
-import type { AppContext, Feature, Guides, SpaceId } from "./context";
+import type { AppContext, Feature, Guides, SpaceId, PageFeature } from "./context";
 
-// Tools that have a view built for them in place of the form made from their options, by command path. Wherever such a tool is opened (a card,
-// search, the toolbox, another view), its feature opens. A feature's module is fetched the first time it is needed, so the app's start does not
-// grow with them, and one that fails to load takes only itself down.
-// A feature's module exports `open(context, { preset })`: `context` is what a page gets ({ activity, tools, openSearch }) and `preset`
-// holds values by the command's parameter names, from whoever opened it. A feature that is a page of its own also exports `createPart(context)`,
-// which returns `{ element, show(rest) }`; the page it belongs to shows it at `#/<space>/<part>`, and its `open` goes to that address.
-// `tools.open(path, { plain: true })` still opens the tool's own form, for a feature that offers every option of the command.
 const FEATURES: Feature[] = [
   { path: "devops config setup multiplexer", space: "sessions", part: "multiplexer", load: () => import("./spaces/sessions/multiplexer") },
   { path: "devops config terminal config-shell", space: "sessions", part: "shell-profile", load: () => import("./spaces/sessions/shell_profile") },
@@ -64,19 +57,31 @@ const FEATURES: Feature[] = [
 ];
 
 export function createGuides(context: AppContext) {
-  const guides: Guides = { seek: async () => { (await import("./find_sheet")).openFind({ activity: context.activity }); } };
-  for (const feature of FEATURES) guides[feature.path] = async (given) => { await (await feature.load()).open(context, given); };
+  const guides: Guides = {
+    seek: async () => {
+      (await import("./find_sheet")).openFind({ activity: context.activity });
+    },
+  };
+  for (const feature of FEATURES)
+    guides[feature.path] = async given => {
+      await (await feature.load()).open(context, given);
+    };
   return guides;
 }
 
-
 // The pages of their own that belong to one space, by the word in their address.
-export const partLoaders = (space: SpaceId) => Object.fromEntries(FEATURES.filter((feature) => feature.space === space).map((feature) => [feature.part!, feature.load]));
+export const partLoaders = (space: SpaceId) =>
+  Object.fromEntries(FEATURES.filter(feature => feature.space === space).map(feature => [feature.part!, feature.load]));
 
-export function pageLoaders(space: SpaceId): Record<string, PanelLoader> {
-  return Object.fromEntries(Object.entries(partLoaders(space)).map(([name, load]) => [name, async () => {
-    const { createPart } = await load();
-    if (!createPart) throw new Error(`Missing page for ${space}/${name}`);
-    return createPart;
-  }]));
+export function pageLoaders(space: PageFeature["space"]): Record<string, PanelLoader> {
+  return Object.fromEntries(
+    Object.entries(partLoaders(space)).map(([name, load]) => [
+      name,
+      async () => {
+        const { Page } = await load();
+        if (!Page) throw new Error(`Missing page for ${space}/${name}`);
+        return Page;
+      },
+    ]),
+  );
 }

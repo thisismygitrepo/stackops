@@ -1,5 +1,5 @@
 import { Activity, Suspense, lazy, memo, useMemo, useSyncExternalStore } from "react";
-import { DomNode, Icon } from "../../../scripts/DomNode";
+import { Icon } from "../../../scripts/dom";
 import { state } from "../../../scripts/state";
 import { agentButton } from "../agent_ask";
 import { PLACES } from "../agent_places";
@@ -19,8 +19,12 @@ const Hero = memo(function Hero({ context }: { context: AppContext }) {
   return (
     <header className="hero">
       <HeroOrbit />
-      <span className="overline">{host} · {platform}</span>
-      <h1>{greeting()}, <em>{name}</em></h1>
+      <span className="overline">
+        {host} · {platform}
+      </span>
+      <h1>
+        {greeting()}, <em>{name}</em>
+      </h1>
       <p>Your machine, apps, projects, and agents — one click away.</p>
       <button className="hero-search" type="button" onClick={() => context.openSearch()}>
         <Icon name="search" size={20} />
@@ -28,8 +32,8 @@ const Hero = memo(function Hero({ context }: { context: AppContext }) {
         <kbd>{navigator.platform.startsWith("Mac") ? "⌘K" : "Ctrl K"}</kbd>
       </button>
       <div className="view-actions">
-        <DomNode node={explain} />
-        <DomNode node={ask} />
+        {explain}
+        {ask}
       </div>
     </header>
   );
@@ -54,18 +58,19 @@ export function Home({ context, rest }: PartProps) {
   const key = rest[0];
   const Part = key && Object.hasOwn(parts, key) ? parts[key as keyof typeof parts] : null;
 
-
   return (
     <section className="view">
       <Activity mode={visible ? "visible" : "hidden"}>
         <Suspense fallback={<p className="boot-note">Loading settings…</p>}>
-          {Part
-            ? <Part context={context} rest={rest} />
-            : <div className="home space-part swap">
-                <Hero context={context} />
-                <HomeStatus />
-                <SettingsOverview tools={context.tools} />
-              </div>}
+          {Part ? (
+            <Part context={context} rest={rest} />
+          ) : (
+            <div className="home space-part swap">
+              <Hero context={context} />
+              <HomeStatus />
+              <SettingsOverview tools={context.tools} />
+            </div>
+          )}
         </Suspense>
       </Activity>
     </section>
