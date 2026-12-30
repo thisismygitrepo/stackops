@@ -1,0 +1,1 @@
+import{g as e}from"./core-CNREcRu2.js";import{n}from"./space_kit-DSR2n87j.js";import{i,r}from"./words-BIJkTxu0.js";function t({title:t,lede:a,actions:o}){return e(`header`,{class:`view-head`},e(`div`,{class:`view-title`},n(r,i),e(`h2`,{text:t}),a&&e(`p`,{text:a})),o&&e(`div`,{class:`view-actions`},o))}export{t};

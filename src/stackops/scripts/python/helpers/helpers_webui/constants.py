@@ -28,7 +28,7 @@ LAUNCH_VIRTUAL_ENV_VARIABLE: Final[str] = "STACKOPS_WEBUI_LAUNCH_VIRTUAL_ENV"
 MIN_TERMINAL_CELLS: Final[int] = 2
 MAX_TERMINAL_CELLS: Final[int] = 1000
 PATH_SUGGESTION_LIMIT: Final[int] = 40
-# Parameters the CLI types as plain text that take a local file or folder; both views' forms offer path suggestions for them and still accept any text.
+# Parameters the CLI types as plain text that take a local file or folder; the command forms offer path suggestions for them and still accept any text.
 # `root`, `source` and `target` are left out: in some tools they are remote.
 LOCAL_PATH_PARAMETER_NAMES: Final[frozenset[str]] = frozenset(
     {
@@ -54,8 +54,7 @@ LOCAL_PATH_PARAMETER_NAMES: Final[frozenset[str]] = frozenset(
     }
 )
 # Parameters the CLI takes as plain text although their valid values are a list this machine can read in milliseconds, or a fixed set of keywords
-# the command checks after it starts. The app view's form offers that list in place of the text box (`field_choices.py`); the CLI and the developer
-# view stay as they are. Keyed by command path, then parameter name. A list may follow one other field of the same command (a browser's profiles).
+# the command checks after it starts. The app view's form offers that list in place of the text box (`field_choices.py`); the CLI still accepts plain text. Keyed by command path, then parameter name. A list may follow one other field of the same command (a browser's profiles).
 # Left out on purpose: lists that need the network, a disk scan or a running program, names kept in the secrets file, and fields that name
 # something being made (a new group, the target of a copy).
 FIELD_CHOICE_SOURCES: Final[dict[str, dict[str, FieldChoiceSource]]] = {

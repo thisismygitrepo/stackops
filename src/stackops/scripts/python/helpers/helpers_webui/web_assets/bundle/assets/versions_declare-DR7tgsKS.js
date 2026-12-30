@@ -1,0 +1,1 @@
+import{createPart as e,open as t}from"./versions-ZP-t1woK.js";var n=(e,n)=>t(e,n,`declare`);export{e as createPart,n as open};

@@ -77,7 +77,7 @@ def _content_security_policy(path: str) -> str:
 def _is_no_store_path(path: str) -> bool:
     return (
         path.startswith(("/api/", "/reports/"))
-        or path in ("/", "/dev")
+        or path == "/"
         or PROXIED_API_PATH.match(path) is not None
         or PROXIED_REPORT_PATH.match(path) is not None
         or PROXIED_PAGE_PATH.match(path) is not None
@@ -102,6 +102,8 @@ def guard_access(app: ASGIApp, token: str, cookie_name: str) -> ASGIApp:
                 headers["Referrer-Policy"] = "no-referrer"
                 if _is_no_store_path(path):
                     headers["Cache-Control"] = "no-store"
+                elif path.startswith("/assets/bundle/assets/"):
+                    headers["Cache-Control"] = "private, max-age=31536000, immutable"
                 elif path.startswith("/assets/"):
                     # Without `private, no-store`, browsers and CDNs with a default Browser Cache TTL (such as Cloudflare) keep old JS modules after an update.
                     headers["Cache-Control"] = "private, no-store"

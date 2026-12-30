@@ -27,7 +27,7 @@ stackops webui [OPTIONS]
 - The server runs in a separate `uv run --no-project` process on the current interpreter, with `starlette` and `uvicorn` (plus `pywinpty` on Windows) added through `--with`.
 - Commands started from the page run through the `stackops` executable next to that interpreter; the directory `stackops webui` was started in is the page's starting working directory.
 - The command prints an access link of the form `http://<host>:<port>/?token=...`. The link carries the session's access token and changes on every start. The first visit stores the token in a cookie and redirects to `/`; a request without it gets an "access link needed" page.
-- `/` serves the app view and `/dev` the developer view.
+- `/` serves the StackOps app. Its built assets are included in the wheel. Running StackOps requires no Node.js installation.
 - The browser is opened only from an interactive terminal and without `--no-browser`.
 - When `--port` is omitted and `8420` is in use, a free port is used instead. An explicit `--port` that cannot be bound is an error; choose another port or `--port 0`.
 - `--host 0.0.0.0` also prints a link for other devices on the network when a LAN address is found. Any non-loopback host prints a warning: anyone who can reach the port and has the link can run commands on this machine, over plain HTTP.
@@ -55,3 +55,9 @@ stackops webui --host 0.0.0.0 --port 8420
 ```bash
 stackops webui --help
 ```
+
+## Working on the web UI
+
+The React source lives in `webui/src`. From `webui`, run `npm ci` once and `npm run dev` to rebuild on changes. Run `uv run stackops webui` from the repository root and refresh the page after a rebuild. The Python server handles authentication, assets, API calls and terminal connections on the same origin.
+
+Run `npm run build` from `webui` before committing. It regenerates TypeScript contracts from Python models and routes, checks the TypeScript code, and writes the production bundle to `helpers_webui/web_assets/bundle`. Commit the generated contracts and bundle with the sources so Python installs need no frontend build step.

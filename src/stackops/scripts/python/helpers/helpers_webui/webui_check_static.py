@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 from typing import TypedDict, cast
 
-from stackops.scripts.python.helpers.helpers_webui.pages import APP_PAGE, DEVELOPER_PAGE
+from stackops.scripts.python.helpers.helpers_webui.pages import ENTRY_PAGE
 from stackops.scripts.python.helpers.helpers_webui.vendor_assets import VENDOR_ASSETS
 from stackops.scripts.python.helpers.helpers_webui.webui_check_constants import NODE_FLAGS, NODE_PROGRAM, SCRIPTS_FOLDER, STATIC_SCRIPT, STATIC_SECONDS
 from stackops.scripts.python.helpers.helpers_webui.webui_check_model import Finding, FindingKind, StaticPass
@@ -61,11 +61,9 @@ def run_static_pass(assets_root: Path) -> StaticPass:
     return StaticPass(modules=answer["modules"], stylesheets=answer["stylesheets"], seconds=time.monotonic() - started, findings=tuple(findings))
 
 
-# The stylesheets and scripts the two pages name in their own markup (`pages.py`).
 def _page_findings(assets_root: Path) -> list[Finding]:
     return [
-        Finding(where=page_name, kind="missing-file", message=f"""asks for "/assets/{asset}", and there is no such file""")
-        for page_name, page in (("the app page", APP_PAGE), ("the developer page", DEVELOPER_PAGE))
-        for asset in PAGE_ASSET_PATTERN.findall(page)
+        Finding(where="the app page", kind="missing-file", message=f"""asks for "/assets/{asset}", and there is no such file""")
+        for asset in PAGE_ASSET_PATTERN.findall(assets_root.joinpath(ENTRY_PAGE).read_text(encoding="utf-8"))
         if not assets_root.joinpath(asset).is_file()
     ]

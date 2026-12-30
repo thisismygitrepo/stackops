@@ -13,7 +13,7 @@ from stackops.scripts.python.helpers.helpers_webui.path_picker_preview import me
 from stackops.scripts.python.helpers.helpers_webui.security_paths import measure_path
 
 
-# What the path picker reads and writes, all under /api/path-picker/ (`web_assets/app/scripts/path_picker/`). It lists folders, completes a typed
+# What the path picker reads and writes, all under /api/path-picker/ (`webui/src/app/scripts/path_picker/`). It lists folders, completes a typed
 # path, offers the folders visited most, says what sits at a path, shows what a file holds, and finds where a dropped file lives on this machine. The one thing it writes is a copy of a dropped file
 # whose original was not found, into a folder of its own under the dropped root, which is also the only thing it removes.
 def path_picker_routes() -> list[Route]:

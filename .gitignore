@@ -199,3 +199,7 @@ package.json
 
 # Rendered concept video; keep the .rst and rendering sources.
 /docs/video/*.mp4
+
+!webui/package.json
+!webui/*.html
+!src/stackops/scripts/python/helpers/helpers_webui/web_assets/bundle/*.html

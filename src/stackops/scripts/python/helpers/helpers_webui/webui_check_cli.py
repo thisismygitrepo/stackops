@@ -20,8 +20,8 @@ def check_webui(
 
     # The folder the server serves (`server_app.WEB_ASSETS_ROOT`), named here because the server's packages are not installed for this program.
     assets_root = Path(__file__).with_name("web_assets") if assets is None else assets.expanduser().resolve()
-    if not assets_root.joinpath("app", "scripts", "main.js").is_file():
-        raise typer.BadParameter(f"""{assets_root} is not a web assets folder: it has no app/scripts/main.js.""", param_hint="--assets")
+    if not assets_root.joinpath("bundle", "index.html").is_file():
+        raise typer.BadParameter(f"""{assets_root} is not a web assets folder: it has no bundle/index.html.""", param_hint="--assets")
 
     # Stopped from the web UI or by a closed terminal, the check still has a server and a browser to stop: both arrive as Ctrl+C does.
     def interrupt(_number: int, _frame: object) -> None:

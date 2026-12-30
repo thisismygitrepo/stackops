@@ -1,0 +1,1 @@
+import{h as e,i}from"./search_words-DSlNzicE.js";import{l as n}from"./tools_kit-CR_fvX8U.js";function r({tools:r},{preset:t={}}){if(t.custom_path)return r.open(i,{plain:!0,preset:t});n({query:e(t)})}export{r as open};

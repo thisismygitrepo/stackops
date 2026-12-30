@@ -11,7 +11,7 @@ from pathlib import Path
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
-from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Mount, Route, WebSocketRoute
 from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp
@@ -31,7 +31,8 @@ from stackops.scripts.python.helpers.helpers_webui.other_machines_links import M
 from stackops.scripts.python.helpers.helpers_webui.other_machines_marker import MachineSummary, OpenedFrom
 from stackops.scripts.python.helpers.helpers_webui.other_machines_proxy import create_proxy_client, proxy_routes
 from stackops.scripts.python.helpers.helpers_webui.other_machines_routes import other_machines_routes
-from stackops.scripts.python.helpers.helpers_webui.pages import APP_PAGE, DEVELOPER_PAGE
+from stackops.scripts.python.helpers.helpers_webui.pages import ENTRY_PAGE, WEB_ASSETS_ROOT
+from stackops.scripts.python.helpers.helpers_webui.responses import Bootstrap, CommandChoices, CommandDetail, Directory, PathSuggestions, RunList
 from stackops.scripts.python.helpers.helpers_webui.run_requests import (
     CaptureRequest,
     RequestProblem,
@@ -54,7 +55,6 @@ from stackops.utils.schemas.installer.installer_types import InstallerData
 from stackops.utils.source_of_truth import HTML_REPORTS_ROOT
 from stackops.version import get_stackops_version
 
-WEB_ASSETS_ROOT = Path(__file__).with_name("web_assets")
 REPORT_FILE_MATCH = re.compile(REPORT_NAME_PATTERN)
 
 
@@ -71,7 +71,7 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
     system_name = platform.system()
     machine_links: dict[str, MachineLink] = {}
     here: MachineSummary = {"name": socket.gethostname().partition(".")[0], "user": getpass.getuser(), "platform": "macOS" if system_name == "Darwin" else system_name}
-    bootstrap_payload = {
+    bootstrap_payload: Bootstrap = {
         "version": get_stackops_version(),
         "user": here["user"],
         "host": socket.gethostname(),
@@ -83,11 +83,8 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
         "opened_from": opened_from,
     }
 
-    async def index(_request: Request) -> HTMLResponse:
-        return HTMLResponse(APP_PAGE)
-
-    async def developer_index(_request: Request) -> HTMLResponse:
-        return HTMLResponse(DEVELOPER_PAGE)
+    async def index(_request: Request) -> FileResponse:
+        return FileResponse(WEB_ASSETS_ROOT / ENTRY_PAGE, media_type="text/html")
 
     async def bootstrap(_request: Request) -> JSONResponse:
         return JSONResponse(bootstrap_payload)
@@ -99,14 +96,14 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
             return JSONResponse({"error": f"""Unknown command: {path}"""}, status_code=404)
         if path not in parameter_cache:
             parameter_cache[path] = load_command_parameters(source)
-        return JSONResponse({"path": path, "parameters": parameter_cache[path]})
+        return JSONResponse(CommandDetail(path=path, parameters=parameter_cache[path]))
 
     def field_choices(request: Request) -> JSONResponse:
-        return JSONResponse({"fields": read_field_choices(path=request.query_params.get("path", ""))})
+        return JSONResponse(CommandChoices(fields=read_field_choices(path=request.query_params.get("path", ""))))
 
     def list_paths(request: Request) -> JSONResponse:
         entries = suggest_paths(prefix=request.query_params.get("prefix", ""), base_directory=request.query_params.get("base", working_directory))
-        return JSONResponse({"entries": entries})
+        return JSONResponse(PathSuggestions(entries=entries))
 
     def directory(request: Request) -> JSONResponse:
         result = resolve_directory(text=request.query_params.get("path", ""), base_directory=request.query_params.get("base", working_directory))
@@ -114,10 +111,10 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
             case RequestProblem():
                 return JSONResponse({"error": result.message}, status_code=400)
             case str():
-                return JSONResponse({"path": result})
+                return JSONResponse(Directory(path=result))
 
     async def list_runs(_request: Request) -> JSONResponse:
-        return JSONResponse({"runs": [describe_run(run) for run in registry.runs.values()]})
+        return JSONResponse(RunList(runs=[describe_run(run) for run in registry.runs.values()]))
 
     async def create_run(request: Request) -> JSONResponse:
         if request.headers.get("content-type") != "application/json":
@@ -164,7 +161,7 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
             case CaptureTimeout():
                 return JSONResponse({"error": f"""This took longer than {result.seconds:.0f} seconds and was stopped."""}, status_code=504)
             case CaptureResult():
-                return JSONResponse({"exit_code": result.exit_code, "stdout": result.stdout, "stderr": result.stderr})
+                return JSONResponse(asdict(result))
 
     def software(_request: Request) -> JSONResponse:
         catalog = load_software_catalog(installers_by_name=installers_by_name)
@@ -185,7 +182,7 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
             case FileProblem():
                 return JSONResponse({"error": result.message}, status_code=result.status)
             case TextFile():
-                return JSONResponse({"path": result.path, "text": result.text, "version": result.version})
+                return JSONResponse(asdict(result))
 
     def read_file(request: Request) -> JSONResponse:
         return file_response(read_text_file(path=request.query_params.get("path", "")))
@@ -264,7 +261,6 @@ def create_app(token: str, cookie_name: str, stackops_executable: str, working_d
     app = Starlette(
         routes=[
             Route("/", index),
-            Route("/dev", developer_index),
             Route("/api/bootstrap", bootstrap),
             Route("/api/command", command_detail),
             Route("/api/choices", field_choices),

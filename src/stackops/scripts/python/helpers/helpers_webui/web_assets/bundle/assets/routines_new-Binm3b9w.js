@@ -1,0 +1,1 @@
+import{open as e}from"./routines-CHuzY5TY.js";var t=t=>e(t,{preset:{new_routine:!0}});export{t as open};

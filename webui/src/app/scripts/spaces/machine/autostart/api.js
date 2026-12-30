@@ -1,0 +1,19 @@
+import { request } from "../../../../../scripts/state";
+
+export const readStartup = () => request("GET", "/api/machine/autostart");
+export const readDetail = (id) => request("GET", `/api/machine/autostart/detail?${new URLSearchParams({ id })}`);
+// `action` is one of turn-off, turn-on, remove and put-back. The server checks it against a fresh read before it does anything.
+// `password` is sent only for an administrator's change, after the server said it wants one: the request then fails with a `password`
+// of "wanted" or "refused" in what it carries. A change that left something to say answers with a `note`.
+export const change = (action, id, password) => request("POST", `/api/machine/autostart/${action}`, password === undefined ? { id } : { id, password });
+// One of the scripts the Scripts page lists from the folder `base`, named by its file. The server looks it up afresh before it adds it.
+// `when` is "login" or "boot", and `systems` are the other systems the startup list is to name it for.
+export const addScript = (base, path, when, systems) => request("POST", "/api/machine/autostart/scripts", { base, path, when, systems });
+// The layouts saved in the dotfiles, to pick one from, and one of them added to what starts on its own, by its name.
+export const readLayouts = () => request("GET", "/api/machine/autostart/layouts");
+export const addLayout = (name, when, systems) => request("POST", "/api/machine/autostart/layouts", { name, when, systems });
+// How this machine differs from the startup list in the dotfiles: what the list names for this system and is not started here, and what
+// starts here out of the dotfiles without being on it.
+export const readRemembered = () => request("GET", "/api/machine/autostart/remembered");
+// What `utils machine autostart-apply` does. `prune` also stops what starts here without being on the list.
+export const applyRemembered = (prune) => request("POST", "/api/machine/autostart/apply", { prune });

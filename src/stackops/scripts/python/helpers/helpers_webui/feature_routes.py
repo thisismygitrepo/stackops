@@ -38,7 +38,7 @@ from stackops.scripts.python.helpers.helpers_webui.sudo_prompt_routes import sud
 from stackops.scripts.python.helpers.helpers_webui.stackops_check_routes import stackops_check_routes
 
 
-# What the app view's purpose-built views read and change beyond what their commands print (`web_assets/app/scripts/features.js` lists the views).
+# What the app view's purpose-built views read and change beyond what their commands print (`webui/src/app/scripts/features.ts` lists the views).
 # Each view keeps its routes in a module of its own, all of them under its own address: /api/terminal/<view>/ or /api/machine/<view>/.
 def feature_routes() -> list[Route]:
     return [

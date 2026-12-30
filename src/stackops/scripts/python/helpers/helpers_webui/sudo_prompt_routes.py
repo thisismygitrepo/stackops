@@ -1,4 +1,4 @@
-from typing import cast
+from typing import TypedDict, cast
 
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
@@ -9,6 +9,14 @@ from stackops.scripts.python.helpers.helpers_webui.runs import Run, RunRegistry
 from stackops.scripts.python.helpers.helpers_webui.sudo_prompt_constants import SUDO_INTERRUPT_KEY
 
 NO_LONGER_ASKING = "The task is no longer waiting for the password, so nothing was typed."
+
+
+class SudoPrompt(TypedDict):
+    asking: bool
+    ask: int
+    refused: bool
+    whose: str
+    here: bool
 
 
 def _find_run(request: Request) -> Run | None:
@@ -30,8 +38,8 @@ def sudo_prompt_routes() -> list[Route]:
         here = request.client is not None and request.client.host in OWN_COMPUTER_ADDRESSES
         watch = run.sudo
         if watch is None or not watch.asking or run.outcome is not None:
-            return JSONResponse({"asking": False, "ask": 0 if watch is None else watch.ask, "refused": False, "whose": "", "here": here})
-        return JSONResponse({"asking": True, "ask": watch.ask, "refused": watch.refused, "whose": watch.whose, "here": here})
+            return JSONResponse(SudoPrompt(asking=False, ask=0 if watch is None else watch.ask, refused=False, whose="", here=here))
+        return JSONResponse(SudoPrompt(asking=True, ask=watch.ask, refused=watch.refused, whose=watch.whose, here=here))
 
     # `ask` is the number of the question the box was opened for, so a box left open cannot answer a later one.
     async def answer(request: Request) -> Response:

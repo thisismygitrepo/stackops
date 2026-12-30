@@ -1,0 +1,127 @@
+import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Icon } from "../../scripts/DomNode";
+import { h, tildify, toast } from "../../scripts/dom";
+import { api, setWorkingDirectory, state } from "../../scripts/state";
+import { currentTheme, onThemeChange, toggleTheme } from "../../scripts/theme";
+import { ActivityIndicator } from "./activity";
+import { SPACES } from "./catalog";
+import type { AppContext, SpaceId } from "./context";
+import { markStale } from "./data";
+import { MachineChip } from "./other_machines";
+import { openPopover } from "./overlays";
+import { RestartChip } from "./server_restart";
+import { button, glyphTile } from "./widgets";
+
+const advanced = SPACES.filter(space => "advanced" in space);
+const primary = SPACES.filter(space => !("advanced" in space));
+const purpose = "working-folder";
+
+export const Rail = memo(function Rail({ active }: { active: SpaceId }) {
+  const marker = useRef<HTMLElement>(null);
+  const current = useRef<HTMLAnchorElement>(null);
+  useLayoutEffect(() => {
+    const cell = current.current;
+    const indicator = marker.current!;
+    indicator.style.opacity = cell ? "1" : "0";
+    if (!cell) return;
+    const place = () => {
+      indicator.style.transform = `translateY(${cell.offsetTop}px)`;
+      cell.scrollIntoView({ block: "nearest" });
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(cell.parentElement!);
+    return () => observer.disconnect();
+  }, [active]);
+
+  function showAdvanced(anchor: HTMLButtonElement) {
+    const menu = h("div", { class: "rail-menu" }, h("h3", { text: "Advanced" }));
+    const popover = openPopover(anchor, menu, { align: "beside" });
+    for (const item of advanced) {
+      menu.append(h("a", { class: "rail-menu-row", href: item.hash, "aria-current": String(active === item.id), onclick: popover.close },
+        glyphTile(item.glyph, 245, 36),
+        h("span", { class: "rail-menu-text" }, h("strong", { text: item.title }), h("span", { text: item.blurb })),
+      ));
+    }
+  }
+  return <nav className="rail" aria-label="Pages">
+    <div className="rail-items">
+      <i ref={marker} className="rail-marker" />
+      {primary.map(item => <a key={item.id} ref={item.id === active ? current : null} className="rail-item"
+        aria-current={item.id === active} href={item.hash} title={item.title}>
+        <Icon name={item.glyph} size={21} /><span>{item.label}</span>
+      </a>)}
+    </div>
+    <button type="button" className="rail-item rail-advanced" aria-haspopup="dialog" title="Scripts and Toolbox"
+      aria-current={advanced.some(item => item.id === active)} onClick={event => showAdvanced(event.currentTarget)}>
+      <Icon name="sliders" size={20} /><span>Advanced</span>
+    </button>
+  </nav>;
+});
+
+function WorkingDirectory() {
+  const [directory, setDirectory] = useState(state.settings.workingDirectory);
+  const picker = useRef(0);
+  async function select(anchor: HTMLButtonElement) {
+    const current = ++picker.current;
+    const [{ createPathField }, { noteRecentPath }] = await Promise.all([import("./path_picker/field"), import("./path_picker/api")]);
+    if (current !== picker.current || !anchor.isConnected) return;
+    let chosen = directory;
+    let revision = 0;
+    const apply = async () => {
+      if (current !== picker.current) return;
+      const request = ++revision;
+      try {
+        const { path } = await api.directory(chosen.trim(), directory);
+        if (current !== picker.current || request !== revision) return;
+        if (path !== directory) {
+          setWorkingDirectory(path);
+          setDirectory(path);
+          markStale();
+        }
+        noteRecentPath(purpose, path);
+        popover.close();
+      } catch (error) {
+        if (current !== picker.current || request !== revision) return;
+        toast(error instanceof Error ? error.message : String(error));
+      }
+    };
+    const box = createPathField({
+      value: chosen, label: "Working folder", kind: "folder", purpose, placeholder: "Type a folder",
+      emptyText: "No folders to suggest", places: true, remembers: false,
+      onInput(text: string) { chosen = text; },
+      onPick(path: string, how: {by: string}) { chosen = path; if (how.by !== "list") void apply(); },
+    });
+    box.input.addEventListener("keydown", (event: KeyboardEvent) => {
+      if (event.key === "Enter" && !event.defaultPrevented) void apply();
+    });
+    const popover = openPopover(anchor, h("div", { class: "tune-panel folder-panel" },
+      h("div", { class: "tune-head" }, h("h3", { text: "Working folder" }), button({ label: "Use this folder", tone: "primary", small: true, onclick: apply })),
+      h("p", { class: "dim", text: "Tasks run here, and pages show what belongs to this folder." }), box.element,
+    ));
+    box.input.focus();
+    box.input.select();
+  }
+  return <button className="folder-chip" type="button" title="Change the folder tasks run in" onClick={event => select(event.currentTarget)}>
+    <Icon name="folder" size={15} /><span>‎{tildify(directory, state.boot.home)}</span>
+  </button>;
+}
+
+function ThemeButton() {
+  const theme = useSyncExternalStore(onThemeChange, currentTheme);
+  const title = `Switch to ${theme === "dark" ? "light" : "dark"} mode`;
+  return <button className="theme-toggle" type="button" title={title} aria-label={title} onClick={toggleTheme}>
+    <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
+  </button>;
+}
+
+export const Topbar = memo(function Topbar({ context }: { context: AppContext }) {
+  return <header className="topbar">
+    <button type="button" className="search-pill" onClick={() => context.openSearch()}>
+      <Icon name="search" /><span>Search apps, tools, and pages</span><kbd>{navigator.platform.startsWith("Mac") ? "⌘K" : "Ctrl K"}</kbd>
+    </button>
+    <span className="spacer" />
+    <RestartChip /><MachineChip activity={context.activity} />
+    <WorkingDirectory /><ActivityIndicator activity={context.activity} /><ThemeButton />
+  </header>;
+});

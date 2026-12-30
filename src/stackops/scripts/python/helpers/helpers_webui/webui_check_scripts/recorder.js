@@ -77,11 +77,11 @@
   // What is on show: the view of the page that is open (the last of its parts when it has several), and any sheet or dialog over it.
   const shownNow = () => {
     const stage = document.querySelector("main.stage");
-    const space = stage && [...stage.children].find((element) => !element.hidden);
+    const space = stage && [...stage.children].find(visible);
     const parts = space ? [...space.querySelectorAll(".space-part, .toolbox-page > *")].filter(visible) : [];
     return [parts.at(-1) ?? space, ...document.querySelectorAll(".backdrop:not(.closing) > [role=dialog]")].filter(Boolean);
   };
-  const placeholders = () => shownNow().flatMap((element) => [...element.querySelectorAll(".skeleton")].filter(visible)).length;
+  const placeholders = () => shownNow().flatMap((element) => [...element.querySelectorAll(".skeleton, .boot-note")].filter(visible)).length;
 
   // Resolves to whether the page went quiet: no request on its way and nothing changing for `quiet` milliseconds, within `limit`. A loading
   // placeholder on show means something is still on its way that leaves no trace here (a script the view adds, a timer), so the page is given
@@ -126,23 +126,4 @@
 
   // What a visit found so far. Asked again for an address that has not gone quiet yet.
   check.wait = async (quiet, patience, limit) => ({ quiet: await check.settle(quiet, patience, limit), events: check.events, ...check.look() });
-
-  // Every address the app itself knows, read from its own lists once it has started: the pages of the rail, the views each page fetches on
-  // their first visit, the Toolbox's collections (some with a page of their own), and every tool that has a view built for it, by the
-  // address that opens the tool.
-  check.addresses = async () => {
-    const [{ SPACES }, features, { state }, homes] = await Promise.all([
-      import("/assets/app/scripts/catalog.js"), import("/assets/app/scripts/features.js"), import("/assets/scripts/state.js"), import("/assets/app/scripts/tool_homes.js"),
-    ]);
-    const nodes = [...state.nodes.values()];
-    return {
-      home: state.boot.home,
-      addresses: [
-        ...SPACES.map((space) => ({ kind: "page", address: space.hash })),
-        ...SPACES.flatMap((space) => Object.keys(features.partLoaders(space.id)).map((part) => ({ kind: "view", address: `#/${space.id}/${encodeURIComponent(part)}` }))),
-        ...nodes.filter((node) => node.kind === "group" && homes.inToolbox(node)).map((node) => ({ kind: "collection", address: homes.toolboxHash(node) })),
-        ...Object.keys(features.createGuides({})).filter((path) => state.nodes.get(path)?.kind === "command").map((path) => ({ kind: "tool", address: homes.toolboxHash(state.nodes.get(path)) })),
-      ],
-    };
-  };
 })();

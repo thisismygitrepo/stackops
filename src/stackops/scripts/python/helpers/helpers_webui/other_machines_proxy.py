@@ -28,7 +28,7 @@ from stackops.scripts.python.helpers.helpers_webui.other_machines_proxy_rules im
 )
 from stackops.scripts.python.helpers.helpers_webui.other_machines_proxy_ws import relay_proxied_socket
 from stackops.scripts.python.helpers.helpers_webui.other_machines_watch import press_reconnect
-from stackops.scripts.python.helpers.helpers_webui.pages import APP_PAGE, DEVELOPER_PAGE
+from stackops.scripts.python.helpers.helpers_webui.pages import APP_PAGE
 
 ANY_HTTP_METHOD: Final[list[str]] = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 NO_BODY_STATUSES: Final[frozenset[int]] = frozenset({204, 304})
@@ -123,19 +123,13 @@ def proxy_routes(links: dict[str, MachineLink], here: MachineSummary, client: ht
             return Response(status_code=404)
         return RedirectResponse(f"""{prefix}/{name}/""", status_code=307)
 
-    async def machine_page(request: Request, page_html: str) -> Response:
+    async def machine_app(request: Request) -> Response:
         name: str = request.path_params["name"]
         if not is_valid_machine_name(name):
             return Response(status_code=404)
         if name not in links:
             return HTMLResponse(render_disconnected_page(machine=name, here_name=here["name"]), status_code=503)
-        return HTMLResponse(page_html)
-
-    async def machine_app(request: Request) -> Response:
-        return await machine_page(request=request, page_html=APP_PAGE)
-
-    async def machine_dev(request: Request) -> Response:
-        return await machine_page(request=request, page_html=DEVELOPER_PAGE)
+        return HTMLResponse(APP_PAGE)
 
     async def link_status(request: Request) -> Response:
         name: str = request.path_params["name"]
@@ -216,7 +210,6 @@ def proxy_routes(links: dict[str, MachineLink], here: MachineSummary, client: ht
     return [
         Route(f"""{prefix}/{{name}}""", redirect_root, methods=["GET", "HEAD"]),
         Route(f"""{prefix}/{{name}}/""", machine_app, methods=["GET", "HEAD"]),
-        Route(f"""{prefix}/{{name}}/dev""", machine_dev, methods=["GET", "HEAD"]),
         Route(f"""{prefix}/{{name}}/api/other-machines/link""", link_status, methods=["GET"]),
         Route(f"""{prefix}/{{name}}/api/other-machines/reconnect""", reconnect_machine, methods=["POST"]),
         Route(f"""{prefix}/{{name}}/api/{{rest:path}}""", proxy_api, methods=ANY_HTTP_METHOD),

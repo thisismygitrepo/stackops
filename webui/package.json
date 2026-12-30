@@ -1,0 +1,26 @@
+{
+  "name": "stackops-webui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "contracts": "uv run --no-project generate_contracts.py",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run contracts && npm run typecheck && vite build",
+    "dev": "npm run contracts && vite build --watch"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "@xterm/xterm": "^6.0.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "highlight.js": "^11.13.0"
+  }
+}

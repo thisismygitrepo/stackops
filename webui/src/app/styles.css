@@ -1,0 +1,13 @@
+@import "./styles/base.css";
+@import "./styles/shell.css";
+@import "./styles/widgets.css";
+@import "./styles/overlays.css";
+@import "./styles/spaces.css";
+@import "./styles/path_picker.css";
+@import "./styles/agents_prompts.css";
+@import "./styles/agents_health.css";
+@import "./styles/vault.css";
+@import "./styles/scripts.css";
+@import "./styles/settings.css";
+@import "./styles/security_tools.css";
+@import "./styles/vault_tools.css";

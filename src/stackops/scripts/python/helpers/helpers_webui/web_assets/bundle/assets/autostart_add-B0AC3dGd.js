@@ -1,0 +1,1 @@
+import{open as e}from"./autostart-b_Mws9dJ.js";var t=t=>e(t,{preset:{add_entry:!0}});export{t as open};
