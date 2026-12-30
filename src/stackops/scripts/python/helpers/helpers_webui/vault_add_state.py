@@ -6,7 +6,7 @@ from typing import TypedDict
 from stackops.scripts.python.helpers.helpers_webui.vault_add_constants import VAULT_ADD_GIT_SECONDS, VaultAddGit
 from stackops.scripts.python.helpers.helpers_webui.vault_file_problem import explain_vault_problem
 from stackops.scripts.python.helpers.helpers_webui.vault_form import VaultProblem
-from stackops.scripts.python.helpers.helpers_webui.vault_views import vault_sources
+from stackops.scripts.python.helpers.helpers_webui.vault_views import VaultListedLogin, listed_logins, vault_sources
 from stackops.secrets.loader import SecretsSchemaError, load_secrets_file
 
 
@@ -20,12 +20,16 @@ class VaultAddPlace(TypedDict):
     version: str
     problem: str
     git: VaultAddGit
-    logins: list[dict[str, object]]
+    logins: list[VaultListedLogin]
+
+
+class VaultAddView(TypedDict):
+    sources: list[VaultAddPlace]
 
 
 # What Add a secret shows on arrival: every vault file of the folder the page works in, the way the Vault page names them, with the logins
 # each holds. Each file is read by itself, so one that is broken or locked leaves the others usable.
-def read_add_state(base_directory: str) -> dict[str, list[VaultAddPlace]] | VaultProblem:
+def read_add_state(base_directory: str) -> VaultAddView | VaultProblem:
     try:
         sources = vault_sources(base_directory)
     except ValueError as error:
@@ -46,20 +50,7 @@ def _place(name: str, path: Path) -> VaultAddPlace:
         return {"name": name, "path": str(path), "exists": True, "version": "", "problem": "The file does not hold text a vault file can be read from.", "git": git, "logins": []}
     except OSError as error:
         return {"name": name, "path": str(path), "exists": True, "version": "", "problem": f"""This machine does not let the file be opened: {error.strerror}.""", "git": git, "logins": []}
-    logins: list[dict[str, object]] = [
-        {
-            **login,
-            "index": index,
-            "secrets": [
-                {
-                    **{field: content for field, content in secret.items() if field != "keyValues"},
-                    "values": [{"key": key, "json": not isinstance(value, str)} for key, value in secret["keyValues"].items()],
-                }
-                for secret in login["secrets"]
-            ],
-        }
-        for index, login in enumerate(entries)
-    ]
+    logins = listed_logins(entries, "hidden")
     return {"name": name, "path": str(path), "exists": True, "version": version, "problem": "", "git": git, "logins": logins}
 
 

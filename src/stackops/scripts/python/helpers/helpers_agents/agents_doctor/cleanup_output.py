@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal, TypedDict
 
 from rich import box
 from rich.console import Console
@@ -12,6 +13,24 @@ from stackops.scripts.python.helpers.helpers_agents.agents_doctor.cleanup_sizes 
 from stackops.scripts.python.helpers.helpers_agents.agents_doctor.constants import CLEANUP_ORIGIN_LABELS
 from stackops.scripts.python.helpers.helpers_agents.agents_doctor.hooks.models import HookAgent, HookEntry, HookInventory
 from stackops.scripts.python.helpers.helpers_agents.agents_doctor.models import DoctorContext, DoctorOrigin
+
+
+class ResetChangePayload(TypedDict):
+    path: Path
+    action: Literal["remove", "edit"]
+
+
+class ResetPlanPayload(TypedDict):
+    entries: tuple[HookEntry, ...]
+    changes: list[ResetChangePayload]
+    blockers: tuple[str, ...]
+
+
+class ResetPayload(TypedDict):
+    applied: bool
+    selection: CleanupSelection
+    plan: ResetPlanPayload
+    result: CleanupResult | None
 
 
 def _display_path(*, path: Path, context: DoctorContext) -> str:

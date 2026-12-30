@@ -99,7 +99,7 @@ def _run_depoison(
         choose_cleanup_action,
         prompt_cleanup_selection,
     )
-    from stackops.scripts.python.helpers.helpers_agents.agents_doctor.cleanup_output import render_cleanup_plan, render_cleanup_result
+    from stackops.scripts.python.helpers.helpers_agents.agents_doctor.cleanup_output import ResetPayload, render_cleanup_plan, render_cleanup_result
     from stackops.scripts.python.helpers.helpers_agents.agents_doctor.cleanup_plan import build_cleanup_plan
     from stackops.scripts.python.helpers.helpers_agents.agents_doctor.cleanup_models import CleanupRemoval
     from stackops.scripts.python.helpers.helpers_agents.agents_doctor.cleanup_resources import collect_cleanup_resources
@@ -145,13 +145,14 @@ def _run_depoison(
                 result = None
                 if apply and not plan.blockers:
                     result = apply_cleanup_plan(plan=plan, home_directory=context.home_directory)
-                emit_agent_json({
+                payload: ResetPayload = {
                     "applied": apply and not plan.blockers, "selection": selection,
                     "plan": {"entries": plan.entries, "changes": [
                         {"path": change.path, "action": "remove" if isinstance(change, CleanupRemoval) else "edit"}
                         for change in plan.changes
                     ], "blockers": plan.blockers}, "result": result,
-                })
+                }
+                emit_agent_json(payload)
                 raise SystemExit(1 if plan.blockers else 0)
             if interactive:
                 console.rule("Step 3/4 · Review the reset plan", style="cyan")

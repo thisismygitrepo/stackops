@@ -1,0 +1,1 @@
+import{openPart as e}from"./update-Dk6ns7Iz.js";var t=(t,{preset:n})=>e(`install`,n??{});export{t as open};

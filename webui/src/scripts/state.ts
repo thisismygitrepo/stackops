@@ -12,7 +12,7 @@ export interface CommandNode extends Wire.CommandNode {
 }
 
 interface State {
-  boot: Wire.Bootstrap & { tree: CommandNode };
+  boot: Omit<Wire.Bootstrap, "tree"> & { tree: CommandNode };
   nodes: Map<string, CommandNode>;
   parents: Map<string, CommandNode>;
   settings: { workingDirectory: string };
@@ -69,6 +69,19 @@ type HttpCall = {
   [M in Wire.ApiMethod]: [method: M, path: Wire.ApiPath<M>, body?: unknown, signal?: AbortSignal]
 }[Wire.ApiMethod];
 
+export const asError = (cause: unknown) => cause instanceof Error ? cause : new Error(String(cause));
+
+export class HttpError extends Error {
+  readonly status: number;
+  readonly payload: Wire.JsonObject | null;
+
+  constructor(message: string, status: number, payload: Wire.JsonObject | null) {
+    super(message);
+    this.status = status;
+    this.payload = payload;
+  }
+}
+
 export async function request<T>(...[method, path, body, signal]: HttpCall): Promise<T> {
   const response = await fetch(machinePath(path), {
     method, signal,
@@ -81,11 +94,12 @@ export async function request<T>(...[method, path, body, signal]: HttpCall): Pro
   const payload: unknown = response.status === 204 ? null : await response.json().catch(() => null);
   signal?.throwIfAborted();
   if (response.ok) return payload as T;
-  const detail = payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string" ? payload.error : null;
+  const problem = payload != null && typeof payload === "object" && !Array.isArray(payload) ? payload as Wire.JsonObject : null;
+  const detail = typeof problem?.error === "string" ? problem.error : null;
   const message = response.status === 401
     ? connectionGone() || "This session's access expired because the server restarted. Open the new link it printed."
     : detail ?? `${method} ${path} failed with status ${response.status}.`;
-  throw Object.assign(new Error(message), { status: response.status, payload });
+  throw new HttpError(message, response.status, problem);
 }
 
 type VaultEntry = { source: string; index: number; version: string };
@@ -113,7 +127,7 @@ export const api = {
   onlineScripts: (signal?: AbortSignal) => request<Wire.OnlineScriptsView>("GET", "/api/scripts/online", undefined, signal),
   scriptText: (base: string, { source, name }: ScriptName, signal?: AbortSignal) => request<Wire.ScriptText>("GET", `/api/scripts/text?${new URLSearchParams({ base, source, name })}`, undefined, signal),
   createScript: (body: ScriptName & { base: string; suffix: string; summary: string }) => request<Wire.ScriptCreated>("POST", "/api/scripts", body),
-  runs: () => request<Wire.RunList>("GET", "/api/runs"),
+  runs: (signal?: AbortSignal) => request<Wire.RunList>("GET", "/api/runs", undefined, signal),
   startRun: (body: Wire.RunRequest) => request<Wire.RunSummary>("POST", "/api/runs", body),
   stopRun: (id: string) => request<void>("POST", `/api/runs/${id}/stop`, {}),
   deleteRun: (id: string) => request<void>("DELETE", `/api/runs/${id}`),

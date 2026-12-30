@@ -6,7 +6,6 @@
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
     "strict": true,
-    "allowJs": true,
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "noEmit": true,

@@ -1,5 +1,5 @@
 import type * as Wire from "../../../../api/contracts";
-import { request as send, state } from "../../../../scripts/state";
+import { HttpError, request as send, state } from "../../../../scripts/state";
 import { olderServer } from "../../server_restart";
 
 // The page's scripts are read from disk on every load, the server's own code only when it starts. So a server that has been running since
@@ -8,7 +8,7 @@ async function request<T>(...args: Parameters<typeof send>) {
   try {
     return await send<T>(...args);
   } catch (error) {
-    if (error instanceof Error && "status" in error && error.status === 404 && "payload" in error && !error.payload) throw new Error(olderServer());
+    if (error instanceof HttpError && error.status === 404 && !error.payload) throw new Error(olderServer());
     throw error;
   }
 }
@@ -33,7 +33,7 @@ export const readDownloadPlace = (signal?: AbortSignal) => request<Wire.Download
 // A link lets whoever holds it fetch the file, so it travels in the body, not in the address.
 export const checkDriveLink = (text: string, signal: AbortSignal) => request<Wire.DriveLink>("POST", "/api/security/cloud/drive-link", { text }, signal);
 
-export const readLocker = (signal?: AbortSignal) => request<Wire.LockerState>("GET", "/api/security/locker/state", undefined, signal);
+export const readLocker = (signal?: AbortSignal) => request<Wire.LockerState & { compressions: string[] }>("GET", "/api/security/locker/state", undefined, signal);
 export const lookAt = ({ mode, path, compression, output }: LockerInput) => request<Wire.LookView>("GET", `/api/security/locker/look?${within({ mode, path, compression, output })}`);
 // The only call that carries a password. It goes in the body of this one request and is kept nowhere on the page after it.
 export const runWithPassword = (run: LockerRun) => request<Wire.LockerOutcome>("POST", "/api/security/locker/run", { ...run, base: state.settings.workingDirectory });

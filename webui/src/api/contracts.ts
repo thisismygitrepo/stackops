@@ -350,6 +350,524 @@ export type CONFIG_SOURCE_LOOSE = "library" | "l" | "user" | "u" | "all" | "a";
 
 export type METHOD_STRICT = "symlink" | "copy";
 
+export type AgentOpsCacheCleanResult = {
+  project_root: string;
+  iterations_path: string;
+  removed_runs: Array<string>;
+  protected_runs: Array<string>;
+  unmanaged_entries: Array<string>;
+  removed_entries: number;
+  dry_run: boolean;
+};
+
+export type BrowserAppTab = {
+  tab_id: string;
+  title: string | null;
+  url: string;
+};
+
+export type BrowserAppWindow = {
+  window_id: string;
+  state: BrowserAppWindowState;
+  tabs: Array<BrowserAppTab>;
+};
+
+export type BrowserAppWindowState = "normal" | "minimized" | "maximized" | "fullscreen";
+
+export type BrowserWindowsUnavailable = {
+  reason: BrowserWindowsUnavailableReason;
+};
+
+export type BrowserWindowsUnavailableReason = "no_endpoint" | "unsupported_browser" | "session_in_use" | "automation_denied";
+
+export type BrowserMultiplexer = "tmux" | "tuios" | "zellij";
+
+export type BrowserRuntime = "detached" | "tmux" | "tuios" | "zellij";
+
+export type BrowserSignInState = "signed-in" | "likely" | "none" | "unknown";
+
+export type ChromiumBrowserName = "chrome" | "brave" | "edge";
+
+export type BrowserWindowHandle = {
+  multiplexer: BrowserMultiplexer;
+  session_name: string;
+  targets: Array<string>;
+  attach_script: string;
+};
+
+export type BrowserLaunchRecord = {
+  launch_id: string;
+  browser: BrowserName;
+  profile: string;
+  host: string;
+  port: number;
+  browser_port: number;
+  profile_path: string | null;
+  process_id: number;
+  process_created_at: number;
+  relay_expected: boolean;
+  relay_process_id: number | null;
+  relay_process_created_at: number | null;
+  windows: BrowserWindowHandle | null;
+};
+
+export type BrowserLaunchStatus = {
+  launch: BrowserLaunchRecord;
+  state: "running" | "degraded";
+  browser_process_id: number | null;
+  relay_running: boolean;
+};
+
+export type OpenBrowserProcess = {
+  browser: BrowserName;
+  process_id: number;
+  profile_path: string | null;
+  debugging_port: number | null;
+  started_at: number;
+};
+
+export type BrowserProfileInventoryRow = {
+  profile: string;
+  running: boolean;
+  debugging_port: number | null;
+  browser_account: string | null;
+  signed_in_services: Array<string> | LockedProfileDatabase;
+  last_used: string | null;
+  sites: Array<BrowserProfileSiteSignIn>;
+  browser: ChromiumBrowserName;
+  profile_folder: string | null;
+  user_data_path: string;
+};
+
+export type BrowserProfileSiteSignIn = {
+  site: string;
+  state: BrowserSignInState;
+  accounts: Array<string>;
+  saved_usernames: Array<string> | LockedProfileDatabase;
+  hosts: Array<string>;
+  cookie_names: Array<string>;
+  last_active: string | null;
+};
+
+export type LockedProfileDatabase = {
+  path: string;
+};
+
+export type BrowserLaunchWindowsStatus = BrowserLaunchStatus & {
+  browser_windows: Array<BrowserAppWindow> | BrowserWindowsUnavailable;
+};
+
+export type OpenBrowserStatus = {
+  browser: OpenBrowserProcess;
+  launch_id: string | null;
+  runtime: BrowserRuntime | null;
+  browser_windows: Array<BrowserAppWindow> | BrowserWindowsUnavailable;
+};
+
+export type AgentDesktopStatus = {
+  executable: string;
+  version: string;
+  platform: string;
+  permissions: Record<string, string>;
+};
+
+export type ComputerStatus = {
+  endpoint: ControlEndpointStatus;
+  agent_desktop: AgentDesktopStatus | null;
+};
+
+export type ControlEndpointState = "running" | "stopped" | "foreign";
+
+export type ControlEndpointStatus = {
+  state: ControlEndpointState;
+  mcp_url: string;
+  sse_url: string;
+  last_activity: string | null;
+  active_sse_connections: number | null;
+};
+
+export type CleanupSelection = {
+  agent: string;
+  directory: string;
+  scope: CleanupScope;
+  resource: string;
+  match: string | null;
+  recursive: boolean;
+};
+
+export type CleanupResult = {
+  changed_paths: Array<string>;
+};
+
+export type ResetChangePayload = {
+  path: string;
+  action: "remove" | "edit";
+};
+
+export type ResetPayload = {
+  applied: boolean;
+  selection: CleanupSelection;
+  plan: ResetPlanPayload;
+  result: CleanupResult | null;
+};
+
+export type ResetPlanPayload = {
+  entries: Array<HookEntry>;
+  changes: Array<ResetChangePayload>;
+  blockers: Array<string>;
+};
+
+export type CleanupScope = "workspace" | "user" | "all";
+
+export type DoctorExecutablePayload = {
+  name: string;
+  installed: boolean;
+  path: string | null;
+  version: string | null;
+  error: string | null;
+};
+
+export type DoctorReportPayload = {
+  agent: DoctorAgent;
+  display_name: string;
+  support_level: DoctorSupportLevel;
+  directory: string;
+  project_root: string;
+  executable: DoctorExecutablePayload;
+  resources: Array<DoctorResourcePayload>;
+  mcp_servers: Array<DoctorMcpServer>;
+  coverage_notes: Array<string>;
+  notes: Array<string>;
+  errors: Array<string>;
+};
+
+export type HookAgent = DoctorAgent | "shared";
+
+export type HookEntry = {
+  agent: HookAgent;
+  origin: DoctorOrigin;
+  path: string;
+  name: string;
+  event: string;
+  command: string;
+  state: DoctorResourceState;
+  removal: HookRemoval | null;
+};
+
+export type HookFormat = "json" | "toml" | "file" | "directory" | "yaml" | "deepseek-yaml";
+
+export type HookRemoval = {
+  path: string;
+  format: HookFormat;
+  selector: HookSelector;
+  action: "delete" | "disable";
+};
+
+export type HookSelector = Array<string | number>;
+
+export type DoctorMcpServer = {
+  name: string;
+  origin: DoctorOrigin;
+  path: string;
+  detail: string;
+};
+
+export type DoctorAgent = AGENTS | "omp";
+
+export type DoctorOrigin = "local" | "global" | "admin" | "system";
+
+export type DoctorResourceKind = "configuration" | "hook" | "plugin" | "skill" | "instructions";
+
+export type DoctorResourcePayload = {
+  kind: DoctorResourceKind;
+  is_mcp: boolean;
+  name: string;
+  origin: DoctorOrigin;
+  state: DoctorResourceState;
+  path: string;
+  detail: string;
+};
+
+export type DoctorResourceState = "active" | "available" | "configured" | "referenced" | "disabled" | "missing" | "shadowed";
+
+export type DoctorSupportLevel = "focused" | "standard";
+
+export type HerdrAgent = {
+  terminal_id: TerminalId;
+  agent: string | null;
+  agent_status: HerdrStatus;
+  workspace_id: WorkspaceId;
+  tab_id: TabId;
+  pane_id: PaneId;
+  cwd: string | null;
+  foreground_cwd: string | null;
+  focused: boolean;
+  name: string | null;
+  display_agent: string | null;
+  revision: number;
+};
+
+export type HerdrStatus = "blocked" | "done" | "idle" | "unknown" | "working";
+
+export type HerdrTab = {
+  tab_id: TabId;
+  workspace_id: WorkspaceId;
+  label: string;
+  number: number;
+  agent_status: HerdrStatus;
+  focused: boolean;
+  pane_count: number;
+};
+
+export type HerdrWorkspace = {
+  workspace_id: WorkspaceId;
+  label: string;
+  number: number;
+  active_tab_id: TabId;
+  agent_status: HerdrStatus;
+  focused: boolean;
+  pane_count: number;
+  tab_count: number;
+};
+
+export type IterWorkspaceClosePlan = {
+  workspace: HerdrWorkspace;
+  run_path: string;
+  tabs: Array<HerdrTab>;
+  retained_tabs: Array<HerdrTab>;
+  protected_tabs: Array<ProtectedTab>;
+  closable_tabs: Array<HerdrTab>;
+  retain_previous: number;
+};
+
+export type IterWorkspaceStatus = {
+  workspace: HerdrWorkspace;
+  plan: IterWorkspaceClosePlan;
+  latest_iteration: number | null;
+  latest_agent: HerdrAgent | null;
+  latest_agent_tab: HerdrTab | null;
+};
+
+export type KeepReason = "active" | "selected" | "handoff_unverified" | "predecessor_present" | "unmanaged" | "incomplete_snapshot";
+
+export type PaneId = string;
+
+export type ProtectedTab = {
+  tab: HerdrTab;
+  reason: KeepReason;
+};
+
+export type TabId = string;
+
+export type TerminalId = string;
+
+export type WorkspaceId = string;
+
+export type CatalogModel = {
+  name: string;
+  description: string;
+  sizes: Array<string>;
+  download_sizes_gb: Record<string, DownloadSize>;
+  capabilities: Array<string>;
+  pulls: string;
+  updated: string;
+};
+
+export type DownloadSize = {
+  minimum_gb: number;
+  maximum_gb: number;
+};
+
+export type OllamaModel = {
+  name: string;
+  size: number;
+  family: string;
+  parameter_size: string;
+  quantization_level: string;
+  modified_at: string;
+  remote: boolean;
+};
+
+export type OllamaRunningModel = {
+  name: string;
+  size: number;
+  size_vram: number;
+  context_length: number | null;
+  expires_at: string;
+};
+
+export type OllamaStatus = {
+  host: string;
+  cli_path: string | null;
+  version: string | null;
+  models: Array<OllamaModel> | null;
+  running_models: Array<OllamaRunningModel> | null;
+  errors: Array<string>;
+};
+
+export type VllmMetrics = {
+  running_requests: number | null;
+  waiting_requests: number | null;
+  peak_kv_cache_usage: number | null;
+};
+
+export type VllmModel = {
+  name: string;
+  root: string | null;
+  parent: string | null;
+  max_model_len: number | null;
+};
+
+export type VllmStatus = {
+  host: string;
+  cli_path: string | null;
+  healthy: boolean;
+  version: string | null;
+  models: Array<VllmModel> | null;
+  metrics: VllmMetrics | null;
+  errors: Array<string>;
+};
+
+export type VllmCatalogModel = {
+  name: string;
+  parameters: number;
+  downloads: number;
+  task: string;
+  updated: string;
+};
+
+export type PromptCatalog = {
+  sources: Array<PromptCatalogSource>;
+  prompts: Array<PromptCatalogEntry>;
+};
+
+export type PromptCatalogEntry = {
+  name: string;
+  source: string;
+  path: string;
+  group: string | null;
+  description: string | null;
+  agent: string | null;
+  directory: string | null;
+  text: string;
+};
+
+export type PromptCatalogSource = {
+  source: string;
+  path: string;
+  exists: boolean;
+  prompt_count: number;
+};
+
+export type GitActivity = {
+  commits: number;
+  files_changed: number;
+  files_added: number;
+  lines_added: number;
+  lines_deleted: number;
+};
+
+export type SecondBrainGitActivity = {
+  today: GitActivity;
+  this_week: GitActivity;
+  working_tree: WorkingTreeActivity;
+};
+
+export type WorkingTreeActivity = {
+  new_files: number;
+  changed_files: number;
+  deleted_files: number;
+};
+
+export type ALERT_PROBLEM = "no-header" | "unclosed-header" | "bad-line" | "unknown-key" | "duplicate-key" | "bad-quote" | "bad-title" | "bad-date" | "bad-severity" | "bad-status" | "bad-closed";
+
+export type ALERT_SEVERITY = "low" | "medium" | "high";
+
+export type ALERT_STATUS = "open" | "closed";
+
+export type Alert = {
+  id: string;
+  path: string;
+  title: string;
+  date: string;
+  severity: ALERT_SEVERITY | "";
+  status: ALERT_STATUS | "";
+  closed: string;
+  agent: string;
+  session: string;
+  action: string;
+  open: boolean;
+  problem: string;
+  problem_code: ALERT_PROBLEM | "";
+  body: string;
+};
+
+export type AlertCounts = {
+  open: number;
+  closed: number;
+  unreadable: number;
+  stray: boolean;
+};
+
+export type ITEM_ACTION = "created" | "updated" | "adopted" | "added" | "kept" | "offered" | "overwritten" | "unchanged" | "refused";
+
+export type ITEM_STATE = "missing" | "current" | "behind" | "edited" | "conflict" | "unmarked" | "damaged";
+
+export type MIGRATION_ACTION = "converted" | "nothing" | "failed";
+
+export type InstructionsReport = {
+  root: string;
+  exists: boolean;
+  applied: boolean;
+  stackops: string;
+  installed_by: string | null;
+  layout: LayoutReport;
+  update_available: boolean;
+  items: Array<ItemReport>;
+  migrations: Array<MigrationReport>;
+};
+
+export type ItemReport = {
+  path: string;
+  state: ITEM_STATE;
+  action: ITEM_ACTION;
+  beside: string | null;
+  note: string;
+};
+
+export type LayoutReport = {
+  installed: number;
+  current: number;
+};
+
+export type MigrationReport = {
+  id: string;
+  pending: boolean;
+  action: MIGRATION_ACTION;
+  note: string;
+};
+
+export type InvalidUpdateRow = {
+  line_number: number;
+  reason: string;
+};
+
+export type UpdateFile = {
+  path: string;
+  records: Array<UpdateRecord>;
+  invalid_rows: Array<InvalidUpdateRow>;
+  error: string | null;
+  cleaned_text: string;
+};
+
+export type UpdateRecord = {
+  agent: string;
+  followup_agent: CONFIG_AGENTS | null;
+  session_id: string;
+  topic: string;
+  updated_on: string;
+};
+
 export type AgentSnapshot = {
   session: string;
   session_id: string;
@@ -470,6 +988,21 @@ export type RepositoryListing = {
   committed_at: string | null;
 };
 
+export type ConnectorHostStatus = {
+  host: string;
+  service_active: boolean;
+  version: string;
+  config_valid: boolean;
+  route_coverage: Array<[string, boolean]>;
+};
+
+export type TunnelHealth = {
+  connector_count: number;
+  edge_session_count: number;
+  edge_sessions_per_connector: Array<number>;
+  versions: Array<[string, number]>;
+};
+
 export type BackupStatus = {
   cloud_config: string | null;
   cloud_selection_required: boolean;
@@ -495,6 +1028,38 @@ export type ConfigMethod = "link" | "copy" | "contents";
 export type StatusLevel = "ready" | "attention" | "error";
 
 export type StatusSection = "system" | "shell" | "repos" | "ssh" | "configs" | "apps" | "backup";
+
+export type FolderStanding = "linked" | "local" | "stored" | "absent";
+
+export type RoutineKind = "prompt" | "script" | "layout";
+
+export type RoutineReach = "this_machine" | "another_machine" | "every_machine" | "own_conditions";
+
+export type RoutinesStanding = {
+  dagu: string | null;
+  dagu_version: string | null;
+  scheduler_pids: Array<number>;
+  web_pids: Array<number>;
+  web_address: string;
+  machine: string;
+  workflow_folder: string;
+  dotfiles_folder: string;
+  folder: FolderStanding;
+  routines: Array<RoutineSummary>;
+};
+
+export type RoutineSummary = {
+  name: string;
+  path: string;
+  description: string;
+  schedule: string;
+  command: string;
+  steps: number;
+  kind: RoutineKind | null;
+  reach: RoutineReach;
+  machine: string | null;
+  problem: string | null;
+};
 
 export type CheckGroup = "installation" | "service" | "configuration" | "permissions" | "network" | "firewall";
 
@@ -628,6 +1193,26 @@ export type TargetRecord = {
   action_kind: ActionKind;
   requires_root: boolean;
   selected: boolean;
+};
+
+export type EnvironmentHtmlPathEntry = {
+  path: string;
+  state: "directory" | "file" | "missing" | "unreadable";
+  commands: Array<string>;
+};
+
+export type EnvironmentHtmlPayload = {
+  generated_at: string;
+  mode: "variables" | "path";
+  home_directory: string;
+  path_separator: string;
+  variables: Array<EnvironmentHtmlVariable>;
+  path_entries: Array<EnvironmentHtmlPathEntry>;
+};
+
+export type EnvironmentHtmlVariable = {
+  name: string;
+  value: string | null;
 };
 
 export type FleetState = "read" | "press" | "unreachable" | "sign_in" | "missing" | "old" | "slow" | "failed";
@@ -3359,7 +3944,11 @@ export type VaultAddPlace = {
   version: string;
   problem: string;
   git: VaultAddGit;
-  logins: Array<Record<string, unknown>>;
+  logins: Array<VaultListedLogin>;
+};
+
+export type VaultAddView = {
+  sources: Array<VaultAddPlace>;
 };
 
 export type BitwardenItemKind = "login" | "note" | "card" | "identity" | "other";
@@ -4111,7 +4700,7 @@ export type VaultSubsetSource = {
   exists: boolean;
   version: string;
   problem: string;
-  logins: Array<Record<string, unknown>>;
+  logins: Array<VaultListedLogin>;
 };
 
 export type VaultSubsetHeld = {
@@ -4138,13 +4727,36 @@ export type VaultSubsetTarget = {
   version: string;
 };
 
+export type VaultListedLogin = {
+  index: number;
+  name: string;
+  secrets: Array<VaultListedSecret>;
+  tags?: Array<string>;
+  description?: string;
+  url?: string;
+  email?: string;
+  username?: string;
+  accountName?: string;
+  metadata?: SecretStringMap;
+};
+
+export type VaultListedSecret = {
+  name: string;
+  tags: Array<string>;
+  scopes: SecretScopes;
+  values: Array<VaultValueView>;
+  description?: string;
+  rotation?: SecretRotation;
+  metadata?: SecretStringMap;
+};
+
 export type VaultSourceView = {
   name: string;
   path: string;
   exists: boolean;
   version: string;
   problem: string;
-  logins: Array<Record<string, unknown>>;
+  logins: Array<VaultListedLogin>;
 };
 
 export type VaultValueView = {
@@ -4155,6 +4767,53 @@ export type VaultValueView = {
 
 export type VaultView = {
   sources: Array<VaultSourceView>;
+};
+
+export type AddressKind = "page" | "view" | "collection" | "tool" | "link";
+
+export type BrowserPass = {
+  seconds: number;
+  visits: Array<Visit>;
+  left_out: number;
+  findings: Array<Finding>;
+};
+
+export type BrowserSkipped = {
+  reason: SkipReason;
+  message: string;
+};
+
+export type CheckReport = {
+  started_at: number;
+  seconds: number;
+  assets: string;
+  static: StaticPass;
+  browser: BrowserPass | BrowserSkipped;
+};
+
+export type Finding = {
+  where: string;
+  kind: FindingKind;
+  message: string;
+};
+
+export type FindingKind = "tool" | "syntax" | "missing-file" | "missing-export" | "start" | "console" | "exception" | "request" | "notice" | "placeholder" | "empty" | "slow";
+
+export type SkipReason = "static_only" | "no_browser";
+
+export type StaticPass = {
+  modules: number;
+  stylesheets: number;
+  seconds: number;
+  findings: Array<Finding>;
+};
+
+export type Visit = {
+  address: string;
+  kind: AddressKind;
+  landed: string;
+  seconds: number;
+  findings: Array<Finding>;
 };
 
 export type AoeSessionSummary = {
@@ -4257,11 +4916,19 @@ export type PublicIpInfo = {
   timezone: string;
 };
 
+export type BrowserName = "chrome" | "brave" | "edge" | "firefox" | "safari";
+
+export type LocalBackend = "ollama" | "vllm";
+
 export type AgentMultiplexer = "tuios" | "herdr" | "aoe";
 
 export type AgentStatusBackend = AgentMultiplexer | "t3";
 
 export type SessionMultiplexer = "tmux" | "herdr" | "tuios" | "aoe" | "zellij";
+
+export type AGENTS = "agy" | "cursor-agent" | "claude" | "qwen" | "copilot" | "codex" | "cortex" | "deepseek" | "forge" | "crush" | "q" | "opencode" | "kilocode" | "cline" | "auggie" | "oz" | "droid" | "pi" | "muse" | "maki" | "prime-agent" | "jcode" | "freehand";
+
+export type CONFIG_AGENTS = AGENTS | "omp";
 
 export type PaneConfig = {
   paneName: string;

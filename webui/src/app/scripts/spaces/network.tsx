@@ -17,7 +17,7 @@ import { SHARES, hashOf } from "./network/shares";
 import { openChecks, summaryText } from "./network/ssh/checks";
 import { ACCESS_CARDS, GLANCE_WORDS, HASHES, PATHS } from "./network/words";
 
-type Addresses = {
+export type Addresses = {
   lan: InterfaceIPv4Address | null;
   public: PublicIpInfo | null;
   public_error: string | null;

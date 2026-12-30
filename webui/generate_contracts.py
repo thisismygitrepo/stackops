@@ -11,7 +11,7 @@ SOURCE = FRONTEND.parent / "src"
 HELPERS = "stackops.scripts.python.helpers"
 WEBUI = f"""{HELPERS}.helpers_webui"""
 MODULES = sorted(f"""{WEBUI}.{path.stem}""" for path in SOURCE.joinpath(*WEBUI.split(".")).glob("*.py") if not path.stem.startswith("webui_check"))
-PRIMITIVES = {"str": "string", "Path": "string", "int": "number", "float": "number", "bool": "boolean", "object": "unknown"}
+PRIMITIVES = {"str": "string", "Path": "string", "date": "string", "datetime": "string", "int": "number", "float": "number", "bool": "boolean", "object": "unknown"}
 
 type Symbol = tuple[str, str]
 type Definition = ast.ClassDef | ast.expr
@@ -69,6 +69,8 @@ def declarations(module: str) -> dict[str, Definition | Symbol]:
                 names[name] = value
             case ast.Assign(targets=[ast.Name(id=name)], value=ast.Subscript() as value):
                 names[name] = value
+            case ast.Assign(targets=[ast.Name(id=name)], value=ast.Call(func=ast.Name(id="NewType"), args=[_, value])):
+                names[name] = value
     return names
 
 
@@ -96,6 +98,30 @@ def wire_models() -> set[Symbol]:
         (f"""{WEBUI}.run_requests""", "CaptureRequest"),
         (f"""{WEBUI}.software_versions""", "SoftwareVersion"),
         (f"""{WEBUI}.text_files""", "TextFile"),
+        (f"""{WEBUI}.webui_check_model""", "CheckReport"),
+        (f"""{HELPERS}.helpers_devops.routines_standing""", "RoutinesStanding"),
+        (f"""{HELPERS}.helpers_devops.cloudflare_tunnel_runtime""", "ConnectorHostStatus"),
+        (f"""{HELPERS}.helpers_devops.cloudflare_tunnel_runtime""", "TunnelHealth"),
+        (f"""{HELPERS}.helpers_utils.environment_html""", "EnvironmentHtmlPayload"),
+        (f"""{HELPERS}.helpers_agents.agents_run_prompt_catalog""", "PromptCatalog"),
+        (f"""{HELPERS}.helpers_agents.agents_doctor.command""", "DoctorReportPayload"),
+        (f"""{HELPERS}.helpers_agents.agents_doctor.cleanup_output""", "ResetPayload"),
+        (f"""{HELPERS}.helpers_agents.agents_browser_status""", "OpenBrowserStatus"),
+        (f"""{HELPERS}.helpers_agents.agents_browser_status""", "BrowserLaunchWindowsStatus"),
+        (f"""{HELPERS}.helpers_agents.agents_browser_profile_inventory""", "BrowserProfileInventoryRow"),
+        (f"""{HELPERS}.helpers_agents.agents_computer_status""", "ComputerStatus"),
+        (f"""{HELPERS}.helpers_agents.agents_iter_models""", "IterWorkspaceStatus"),
+        (f"""{HELPERS}.helpers_agents.agents_agent_ops_cache""", "AgentOpsCacheCleanResult"),
+        (f"""{HELPERS}.helpers_agents.agents_doctor.hooks.models""", "HookEntry"),
+        (f"""{HELPERS}.helpers_agents.agents_local.ollama""", "OllamaStatus"),
+        (f"""{HELPERS}.helpers_agents.agents_local.vllm""", "VllmStatus"),
+        (f"""{HELPERS}.helpers_agents.agents_local.catalog""", "CatalogModel"),
+        (f"""{HELPERS}.helpers_agents.agents_local.vllm_catalog""", "VllmCatalogModel"),
+        (f"""{HELPERS}.helpers_agents.agents_second_brain_records""", "UpdateFile"),
+        (f"""{HELPERS}.helpers_agents.agents_second_brain_alert_store""", "AlertCounts"),
+        (f"""{HELPERS}.helpers_agents.agents_second_brain_alert_file""", "Alert"),
+        (f"""{HELPERS}.helpers_agents.agents_second_brain_activity""", "SecondBrainGitActivity"),
+        (f"""{HELPERS}.helpers_agents.agents_second_brain_instruction_models""", "InstructionsReport"),
         (f"""{HELPERS}.helpers_agents.agents_status_models""", "StatusSnapshot"),
         (f"""{HELPERS}.helpers_devops.cli_repos_list""", "RepositoryListing"),
         (f"""{HELPERS}.helpers_devops.devops_status_constants""", "StatusLevel"),
@@ -112,6 +138,7 @@ def wire_models() -> set[Symbol]:
         (f"""{HELPERS}.helpers_seek.json_search""", "FileHit"),
         (f"""{HELPERS}.helpers_seek.json_search""", "TextHit"),
         ("stackops.utils.schemas.config.multiplexer_types", "SessionMultiplexer"),
+        ("stackops.utils.schemas.config.local_model_types", "LocalBackend"),
         ("stackops.utils.schemas.layouts.layout_types", "TabConfig"),
         (f"""{HELPERS}.helpers_sessions._tuios_backend_models""", "WindowEntry"),
         (f"""{HELPERS}.helpers_sessions.session_trace_models""", "TracePaneState"),
@@ -146,6 +173,8 @@ def render(definition: Definition, reference: Callable[[str], str]) -> str:
                 return f"""Array<{translate(item)}>"""
             case ast.Subscript(value=ast.Name(id="tuple"), slice=ast.Tuple(elts=[item, ast.Constant(value=value)])) if value is Ellipsis:
                 return f"""Array<{translate(item)}>"""
+            case ast.Subscript(value=ast.Name(id="tuple"), slice=ast.Tuple(elts=items)):
+                return "[" + ", ".join(translate(item) for item in items) + "]"
             case ast.Subscript(value=ast.Name(id="dict"), slice=ast.Tuple(elts=[key, value])):
                 return f"""Record<{translate(key)}, {translate(value)}>"""
             case _:

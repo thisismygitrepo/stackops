@@ -1,1 +1,0 @@
-import{openPart as e}from"./update-BjsP4Fnm.js";var t=(t,{preset:n})=>e(`install`,n??{});export{t as open};

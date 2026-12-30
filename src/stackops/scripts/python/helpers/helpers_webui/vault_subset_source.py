@@ -6,6 +6,7 @@ from typing import TypedDict
 from stackops.scripts.python.helpers.helpers_webui.vault_file_fixes import resolve_vault_file
 from stackops.scripts.python.helpers.helpers_webui.vault_file_problem import explain_vault_problem
 from stackops.scripts.python.helpers.helpers_webui.vault_form import VaultProblem
+from stackops.scripts.python.helpers.helpers_webui.vault_views import VaultListedLogin, listed_logins
 from stackops.secrets.loader import SecretsSchemaError, load_secrets_file
 
 
@@ -18,7 +19,7 @@ class VaultSubsetSource(TypedDict):
     exists: bool
     version: str
     problem: str
-    logins: list[dict[str, object]]
+    logins: list[VaultListedLogin]
 
 
 # Typed text as a place on this machine: `~` expanded, and text that is not absolute taken from the folder the page works in.
@@ -54,18 +55,5 @@ def read_subset_source(base_directory: str, text: str) -> VaultSubsetSource | Va
         finding = explain_vault_problem(message=str(error), path=path)
         where = f""" ({finding["where"]})""" if finding["where"] else ""
         return {**found, "problem": f"""This is not a vault file the vault can read. {finding["what"]}{where}"""}
-    logins: list[dict[str, object]] = [
-        {
-            **login,
-            "index": index,
-            "secrets": [
-                {
-                    **{field: content for field, content in secret.items() if field != "keyValues"},
-                    "values": [{"key": key, "text": None, "json": not isinstance(value, str)} for key, value in secret["keyValues"].items()],
-                }
-                for secret in login["secrets"]
-            ],
-        }
-        for index, login in enumerate(entries)
-    ]
+    logins = listed_logins(entries, "hidden")
     return {**found, "version": version, "logins": logins}

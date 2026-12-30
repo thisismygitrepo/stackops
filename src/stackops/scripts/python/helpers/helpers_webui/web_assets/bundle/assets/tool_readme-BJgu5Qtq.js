@@ -1,0 +1,1 @@
+import{a as e}from"./words-Ba6feDVp.js";var t=(t,{preset:n})=>e(`readme`,n);export{t as open};

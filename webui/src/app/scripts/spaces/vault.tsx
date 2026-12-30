@@ -1,47 +1,44 @@
 import "../../styles/vault.css";
 import "../../styles/vault_tools.css";
-import { useLayoutEffect, useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DomNode } from "../../../scripts/DomNode";
 import { agentButton } from "../agent_ask";
 import { PLACES } from "../agent_places";
-import type { AppContext } from "../context";
 import { Button } from "../controls";
 import { pageLoaders } from "../features";
 import { Parts, type PageProps } from "../Panel";
 import { createLogins } from "./vault/logins";
-import { createToolSections } from "./vault/overview_tools";
+import { fileStates, ToolSections, type CardStates } from "./vault/overview_tools";
 
 const loaders = pageLoaders("vault");
 
-function createVault({ activity, tools }: AppContext) {
-  const sections = createToolSections({ tools });
-  const logins = createLogins({ activity, tools, onRead: sections.paintFiles });
-  return { sections, logins, ask: agentButton(activity, PLACES.vault) };
-}
+function VaultOverview({ context: { activity, tools } }: PageProps) {
+  const [files, setFiles] = useState<CardStates>({});
+  const host = useRef<HTMLDivElement>(null);
+  const logins = useRef<ReturnType<typeof createLogins> | null>(null);
+  const ask = useMemo(() => agentButton(activity, PLACES.vault), [activity]);
 
-const vaults = new WeakMap<AppContext, ReturnType<typeof createVault>>();
-
-function VaultOverview({ context, rest }: PageProps) {
-  const { logins, sections, ask } = useMemo(() => {
-    const vault = vaults.get(context) ?? createVault(context);
-    vaults.set(context, vault);
-    return vault;
-  }, [context]);
   useLayoutEffect(() => {
-    logins.show();
-    void sections.readBitwarden();
-  }, [logins, sections, rest]);
+    const panel = createLogins({ activity, tools, onRead: sources => setFiles(fileStates(sources)) });
+    logins.current = panel;
+    host.current!.append(panel.element);
+    panel.show();
+    return () => {
+      logins.current = null;
+      panel.dispose();
+    };
+  }, [activity, tools]);
 
   return <div>
     <header className="view-head">
       <div className="view-title"><h1>Vault</h1><p>The logins, keys and tokens StackOps keeps for you, ready to load into a terminal or a program.</p></div>
       <div className="view-actions">
         <DomNode node={ask} />
-        <Button primary glyph="plus" onClick={logins.add}>Add a login</Button>
+        <Button primary glyph="plus" onClick={() => logins.current?.add()}>Add a login</Button>
       </div>
     </header>
-    <DomNode node={logins.element} />
-    {sections.elements.map((element, index) => <DomNode key={index} node={element} />)}
+    <div ref={host} style={{ display: "contents" }} />
+    <ToolSections tools={tools} files={files} />
   </div>;
 }
 

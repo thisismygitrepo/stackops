@@ -6,24 +6,12 @@ from typing import TypedDict
 
 from stackops.scripts.python.helpers.helpers_agents.agents_doctor.context_estimate import CONTEXT_ESTIMATE_CAPTION, estimate_context_definitions
 from stackops.scripts.python.helpers.helpers_agents.agents_doctor.models import (
-    DoctorOrigin,
     DoctorReport,
     DoctorResourceFocus,
-    DoctorResourceKind,
-    DoctorResourceState,
+    DoctorResourcePayload,
     DoctorSupportLevel,
 )
 from stackops.utils.html_report import show_html_report
-
-
-class DoctorHtmlResource(TypedDict):
-    kind: DoctorResourceKind
-    is_mcp: bool
-    name: str
-    origin: DoctorOrigin
-    state: DoctorResourceState
-    path: str
-    detail: str
 
 
 class DoctorHtmlContextEstimate(TypedDict):
@@ -42,7 +30,7 @@ class DoctorHtmlAgent(TypedDict):
     version: str | None
     version_error: str | None
     support_level: DoctorSupportLevel
-    resources: list[DoctorHtmlResource]
+    resources: list[DoctorResourcePayload]
     context: list[DoctorHtmlContextEstimate]
     notes: list[str]
     errors: list[str]

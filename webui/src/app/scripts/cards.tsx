@@ -24,8 +24,10 @@ export function LinkCard({ href, ...card }: Card & { href: string }) {
   return <a className="tool-card lit" href={href}><CardContent {...card} /></a>;
 }
 
-export function ToolCard({ tools, node, label }: { tools: AppContext["tools"]; node: CommandNode; label?: string }) {
-  return <button type="button" className="tool-card lit" onClick={() => tools.open(node.path)}>
-    <CardContent name={node.path} title={label ?? titleOf(node)} blurb={blurbOf(node)} emoji={node.icon || "✨"} />
+export function ToolCard({ tools, node, label, title, className, children }: {
+  tools: AppContext["tools"]; node: CommandNode; label?: string; title?: string; className?: string; children?: ReactNode;
+}) {
+  return <button type="button" title={title} className={className ? `tool-card lit ${className}` : "tool-card lit"} onClick={() => tools.open(node.path)}>
+    <CardContent name={node.path} title={label ?? titleOf(node)} blurb={blurbOf(node)} emoji={node.icon || "✨"}>{children}</CardContent>
   </button>;
 }

@@ -2,14 +2,20 @@ import json
 import sys
 from contextlib import nullcontext, redirect_stdout
 from pathlib import Path
-from typing import Final, cast, get_args
+from typing import Final, TypedDict, cast, get_args
 
 from rich.console import Console
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, SpinnerColumn, TextColumn, TimeElapsedColumn
 
 from stackops.scripts.python.helpers.helpers_agents.agents_doctor.html_report import show_doctor_html_report
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.mcp_servers import declared_mcp_servers
-from stackops.scripts.python.helpers.helpers_agents.agents_doctor.models import DoctorReport, DoctorResourceFocus
+from stackops.scripts.python.helpers.helpers_agents.agents_doctor.mcp_servers import DoctorMcpServer, declared_mcp_servers
+from stackops.scripts.python.helpers.helpers_agents.agents_doctor.models import (
+    DoctorAgent,
+    DoctorReport,
+    DoctorResourceFocus,
+    DoctorResourcePayload,
+    DoctorSupportLevel,
+)
 from stackops.scripts.python.helpers.helpers_agents.agents_doctor.registry import resolve_doctor_definitions
 from stackops.scripts.python.helpers.helpers_agents.agents_doctor.rich_output import render_doctor_reports
 from stackops.scripts.python.helpers.helpers_agents.agents_doctor.scanning import build_doctor_report
@@ -18,6 +24,28 @@ from stackops.scripts.python.helpers.helpers_agents.agents_doctor.scanning impor
 _DOCTOR_RESOURCE_FOCUSES: Final[tuple[DoctorResourceFocus, ...]] = cast(
     tuple[DoctorResourceFocus, ...], get_args(DoctorResourceFocus)
 )
+
+
+class DoctorExecutablePayload(TypedDict):
+    name: str
+    installed: bool
+    path: str | None
+    version: str | None
+    error: str | None
+
+
+class DoctorReportPayload(TypedDict):
+    agent: DoctorAgent
+    display_name: str
+    support_level: DoctorSupportLevel
+    directory: str
+    project_root: str
+    executable: DoctorExecutablePayload
+    resources: list[DoctorResourcePayload]
+    mcp_servers: list[DoctorMcpServer]
+    coverage_notes: tuple[str, ...]
+    notes: tuple[str, ...]
+    errors: tuple[str, ...]
 
 
 def resolve_resource_focuses(*, requested_resources: str) -> tuple[DoctorResourceFocus, ...]:
@@ -54,7 +82,7 @@ def run_doctor(*, requested_agent: str, working_directory: Path, requested_resou
             progress.advance(task_id)
         progress.update(task_id, description="Inspection finished", refresh=True)
     if json_output:
-        print(json.dumps([
+        payload: list[DoctorReportPayload] = [
             {
                 "agent": report.definition.agent,
                 "display_name": report.definition.display_name,
@@ -87,7 +115,8 @@ def run_doctor(*, requested_agent: str, working_directory: Path, requested_resou
                 "errors": report.inspection_errors,
             }
             for report in reports
-        ], ensure_ascii=False))
+        ]
+        print(json.dumps(payload, ensure_ascii=False))
     elif html_output:
         report_path = show_doctor_html_report(reports=reports, resource_focuses=resource_focuses)
         console.print(f"""HTML report: {report_path}""", markup=False, highlight=False, soft_wrap=True)

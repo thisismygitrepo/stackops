@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal, Protocol, TypeAlias
+from typing import Literal, Protocol, TypeAlias, TypedDict
 
 from stackops.utils.schemas.fire_agents.fire_agents_types import AGENTS
 
@@ -35,6 +35,16 @@ class DoctorResource:
     origin: DoctorOrigin
     state: DoctorResourceState
     path: Path
+    detail: str
+
+
+class DoctorResourcePayload(TypedDict):
+    kind: DoctorResourceKind
+    is_mcp: bool
+    name: str
+    origin: DoctorOrigin
+    state: DoctorResourceState
+    path: str
     detail: str
 
 

@@ -11,7 +11,7 @@ type Prompt = { about: string; keeps: string; refused: boolean } & (
 type Answer = { password: string } | { left: "cancel" | "terminal" | "gone" };
 
 // Asks for the password sudo wants before it lets an administrator's change through. One box for both ways such a change is made: by the
-// server itself (the Startup programs page) and by a task whose own sudo asks (activity_password.js). The password is handed to whoever
+// server itself (the Startup programs page) and by a task whose own sudo asks (activity_password.ts). The password is handed to whoever
 // called, once, and is kept nowhere: not in the page, not in a file, not in an address. `about` says in a sentence what is asking and
 // `keeps` where the password goes. `whose` is the account sudo named, empty for the person's own. `refused` says the last one typed was
 // not accepted. A task's question also has `command`, the task's command line, and `task`, which adds a way to answer in the task's

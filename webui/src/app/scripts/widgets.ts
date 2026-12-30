@@ -38,7 +38,7 @@ export function notice({ glyph, title, body, action, tone = "" }: Notice) {
 
 // A remark in a tone, or a link to where it is dealt with when `href` is given. The class names are Health's, where it was first used; its rules are in agents_health.css.
 export function callout({ tone, title, text, where, lead, href, extra }: {
-  tone: string; title: string; text: string; where?: string; lead?: string; href?: string; extra?: DomChild;
+  tone: string; title: string; text: string; where?: string; lead?: string; href?: string; extra?: DomChild | DomChild[];
 }) {
   return h(
     href ? "a" : "div",

@@ -1,34 +1,37 @@
-import { useState } from "react";
+import { lazy, useState } from "react";
+import { toast } from "../../../../scripts/dom";
 import { LinkCard } from "../../cards";
-import type { AppContext, Part } from "../../context";
+import type { Summary } from "./summaries";
 import { Button } from "../../controls";
 import { Panel, type PageProps, type PanelLoader } from "../../Panel";
 import { AREAS, GROUP_VIEWS, addressOf, type Area } from "./words";
 
-type Summary = { text: string; tone: string };
-type View = { createPart(context: AppContext): Part; glance(): Promise<Summary> };
-
-const views = {
-  commands: () => import("./commands"),
-  "python-api": () => import("./python_api"),
-  guide: () => import("./guide"),
-  offline: () => import("./offline"),
-  maintain: () => import("./maintain"),
-  check: () => import("./check"),
-} satisfies Record<Area, () => Promise<View>>;
-const loaders = new Map<string, PanelLoader>(Object.entries(views).map(([name, load]) => [name, async () => (await load()).createPart]));
+const Check = lazy(() => import("./check"));
+const loaders: Record<string, PanelLoader> = {
+  commands: async () => (await import("./commands")).createPart,
+  "python-api": async () => (await import("./python_api")).createPart,
+  guide: async () => (await import("./guide")).createPart,
+  offline: async () => (await import("./offline")).createPart,
+  maintain: async () => (await import("./maintain")).createPart,
+} satisfies Record<Exclude<Area, "check">, PanelLoader>;
 
 function Overview() {
   const [summaries, setSummaries] = useState<Partial<Record<Area, Summary>>>({});
   const [checking, setChecking] = useState(false);
   async function check() {
     setChecking(true);
-    const statuses = await Promise.all(AREAS.map(async ({ id }) => {
-      const summary = await views[id]().then(view => view.glance()).catch(() => ({ tone: "warn", text: "Unavailable" }));
-      return [id, summary] as const;
-    }));
-    setSummaries(Object.fromEntries(statuses));
-    setChecking(false);
+    try {
+      const { summaries: readers } = await import("./summaries");
+      const statuses = await Promise.all(AREAS.map(async ({ id }) => {
+        const summary = await readers[id]().catch(() => ({ tone: "warn", text: "Unavailable" }));
+        return [id, summary] as const;
+      }));
+      setSummaries(Object.fromEntries(statuses));
+    } catch (cause) {
+      toast(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setChecking(false);
+    }
   }
   return <div className="stack">
     <div className="section-head"><h2>StackOps</h2><span className="spacer" />
@@ -44,6 +47,8 @@ function Overview() {
 }
 
 export default function StackOps({ context, rest }: PageProps) {
-  const load = loaders.get(GROUP_VIEWS[rest[0]] ?? rest[0]);
+  const id = GROUP_VIEWS[rest[0]] ?? rest[0];
+  if (id === "check") return <Check context={context} />;
+  const load = Object.hasOwn(loaders, id) && loaders[id];
   return load ? <Panel context={context} rest={rest.slice(1)} load={load} /> : <Overview />;
 }
