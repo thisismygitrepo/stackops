@@ -33,7 +33,7 @@ export function Landing({ folder, value, onFolder, onName }: Props) {
         "Name it gets here",
         textBox(value, {
           placeholder: "The name it gets here",
-          "aria-label": "Name it gets on this computer",
+          "aria-label": "Name it gets on this machine",
           onChange: event => onName(event.target.value),
         }),
       )}

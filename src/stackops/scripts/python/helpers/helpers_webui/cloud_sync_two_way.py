@@ -71,7 +71,7 @@ def _first_plan(job: RcloneJob, source: Side, target: Side) -> Plan | SyncProble
             case SyncProblem():
                 return there
             case False:
-                where = "on this computer" if isinstance(side, LocalSide) else "in the cloud"
+                where = "on this machine" if isinstance(side, LocalSide) else "in the cloud"
                 return SyncProblem(status=409, kind="local_missing" if isinstance(side, LocalSide) else "cloud_missing", message=f"""Two-way sync needs both folders to be there, and the one {where} is not.""")
             case True:
                 continue

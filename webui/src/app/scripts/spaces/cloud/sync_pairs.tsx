@@ -12,7 +12,7 @@ export type Pair = Places & Pick<SyncModel, "way" | "exact" | "cloudFirst"> & { 
 // A pair is only kept once its sync ran through.
 const KEPT_AS = "cloud sync pairs";
 const LIMIT = 6;
-const WAY_WORDS = { up: "sent to the cloud", down: "brought to this computer", both: "synced both ways" };
+const WAY_WORDS = { up: "sent to the cloud", down: "brought to this machine", both: "synced both ways" };
 const GLYPHS = { up: () => icon("arrow", 13), down: () => icon("back", 13), both: () => drawn("both", 13) };
 const samePlaces = (one: Places, other: Places) => one.local === other.local && one.cloud === other.cloud && one.folder === other.folder;
 const lastName = (path: string) => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path;

@@ -6,13 +6,13 @@ import type { AppContext, Preset } from "../../context";
 import type * as Wire from "../../../../api/contracts";
 import "../../../styles/cloud_sync.css";
 import { toast } from "../../../../scripts/dom";
-import { state, asError, HttpError } from "../../../../scripts/state";
+import { state, asError } from "../../../../scripts/state";
 import { agentButton } from "../../agent_ask";
 import { confirmAction, showSheet } from "../../overlays";
-import { button, emojiTile, notice, skeleton } from "../../widgets";
+import { button, emojiTile, skeleton } from "../../widgets";
 import { titleOf } from "../../words";
 import { startWatched } from "../security/tools_run";
-import { PATH, cloudPlace, planRequest, presetOf, readClouds, readPlan, readSides, runArguments, turnedPlan, type SyncModel } from "./sync_api";
+import { PATH, cloudPlace, planRequest, readClouds, readPlan, readSides, runArguments, turnedPlan, type SyncModel } from "./sync_api";
 import { CloudSide } from "./sync_cloud";
 import { LocalSide, useLocal, PURPOSE, shown } from "./sync_local";
 import { Pairs, notePair, type Pair } from "./sync_pairs";
@@ -20,15 +20,15 @@ import { Plan } from "./sync_plan";
 import { outcomeCard, RunCard } from "./sync_run";
 import { startingModel } from "./sync_start";
 import { Way, Flow } from "./sync_way";
-import { LEDE, agentPlace, confirmWords, countsOf, gapOf, roleOf } from "./sync_words";
-import { olderServer, orRestart } from "../../server_restart";
+import { LEDE, agentPlace, confirmWords, countsOf, gapOf, roleOf, startLabel } from "./sync_words";
+import { CONNECT_REQUEST, accountProblem, loadFailure } from "./family";
 
 // This view's stylesheet comes with it, on its first use, and the view waits for it so it is never drawn bare.
 
 const COMPARE_PAUSE_MILLISECONDS = 350;
 const lastName = (path: string) => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path;
 
-// Keep a folder in sync, as a side sheet: the folder on this computer on one side, the folder in a cloud on the other, the way the files go
+// Keep a folder in sync, as a side sheet: the folder on this machine on one side, the folder in a cloud on the other, the way the files go
 // between them, and under that what a sync would copy, replace and delete, read from rclone's trial run each time a choice changes. The sync
 // itself is the command, run as a task this sheet watches; afterwards the folders are compared again. `preset` holds what a caller hands over,
 // by the command's parameter names.
@@ -41,19 +41,21 @@ export async function open({ activity, tools }: AppContext, { preset = {} }: { p
       given = await readSides({ source: preset.source ?? "", target: preset.target ?? "", root });
     } catch (error) {
       if (!(error instanceof Error)) throw error;
-      // Two clouds, two folders of this computer, or a side that cannot be read: the command's own form takes whatever the command takes.
+      // Two clouds, two folders of this machine, or a side that cannot be read: the command's own form takes whatever the command takes.
       toast(`${error.message} The command's own form is open instead.`, "info");
       return tools.open(PATH, { preset, plain: true });
     }
   }
 
   return showSheet({ label: titleOf(node), wide: true, className: "cloud-sync-sheet" }, close => (
-    <Sync activity={activity} tools={tools} initial={startingModel(preset, given)} root={root} close={close} />
+    <Sync activity={activity} initial={startingModel(preset, given)} root={root} close={close} />
   ));
 }
 
-type Props = Pick<AppContext, "activity" | "tools"> & { initial: SyncModel; root: string; close: () => void };
-function Sync({ activity, tools, initial, root, close }: Props) {
+const ACCOUNT_PROBLEMS = { no_rclone: "no_rclone", no_clouds: "none", unreadable: "unreadable" } as const;
+
+type Props = Pick<AppContext, "activity"> & { initial: SyncModel; root: string; close: () => void };
+function Sync({ activity, initial, root, close }: Props) {
   const node = state.nodes.get(PATH)!;
   const [choices, setChoices] = useState(initial);
   const [attempt, retry] = useState(0);
@@ -62,6 +64,7 @@ function Sync({ activity, tools, initial, root, close }: Props) {
   const [problem, setProblem] = useState("");
   const [locked, setLocked] = useState(false);
   const [card, setCard] = useState<ReactNode>();
+  const [finished, setFinished] = useState(false);
   const holder = useRef<HTMLDivElement>(null);
   const watch = useWatch();
   const accounts = useProbe(attempt, 0, readClouds);
@@ -72,7 +75,7 @@ function Sync({ activity, tools, initial, root, close }: Props) {
     return { ...choices, cloud: choices.cloud || usual, local: local.found?.path ?? "" };
   }, [choices, clouds, local.found]);
   const known = clouds?.clouds.some(account => account.name === draft.cloud);
-  const gap = clouds ? gapOf(known ? draft : { ...draft, cloud: "" }, clouds, local.found) : "";
+  const gap = clouds ? gapOf(known ? draft : { ...draft, cloud: "" }, local.found) : "";
   const comparison = useProbe(!clouds || stopped || gap ? null : draft, COMPARE_PAUSE_MILLISECONDS, async (model, signal) => {
     const plan = await readPlan(planRequest(model), signal);
     return {
@@ -84,7 +87,9 @@ function Sync({ activity, tools, initial, root, close }: Props) {
   const model = comparison?.data?.model ?? draft;
   const plan = comparison?.data?.plan;
   const worth = plan && (plan.first || countsOf(plan).all > 0 || plan.conflict_count > 0);
-  const label = locked ? "Syncing" : plan?.first ? "Start two-way sync" : plan && !worth ? "Nothing to sync" : "Sync now";
+  // Once a sync has run through and nothing is left to do, the one button left is the way out.
+  const over = finished && Boolean(plan) && !worth && !locked;
+  const label = locked ? "Syncing" : over ? "Done" : plan && !worth ? "Nothing to sync" : startLabel(model, Boolean(plan?.first));
   useEffect(() => {
     if (card) holder.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [card]);
@@ -94,6 +99,7 @@ function Sync({ activity, tools, initial, root, close }: Props) {
     setStopped(false);
     setProblem("");
     setCard(undefined);
+    setFinished(false);
   }
 
   function pick(pair: Pair) {
@@ -143,10 +149,10 @@ function Sync({ activity, tools, initial, root, close }: Props) {
                 watched.show();
               },
             }),
-            end.ok && button({ key: "done", label: "Done", small: true, tone: "primary", onclick: close }),
           ],
         }),
       );
+      setFinished(end.ok);
       refresh(n => n + 1);
     } catch (error) {
       setProblem(asError(error).message);
@@ -161,17 +167,6 @@ function Sync({ activity, tools, initial, root, close }: Props) {
       void start();
     }
   }
-  function problemNotice(error: Error) {
-    const stale = error instanceof HttpError && error.status === 404 && !error.payload;
-    return notice({
-      glyph: "alert",
-      tone: "bad",
-      title: stale ? "Restart the web UI to see this" : "The cloud accounts could not be read",
-      body: stale ? `${olderServer()} Until then the command's own form works.` : error.message,
-      action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: () => retry(n => n + 1) })),
-    });
-  }
-
   return (
     <>
       <div className="sheet-body" onKeyDown={keyDown}>
@@ -185,9 +180,11 @@ function Sync({ activity, tools, initial, root, close }: Props) {
         </header>
         <div className={locked ? "cloud-sync running" : "cloud-sync"}>
           {accounts?.error ? (
-            problemNotice(accounts.error)
+            loadFailure(accounts.error, () => retry(n => n + 1), "The cloud accounts could not be read")
           ) : !clouds ? (
             skeleton(3, "row")
+          ) : clouds.problem ? (
+            accountProblem(ACCOUNT_PROBLEMS[clouds.problem], clouds.detail, { retry: () => retry(n => n + 1), leave: close })
           ) : (
             <>
               <div style={{ display: "contents" }} inert={locked}>
@@ -197,13 +194,11 @@ function Sync({ activity, tools, initial, root, close }: Props) {
                   <Flow way={model.way} />
                   <CloudSide
                     clouds={clouds}
-                    activity={activity}
                     value={model}
                     root={root}
                     localPath={model.local}
                     role={roleOf(model, "cloud")}
                     revision={revision}
-                    onRecheck={() => retry(n => n + 1)}
                     onChange={picked => chosen({ ...picked, anew: false })}
                   />
                 </div>
@@ -231,18 +226,13 @@ function Sync({ activity, tools, initial, root, close }: Props) {
         </div>
       </div>
       <div className="sheet-foot" onKeyDown={keyDown}>
-        {agentButton(activity, () => agentPlace(titleOf(node), model))}
-        {button({
-          label: "All options",
-          glyph: "sliders",
-          tone: "ghost",
-          title: "The command's own form, with every option it has",
-          onclick: () => (close(), tools.open(PATH, { preset: presetOf(model, Boolean(plan?.first) || model.anew), plain: true })),
-        })}
+        {agentButton(activity, () => ({ ...agentPlace(titleOf(node), model), ...(clouds?.problem && { request: CONNECT_REQUEST }) }))}
         <span className="tool-problem" role="alert">
           {problem}
         </span>
-        {button({ label, glyph: "play", tone: "primary", disabled: !worth || locked, onclick: start })}
+        {clouds &&
+          !clouds.problem &&
+          button({ label, glyph: over ? "check" : "play", tone: "primary", disabled: over ? false : !worth || locked, onclick: over ? close : start })}
       </div>
     </>
   );

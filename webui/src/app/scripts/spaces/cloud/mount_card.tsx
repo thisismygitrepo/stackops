@@ -5,6 +5,7 @@ import { button, copyChip, iconButton, pathChip, pill } from "../../widgets";
 import { relativeTime } from "../../words";
 import { SESSION_NAME, keptWords, kindOf, kindTile, openWords, sessionTitle, shown } from "./mount_words";
 import type { MountChoices, PendingMount, MountFailure, useRunner } from "./mount_run";
+import { details } from "./family";
 
 type Runner = ReturnType<typeof useRunner>;
 export type MountActions = Pick<Runner, "unmount" | "open"> & {
@@ -132,9 +133,9 @@ function failureBlock(remote: Wire.CloudRemote, failure: MountFailure, on: Mount
         <strong>{failure.message}</strong>
         {iconButton("close", "Dismiss", () => on.dismiss(remote))}
       </div>
-      {failure.detail && <pre>{failure.detail}</pre>}
       {failure.hint && <p>{failure.hint}</p>}
-      {failure.log && <p className="cloud-mount-failure-log">What rclone wrote: {pathChip(failure.log)}</p>}
+      {details(failure.detail)}
+      {failure.log && <p className="cloud-mount-failure-log">Everything rclone wrote: {pathChip(failure.log)}</p>}
       <div className="cloud-mount-actions">
         {failure.taskId && button({ label: "Show the terminal", glyph: "terminal", small: true, onclick: () => on.reveal(failure.taskId!) })}
         <span className="spacer" />

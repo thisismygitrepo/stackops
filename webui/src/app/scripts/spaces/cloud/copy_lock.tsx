@@ -9,9 +9,9 @@ export type Lock = { method: LockMethod; problem: string; password: string; vaul
 const METHOD_LABELS = { password: "A password I type", vault: "A password from my vault", key: "My own key" };
 const WORDS = {
   upload: {
-    password: "Encrypted on this computer before it leaves. Whoever has the password can open it, and nothing can if the password is lost.",
+    password: "Encrypted on this machine before it leaves. Whoever has the password can open it, and nothing can if the password is lost.",
     vault: "Encrypted with the value named PASSWORD under this login in your vault. It is read when the upload starts and never shows here.",
-    key: "Encrypted for your own GPG key. Only a computer that holds the private half of that key can open it, and no password is involved.",
+    key: "Encrypted for your own GPG key. Only a machine that holds the private half of that key can open it, and no password is involved.",
   },
   download: {
     password: "The password it was locked with.",

@@ -90,7 +90,5 @@
 .od-problem { font-size: 13px; color: var(--bad); overflow-wrap: anywhere; }
 .od-out { display: inline-flex; align-items: center; gap: 5px; justify-self: start; font-size: 13px; }
 .dialog.od-dialog { width: min(520px, 100%); }
-.od-every { font-size: 13px; }
-.od-every summary { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; margin-left: -10px; color: var(--ink-soft); cursor: pointer; border-radius: 10px; transition: background 0.2s, color 0.2s; }
-.od-every summary:hover { color: var(--ink); background: var(--well); }
-.od-every p { margin: 6px 0 10px; }
+.od-problem-detail { display: flex; flex: 1 1 100%; justify-content: center; }
+.od-storage[hidden] { display: none; }

@@ -1,25 +1,22 @@
 import { type ReactNode, useMemo, useState } from "react";
 import { useProbe } from "../load";
-import type { Activity } from "../../activity";
 import { icon } from "../../../../scripts/dom";
 import type * as Wire from "../../../../api/contracts";
-import { agentButton } from "../../agent_ask";
 import { openPopover } from "../../overlays";
-import { button, copyChip, notice, pill } from "../../widgets";
+import { button, pill } from "../../widgets";
 import { plural } from "../../words";
-import { PATH, readFolder, readSides, type SyncModel } from "./sync_api";
+import { readFolder, readSides, type SyncModel } from "./sync_api";
 import { openCloudBrowser } from "./sync_browser";
-import { ABOUT, CLOUD_PROBLEMS, kindWord } from "./sync_words";
+import { kindWord } from "./sync_words";
+import { plainReason } from "./family";
 type CloudSelection = Pick<SyncModel, "cloud" | "folder">;
 type CloudOptions = {
   clouds: Wire.CloudsState;
-  activity: Activity;
   value: CloudSelection;
   root: string;
   localPath: string;
   role: [string, string];
   revision: number;
-  onRecheck: () => void;
   onChange: (value: CloudSelection) => void;
 };
 
@@ -33,7 +30,7 @@ const status = (tone: string, text: string, ...tail: ReactNode[]) => (
   </p>
 );
 
-export function CloudSide({ clouds, activity, value: { cloud, folder }, root, role, localPath, revision, onRecheck, onChange }: CloudOptions) {
+export function CloudSide({ clouds, value: { cloud, folder }, root, role, localPath, revision, onChange }: CloudOptions) {
   const [attempt, retry] = useState(0);
   const account = clouds.clouds.find(entry => entry.name === cloud);
   const query = useMemo(() => (account ? { name: account.name, path: folder ?? "" } : null), [account, folder, revision, attempt]);
@@ -62,12 +59,12 @@ export function CloudSide({ clouds, activity, value: { cloud, folder }, root, ro
       {icon("globe", 16)}
       <strong>{account.name}</strong>
       <span>{kindWord(account.kind)}</span>
-      {account.name === clouds.chosen && pill("Your usual cloud", "accent")}
+      {account.name === clouds.chosen && pill("Usual", "accent")}
     </button>
   );
 
   function name(account?: Wire.CloudAccount) {
-    if (!account) return <strong>{clouds.problem ? "Not set up" : "Not chosen yet"}</strong>;
+    if (!account) return <strong>Not chosen yet</strong>;
     return (
       <>
         {clouds.clouds.length === 1 ? (
@@ -99,45 +96,11 @@ export function CloudSide({ clouds, activity, value: { cloud, folder }, root, ro
     );
   }
 
-  function problemNotice() {
-    const problem = CLOUD_PROBLEMS[clouds.problem!];
-    return notice({
-      glyph: problem.glyph,
-      title: problem.title,
-      body: clouds.detail ? `${problem.body} rclone said: ${clouds.detail}` : problem.body,
-      action: (
-        <div className="cloud-sync-ways-out">
-          {problem.command && (
-            <div className="cloud-sync-command">
-              <span>Run this in a terminal</span>
-              {copyChip(problem.command)}
-            </div>
-          )}
-          <div className="cloud-sync-side-actions">
-            {problem.hash && (
-              <a className="btn primary small" href={problem.hash}>
-                <span>{problem.action}</span>
-              </a>
-            )}
-            {agentButton(activity, {
-              title: "Connect cloud storage",
-              commands: [PATH],
-              about: ABOUT,
-              request: "Help me connect my cloud storage to rclone on this machine, so I can sync a folder with it.",
-            })}
-            {button({ label: "Check again", glyph: "refresh", small: true, onclick: onRecheck })}
-          </div>
-        </div>
-      ),
-    });
-  }
-
   function body() {
-    if (clouds.problem) return problemNotice();
     if (!account)
       return (
         <>
-          {cloud && status("bad", `rclone has no cloud called ${cloud} on this computer. Pick one of these.`)}
+          {cloud && status("bad", `rclone has no cloud called ${cloud} on this machine. Pick one of these.`)}
           <p className="cloud-sync-hint">Which cloud is the folder kept in?</p>
           <div className="cloud-sync-cloud-rows">{clouds.clouds.map(other => cloudRow(other, picked => pick(picked, null)))}</div>
         </>
@@ -150,7 +113,7 @@ export function CloudSide({ clouds, activity, value: { cloud, folder }, root, ro
             {reading?.error ? (
               status(
                 "bad",
-                `${cloud} did not answer. ${reading.error.message}`,
+                `${cloud} did not answer. ${plainReason(reading.error.message).words}`,
                 button({ label: "Try again", glyph: "refresh", small: true, onclick: () => retry(n => n + 1) }),
               )
             ) : !folders ? (
@@ -185,7 +148,7 @@ export function CloudSide({ clouds, activity, value: { cloud, folder }, root, ro
                   onClick={() => pick(cloud, path)}
                 >
                   {icon("monitor", 13)}
-                  <span>Same place as on this computer</span>
+                  <span>Same place as on this machine</span>
                 </button>
               </span>
             )}
@@ -198,7 +161,7 @@ export function CloudSide({ clouds, activity, value: { cloud, folder }, root, ro
     const facts = (
       <span className={reading?.error ? "bad" : ""}>
         {reading?.error
-          ? "Could not be read. " + reading.error.message
+          ? "Could not be read. " + plainReason(reading.error.message).words
           : !listing
             ? "Looking"
             : listing.missing

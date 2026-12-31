@@ -6,17 +6,17 @@ import { route } from "../load";
 import type { AppContext, Preset } from "../../context";
 import type * as Wire from "../../../../api/contracts";
 import "../../../styles/cloud_mount.css";
-import { formatClock } from "../../../../scripts/dom";
 import { asError, state } from "../../../../scripts/state";
 import { agentButton } from "../../agent_ask";
-import { backLink } from "../../space_kit";
-import { button, copyChip, notice, pathChip, pill, sectionHead, skeleton } from "../../widgets";
+import { backLink, refreshButton } from "../../space_kit";
+import { button, copyChip, notice, pathChip, pill, skeleton } from "../../widgets";
 import { readState } from "./mount_api";
 import { RemoteCard, type MountActions } from "./mount_card";
 import { needsStrip } from "./mount_needs";
 import { useRunner } from "./mount_run";
 import { openSetup, type SetupSeed } from "./mount_setup";
-import { loadProblem, noAccounts, unreadableAccounts } from "./mount_states";
+import { ADD_REQUEST, READ_REQUEST, noAccounts, unreadableAccounts } from "./mount_states";
+import { loadFailure } from "./family";
 import { MOUNT_HASH, PATH, PLACE, blockOf, kindOf, listed, readPreset, shown } from "./mount_words";
 
 // This page's stylesheet comes with the page, on its first visit, the way its script does. The page waits for it, so it is never drawn bare.
@@ -37,13 +37,13 @@ export function open(context: AppContext, { preset }: { preset?: Preset } = {}) 
 }
 
 export function Page({ context }: PageProps) {
-  const { activity, tools } = context;
+  const { activity } = context;
   const preset = page.usePreset();
   const origin = preset.origin ?? MACHINE_HASH;
   const [found, setFound] = useState<Wire.MountState>();
   const [problem, setProblem] = useState<Error>();
   const [loading, setLoading] = useState(false);
-  const [readAt, setReadAt] = useState(0);
+  const readAt = useRef(0);
   const [search, setSearch] = useState("");
   const ticket = useRef(0);
   const consumed = useRef<Preset>(undefined);
@@ -54,7 +54,7 @@ export function Page({ context }: PageProps) {
       const answer = await readState();
       if (mine === ticket.current) {
         setFound(answer);
-        setReadAt(Date.now() / 1000);
+        readAt.current = Date.now();
         setProblem(undefined);
       }
       return answer;
@@ -72,11 +72,11 @@ export function Page({ context }: PageProps) {
   }, [read]);
   useEffect(() => {
     const refresh = () => {
-      if (!document.hidden && Date.now() - readAt * 1000 > FRESH_MILLISECONDS) void read();
+      if (!document.hidden && Date.now() - readAt.current > FRESH_MILLISECONDS) void read();
     };
     document.addEventListener("visibilitychange", refresh);
     return () => document.removeEventListener("visibilitychange", refresh);
-  }, [readAt, read]);
+  }, [read]);
   useEffect(() => {
     if (!found || consumed.current === preset) return;
     consumed.current = preset;
@@ -154,25 +154,26 @@ export function Page({ context }: PageProps) {
       .filter(remote => `${remote.name} ${kindOf(remote).label}`.toLowerCase().includes(term));
 
     const up = found.remotes.filter(isUp).length;
+    // Each card says whether it is mounted. The count is only worth a line when some are and some are not.
+    const mixed = up > 0 && up < found.remotes.length;
     const free = found.remotes.filter(remote => !remote.mounts.length && !runner.progress.has(remote.name));
     return (
       <section className="cloud-mount-accounts">
-        {sectionHead(
-          "Your cloud storage",
-          up > 0 && pill(`${up} mounted`, "good"),
-          found.remotes.length - up > 0 && pill(`${found.remotes.length - up} not mounted`),
-          <span className="spacer" />,
-          showFilter && <Search label="Filter accounts" text={search} change={setSearch} />,
-          free.length > 1 &&
-            !blockOf(found) &&
+        <div className="section-head cloud-mount-bar">
+          {mixed && pill(`${up} mounted`, "good")}
+          {mixed && pill(`${found.remotes.length - up} not mounted`)}
+          <span className="spacer" />
+          {showFilter && <Search label="Filter accounts" text={search} change={setSearch} />}
+          {free.length > 1 &&
+            !block &&
             button({
               label: "Mount several",
               glyph: "layers",
               small: true,
               title: "Choose accounts, where they appear and how they are kept running",
               onclick: () => setup([], {}),
-            }),
-        )}
+            })}
+        </div>
         <div className="cloud-mount-grid">
           {matching.length
             ? matching.map(remote => {
@@ -208,20 +209,16 @@ export function Page({ context }: PageProps) {
           <p>Make a cloud account appear as a folder on this machine, so any program can open its files.</p>
         </div>
         <div className="view-actions">
-          <span className="cloud-mount-stamp">{found && readAt ? `Read at ${formatClock(readAt)}` : ""}</span>
-          {agentButton(activity, PLACE)}
-          {button({
-            label: "All options",
-            glyph: "sliders",
-            title: "The command's own form, with everything it can do",
-            onclick: () => tools.open(PATH, { plain: true }),
-          })}
-          {button({ label: "Refresh", glyph: "refresh", disabled: loading, onclick: read })}
+          {agentButton(activity, () => ({
+            ...PLACE,
+            ...(found?.config === "unreadable" ? { request: READ_REQUEST } : found && !found.remotes.length ? { request: ADD_REQUEST } : {}),
+          }))}
+          {refreshButton(read)}
         </div>
       </header>
       <div className="cloud-mount-body">
         {problem ? (
-          loadProblem(problem, { tools, retry: read })
+          loadFailure(problem, read, "The cloud accounts could not be read")
         ) : !found ? (
           <>
             {skeleton(1, "row")}
@@ -231,10 +228,10 @@ export function Page({ context }: PageProps) {
           <>
             {needsStrip(found)}
             {found.config === "unreadable"
-              ? unreadableAccounts(found, { activity, retry: read })
+              ? unreadableAccounts(found, read)
               : found.remotes.length
                 ? accounts(found)
-                : noAccounts(found, { activity, reload: read })}
+                : found.needs.rclone.found && noAccounts(found, read)}
           </>
         )}
       </div>

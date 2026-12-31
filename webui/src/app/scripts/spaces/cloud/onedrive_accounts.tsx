@@ -189,7 +189,7 @@ export function useSignIn(activity: Activity, onDone: (name: string) => void) {
       glyph: "alert",
       tone: "bad",
       title: "The sign-in did not go through",
-      body: reason || "The command stopped without saying why.",
+      body: reason ? reason[0].toUpperCase() + reason.slice(1) : "It stopped without saying why. The console has everything it printed.",
       action: (
         <div className="dialog-actions">
           {run && button({ label: "Show the console", glyph: "terminal", small: true, tone: "ghost", onclick: run.show })}

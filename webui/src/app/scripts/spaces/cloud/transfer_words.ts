@@ -73,19 +73,6 @@ export function verdictOf(check: Wire.MachineCheck, machine: string, connectSeco
   return { tone: "good", steps: ["good", "good", "good"], can: true, fixes: [], text: "", brief: `Answered in ${took} · signed in as ${check.user || check.settings.user}` };
 }
 
-// The sentence that says exactly what goes from where to where, as parts: plain text, or `{ strong }` for what stands out. `replaced` is
-// what the copy takes the place of ("file", "folder" or nothing), `way` how a folder travels, and `cloud` the cloud it is sent through.
-export function summaryParts({ from, to, item, name, folder, replaced, way, cloud }: { from: string; to: string; item: TransferItem; name: string; folder: string; replaced?: string; way: string; cloud: string }) {
-  const strong = (text: string) => ({ strong: text });
-  const size = sizeWords(item);
-  const travel = cloud ? ` It goes through ${cloud}, and a copy stays there.` : way === "packed" ? " It travels as one archive." : way === "loose" ? " Its files are sent one by one." : "";
-  return [
-    "A copy of ", strong(lastName(item.path)), size ? ` (${size})` : "", " goes from ", strong(nameOfMachine(from)), " to ", strong(nameOfMachine(to)), ". It lands in ",
-    strong(to === HERE ? fromHome(folder, state.boot.home) : folder), ...(name === lastName(item.path) ? [" under the same name"] : [" as ", strong(name)]),
-    replaced ? `, in place of the ${replaced} that is there now.` : ".", travel, " The original stays where it is.",
-  ];
-}
-
 // The command's arguments for one transfer. `kind` is what is sent, "file" or "folder"; a folder goes packed as one archive or file by file.
 export function argumentsOf({ from, to, source, target, kind, packed, replace, relay }: { from: string; to: string; source: string; target: string; kind: TransferItem["kind"]; packed: boolean; replace: boolean; relay: boolean }) {
   const end = (machine: string, path: string) => (machine === HERE ? path : `${machine}:${path}`);

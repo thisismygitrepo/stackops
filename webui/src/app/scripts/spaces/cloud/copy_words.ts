@@ -1,5 +1,6 @@
 import type { Preset } from "../../context";
 import type * as Wire from "../../../../api/contracts";
+import { plainReason } from "./family";
 export type CopyWay = "upload" | "download";
 export type LockMethod = "password" | "vault" | "key";
 export type CopyOptions = {
@@ -31,7 +32,7 @@ const KINDS: Record<string, string> = {
   protondrive: "Proton Drive",
   googlephotos: "Google Photos",
   icloud: "iCloud Drive",
-  local: "A folder on this computer",
+  local: "A folder on this machine",
   alias: "A shortcut to another place",
   crypt: "An encrypted folder",
   union: "Several places as one",
@@ -39,31 +40,6 @@ const KINDS: Record<string, string> = {
 export const kindWords = (kind: string) => KINDS[kind] ?? kind;
 // Only OneDrive lets a link be limited to an organisation, or be made for editing or embedding. Every other service makes one kind of link.
 export const hasLinkChoices = (kind: string) => kind === "onedrive";
-
-// Why nothing can be copied yet, with the way out. `hash` is a page to go to, `command` something to run in a terminal.
-export const STATE_PROBLEMS: Record<
-  Wire.CopyProblem,
-  { glyph: string; title: string; body: string; hash?: string; action?: string; command?: string }
-> = {
-  no_rclone: {
-    glyph: "plug",
-    title: "rclone is not installed",
-    body: "Uploads and downloads go through rclone, the program that talks to cloud storage. Install it, add your cloud account to it, then come back.",
-    action: "Find rclone under Apps",
-    hash: "#/apps",
-  },
-  no_remotes: {
-    glyph: "globe",
-    title: "No cloud account is set up yet",
-    body: "rclone is installed but knows no cloud account. Add one in a terminal with the command below: it asks which service it is and signs you in.",
-    command: "rclone config",
-  },
-  unreadable: {
-    glyph: "alert",
-    title: "rclone's cloud accounts could not be read",
-    body: "rclone is installed, but asking it for its accounts failed.",
-  },
-};
 
 export const lastName = (path: string) => path.split(/[\\/]/).filter(Boolean).at(-1) ?? "";
 export const parentOf = (path: string) => path.split("/").slice(0, -1).join("/");
@@ -162,10 +138,10 @@ const FAILURES: [RegExp, string][] = [
   [/No StackOps secrets login named/i, "The vault has no login by that name that holds a PASSWORD value."],
   [/Multiple PASSWORD values matched/i, "The vault holds more than one PASSWORD under that login, so the command could not tell which to use."],
   [/Could not read the secret input file|secret must not be empty/i, "The password did not reach the run. Try again."],
-  [/could not find a usable personal key|no valid addressees/i, "GPG has no key of yours on this computer to lock it for."],
+  [/could not find a usable personal key|no valid addressees/i, "GPG has no key of yours on this machine to lock it for."],
   [
     /No matching private key|no secret key/i,
-    "This file was not locked for a key that is on this computer. If it was locked with a password, choose the password instead.",
+    "This file was not locked for a key that is on this machine. If it was locked with a password, choose the password instead.",
   ],
   [/require a private GPG key/i, "This file was locked for a key, not with a password. Choose “My own key” instead."],
   [
@@ -177,15 +153,15 @@ const FAILURES: [RegExp, string][] = [
     "It was uploaded, but this cloud account could not make a link to it.",
   ],
   [/requested remote path does not exist|directory not found|object not found/i, "What was to be copied is no longer in the cloud at that place."],
-  [/Source path does not exist/i, "What was to be uploaded is no longer on this computer at that place."],
-  [/GPG executable not found/i, "GPG is not installed on this computer, so nothing can be locked or unlocked."],
+  [/Source path does not exist/i, "What was to be uploaded is no longer on this machine at that place."],
+  [/GPG executable not found/i, "GPG is not installed on this machine, so nothing can be locked or unlocked."],
   [/didn't find section in config file|could not be resolved/i, "rclone no longer has that cloud account."],
 ];
 const CLOSING_LINE = /^\[(exit \d+|stopped|done) · /;
 
+// `words` is the sentence to show; `detail` is the command's own line when the sentence is the view's.
 export function failureWords(text: string) {
   const known = FAILURES.find(([pattern]) => pattern.test(text));
-  if (known) return known[1];
   const lines = text
     .split("\n")
     .map(line => line.replace(/[│╭╮╰╯─]/g, "").trim())
@@ -193,7 +169,9 @@ export function failureWords(text: string) {
   const closing = lines.findIndex(line => CLOSING_LINE.test(line));
   const said = closing < 0 ? lines : lines.slice(0, closing);
   const failed = said.findLast(line => line.startsWith("❌"));
-  return (failed ?? said.at(-1) ?? "It gave no reason.").replace(/^❌\s*/, "").slice(0, 320);
+  const line = (failed ?? said.at(-1) ?? "").replace(/^❌\s*/, "").slice(0, 320);
+  if (known) return { words: known[1], detail: line };
+  return line ? plainReason(line) : { words: "It gave no reason. The console has everything it printed.", detail: "" };
 }
 
 // The link the command printed after an upload, or nothing.
