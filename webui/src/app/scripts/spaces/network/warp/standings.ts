@@ -10,7 +10,7 @@ export const STANDINGS: Record<Wire.WarpStanding, (overview: Wire.WarpOverview) 
   registration_missing: () => ({ tone: "warn", glyph: "info", title: "This machine is not registered with WARP yet", body: "Connecting registers it with Cloudflare first. That happens once and takes a few seconds.", action: "Register and connect" }),
   daemon_down: ({ system }) => ({ tone: "bad", glyph: "alert", title: "The WARP service is not running", body: system === "Linux" ? "Connecting starts the service first, which asks for your password." : "Open the Cloudflare WARP app once so that its service starts. After that this button can connect it.", action: "Connect" }),
   unable: () => ({ tone: "bad", glyph: "alert", title: "WARP cannot connect right now", body: "WARP gave this reason:", action: "Try to connect" }),
-  unreadable: () => ({ tone: "bad", glyph: "alert", title: "WARP did not answer", body: "Its command is installed but its status could not be read:", action: "Try to connect" }),
+  unreadable: () => ({ tone: "bad", glyph: "alert", title: "WARP did not answer", body: "It is installed, but it did not say how it stands:", action: "Try to connect" }),
   not_installed: ({ installable, system }) => ({
     tone: "", glyph: "download", title: "WARP is not installed on this machine",
     body: installable
@@ -30,8 +30,8 @@ export function outcomeWords({ kind, exitCode, before, tries }: WarpRun, address
     return changed ? `The internet now sees ${address.ip} where it saw ${before.ip}.` : "Nothing had to change: the address the internet sees is the one from before.";
   }
   if (kind === "exclude") {
-    return exitCode === 0 ? "Added. WARP was switched off and on again, and the addresses are on the list below." : "The addresses were not added. The Activity panel has what the command said.";
+    return exitCode === 0 ? "Added. WARP was switched off and on again, and the addresses are on the list below." : "The addresses were not added. The Activity panel says why.";
   }
-  if (exitCode !== 0) return "WARP did not connect. The Activity panel has what the command said.";
+  if (exitCode !== 0) return "WARP did not connect. The Activity panel says why.";
   return changed ? `Connected. The internet now sees ${address.ip} where it saw ${before.ip}.` : "Connected. The address the internet sees is the same as before, which is what happens when WARP was already on.";
 }

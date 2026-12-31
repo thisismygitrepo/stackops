@@ -8,11 +8,11 @@ from stackops.secrets.paths import SECRETS_DOFILE
 from stackops.secrets.search import StackOpsSecretsError, search_logins
 
 CONNECT_BLOCKERS: dict[str, str] = {
-    "Darwin": "StackOps cannot join a Wi-Fi network on a Mac yet. Use the Wi-Fi menu in the menu bar.",
+    "Darwin": "Joining a network from here does not work on a Mac yet. Use the Wi-Fi menu in the menu bar.",
 }
 NEARBY_BLOCKERS: dict[str, str] = {
-    "Darwin": "macOS gives the list of networks in range only to apps with location access. Asking for it would put a system prompt on your screen, so this page does not look.",
-    "Windows": "Windows asks for location access before it lists the networks in range, so this page does not look.",
+    "Darwin": "macOS lists the networks in range only for apps with location access, so these are the ones this Mac has joined before.",
+    "Windows": "Windows lists the networks in range only for apps with location access, so these are the ones saved in the vault or joined before.",
 }
 
 
@@ -30,9 +30,12 @@ class WifiOverview(PlatformWifi):
     nearby_blocker: str
 
 
+# `kept` is whether the password went into the vault, where that was asked for; `keep_problem` says why it did not.
 class ConnectAnswer(TypedDict):
     connected: bool
     name: str
+    kept: bool
+    keep_problem: str
 
 
 def read_platform() -> PlatformWifi:
@@ -98,13 +101,15 @@ def read_wifi_nearby(fresh: bool) -> list[NearbyNetwork] | WifiProblem:
 
 # Joins through the functions the CLI's own command calls. `kind` says how: `saved` reads the password from the vault, as `connect-wifi --ssid`
 # does; `remembered` asks the system to join a network it already knows; `new` joins with a password typed into the page, which is sent once
-# and kept nowhere. The functions print to the server's console and never the password; what comes back to the page is cleared of it all the same.
+# and kept nowhere, unless `keep` asks for it to go into the vault the way `connect-wifi --save` puts it there, once the network was joined.
+# The functions print to the server's console and never the password; what comes back to the page is cleared of it all the same.
 def connect_wifi(body: object) -> ConnectAnswer | WifiProblem:
     payload = cast(dict[str, object], body) if isinstance(body, dict) else {}
     kind = payload.get("kind")
     name = payload.get("name")
     password = payload.get("password", "")
-    if kind not in ("saved", "remembered", "new") or not isinstance(name, str) or name == "" or not isinstance(password, str) or (kind == "new" and password == ""):
+    keep = payload.get("keep", False)
+    if kind not in ("saved", "remembered", "new") or not isinstance(name, str) or name == "" or not isinstance(password, str) or (kind == "new" and password == "") or not isinstance(keep, bool):
         return WifiProblem(status=400, message="Send `kind` as saved, remembered or new, the network's `name`, and for a new one its `password`.")
     blocker = read_wifi_overview()["connect_blocker"]
     if blocker != "":
@@ -131,4 +136,13 @@ def connect_wifi(body: object) -> ConnectAnswer | WifiProblem:
         return WifiProblem(status=502, message=f"""{name} did not connect: the system's Wi-Fi tool stopped with code {error.returncode}.""")
     except (OSError, RuntimeError) as error:
         return WifiProblem(status=502, message=str(error).replace(password, "(the password)") if password != "" else str(error))
-    return {"connected": True, "name": name}
+    answer: ConnectAnswer = {"connected": True, "name": name, "kept": False, "keep_problem": ""}
+    if kind != "new" or not keep:
+        return answer
+    from stackops.scripts.python.helpers.helpers_network.wifi_saved import save_network
+
+    try:
+        save_network(name, password)
+    except (StackOpsSecretsError, OSError, RuntimeError, ValueError):
+        return {**answer, "keep_problem": "The password could not be kept in the vault. The Vault page says what is wrong with it."}
+    return {**answer, "kept": True}

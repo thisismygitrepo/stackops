@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { useProbe } from "../../load";
-import type { AppContext } from "../../../context";
 import type * as Wire from "../../../../../api/contracts";
 import "../../../../styles/network_tools.css";
 import { icon } from "../../../../../scripts/dom";
@@ -13,7 +12,7 @@ export type WarpCommand = {
   interactive: boolean;
   tries?: number;
 };
-export type WarpActions = { tools: AppContext["tools"]; launch: (command: WarpCommand) => Promise<number | null> };
+export type WarpActions = { launch: (command: WarpCommand) => Promise<number | null> };
 export type WarpRun = Pick<WarpCommand, "kind" | "tries"> & {
   phase: "running" | "done";
   id: string;
@@ -32,7 +31,7 @@ const VERDICTS: Record<"target" | "exclude", Partial<Record<Wire.AddressVerdict,
     new: () => ["good", "check", "will be kept out"],
     covered: ({ address, by }) => ["", "info", by === address ? "is on the list already" : `is kept out already, by ${by}`],
     repeated: () => ["", "info", "is typed twice"],
-    range: () => ["bad", "alert", "is a range. The command takes single addresses only"],
+    range: () => ["bad", "alert", "is a range. Only single addresses can be added"],
     name: () => ["bad", "alert", "is a name. Type the address it leads to"],
     invalid: () => ["bad", "alert", "is not an address"],
   },
@@ -40,7 +39,7 @@ const VERDICTS: Record<"target" | "exclude", Partial<Record<Wire.AddressVerdict,
     new: () => ["good", "check", "counts as reached"],
     repeated: () => ["", "info", "is typed twice"],
     private: () => ["bad", "alert", "is not an address the internet sees"],
-    range: () => ["bad", "alert", "is a range. The command compares single addresses only"],
+    range: () => ["bad", "alert", "is a range. Only single addresses can be named"],
     name: () => ["bad", "alert", "is a name, not an address"],
     invalid: () => ["bad", "alert", "is not an address"],
   },

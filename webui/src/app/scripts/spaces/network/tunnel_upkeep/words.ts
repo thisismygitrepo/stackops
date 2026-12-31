@@ -11,6 +11,8 @@ export const TUNNELS_HASH = "#/network/tunnels";
 export const TUNNELS_TITLE = "Cloudflare tunnels";
 // The machines ticked on the connectors page, kept in this browser: the same few carry the tunnels from one update to the next.
 export const PICKED_KEY = "stackops-webui-tunnel-connectors";
+// The machines added there by name, which the SSH settings do not hold. They are kept the same way.
+export const TYPED_KEY = "stackops-webui-tunnel-connectors-typed";
 
 // What the three commands use when nothing else is said (`cli_cloudflare_tunnel.py`).
 export const DEFAULTS = { cloudflared: "~/.local/bin/cloudflared", service: "cloudflared", settings: "/etc/cloudflared/config.yml", wait: 60 };

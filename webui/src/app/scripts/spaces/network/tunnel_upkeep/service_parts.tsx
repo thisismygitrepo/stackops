@@ -205,7 +205,7 @@ export function serviceBody({ standing, local, tunnel }: { standing: Wire.Servic
       callout({
         tone: "warn",
         title: "Reinstalling cannot work on this machine",
-        text: `${standing.blocker} The command's own form is still under All options.`,
+        text: standing.blocker,
       }),
     <section className="network-upkeep-section">
       {sectionHead("What reinstalling does, in order")}

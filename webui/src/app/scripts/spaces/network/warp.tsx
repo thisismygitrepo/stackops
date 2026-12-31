@@ -8,8 +8,9 @@ import { request, state } from "../../../../scripts/state";
 import { agentButton } from "../../agent_ask";
 import { query } from "../../data";
 import { confirmAction } from "../../overlays";
+import { refreshButton } from "../../space_kit";
 import { button, copyChip, skeleton } from "../../widgets";
-import { cardHead, failNotice, mark, partHead, reason } from "./kit";
+import { failNotice, mark, partHead, reason } from "./kit";
 import { ExclusionsCard } from "./warp/exclusions";
 import { TOOLS_API, type WarpCommand, type WarpRun } from "./warp/kit";
 import { STANDINGS, WARP_SITE, outcomeWords } from "./warp/standings";
@@ -28,7 +29,7 @@ export function open(_context: AppContext, { preset }: { preset: Preset }, secti
   page.visit({ ...preset, section });
 }
 
-export function Page({ context: { activity, tools }, rest }: PageProps) {
+export function Page({ context: { activity }, rest }: PageProps) {
   const preset = page.usePreset();
   const [run, setRun] = useState<WarpRun>();
   const [update, setUpdate] = useState(false);
@@ -42,6 +43,7 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
   const addressProblem = source.error?.message || source.data?.json?.public_error;
   const words = overview && STANDINGS[overview.standing](overview);
   const busy = starting || run?.phase === "running";
+  const installed = overview?.standing !== "not_installed";
   const section = rest[0] ?? preset.section;
   const switcher = useSection(section, "switch", !!overview);
   const exclude = useSection(section, "exclude", !!exclusions.data && !!overview);
@@ -62,14 +64,25 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
     }, RECHECK_MILLISECONDS);
     return () => clearTimeout(timer);
   }, [overview, warp.loading, source.loading]);
+  // The lookup's own words are a command line or an exception, so they sit behind Details, under a sentence a person can act on.
   const addressCard = (label: string, info: Wire.PublicIpInfo | null | undefined, standing: string) => (
     <section className="network-card network-warp-address">
       <span className="overline">{label}</span>
-      {info ? copyChip(info.ip) : <strong className="dim">{info === undefined ? "Looking it up…" : "Unavailable"}</strong>}
+      {info ? copyChip(info.ip) : <strong className="dim">{info === undefined ? "Looking it up…" : "Not known"}</strong>}
       {info === null && label !== "Before" && (
-        <span className="dim">
-          {addressProblem ? `The lookup failed: ${addressProblem}` : "The lookup of this machine's public address did not answer."}
-        </span>
+        <>
+          <span className="dim">The address could not be looked up. That needs the internet, so check the connection and try again.</span>
+          <div className="network-warp-retry">{button({ label: "Try again", glyph: "refresh", small: true, onclick: () => source.refresh() })}</div>
+          {addressProblem && (
+            <details className="fold">
+              <summary>
+                {icon("chevron", 13)}
+                <span>Details</span>
+              </summary>
+              <pre className="output">{addressProblem}</pre>
+            </details>
+          )}
+        </>
       )}
       {info && <span>{[info.city, info.country_name].filter(Boolean).join(", ") || "Place unknown"}</span>}
       {info && <span className="dim">{info.org || "Network unknown"}</span>}
@@ -112,7 +125,7 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
       kind: "connect",
       title: "Connect WARP",
       emoji: "🔌",
-      arguments: [...PATHS.warp.split(" "), ...(update ? ["--update"] : [])],
+      arguments: [...PATHS.warp.split(" "), ...(update && installed ? ["--update"] : [])],
       interactive: true,
     });
   }
@@ -121,17 +134,8 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
     <div className={"network-part network-warp" + (warp.loading ? " loading" : "")}>
       {partHead({
         title: "Cloudflare WARP",
-        lede: "WARP sends this machine's traffic through Cloudflare, which changes the address the internet sees. Here is whether it is on, how to get another address, and what is kept out of it.",
-        actions: [
-          agentButton(activity, { title: "Cloudflare WARP", commands: [PATHS.warp, PATHS.switchAddress, PATHS.exclude] }),
-          button({ label: "Check again", glyph: "refresh", onclick: refresh }),
-          button({
-            label: "All options",
-            glyph: "sliders",
-            title: "The command's own form, with every option it has",
-            onclick: () => tools.open(PATHS.warp, { plain: true }),
-          }),
-        ],
+        lede: "Sends this machine's traffic through Cloudflare, hiding its own address.",
+        actions: [agentButton(activity, { title: "Cloudflare WARP", commands: [PATHS.warp, PATHS.switchAddress, PATHS.exclude] }), refreshButton(refresh)],
       })}
       {warp.error && failNotice(warp.error, refresh)}
       {overview && words ? (
@@ -153,13 +157,6 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
                     disabled: busy,
                     onclick: connect,
                   })}
-                {overview.standing === "connected" &&
-                  button({
-                    label: "Get another address",
-                    glyph: "sync",
-                    title: "Goes to the part of this page that makes WARP reconnect until the address changes",
-                    onclick: () => switcher.current?.scrollIntoView({ behavior: "smooth" }),
-                  })}
                 {overview.standing === "not_installed" && !overview.installable && (
                   <a className="btn" href={WARP_SITE} target="_blank" rel="noopener noreferrer">
                     {icon("external", 16)}
@@ -169,10 +166,19 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
               </div>
             </div>
             {words.action && reason("Connections that are open right now, such as SSH sessions and a company VPN, can drop when the route changes.")}
+            {words.action && installed && (
+              <button className="toggle-row network-warp-update" type="button" role="switch" aria-checked={update} onClick={() => setUpdate(!update)}>
+                <span>
+                  <strong>Update WARP first</strong>
+                  <span className="field-hint">Fetches the newest WARP before it connects.</span>
+                </span>
+                <i className="switch" />
+              </button>
+            )}
             {overview.standing === "connected" && (
               <p className="network-reason">
                 {icon("info", 14)}
-                <span>StackOps has no command that switches WARP off. In a terminal:</span>
+                <span>WARP is switched off in a terminal, not from here:</span>
                 {copyChip("warp-cli disconnect")}
               </p>
             )}
@@ -195,19 +201,10 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
               addressCard("How the internet sees this machine right now", address, "")
             )}
           </div>
-          <section className="network-card network-warp-options">
-            {cardHead("Before it connects")}
-            <button className="toggle-row" type="button" role="switch" aria-checked={update} onClick={() => setUpdate(!update)}>
-              <span>
-                <strong>Update WARP first</strong>
-                <span className="field-hint"> Fetches the newest WARP before connecting. Default: off.</span>
-              </span>
-              <i className="switch" />
-            </button>
-          </section>
-          <SwitchCard ref={switcher} tools={tools} launch={launch} preset={preset} standing={overview.standing} address={address?.ip} busy={busy} />
-          {exclusions.error && failNotice(exclusions.error, exclusions.refresh)}
-          {exclusions.data && <ExclusionsCard ref={exclude} tools={tools} launch={launch} preset={preset} list={exclusions.data} busy={busy} />}
+          {/* Another address and the list of what is kept out are things an installed WARP has. Without it there is only installing it. */}
+          {installed && <SwitchCard ref={switcher} launch={launch} preset={preset} standing={overview.standing} address={address?.ip} busy={busy} />}
+          {installed && exclusions.error && failNotice(exclusions.error, exclusions.refresh)}
+          {installed && exclusions.data && <ExclusionsCard ref={exclude} launch={launch} preset={preset} list={exclusions.data} busy={busy} />}
         </div>
       ) : (
         warp.loading && skeleton(1, "card")

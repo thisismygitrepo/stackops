@@ -13,26 +13,26 @@ const ABOUT_BOTH = "Puts a link in your home folder that opens your home folder 
 // How the link stands, as the command will find it (`wsl_helper.ensure_symlink`).
 function standingWords({ standing, points_at: pointsAt, problem, target }: Wire.HomeLink, other: string) {
   if (problem && standing !== "blocked")
-    return { tone: "warn", glyph: "info", title: `The ${other} home folder could not be found`, lines: [`The command reported: ${problem}.`] };
+    return { tone: "warn", glyph: "info", title: `The ${other} home folder could not be found`, lines: [`${problem}.`] };
   return {
     linked: {
       tone: "good",
       glyph: "check",
       title: "Already linked",
-      lines: ["The link is there and leads to the right folder. Running the command again changes nothing."],
+      lines: ["The link is there and leads to the right folder. Linking again changes nothing."],
     },
     missing: { tone: "", glyph: "plug", title: "Not linked yet", lines: [] },
     elsewhere: {
       tone: "warn",
       glyph: "info",
       title: "The link leads somewhere else",
-      lines: [`It opens ${pointsAt} now. The command replaces it with a link to ${target}.`],
+      lines: [`It opens ${pointsAt} now. Linking replaces it with a link to ${target}.`],
     },
     blocked: {
       tone: "bad",
       glyph: "alert",
       title: "Something else has that name",
-      lines: ["A file or folder that is not a link sits where the link would go, and the command will not touch it. Move or rename it first."],
+      lines: ["A file or folder that is not a link sits where the link would go, and it is left alone. Move or rename it first."],
     },
   }[standing];
 }
@@ -41,7 +41,6 @@ function standingWords({ standing, points_at: pointsAt, problem, target }: Wire.
 // runs. Inside WSL the Windows account is a pick from the accounts found; `reload(user)` reads the page again for that account.
 export function LinkCard({
   activity,
-  tools,
   overview,
   ref,
   user,
@@ -65,21 +64,21 @@ export function LinkCard({
       emoji: "🔗",
       runArguments: [...WSL_PATHS.link.split(" "), ...(user ? ["--windows-username", user] : [])],
       good: "The link is in place.",
-      bad: "The folders were not linked. The Activity panel has what the command said.",
+      bad: "The folders were not linked. The Activity panel says why.",
     });
   }
 
   return (
     <ToolFrame
       ref={ref}
-      tools={tools}
-      path={WSL_PATHS.link}
       side={overview.side}
       title="Link the two home folders"
       needs="either"
       about={ABOUT[overview.side] ?? ABOUT_BOTH}
       outcome={outcome}
       glyph="plug"
+      quiet
+      settled={link?.standing === "linked"}
       onRun={submit}
       label={busy ? "Linking…" : link?.standing === "elsewhere" ? "Point the link at this folder" : "Link the folders"}
       disabled={loading || busy || Boolean(blocked) || !link || link.standing === "blocked" || link.standing === "linked" || link.target === ""}
@@ -89,13 +88,13 @@ export function LinkCard({
           {!blocked &&
             overview.side === "windows" &&
             reason(
-              "Windows lets an administrator make such a link, and any account once Developer Mode is switched on. The command also needs exactly one WSL distribution with one home folder in it.",
+              "Windows lets an administrator make such a link, and any account once Developer Mode is switched on. It also needs exactly one WSL distribution with one home folder in it.",
             )}
           {!blocked &&
             overview.side === "wsl" &&
             link?.problem &&
             overview.users.length > 0 &&
-            reason("Pick the Windows account above and the command is told which home folder to use.")}
+            reason("Pick the Windows account above to say which home folder the link opens.")}
         </>
       }
     >
@@ -126,7 +125,7 @@ export function LinkCard({
             readOnly
             value={user || defaultLabel()}
             suggest={async () => [
-              { value: defaultLabel(), user: "", hint: "The account the command finds by itself" },
+              { value: defaultLabel(), user: "", hint: "The account that is found by itself" },
               ...(overview?.users ?? []).map(name => ({ value: name, user: name })),
             ]}
             onPick={option => setUser(option.user)}

@@ -3,7 +3,7 @@ import { Search, Segments } from "../../../controls";
 import type * as Wire from "../../../../../api/contracts";
 import { icon } from "../../../../../scripts/dom";
 import { state } from "../../../../../scripts/state";
-import { button, highlight, notice, pill, skeleton } from "../../../widgets";
+import { button, highlight, iconButton, notice, pill, skeleton } from "../../../widgets";
 import { plural } from "../../../words";
 import { cardHead } from "../kit";
 import { tick, versionPill } from "./kit";
@@ -18,26 +18,36 @@ const FILTERS: [string, string, (host: Wire.SshHost, view: ConnectorView) => boo
   ["silent", "Did not answer", (host, view) => Boolean(view.checks.get(host.name)?.problem)],
 ];
 
-// The machines to update, as a list to tick: this machine first, then every machine the SSH settings name. Which of them carry a tunnel
-// is not written down anywhere, so the person ticks them, and the ticks are remembered. A machine that was asked shows what it runs.
+// A machine's name as SSH takes it: no blanks, and no leading dash that would read as an option.
+const NAME = /^[^\s-]\S*$/;
+
+// The machines to update, as a list to tick: this machine first, then the ones added by name, then every machine the SSH settings name.
+// Which of them carry a tunnel is not written down anywhere, so the person ticks them, and the ticks are remembered. A machine that was
+// asked shows what it runs.
 export function MachineList({
   view,
   onToggle,
   onLocal,
   onRetry,
+  onAdd,
+  onForget,
 }: {
   view: ConnectorView;
   onToggle: (name: string, on: boolean) => void;
   onLocal: (on: boolean) => void;
   onRetry: () => void;
+  onAdd: (name: string) => void;
+  onForget: (name: string) => void;
 }) {
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [all, setAll] = useState(false);
   const [sort, setSort] = useState("settings");
-  const { local, localBlock, withLocal, picked, hostsProblem, lead } = view;
-  const hosts = view.hosts ?? [];
+  const [name, setName] = useState("");
+  const { local, localBlock, withLocal, picked, hostsProblem, lead, typed } = view;
+  const hosts = [...typed.map(name => ({ name, address: "" })), ...(view.hosts ?? [])];
   const term = query.trim().toLowerCase();
+  const wanted = name.trim();
   function answerOf(name: string) {
     const check = view.checks.get(name);
     if (check === undefined) return [];
@@ -76,20 +86,10 @@ export function MachineList({
         <span className="spacer" />,
         <span className="count">{`${picked.length} of ${plural(hosts.length, "machine")} ticked`}</span>,
       )}
+      {/* A machine that cannot take part is not a row to tick: one line says why it is left out, and where it can be updated instead. */}
       {local && withLocal !== null && (
         <div className="network-upkeep-here">
-          <label className={`network-upkeep-row${withLocal ? " ticked" : ""}${localBlock ? " off" : ""}`}>
-            {tick({ checked: withLocal, disabled: Boolean(localBlock), label: "Update this machine", onchange: onLocal })}
-            <span className="network-upkeep-row-text">
-              <strong>This machine</strong>
-              <span>{state.boot.host}</span>
-            </span>
-            <span className="network-upkeep-row-state">
-              {local.installed && versionPill(local.version, view.release.version)}
-              {local.service_known && pill(local.service_active ? "Service running" : "Service not running", local.service_active ? "good" : "")}
-            </span>
-          </label>
-          {localBlock && (
+          {localBlock ? (
             <p className="network-reason">
               {icon("info", 14)}
               <span>{localBlock}</span>
@@ -98,6 +98,18 @@ export function MachineList({
                 <span>{local.installed ? "Update it on the Apps page" : "Install it"}</span>
               </a>
             </p>
+          ) : (
+            <label className={`network-upkeep-row${withLocal ? " ticked" : ""}`}>
+              {tick({ checked: withLocal, label: "Update this machine", onchange: onLocal })}
+              <span className="network-upkeep-row-text">
+                <strong>This machine</strong>
+                <span>{state.boot.host}</span>
+              </span>
+              <span className="network-upkeep-row-state">
+                {versionPill(local.version, view.release.version)}
+                {pill(local.service_active ? "Service running" : "Service not running", local.service_active ? "good" : "")}
+              </span>
+            </label>
           )}
         </div>
       )}
@@ -156,7 +168,7 @@ export function MachineList({
               ? notice({
                   glyph: "server",
                   title: "Your SSH settings name no machine",
-                  body: "The machines to tick are read from ~/.ssh/config. Add the ones that carry a tunnel there and they show up here. A name that is not in that file can still be given in the command's own form, under All options.",
+                  body: "The machines to tick are read from ~/.ssh/config. One that is not in that file can be added by name below.",
                 })
               : !found.length
                 ? notice({
@@ -179,12 +191,50 @@ export function MachineList({
                         <strong>{highlight(host.name, term)}</strong>
                         {host.address && <span>{highlight(host.address, term)}</span>}
                       </span>
-                      <span className="network-upkeep-row-state">{Children.toArray(answerOf(host.name))}</span>
+                      <span className="network-upkeep-row-state">
+                        {Children.toArray(answerOf(host.name))}
+                        {typed.includes(host.name) && pill("Added by name")}
+                        {typed.includes(host.name) &&
+                          iconButton("close", `Take ${host.name} off the list`, event => {
+                            event.preventDefault();
+                            onForget(host.name);
+                          })}
+                      </span>
                     </label>
                   ))}
         {found.length > shown.length &&
           button({ label: `Show all ${found.length} machines`, glyph: "down", small: true, onclick: () => setAll(true) })}
       </div>
+      {view.hosts && (
+        <form
+          className="network-upkeep-add"
+          onSubmit={event => {
+            event.preventDefault();
+            if (!NAME.test(wanted)) return;
+            onAdd(wanted);
+            setName("");
+          }}
+        >
+          <label className="field">
+            <span className="field-label">
+              <span>A machine that is not in your SSH settings</span>
+            </span>
+            <input
+              className="text-input"
+              value={name}
+              spellCheck={false}
+              autoComplete="off"
+              autoCapitalize="off"
+              placeholder="user@host"
+              onChange={event => setName(event.target.value)}
+            />
+          </label>
+          <button className="btn" type="submit" disabled={!NAME.test(wanted)}>
+            {icon("plus", 16)}
+            <span>Add</span>
+          </button>
+        </form>
+      )}
     </section>
   );
 }
