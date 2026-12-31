@@ -71,6 +71,8 @@ def declarations(module: str) -> dict[str, Definition | Symbol]:
                 names[name] = value
             case ast.Assign(targets=[ast.Name(id=name)], value=ast.Call(func=ast.Name(id="NewType"), args=[_, value])):
                 names[name] = value
+            case _:
+                pass
     return names
 
 
@@ -233,6 +235,8 @@ def contracts() -> str:
         match statement:
             case ast.AnnAssign(target=ast.Name(id="FINISHED_RUNS_KEPT"), value=ast.Constant(value=int(limit))):
                 sections.append(f"""export const FINISHED_RUNS_KEPT = {limit};""")
+            case _:
+                pass
     for symbol, name in sorted(names.items()):
         sections.append(f"""export type {name} = {describe(*symbol)};""")
     return "\n\n".join(sections) + "\n"

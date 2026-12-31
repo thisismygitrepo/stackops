@@ -6423,3 +6423,21 @@ installers:
           pacman: kanata.py
         darwin: kanata.py
         windows: kanata.py
+  - appName: captain
+    license: Apache License 2.0
+    repoURL: https://github.com/ichioda/captain
+    lastCommitDate: '2026-12-27T14:38:20Z'
+    lastCommitDateCheckDate: '2026-12-30T05:26:23Z'
+    doc: 'Scalable, modular, self-hosted captcha solving service with HTTP API and web panel (requires Docker; run `captain start` after install).'
+    categoryLabels:
+      - browsers-web-access
+      - web-scraping-conversion
+    fileNamePattern:
+      amd64:
+        linux: curl -fsSL https://captain.udp.re/install.sh | sh
+        darwin: curl -fsSL https://captain.udp.re/install.sh | sh
+        windows: powershell -NoProfile -Command "irm https://captain.udp.re/install.ps1 | iex"
+      arm64:
+        linux: curl -fsSL https://captain.udp.re/install.sh | sh
+        darwin: curl -fsSL https://captain.udp.re/install.sh | sh
+        windows: powershell -NoProfile -Command "irm https://captain.udp.re/install.ps1 | iex"
