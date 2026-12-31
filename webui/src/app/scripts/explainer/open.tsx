@@ -28,8 +28,8 @@ export function openExplainer(name: keyof typeof EXPLAINERS) {
   return opening;
 }
 
-// The button a page puts in its head for its explainer.
-export const explainButton = (name: keyof typeof EXPLAINERS, { label = "Architecture", small = false } = {}) =>
+// The button a page puts in its head for its explainer. A page shows it once: the same drawing is not offered again further down.
+export const explainButton = (name: keyof typeof EXPLAINERS, { label = "How it works", small = false } = {}) =>
   button({
     label,
     glyph: "help",

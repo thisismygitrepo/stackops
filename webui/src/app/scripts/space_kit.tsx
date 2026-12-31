@@ -30,6 +30,11 @@ export function editButton(activity: AppContext["activity"], target: EditTarget,
   });
 }
 
+// Reading a page again, in its head: the icon alone, the same everywhere. What a head holds, in this order: the explainer when the page has
+// one, Ask an agent, this, then the page's own main action. The command's raw form is not offered from a page.
+export const refreshButton = (onclick: () => void) =>
+  button({ glyph: "refresh", title: "Read this again", "aria-label": "Refresh", onclick });
+
 // The way back from one of a page's views to the page itself, above that view's title. Every view draws it with this, so it is the same
 // button everywhere.
 export function backLink(href: string, label: string) {
