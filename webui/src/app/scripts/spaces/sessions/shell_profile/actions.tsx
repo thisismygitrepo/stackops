@@ -3,7 +3,6 @@ import { asError } from "../../../../../scripts/state";
 import type * as W from "../../../../../api/contracts";
 import type { Activity } from "../../../activity";
 import { icon, toast } from "../../../../../scripts/dom";
-import { agentButton } from "../../../agent_ask";
 import { confirmAction } from "../../../overlays";
 import { editFile } from "../../../space_kit";
 import { button, copyChip, iconButton } from "../../../widgets";
@@ -156,17 +155,5 @@ export function useActions(activity: Activity, profile: W.ShellProfilesState | u
         .start({ title: `Install ${name}`, emoji: "📦", arguments: ["devops", "software", "install", app], interactive: true, reveal: true })
         .catch((error: Error) => toast(error.message)),
     openFile: (file: W.ProfileFile) => editFile(activity, { title: shortPath(file.path), kind: "file", path: file.path }),
-    askAbout: (file: W.ProfileFile) =>
-      agentButton(
-        activity,
-        {
-          title: shortPath(file.path),
-          commands: [TOOL_PATH],
-          files: [{ label: "the shell profile", path: file.path }],
-          about: "A shell reads its profile each time a terminal opens. One line in it loads StackOps' short commands, prompt and history search.",
-          ideas: ["Explain what this profile loads, line by line", "Add this to my profile: …"],
-        },
-        { small: true },
-      ),
   };
 }

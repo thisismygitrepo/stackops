@@ -1,0 +1,47 @@
+/* The Sessions page: what it adds to the shared rows, cards and dialogs. */
+
+/* Running now. Rows are a little tighter than elsewhere, so a handful of sessions still leaves the layouts in view. */
+.sessions-running .session-row { gap: 12px; padding: 8px 12px 8px 10px; }
+.sessions-running .session-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.session-fold { display: grid; flex: none; place-items: center; width: 16px; color: var(--ink-faint); transition: transform 0.3s var(--spring); }
+.session-row[aria-expanded="true"] .session-fold { color: var(--ink-soft); transform: rotate(90deg); }
+/* What is inside a session, in columns that line up from row to row: its name, what it runs, how it stands, its folder, and the way to close it. */
+.sessions-running .session-inside li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.8fr) 66px minmax(0, 1.6fr) 32px; gap: 10px; }
+.sessions-running .session-inside li strong { max-width: none; }
+.session-folder { min-width: 0; }
+.sessions-running .session-inside li .copy-chip { margin-left: 0; }
+@media (max-width: 1180px) { .sessions-running .meter { display: none; } }
+@media (max-width: 760px) {
+  .sessions-running .session-counts { display: none; }
+  .sessions-running .session-inside li { grid-template-columns: minmax(0, 1fr) 66px 32px; }
+  .sessions-running .session-inside li code, .session-folder { display: none; }
+}
+.sessions-quiet { display: flex; align-items: center; gap: 10px; padding: 14px 16px; font-size: 13.5px; color: var(--ink-soft); background: var(--well); border-radius: 14px; }
+.sessions-quiet svg { flex: none; color: var(--ink-faint); }
+
+/* A layout's drawing: one block for each tab it opens, cut into that tab's panes, with the tab's name under it. */
+.layout-preview.sessions-drawing { height: 94px; padding-bottom: 7px; }
+.sessions-drawn-tab { display: flex; flex: 1; flex-direction: column; gap: 5px; min-width: 0; }
+.sessions-drawn-tab em { overflow: hidden; font-size: 10.5px; font-style: normal; font-weight: 600; line-height: 13px; text-align: center; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-faint); }
+.layout-card:hover .sessions-drawn-tab em { color: var(--ink-soft); }
+.sessions-drawn-none { align-self: center; margin: 0 auto; font-size: 12px; color: var(--ink-faint); }
+.sessions-card-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sessions-card-name h3 { flex: 0 1 auto; min-width: 0; }
+
+/* Terminal setup. A row holds --cols cards where there is room and --cols-narrow where there is not; the last row's cards share its width. */
+.sessions-tools { --per-row: var(--cols); display: flex; flex-wrap: wrap; gap: 12px; }
+.sessions-tools > * { flex: 1 1 calc((100% - (var(--per-row) - 1) * 12px) / var(--per-row)); min-width: 0; }
+.sessions-tools > .skeleton { height: 68px; margin: 0; }
+@media (max-width: 1280px) { .sessions-tools { --per-row: var(--cols-narrow); } }
+@media (max-width: 820px) { .sessions-tools { --per-row: 1; } }
+
+/* Saving a session as a layout. */
+.dialog.small.sessions-save { width: min(480px, 100%); }
+.sessions-save-pick { display: grid; gap: 6px; margin-top: 6px; }
+.sessions-save-choice { display: flex; align-items: flex-start; gap: 12px; padding: 10px 13px; text-align: left; background: var(--well); border: 1px solid transparent; border-radius: 13px; transition: border-color 0.2s, background 0.2s; }
+.sessions-save-choice:hover { border-color: var(--line-strong); }
+.sessions-save-choice[aria-checked="true"] { background: var(--brand-wash); border-color: color-mix(in srgb, var(--violet) 40%, transparent); }
+.sessions-save-choice i { flex: none; width: 16px; height: 16px; margin-top: 2px; border: 2px solid var(--line-strong); border-radius: 50%; transition: border 0.2s; }
+.sessions-save-choice[aria-checked="true"] i { border: 5px solid var(--violet); }
+.sessions-save-choice > span { display: grid; gap: 1px; min-width: 0; }
+.sessions-save-choice strong { font-size: 13.5px; font-weight: 650; color: var(--ink); }

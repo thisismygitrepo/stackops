@@ -13,7 +13,7 @@ export const DOWNLOAD_ADDRESS = "https://ghostty.org/download";
 export function reloadKeys() {
   const keys = state.boot.platform === "macOS" ? ["⌘", "⇧", ","] : ["Ctrl", "Shift", ","];
   return (
-    <span className="ghostty-theme-keys">
+    <span className="theme-keys">
       {keys.map(key => (
         <kbd key={key}>{key}</kbd>
       ))}

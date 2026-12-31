@@ -17,6 +17,7 @@ from stackops.scripts.python.helpers.helpers_webui.terminal_tmux_constants impor
     TMUX_COLOUR_OPTION,
     TMUX_DOUBLE_QUOTED,
     TMUX_ESCAPED_CHARACTER,
+    TMUX_FRAMEWORK_FILES,
     TMUX_OPTION_LINE,
     TMUX_PROGRAM,
     TMUX_SHELL_READS,
@@ -30,9 +31,12 @@ class TmuxProgram(TypedDict):
     sessions: int
 
 
+# `elsewhere` says the framework is not in the folder the commands install it in, and was found where the file tmux reads leads: Oh My
+# Tmux's own installer keeps it in a folder of its own choosing. The commands neither install nor update it there.
 class TmuxFramework(TypedDict):
     path: str
     exists: bool
+    elsewhere: bool
 
 
 # The file tmux reads. `link_target` is where it leads when it is a link, and `leads_to_framework` says that place is inside Oh My Tmux.
@@ -69,10 +73,12 @@ class TmuxPreset(TypedDict):
     colours: list[str]
 
 
-# One of the two places tmux keeps its settings in, with the file it reads there.
+# One of the two places tmux keeps its settings in, with the file it reads there. `in_use` says that file or the look beside it is there,
+# which is what makes the place worth offering.
 class TmuxPlace(TypedDict):
     location: TmuxInstallLocation
     path: str
+    in_use: bool
 
 
 # What the tmux style page shows before anything is pressed. `supported` is false on Windows itself, where the commands refuse to run.
@@ -112,6 +118,14 @@ def _read_value(written: str) -> tuple[str, bool]:
 def read_tmux_style(location: TmuxInstallLocation, system_name: str) -> TmuxStyleState:
     paths = _paths(location)
     link_target = paths.config_path.resolve(strict=False) if paths.config_path.is_symlink() else None
+    framework_dir = paths.framework_dir
+    if (
+        link_target is not None
+        and not link_target.is_relative_to(framework_dir.resolve())
+        and link_target.name == TMUX_FRAMEWORK_FILES[0]
+        and all(link_target.with_name(name).is_file() for name in TMUX_FRAMEWORK_FILES)
+    ):
+        framework_dir = link_target.parent
     tmux: TmuxProgram = {"installed": False, "version": "", "sessions": 0}
     program = shutil.which(TMUX_PROGRAM)
     if program is not None and system_name != "Windows":
@@ -145,12 +159,15 @@ def read_tmux_style(location: TmuxInstallLocation, system_name: str) -> TmuxStyl
         "supported": system_name != "Windows",
         "location": location,
         "default_location": TMUX_DEFAULT_LOCATION,
-        "places": [{"location": place, "path": str(_paths(place).config_path)} for place in get_args(TmuxInstallLocation)],
+        "places": [
+            {"location": place, "path": str(_paths(place).config_path), "in_use": _paths(place).config_path.exists() or _paths(place).local_config_path.exists()}
+            for place in get_args(TmuxInstallLocation)
+        ],
         "tmux": tmux,
-        "framework": {"path": str(paths.framework_dir), "exists": paths.framework_dir.exists()},
+        "framework": {"path": str(framework_dir), "exists": framework_dir.exists(), "elsewhere": framework_dir != paths.framework_dir},
         "settings": {
             "path": str(paths.config_path), "exists": paths.config_path.exists(), "link_target": "" if link_target is None else str(link_target),
-            "leads_to_framework": link_target is not None and link_target.is_relative_to(paths.framework_dir.resolve()),
+            "leads_to_framework": link_target is not None and link_target.is_relative_to(framework_dir.resolve()),
         },
         "look": look,
         "options": list(options.values()),

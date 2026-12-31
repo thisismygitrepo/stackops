@@ -1,5 +1,5 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { ADDRESS, API, FRAMEWORK_GUIDE, GROUP, JOBS, JOB_IDS, PLACE_IDS, STATUS_PATH, blockersOf, placeName, short } from "./tmux_style/words";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ADDRESS, API, FRAMEWORK_GUIDE, GROUP, JOBS, JOB_IDS, PLACE_IDS, STATUS_PATH, blockersOf, placeName, waitingJobs } from "./tmux_style/words";
 import type * as W from "../../../../api/contracts";
 import { HttpError, request, state } from "../../../../scripts/state";
 import type { AppContext, Preset } from "../../context";
@@ -7,17 +7,18 @@ import type { PageProps } from "../../Panel";
 import "../../../styles/terminal_tmux.css";
 import { icon } from "../../../../scripts/dom";
 import { agentButton } from "../../agent_ask";
-import { Combo } from "../../combo";
+import { Segments } from "../../controls";
 import { recall, remember } from "../../memory";
 import { replay } from "../../motion";
-import { backLink, editFile } from "../../space_kit";
-import { button, notice, sectionHead, skeleton } from "../../widgets";
+import { backLink, editFile, refreshButton } from "../../space_kit";
+import { button, notice, pathChip, sectionHead, skeleton } from "../../widgets";
 import { titleOf } from "../../words";
 import { PresetButtons, JobCard } from "./tmux_style/cards";
 import { useChanges, installWords } from "./tmux_style/changes";
 import { OptionForm } from "./tmux_style/option";
 import { standingRows } from "./tmux_style/standing";
 import { olderServer } from "../../server_restart";
+import { failure, readFailure } from "./failure";
 import { toolArrival } from "../arrival";
 import { usePageRead } from "../read";
 
@@ -46,6 +47,11 @@ function Style({ context, rest, initial }: PageProps & { initial: Preset }) {
     [place],
   );
   const { data: found, error, loading, load, refresh } = usePageRead(read);
+  // With no place picked, the page opens on the one that holds something: tmux settings kept in the other place are not reported missing.
+  const elsewhere = !place && found && !found.places.find(item => item.location === found.location)?.in_use ? found.places.find(item => item.in_use)?.location : undefined;
+  useEffect(() => {
+    if (elsewhere) setPlace(elsewhere);
+  }, [elsewhere]);
 
   function keep(location: string, reload: boolean) {
     const values = new Map<string, string>();
@@ -62,7 +68,7 @@ function Style({ context, rest, initial }: PageProps & { initial: Preset }) {
         <div className="view-title">
           {backLink("#/sessions", "Sessions")}
           <h1>{titleOf(state.nodes.get(STATUS_PATH)!)}</h1>
-          <p>How tmux looks, through the Oh My Tmux framework. What is in place on this machine, and the five things that change it.</p>
+          <p>tmux gets its status bar and colours from the Oh My Tmux framework, with a look of your own laid over it.</p>
         </div>
         <div className="view-actions">
           {agentButton(context.activity, () => ({
@@ -71,24 +77,17 @@ function Style({ context, rest, initial }: PageProps & { initial: Preset }) {
             files: found?.look.exists ? [{ label: "the tmux look", path: found.look.path }] : [],
             ideas: ["Make my tmux status bar show …"],
           }))}
-          {button({
-            label: "Check again",
-            glyph: "refresh",
-            className: "sessions-tmux-again",
-            title: "Read what is in place once more",
-            onclick: refresh,
-          })}
+          {refreshButton(refresh)}
         </div>
       </header>
       {error ? (
-        notice({
-          glyph: "alert",
-          tone: "bad",
-          title: "This didn't load",
-          body: error instanceof HttpError && error.status === 404 ? olderServer() : error.message,
-          action: button({ label: "Try again", glyph: "refresh", small: true, onclick: refresh }),
+        failure({
+          title: "The tmux style could not be read",
+          body: error instanceof HttpError && error.status === 404 ? olderServer() : readFailure(error, "how tmux is styled").body,
+          detail: error instanceof HttpError && error.status === 404 ? "" : readFailure(error, "how tmux is styled").detail,
+          retry: refresh,
         })
-      ) : !found || (place && found.location !== place && loading) ? (
+      ) : !found || elsewhere || (place && found.location !== place && loading) ? (
         skeleton(4, "row")
       ) : !found.supported ? (
         notice({
@@ -113,7 +112,7 @@ function Style({ context, rest, initial }: PageProps & { initial: Preset }) {
 }
 
 function Settings({
-  context: { activity, tools },
+  context: { activity },
   found,
   initial,
   spot,
@@ -133,10 +132,11 @@ function Settings({
   const changes = useChanges(activity, found, reload, reloadAfter);
   const { busy, receipt } = changes;
   const blocked = blockersOf(found);
-  const label = (location: string) => (location === found.default_location ? `Default: ${placeName(location)}` : placeName(location));
   const edit = () => editFile(activity, { title: "your tmux look", kind: "file", path: found.look.path });
-  const openForm = (path: string) =>
-    tools.open(path, { preset: found.location !== found.default_location ? { location: found.location } : {}, plain: true });
+  const waiting = waitingJobs(found);
+  const jobs = JOB_IDS.filter(job => !waiting.jobs.includes(job));
+  // tmux reads its settings from one of two places. The choice is offered once the other place holds something, or is the one on show.
+  const places = found.places.filter(place => place.in_use || place.location === found.location || place.location === found.default_location);
   useLayoutEffect(() => {
     if (!spot) return;
     const card = grid.current?.querySelector<HTMLElement>(`[data-job="${CSS.escape(spot)}"]`);
@@ -219,25 +219,19 @@ function Settings({
   };
   return (
     <>
-      <div className="sessions-tmux-bar">
-        <span className="sessions-tmux-bar-label">Where tmux keeps its settings</span>
-        <Combo
-          value={label(found.location)}
-          label="Where tmux keeps its settings"
-          glyph="folder"
-          readOnly
-          disabled={busy}
-          suggest={() =>
-            [...found.places]
-              .sort((left, right) => Number(right.location === found.default_location) - Number(left.location === found.default_location))
-              .map(({ location, path }) => ({ value: label(location), hint: short(path), location }))
-          }
-          onPick={({ location }) => {
-            if (location !== found.location) keep(location, reloadAfter);
-          }}
-        />
-        <span className="dim">Everything below reads and changes this place.</span>
-      </div>
+      {places.length > 1 && (
+        <div className="sessions-tmux-bar">
+          <span className="sessions-tmux-bar-label">tmux settings in the</span>
+          <Segments
+            options={places.map(({ location }) => [location, placeName(location).toLowerCase()] as const)}
+            chosen={found.location}
+            onPick={location => {
+              if (!busy && location !== found.location) keep(location, reloadAfter);
+            }}
+          />
+          {pathChip(found.settings.path)}
+        </div>
+      )}
       <section className="sessions-tmux-standing">
         {sectionHead("What is in place")}
         <ul className="sessions-tmux-rows">{standingRows(found)}</ul>
@@ -245,12 +239,20 @@ function Settings({
       <section className="block">
         {sectionHead("Change it")}
         <div ref={grid} className="sessions-tmux-jobs">
-          {JOB_IDS.map(job => (
-            <JobCard key={job} job={job} openForm={openForm} reason={blocked[job]} receipt={receipt}>
+          {jobs.map(job => (
+            <JobCard
+              key={job}
+              job={job}
+              title={job === "install" ? installWords(found).label : undefined}
+              blurb={job === "install" ? installWords(found).about : undefined}
+              reason={blocked[job]}
+              receipt={receipt}
+            >
               {controls[job]}
             </JobCard>
           ))}
         </div>
+        {waiting.next && <p className="sessions-tmux-next dim">{waiting.next}</p>}
       </section>
     </>
   );

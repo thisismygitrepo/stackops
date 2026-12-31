@@ -1,7 +1,6 @@
 import type * as W from "../../../../../api/contracts";
 import { icon } from "../../../../../scripts/dom";
 import { avatar, button, pill } from "../../../widgets";
-import { runningLine } from "./running";
 import { ROLES, standingOf, wordsOf } from "./words";
 
 export function DefaultTile({
@@ -11,7 +10,7 @@ export function DefaultTile({
   platform,
   onKeep,
   saving,
-  info,
+  offer,
 }: {
   role: W.MultiplexerRole;
   chosen: W.DefaultView;
@@ -19,17 +18,17 @@ export function DefaultTile({
   platform: string;
   onKeep: (role: W.MultiplexerRole, name: string) => void;
   saving?: string;
-  info?: W.RunningView;
+  // Whether the way to install or update it belongs here: it does while its card is not on the page.
+  offer: boolean;
 }) {
   const { title } = wordsOf(chosen.name);
   const words = ROLES[role];
   const standing = standingOf(item, platform);
   const issue = {
     unsupported: `${title} does not run on ${platform}, so ${words.stalled}. Pick another below.`,
-    missing: `${title} is not installed, so ${words.stalled}. Install it or pick another below.`,
-    problem: `${title} cannot be used as it is, so ${words.stalled}. Update it or pick another below.`,
+    missing: `${title} is not installed, so ${words.stalled}. Install it, or pick another below.`,
+    problem: `${title} cannot be used as it is, so ${words.stalled}. Update it, or pick another below.`,
   }[standing.id];
-  const running = <div className="mux-state">{runningLine(info)}</div>;
   const keep = button({
     label: "Keep it as my choice",
     small: true,
@@ -55,13 +54,17 @@ export function DefaultTile({
           {!issue && keep}
         </p>
       )}
-      {issue ? (
+      {issue && (
         <p className="mux-issue">
           {icon("alert", 15)}
           <span>{issue}</span>
         </p>
-      ) : (
-        role === "session" && running
+      )}
+      {issue && offer && standing.href && (
+        <a className="btn small" href={standing.href}>
+          {icon("download", 14)}
+          <span>{standing.action}</span>
+        </a>
       )}
     </article>
   );

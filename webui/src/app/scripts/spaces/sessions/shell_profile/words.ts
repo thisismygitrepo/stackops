@@ -81,7 +81,7 @@ export function standingText(shell: W.ShellState, standing: ReturnType<typeof st
 // Why a shell that is not the login shell has no Set up button, and what to do instead. `loginName` is what the login shell is called.
 export function manualText(shell: W.ShellState, loginName: string) {
   const file = shortPath(shell.files[0].path);
-  const how = shell.files[0].line_present ? `The line in ${file} was put there by hand.` : `To use StackOps in ${SHELLS[shell.id].name} as well, paste the line into ${file} yourself.`;
+  const how = shell.files[0].line_present ? `The line in ${file} was put there by hand.` : `To use StackOps in ${SHELLS[shell.id].name} as well, copy the line below into ${file} yourself.`;
   // A shell that already has its line says what is wrong with the file under its name, so the note only speaks of it before that.
   const files = shell.setup_in_place || shell.files[0].line_present ? "" : " The file it loads is not on this computer yet. Copy StackOps' files puts it there.";
   return `Set up only acts on the shell you sign in with, which is ${loginName}. ${how}${files}`;

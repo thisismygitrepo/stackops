@@ -139,10 +139,12 @@ export type ApiRoutes = {
     | `/api/stackops/maintain/state`
     | `/api/sudo-prompt/${string}`
     | `/api/terminal/ghostty/status`
+    | `/api/terminal/looks`
     | `/api/terminal/multiplexer`
     | `/api/terminal/multiplexer/sessions`
     | `/api/terminal/pwsh-theme`
     | `/api/terminal/shell-profile/state`
+    | `/api/terminal/starship/previews`
     | `/api/terminal/starship/state`
     | `/api/terminal/tmux-style`
     | `/api/terminal/wezterm/state`
@@ -3746,6 +3748,15 @@ export type GhosttyTheme = {
   dark: string;
 };
 
+export type TerminalLooksPresent = {
+  starship: boolean;
+  wezterm: boolean;
+  ghostty: boolean;
+  tmux: boolean;
+  powershell: boolean;
+  windows_terminal: boolean;
+};
+
 export type MultiplexerCapability = "batch" | "save" | "browsers" | "mounts" | "agents";
 
 export type MultiplexerRole = "session" | "agent";
@@ -3861,6 +3872,17 @@ export type ShellState = {
   extras: Array<ShellExtra>;
 };
 
+export type StarshipPreviews = {
+  previews: Record<string, Array<Array<StarshipSpan>>>;
+};
+
+export type StarshipSpan = {
+  text: string;
+  fg: string;
+  bg: string;
+  bold: boolean;
+};
+
 export type StarshipSettingsKind = "standard" | "preset" | "own" | "unreadable";
 
 export type StarshipState = {
@@ -3878,6 +3900,7 @@ export type StarshipState = {
 export type TmuxFramework = {
   path: string;
   exists: boolean;
+  elsewhere: boolean;
 };
 
 export type TmuxLook = {
@@ -3899,6 +3922,7 @@ export type TmuxOption = {
 export type TmuxPlace = {
   location: TmuxInstallLocation;
   path: string;
+  in_use: boolean;
 };
 
 export type TmuxPreset = {
