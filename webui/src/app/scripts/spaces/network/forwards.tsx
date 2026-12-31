@@ -57,7 +57,7 @@ export function Page({ context: { activity } }: PageProps) {
         lede: "Reach a port on another machine as if it were on this one. It travels inside SSH, so nothing new is opened to the network.",
         actions: [agentButton(activity, { title: "Forward a port", commands: [PATHS.mapPort] })],
       })}
-      {error && failNotice(error, refresh)}
+      {error && failNotice(error, refresh, "The forwards could not be read")}
       {data && <div className="network-stack">{data.forwards.length > 0 ? [list(data), form(data)] : [form(data), list(data)]}</div>}
     </div>
   );

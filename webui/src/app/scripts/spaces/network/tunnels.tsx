@@ -104,7 +104,7 @@ export function Page({ context: { activity, tools } }: PageProps) {
           refreshButton(refresh),
         ],
       })}
-      {problem && failNotice(problem, refresh)}
+      {problem && failNotice(problem, refresh, "The tunnels could not be read")}
       {!local ? (
         !problem && skeleton(2, "card")
       ) : !local.installed ? (

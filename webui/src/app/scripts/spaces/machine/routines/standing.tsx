@@ -5,13 +5,14 @@ import type { AppContext } from "../../../context";
 import { icon, toast } from "../../../../../scripts/dom";
 import { confirmAction } from "../../../overlays";
 import { button, copyChip, pathChip } from "../../../widgets";
-import { AUTOSTART_COMMAND, COLLECT_ARGUMENTS, LINK_ARGUMENTS, SETUP_ARGUMENTS, START_COMMAND, STARTUP_HASH } from "./words";
+import { COLLECT_ARGUMENTS, LINK_ARGUMENTS, SETUP_ARGUMENTS, START_COMMAND } from "./words";
 
 // How routines stand on this machine. What is in order is said in one quiet line, so the list of routines stays the main thing; what
 // needs something done gets a card with the button for it. The button starts the same command a person would type, in the activity
 // panel, and the page reads again when it ends.
-// One thing has no button on purpose: starting Dagu. StackOps does not start it or keep it running, so the card says how.
-export function Standing({ activity, standing }: Pick<AppContext, "activity"> & { standing: Wire.RoutinesStanding }) {
+// One thing has no button on purpose: starting Dagu. StackOps does not start it or keep it running, so the card says how, and offers
+// to add it to what starts at sign-in (`onStartup`), which is the Startup programs page's to do.
+export function Standing({ activity, standing, onStartup }: Pick<AppContext, "activity"> & { standing: Wire.RoutinesStanding; onStartup(): void }) {
   const host = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     rise(host.current!);
@@ -93,18 +94,9 @@ export function Standing({ activity, standing }: Pick<AppContext, "activity"> & 
             {"Nothing runs on schedule until it is. Start it in a terminal with "}
             {copyChip(START_COMMAND)}
           </p>,
-          <p>
-            {"To have it start every time you sign in, run this once: "}
-            {copyChip(AUTOSTART_COMMAND)}
-          </p>,
-          line("It is then listed with your startup programs, where it can be turned off."),
+          line("Added to your startup programs, it starts every time you sign in, and can be turned off there."),
         ],
-        action: (
-          <a className="btn plain small" href={STARTUP_HASH}>
-            {icon("power", 14)}
-            <span>Startup programs</span>
-          </a>
-        ),
+        action: button({ label: "Start it at sign-in", glyph: "power", small: true, onclick: onStartup }),
       }),
     folder === "local" &&
       card({

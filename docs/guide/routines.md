@@ -43,7 +43,7 @@ Machine › Routines (`#/machine/routines`) shows the same things on one page:
 - New routine: pick a saved prompt, a script or a layout from what the machine has, then its name, when it runs and where
 - a link to Dagu's own page for what ran, how long it took and its output, and one to each routine there, once Dagu is running
 
-The page has no button that starts Dagu, for the reason in the next section.
+The page has no button that starts Dagu, for the reason in the next section. While Dagu is not running, its “Start it at sign-in” button opens Machine › Startup programs with `dagu start-all` typed in as the command to add.
 
 ---
 

@@ -2,7 +2,6 @@
 // Machine › Routines. What it shows is what `devops routines status --json` prints, and what it changes goes through the same commands a
 // person would type, so the page and the CLI cannot drift apart. Dagu runs the routines; StackOps only sets it up and writes starter files.
 export const ROUTINES_HASH = "#/machine/routines";
-export const STARTUP_HASH = "#/machine/autostart";
 export const COMMANDS = ["devops routines status", "devops routines setup", "devops routines new", "devops routines path"];
 export const STATUS_ARGUMENTS = ["devops", "routines", "status", "--json"];
 export const SETUP_ARGUMENTS = ["devops", "routines", "setup"];
@@ -10,10 +9,8 @@ export const NEW_ARGUMENTS = ["devops", "routines", "new"];
 // The two ways the workflow folder gets into the dotfiles: moved there from this machine, or linked here from where another machine put it.
 export const COLLECT_ARGUMENTS = ["devops", "config", "dotfiles", "collect", "--which", "dagu"];
 export const LINK_ARGUMENTS = ["devops", "config", "dotfiles", "sync", "down", "--source", "user", "--which", "dagu"];
+// What starts Dagu, and what the Startup programs page is handed to have it start at every sign-in.
 export const START_COMMAND = "dagu start-all";
-// What makes Dagu start at every sign-in, as the routines guide has it. The page has no button for it: the dialog that adds to startup
-// offers scripts and layouts, not a command line.
-export const AUTOSTART_COMMAND = 'utils machine autostart-add "dagu start-all" --kind command';
 // What Dagu takes as a workflow's name, which is also the name of its file.
 export const NAME_PATTERN = /^[A-Za-z0-9_.][A-Za-z0-9_.-]{0,39}$/;
 

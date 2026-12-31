@@ -9,7 +9,7 @@ import { formatBytes, plural } from "../../words";
 import { cardHead } from "./kit";
 import { pickOne } from "./share/access";
 import { goRow, shareForm, step } from "./share/form";
-import { SHARES, linkPanel, reasonIn, receiptOf, type Received } from "./share/kit";
+import { SHARES, confirmInstall, linkPanel, reasonIn, receiptOf, type Received } from "./share/kit";
 import { sharePart, type ShareContext } from "./share/page";
 type Arrival = { path: string; size: number | null };
 type Program = "croc" | "wormhole";
@@ -194,7 +194,16 @@ function Form({ overview: { tools }, preset, task }: ShareContext) {
       "Where it goes",
       <PathPicker label="Folder to receive into" kind="folder" purpose="receive" value={state.settings.workingDirectory} onChange={setInto} />,
     ),
-    goRow(!busy && problem, button({ label, glyph: "download", tone: "primary", disabled: busy || !!problem, onclick: () => start(receive) })),
+    goRow(
+      !busy && problem,
+      button({
+        label,
+        glyph: "download",
+        tone: "primary",
+        disabled: busy || !!problem,
+        onclick: async () => (!installs || (await confirmInstall("croc", action))) && start(receive),
+      }),
+    ),
   );
 }
 

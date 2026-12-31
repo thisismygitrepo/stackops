@@ -7,13 +7,12 @@ import type { AppContext, Preset } from "../../../context";
 import { toast } from "../../../../../scripts/dom";
 import { agentButton } from "../../../agent_ask";
 import { showSheet } from "../../../overlays";
-import { button, emojiTile, notice, skeleton } from "../../../widgets";
+import { emojiTile, notice, skeleton } from "../../../widgets";
 import { confirmInstallFrom } from "./confirm";
 import { choiceFrom, choiceTrouble, SourceForm } from "./source_form";
 import { Switches, limits } from "./source_switches";
 import { type SourceChoice, CLONE_PATH, cloneArguments, readFolder, readPlan, readRefs } from "./words";
-import { orRestart } from "../../../server_restart";
-import { problemDetails } from "../autostart/problem";
+import { failureNotice } from "../failure";
 
 const DRY_RUN_PAUSE_MILLISECONDS = 200;
 const NO_REFS: Omit<Wire.RefsView, "checked_at"> = { trouble: "no_answer", default_branch: "", branches: [], tags: [], more_tags: 0 };
@@ -74,12 +73,11 @@ function SourceSheet({ close, ...props }: Props & { close(): void }) {
         {header}
         <div className="machine-install-content">
           {problem
-            ? notice({
-                glyph: "alert",
-                tone: "bad",
+            ? failureNotice({
                 title: "This machine could not be read",
-                body: "StackOps could not find out how it is installed here. Nothing was changed.",
-                action: problemDetails(problem, orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: () => retry(attempt + 1) }))),
+                plain: "StackOps could not find out how it is installed here. Nothing was changed.",
+                error: problem,
+                retry: () => retry(attempt + 1),
               })
             : skeleton(4, "row")}
         </div>

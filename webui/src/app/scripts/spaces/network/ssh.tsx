@@ -74,7 +74,8 @@ export function Page({ context, rest }: PageProps) {
   const verdict = result && verdictOf(result, answers);
   // Switching SSH on is the next thing to do while it is off, so it comes first then. Once it is on there is nothing left for it to do,
   // and it shows only to someone who asked for it by name.
-  const setup = plan.data && (standing !== "on" || section === "setup") && (
+  // While the checks have not said how SSH stands, it is not offered either: a failed reading is no reason to switch anything on.
+  const setup = plan.data && ((result && standing !== "on") || section === "setup") && (
     <SetupCard activity={activity} ref={setupRef} plan={plan.data} standing={standing} />
   );
   return (
@@ -84,29 +85,31 @@ export function Page({ context, rest }: PageProps) {
         lede: "Whether other machines can sign in to this one, and whose keys are allowed.",
         actions: [agentButton(activity, PLACE), refreshButton(refresh)],
       })}
-      {error && failNotice(error, refresh)}
-      <section className="network-hero">
-        {verdict && result ? (
-          <>
-            <div className={"network-hero-top " + verdict.tone}>
-              {mark(verdict.tone, verdict.glyph)}
-              <div className="network-hero-text">
-                <h2>{verdict.title}</h2>
-                <p>{verdict.body}</p>
-                {standing === "on" && !result.summary.has_errors && user && address && (
-                  <p className="network-hero-hint">
-                    From another machine on this network:{" "}
-                    {copyChip(`ssh ${listensOn !== STANDARD_PORT ? `-p ${listensOn} ` : ""}${user}@${address}`)}
-                  </p>
-                )}
+      {error && failNotice(error, refresh, "SSH access could not be read")}
+      {(checks.loading || (verdict && result)) && (
+        <section className="network-hero">
+          {verdict && result ? (
+            <>
+              <div className={"network-hero-top " + verdict.tone}>
+                {mark(verdict.tone, verdict.glyph)}
+                <div className="network-hero-text">
+                  <h2>{verdict.title}</h2>
+                  <p>{verdict.body}</p>
+                  {standing === "on" && !result.summary.has_errors && user && address && (
+                    <p className="network-hero-hint">
+                      From another machine on this network:{" "}
+                      {copyChip(`ssh ${listensOn !== STANDARD_PORT ? `-p ${listensOn} ` : ""}${user}@${address}`)}
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
-            {checkTrack(result.checks)}
-          </>
-        ) : (
-          checks.loading && skeleton(1, "card")
-        )}
-      </section>
+              {checkTrack(result.checks)}
+            </>
+          ) : (
+            skeleton(1, "card")
+          )}
+        </section>
+      )}
       {result && checkDetails(result.checks)}
       {standing === "off" && setup && <div className="network-ssh-first">{setup}</div>}
       <div className="network-grid">
@@ -121,7 +124,7 @@ export function Page({ context, rest }: PageProps) {
       </div>
       {standing !== "off" && setup}
       {port.error
-        ? section === "port" && failNotice(port.error, port.refresh)
+        ? section === "port" && failNotice(port.error, port.refresh, "The SSH port could not be read")
         : port.data &&
           (port.data.supported || section === "port") && (
             <PortCard context={context} ref={portRef} reading={port.data} reach={{ user, address }} preset={preset} />

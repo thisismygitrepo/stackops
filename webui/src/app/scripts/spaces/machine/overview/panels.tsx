@@ -153,7 +153,13 @@ export function StoragePanel({ storage, ...shared }: Shared & { storage: Part<Wi
   );
 }
 
-export function ActivityPanel({ busy, ...shared }: Shared & { busy: Part<ProcessModel> }) {
+// What starts on its own, in one line. It is read apart from the rest and left out where the system does not say.
+function startupNote({ starting, off }: Wire.StartupCount) {
+  const starts = `${starting.toLocaleString()} ${starting === 1 ? "program starts" : "programs start"} on their own`;
+  return off > 0 ? `${starts}, and ${off.toLocaleString()} ${off === 1 ? "is" : "are"} turned off.` : `${starts}.`;
+}
+
+export function ActivityPanel({ busy, startup, ...shared }: Shared & { busy: Part<ProcessModel>; startup?: Wire.StartupCount }) {
   const model = busy.data;
   const machine = model?.machine;
   const memory = machine ? (machine.memory_used / machine.memory_total) * 100 : 0;
@@ -196,6 +202,7 @@ export function ActivityPanel({ busy, ...shared }: Shared & { busy: Part<Process
           <p className="mach-note">{note}</p>
         </>
       )}
+      {startup && <p className="mach-note">{startupNote(startup)}</p>}
     </Panel>
   );
 }

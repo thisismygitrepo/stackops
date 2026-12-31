@@ -11,9 +11,7 @@ import { desktopApi } from "./desktop/api";
 import { useDesktopSession } from "./desktop/session";
 import { MODES, Setup, SignIn } from "./desktop/setup_view";
 
-const DESKTOP_HASH = "#/machine/desktop";
-
-export function Desktop({ context: { activity }, rest }: PageProps) {
+export function Desktop({ context: { activity } }: PageProps) {
   const session = useDesktopSession();
   const { start, disconnect, badge, phase, peek, fit } = session;
   const [status, setStatus] = useState<DesktopStatus>();
@@ -65,12 +63,11 @@ export function Desktop({ context: { activity }, rest }: PageProps) {
     [start, disconnect],
   );
 
-  const autoConnect = rest[0] === "connect";
+  // Arriving only looks at how the desktop stands. A session is the person's to start, with the choice of watching or controlling in view.
   useEffect(() => {
-    if (autoConnect) history.replaceState(null, "", DESKTOP_HASH);
-    void load(autoConnect);
+    void load(false);
     return () => pending.current?.abort();
-  }, [autoConnect, load]);
+  }, [load]);
 
   function connect() {
     if (status?.vnc_ready && target) start({ kind: "vnc", port: target.port });

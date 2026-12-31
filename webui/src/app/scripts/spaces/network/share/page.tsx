@@ -42,7 +42,7 @@ export function sharePart({ share, lede, kinds, runningTitle, Form }: SharePage)
       <div className="network-part share-part" ref={ref}>
         {shareHead({ share, lede, activity: context.activity })}
         <div className="network-stack">
-          {error && failNotice(error, refresh)}
+          {error && failNotice(error, refresh, "This machine's sharing programs could not be read")}
           {task.outcome}
           {shown.length > 0 && <RunningList title={runningTitle} running={running} shown={shown} />}
           {data ? <Form context={context} preset={preset} overview={data} reload={refresh} running={running} task={task} /> : loading && skeleton(1, "card")}

@@ -1,5 +1,6 @@
 import os
 import platform
+import shutil
 from pathlib import Path
 from typing import TypedDict
 
@@ -13,6 +14,7 @@ from stackops.scripts.python.helpers.helpers_webui.machine_autostart_actions imp
 from stackops.scripts.python.helpers.helpers_webui.machine_autostart_model import ProblemReason, StartupProblem
 from stackops.scripts.python.helpers.helpers_webui.scripts_files import ScriptProblem, read_scripts
 from stackops.utils.schemas.layouts.layout_file import read_layouts_file
+from stackops.utils.schemas.startup.startup_command import parse_startup_command
 from stackops.utils.schemas.startup.startup_constants import STARTUP_KINDS
 from stackops.utils.schemas.startup.startup_types import StartupKind, StartupWhen
 from stackops.utils.source_of_truth import DOTFILES_LAYOUT_YAML_PATH, DOTFILES_STARTUP_YAML_PATH
@@ -99,6 +101,19 @@ def add_tracked_script(base_directory: str, script_path: str, when: StartupWhen,
 # What `utils machine autostart-add --kind layout` does. The layout is looked up afresh in the layout.yaml of the dotfiles by the helper.
 def add_saved_layout(layout_name: str, when: StartupWhen, other_systems: tuple[OsName, ...]) -> StartupProblem | None:
     return _added(kind="layout", target=layout_name, when=when, other_systems=other_systems)
+
+
+# What `utils machine autostart-add --kind command` does: a program and what it is given, typed as in a terminal. The helper splits it the
+# way a shell would, looks the program up on the PATH the web UI was started with, and has it run directly, without a shell. The two
+# things a typed line most often gets wrong are looked at first, so the page can say them in plain words.
+def add_typed_command(command_text: str, when: StartupWhen, other_systems: tuple[OsName, ...]) -> StartupProblem | None:
+    try:
+        program = parse_startup_command(command_text=command_text)[0]
+    except ValueError:
+        return StartupProblem(reason="refused", message="The command could not be read. Check that every quotation mark in it is closed.")
+    if shutil.which(str(Path(program).expanduser()), path=os.environ[LAUNCH_PATH_VARIABLE]) is None:
+        return StartupProblem(reason="refused", message=f"""No program called {program} was found on this machine. Check the spelling, or type the full path to it.""")
+    return _added(kind="command", target=command_text, when=when, other_systems=other_systems)
 
 
 def read_saved_layouts() -> SavedLayouts | StartupProblem:

@@ -68,10 +68,14 @@ function Service({ activity, close }: AppContext & { close: () => void }) {
         </header>
         <div className="network-upkeep-service">
           {failed
-            ? failNotice(failed, () => {
-                reload();
-                refresh();
-              })
+            ? failNotice(
+                failed,
+                () => {
+                  reload();
+                  refresh();
+                },
+                "The tunnel service could not be read",
+              )
             : standing && local
               ? serviceBody({ standing, local, tunnel: mergeTunnels(local, reading.account).find(tunnel => tunnel.asService) })
               : skeleton(4, "row")}

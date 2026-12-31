@@ -113,6 +113,8 @@ WINDOWS_CLOCK_OFFSET_SECONDS = 11644473600
 
 LOCKED_MESSAGE = "It cannot be changed from here."
 
+# The longest command line the page may set to start on its own.
+COMMAND_LIMIT = 2000
 # How long sudo gets to answer, and the longest password it is handed.
 SUDO_SECONDS = 30
 PASSWORD_LIMIT = 1024
