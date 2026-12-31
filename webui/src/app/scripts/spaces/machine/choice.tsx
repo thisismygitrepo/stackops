@@ -66,7 +66,9 @@ export function Choices<K extends string, T extends { key: string }>({
   return (
     <>
       <div className={prefix + "-tools"}>
-        <Segments options={(Object.keys(kinds) as K[]).map(id => [id, kinds[id].label] as const)} chosen={kind} onPick={changeKind} />
+        {Object.keys(kinds).length > 1 && (
+          <Segments options={(Object.keys(kinds) as K[]).map(id => [id, kinds[id].label] as const)} chosen={kind} onPick={changeKind} />
+        )}
         {(items.length > 0 || text) && (
           <label className="search-input">
             {icon("search", 15)}

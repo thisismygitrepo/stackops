@@ -38,7 +38,7 @@ def _run_setup_action(action: str) -> dict[str, object] | DesktopProblem:
             subprocess.run(["/usr/bin/open", target], check=True, capture_output=True, timeout=MACOS_SETTINGS_OPEN_TIMEOUT_SECONDS)
         except (subprocess.SubprocessError, OSError) as error:
             return DesktopProblem(status=502, message=f"""System Settings did not open: {error}""")
-        return {"ok": True, "message": "Opened System Settings on this Mac."}
+        return {"ok": True, "message": "System Settings is open on this Mac."}
 
     if action == "start_x11vnc":
         if platform.system() != "Linux":
@@ -63,8 +63,8 @@ def _run_setup_action(action: str) -> dict[str, object] | DesktopProblem:
                     break
                 time.sleep(X11VNC_POLL_SECONDS)
         if not is_vnc_port_listening(port=port):
-            return DesktopProblem(status=502, message="x11vnc did not open 127.0.0.1:5900 in time.")
-        return {"ok": True, "port": port, "message": f"""x11vnc is listening on 127.0.0.1:{port}."""}
+            return DesktopProblem(status=502, message="x11vnc was started and did not begin sharing the desktop in time. Try again.")
+        return {"ok": True, "port": port, "message": "Desktop sharing has started."}
 
     return DesktopProblem(status=400, message=f"""Unsupported desktop setup action: {action}""")
 

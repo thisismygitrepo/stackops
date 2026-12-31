@@ -27,7 +27,7 @@ import { Head } from "./head";
 import { Outcome, Tray, follow, noteFor, type Report } from "./outcome";
 import { Problem } from "./problem";
 import { carryOut } from "./stopping";
-import { Summary, TREND_LIMIT } from "./summary";
+import { Footnotes, Summary, TREND_LIMIT } from "./summary";
 import { COLUMNS, ProcessTable } from "./table";
 import { Toolbar } from "./toolbar";
 import { REFRESH_MILLISECONDS, TOOL_PATH, givenFilters } from "./words";
@@ -43,7 +43,7 @@ const REST_FACTOR = 25;
 const SLOWEST_MILLISECONDS = 12000;
 
 // Processes: every process on arrival, read again every few seconds, narrowed and sorted in the page, and stopped behind a confirmation.
-export function Processes({ context: { activity, tools }, preset }: { context: AppContext; preset?: Preset }) {
+export function Processes({ context: { activity }, preset }: { context: AppContext; preset?: Preset }) {
   const kept = useMemo(() => recall(MEMORY_ID), []);
   const [filters, setFilters] = useState<ProcessFilters>(() => ({
     scope: kept.get("scope") === "mine" ? "mine" : "all",
@@ -62,7 +62,6 @@ export function Processes({ context: { activity, tools }, preset }: { context: A
   const [picked, setPicked] = useState(new Set<string>());
   const [limit, setLimit] = useState(ROW_STEP);
   const [paused, setPaused] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [stopping, setStopping] = useState(false);
   const [ended, setEnded] = useState(false);
   const [failure, setFailure] = useState<Error | null>(null);
@@ -114,7 +113,6 @@ export function Processes({ context: { activity, tools }, preset }: { context: A
     const { signal } = (pending.current = new AbortController());
     const clock = timing.current;
     clock.asked = Date.now();
-    setLoading(true);
     try {
       const snapshot = await readProcesses(fresh, signal);
       if (signal.aborted) return;
@@ -130,10 +128,7 @@ export function Processes({ context: { activity, tools }, preset }: { context: A
     } catch (error) {
       if (!signal.aborted) setFailure(error instanceof Error ? error : new Error(String(error)));
     } finally {
-      if (!signal.aborted) {
-        pending.current = null;
-        setLoading(false);
-      }
+      if (!signal.aborted) pending.current = null;
     }
   }
   useEffect(() => {
@@ -225,10 +220,8 @@ export function Processes({ context: { activity, tools }, preset }: { context: A
       });
       if (done.entries.length) setReport({ force: answer.force, at: Date.now() / 1000, entries: done.entries.map(entry => ({ ...entry, late: false })) });
       setEnded(done.ended);
-      if (done.ended) {
-        pending.current?.abort();
-        setLoading(false);
-      } else await load(true);
+      if (done.ended) pending.current?.abort();
+      else await load(true);
       host.current?.querySelector(".procs-outcome-holder")?.scrollIntoView({ block: "center", behavior: "smooth" });
     } catch (error) {
       toast(error instanceof Error ? error.message : String(error));
@@ -268,10 +261,6 @@ export function Processes({ context: { activity, tools }, preset }: { context: A
           model={model}
           history={history}
           onReveal={item => page.reveal(item.key)}
-          onFilter={({ flags, ...rest }) => {
-            change({ ...rest, flags: new Set(flags), term: "", given: [] });
-            host.current?.querySelector(".procs-tools")?.scrollIntoView({ block: "start", behavior: "smooth" });
-          }}
         />
       ),
     [model, history, page],
@@ -320,19 +309,16 @@ export function Processes({ context: { activity, tools }, preset }: { context: A
     <div ref={host} className="procs">
       <Head
         activity={activity}
-        tools={tools}
         paused={paused}
         failing={!!failure}
         ended={ended}
-        loading={loading}
         readAt={model?.taken_at ?? 0}
-        onRefresh={() => load(true)}
         onToggle={() => {
           setPaused(!paused);
           if (paused) void load(true);
         }}
       />
-      <Problem tools={tools} onRetry={() => load(true)} listed={!!model} failure={failure} ended={ended} />
+      <Problem onRetry={() => load(true)} listed={!!model} failure={failure} ended={ended} />
       {!model && !failure && <div className="procs-waiting">{skeleton(8, "row")}</div>}
       {model && result && (
         <>
@@ -362,6 +348,7 @@ export function Processes({ context: { activity, tools }, preset }: { context: A
               })}
             </div>
           )}
+          <Footnotes model={model} onReveal={item => page.reveal(item.key)} />
           <Tray processes={byKeys(picked)} busy={stopping} onClear={() => setPicked(new Set())} onStop={force => stop(byKeys(picked), force)} />
         </>
       )}

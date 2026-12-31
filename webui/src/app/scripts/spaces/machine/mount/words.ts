@@ -5,18 +5,18 @@ export const MOUNT_HASH = "#/machine/mount";
 export const MOUNT_PATH = "utils machine mount";
 export const MOUNT_TOOL = MOUNT_PATH.split(" ");
 
-// The three states a device can be in, in the order the list settles into: what can be mounted comes first.
+// The three states a device can be in, in the order the list settles into: what can be mounted comes first. `group` is the heading its
+// devices stand under, which is how a row says what state it is in.
 export const STATES = {
-  ready: { label: "Not mounted", group: "Ready to mount", tone: "accent", hue: 252 },
-  mounted: { label: "Mounted", group: "Mounted", tone: "good", hue: 160 },
-  blocked: { label: "Cannot be mounted", group: "Cannot be mounted here", tone: "", hue: 228 },
+  ready: { group: "Ready to mount", hue: 252 },
+  mounted: { group: "Mounted", hue: 160 },
+  blocked: { group: "Cannot be mounted here", hue: 228 },
 };
 export const STATE_ORDER = Object.keys(STATES) as Wire.DeviceState[];
 // A device that could be mounted if something were put right first: a program installed, StackOps started as administrator. Its row says what.
 // It is listed apart from the ones that can never be mounted here, and ahead of them.
-export const STUCK = { label: "Needs something first", group: "Needs something first", tone: "warn" };
+export const STUCK = { group: "Needs something first" };
 export const isStuck = (device: Wire.MountDevice) => device.block === "no_way";
-export const SORTS = [["state", "Ready first"], ["size", "Biggest first"], ["disk", "By disk"]] as const;
 
 // File systems by the names the system tools give them, lower case. One that is not here is shown as the tool wrote it.
 const FILE_SYSTEMS: Record<string, string> = {
@@ -59,6 +59,8 @@ export const WAYS = {
   udisksctl: { title: "udisksctl", blurb: "Unlocks an encrypted device and mounts it where the system chooses. Needs no administrator." },
 };
 export const wayBlurb = (backend: Wire.MountBackend, system: Wire.MountSystem) => (backend === "mount" ? WAYS.mount.blurb[system] : WAYS[backend].blurb);
+// Why a way cannot be used, for the ones that could be once something is put right. A way that can never open this device is not offered.
+export const FIXABLE: Wire.WayBlock[] = ["not_installed", "not_elevated", "no_sudo"];
 export const WAY_BLOCKS: Record<Wire.WayBlock, (backend: Wire.MountBackend) => string> = {
   "": () => "",
   other_system: () => "Only on Linux.",
@@ -96,6 +98,3 @@ export const PLACES: Record<Wire.MountPlace["verdict"], { tone: string; stops?: 
   missing: { tone: "bad", stops: true, text: "There is no file at this path." },
   is_folder: { tone: "bad", stops: true, text: "That is a folder. Choose the key file inside it." },
 };
-
-// Only Linux can mount read-only: there the command passes the choice on, and on the other two systems it has no effect.
-export const READ_ONLY_OFF = { Linux: "This method does not support read-only mounts.", Darwin: "Not available on macOS. StackOps always mounts for reading and writing here.", Windows: "Not available on Windows. A drive letter always gives full access." };

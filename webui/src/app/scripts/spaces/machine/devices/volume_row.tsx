@@ -19,10 +19,7 @@ function usage(volume: Wire.StorageVolume, pressure: string) {
   if (!full || volume.used === null || volume.free === null)
     return (
       <div className="devices-usage">
-        <span className="devices-figure">
-          {volume.size > 0 && <strong className="num">{size(volume.size)}</strong>}
-          <span className="dim">{isMounted(volume) ? "" : "not mounted"}</span>
-        </span>
+        <span className="devices-figure">{volume.size > 0 && <strong className="num">{size(volume.size)}</strong>}</span>
       </div>
     );
   const title = `${size(volume.used)} here${full.others > 0 ? ` · ${size(volume.size - volume.used - volume.free)} in other volumes` : ""} · ${size(volume.free)} free`;

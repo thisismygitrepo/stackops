@@ -1,10 +1,10 @@
 import "../styles/disk_cleanup.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Risk } from "../../api/contracts";
-import { Icon, formatClock } from "../../scripts/dom";
+import { Icon } from "../../scripts/dom";
 import type { Activity } from "./activity";
 import { agentButton } from "./agent_ask";
-import { Button, Search, Segments } from "./controls";
+import { Search, Segments } from "./controls";
 import { confirmCleanup } from "./disk_cleanup_confirm";
 import { CleanupList } from "./disk_cleanup_list";
 import { changedOptions, defaultOptions, openCleanupOptions, type OptionChange } from "./disk_cleanup_options";
@@ -14,8 +14,9 @@ import { createCleanupScanner, type Scanner, type Target } from "./disk_cleanup_
 import { CleanupBanner, CleanupSummary, CleanupTray } from "./disk_cleanup_summary";
 import { RISKS, RISK_ORDER } from "./disk_cleanup_words";
 import { recall, remember } from "./memory";
-import { orRestart } from "./server_restart";
-import { button, notice } from "./widgets";
+import { backLink } from "./space_kit";
+import { failureNotice } from "./spaces/machine/failure";
+import { button } from "./widgets";
 
 const MEMORY_ID = "machine cleanup";
 const ORDERS = [
@@ -122,17 +123,11 @@ export function DiskCleanup({ activity }: { activity: Activity }) {
     <>
       <header className="view-head" ref={header}>
         <div className="view-title">
-          <a className="part-back" href="#/machine" title="Back to Machine">
-            <Icon name="back" size={18} />
-            <span>Machine</span>
-          </a>
+          {backLink("#/machine", "Machine")}
           <h1>Free up disk space</h1>
           <p>See what is taking up room, tick what you can live without, and remove it in one go. Nothing is deleted until you confirm.</p>
         </div>
         <div className="view-actions">
-          <span className="cleanup-stamp">
-            {!progress.busy && progress.measuredAt > 0 && !failure && `Measured at ${formatClock(progress.measuredAt / 1000)}`}
-          </span>
           {ask}
           <button
             className="btn tune"
@@ -147,20 +142,12 @@ export function DiskCleanup({ activity }: { activity: Activity }) {
             <span>Options</span>
             <b hidden={!changes}>{changes}</b>
           </button>
-          <Button glyph="refresh" disabled={progress.busy || locked} onClick={scan}>
-            Scan again
-          </Button>
+          {button({ glyph: "refresh", title: "Measure everything again", "aria-label": "Scan again", disabled: progress.busy || locked, onclick: scan })}
         </div>
       </header>
       {run && <CleanupBanner run={run} onReveal={() => activity.reveal(run.id)} onDismiss={dismiss} />}
       {failure ? (
-        notice({
-          glyph: "alert",
-          tone: "bad",
-          title: "The scan could not start",
-          body: failure,
-          action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: scan })),
-        })
+        failureNotice({ title: "The scan could not start", plain: "The list of places to look at could not be read.", error: failure, retry: scan })
       ) : (
         <>
           <CleanupSummary
@@ -173,7 +160,7 @@ export function DiskCleanup({ activity }: { activity: Activity }) {
           />
           <div className="cleanup-tools">
             <div className="chip-row">
-              {FILTERS.map(id => (
+              {FILTERS.filter(id => id === "all" || id === risk || listed.some(target => target.risk === id)).map(id => (
                 <button
                   key={id}
                   type="button"

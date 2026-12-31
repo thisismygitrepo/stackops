@@ -1,25 +1,38 @@
-import { lazy } from "react";
-import type { DesktopStatus, MachineSpecs } from "../../../api/contracts";
-import { request, state } from "../../../scripts/state";
+import "../../styles/machine_overview.css";
+import { Fragment, lazy } from "react";
+import type { DesktopStatus } from "../../../api/contracts";
+import { Icon } from "../../../scripts/dom";
+import { request } from "../../../scripts/state";
 import { agentButton } from "../agent_ask";
 import { PLACES } from "../agent_places";
-import { LinkCard, Tile, ToolCard } from "../cards";
-import { Button } from "../controls";
 import { CLEANUP_HASH } from "../disk_cleanup_words";
 import { pageLoaders } from "../features";
 import { Parts, type PageProps } from "../Panel";
-import { ReadPanel, useReading } from "../ReadPanel";
+import { useReading } from "../ReadPanel";
+import { refreshButton } from "../space_kit";
+import { callout } from "../widgets";
+import { issuesOf } from "./machine/overview/health";
+import { AboutPanel, ActivityPanel, type Door, StoragePanel } from "./machine/overview/panels";
+import { useMachineReading } from "./machine/overview/reading";
 
-const CARE_TOOLS = [
-  "utils machine kill-process",
-  "utils machine autostart",
-  "devops routines status",
-  "utils machine list-devices",
-  "utils machine mount",
-  "cloud mount",
-  "utils machine window",
-  "utils machine environment",
-  "devops self update",
+// Every view of this area, under the panel whose figures it goes deeper into.
+const ABOUT: Door[] = [
+  { href: "#/machine/terminal", emoji: "⌨️", title: "Terminal", blurb: "A shell on this machine, here in the browser" },
+  { tool: "utils machine environment", blurb: "Its variables, and where it looks for programs" },
+  { tool: "devops self update", blurb: "What is installed and what is newer" },
+];
+const DESKTOP: Door = { href: "#/machine/desktop/connect", emoji: "🖥️", title: "Desktop", blurb: "See or control this machine's screen" };
+const STORAGE: Door[] = [
+  { tool: "utils machine list-devices", blurb: "Every disk, how full it is and where it is mounted" },
+  { href: CLEANUP_HASH, emoji: "🧹", title: "Free up disk space", blurb: "See what takes up room and remove it" },
+  { tool: "utils machine mount", blurb: "Make the files on a disk reachable" },
+  { tool: "cloud mount", blurb: "Use a cloud account as a folder" },
+];
+const ACTIVITY: Door[] = [
+  { tool: "utils machine kill-process", blurb: "What is running, and stop what you do not need" },
+  { tool: "utils machine autostart", blurb: "What starts with the computer and at sign-in" },
+  { tool: "devops routines status", blurb: "Prompts, scripts and layouts on a schedule" },
+  { tool: "utils machine window", blurb: "Every open window, by app and screen" },
 ];
 const DiskCleanup = lazy(() => import("../disk_cleanup").then(m => ({ default: m.DiskCleanup })));
 const Terminal = lazy(() => import("./machine/terminal").then(m => ({ default: m.Terminal })));
@@ -29,76 +42,51 @@ const loaders = {
 };
 const readDesktop = (signal: AbortSignal) => request<DesktopStatus>("GET", "/api/machine/desktop/status", undefined, signal);
 
+// The Machine page: what this computer is, how full and how busy it is, and whether anything is wrong, read in one look. The views of the
+// area hang off the panel they belong to.
 function MachineOverview({ context: { activity, tools } }: Pick<PageProps, "context">) {
   const desktop = useReading(readDesktop);
+  const { specs, storage, busy, loading, refresh } = useMachineReading();
+  const issues = issuesOf(storage.data, busy.data);
+  const complete = Boolean(storage.data && busy.data && busy.data.machine.cpu !== null);
+  const shared = { tools, retry: refresh };
   return (
-    <div>
+    <div className="mach">
       <header className="view-head">
         <div className="view-title">
           <h1>Machine</h1>
-          <p>What this computer is, what runs on it, and how to keep it tidy.</p>
+          <p>How full and how busy this computer is, and the tools that look after it.</p>
         </div>
         <div className="view-actions">
-          {desktop?.has_desktop && (
-            <Button glyph="monitor" title={desktop.summary} onClick={() => (location.hash = "#/machine/desktop/connect")}>
-              Desktop
-            </Button>
+          {issues.length > 0 ? (
+            <span className="mach-state warn">
+              <Icon name="alert" size={15} />
+              {issues.length === 1 ? "One thing needs a look" : `${issues.length} things need a look`}
+            </span>
+          ) : (
+            complete && (
+              <span className="mach-state good">
+                <Icon name="check" size={15} />
+                Nothing needs attention
+              </span>
+            )
           )}
-          <Button glyph="terminal" onClick={() => (location.hash = "#/machine/terminal/new")}>
-            Terminal
-          </Button>
           {agentButton(activity, PLACES.machine)}
-          {state.nodes.has("utils machine kill-process") && (
-            <Button glyph="stop" onClick={() => tools.open("utils machine kill-process")}>
-              Stop a process
-            </Button>
-          )}
-          <Button glyph="trash" primary onClick={() => (location.hash = CLEANUP_HASH)}>
-            Free up disk space
-          </Button>
+          {refreshButton(refresh)}
         </div>
       </header>
-      <section className="block">
-        <div className="section-head">
-          <h2>Look after it</h2>
+      {issues.length > 0 && (
+        <div className="mach-issues">
+          {issues.map(issue => (
+            <Fragment key={issue.title}>{callout(issue)}</Fragment>
+          ))}
         </div>
-        <div className="tool-grid">
-          <LinkCard
-            href={CLEANUP_HASH}
-            emoji="🧹"
-            name="utils machine clean-drive"
-            title="Free up disk space"
-            blurb="See what is taking up room, choose what goes, and clean it."
-          />
-          {CARE_TOOLS.map(path => {
-            const node = state.nodes.get(path);
-            return node && <ToolCard key={path} tools={tools} node={node} />;
-          })}
-        </div>
-      </section>
-      <ReadPanel<MachineSpecs> path="utils machine specs" title="About this machine" count={data => data.hostname}>
-        {data => {
-          const facts = [
-            ["Name", data.hostname, "cpu", 252],
-            ["System", data.distro || data.system, "layers", 200],
-            ["Processor", [data.machine, data.processor].filter(Boolean).join(" · "), "bolt", 30],
-            ["Signed in as", data.user, "bot", 150],
-            ["Python", data.python_version, "code", 290],
-            ["Home folder", data.home_dir, "folder", 330],
-          ] as const;
-          return (
-            <div className="spec-grid">
-              {facts.map(([label, value, glyph, hue]) => (
-                <article key={label} className="spec-card lit">
-                  <Tile icon={glyph} hue={hue} size={38} />
-                  <span className="stat-label">{label}</span>
-                  <strong>{value || "—"}</strong>
-                </article>
-              ))}
-            </div>
-          );
-        }}
-      </ReadPanel>
+      )}
+      <div className={loading ? "mach-panels loading" : "mach-panels"}>
+        <AboutPanel specs={specs} model={busy.data} doors={desktop?.has_desktop ? [...ABOUT, DESKTOP] : ABOUT} {...shared} />
+        <StoragePanel storage={storage} doors={STORAGE} {...shared} />
+        <ActivityPanel busy={busy} doors={ACTIVITY} {...shared} />
+      </div>
     </div>
   );
 }

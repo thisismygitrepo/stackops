@@ -87,7 +87,7 @@ export function quietReason(target: Target) {
   if (target.phase === "error") return { label: "Could not be measured", detail: target.problem };
   if (target.status === "missing_tool") return { label: `${target.message.split(" not found")[0]} is not installed`, detail: "" };
   if (target.status === "failed") return { label: "Could not be measured", detail: target.message.split(" failed: ").at(-1) };
-  return { label: "Already clean", detail: "" };
+  return { label: "Already empty", detail: "" };
 }
 
 export const clockText = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;

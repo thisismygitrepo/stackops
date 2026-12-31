@@ -10,7 +10,7 @@ interface PeekOptions {
 
 export function connectPeekStream({ canvas, signal, onFrame, onError, onClose }: PeekOptions) {
   const context = canvas.getContext("2d", { alpha: false });
-  if (!context) throw new Error("This browser cannot display the desktop stream.");
+  if (!context) throw new Error("This browser cannot draw the screen.");
 
   let socket: WebSocket | undefined;
   let drawing = false;
@@ -38,7 +38,7 @@ export function connectPeekStream({ canvas, signal, onFrame, onError, onClose }:
           const payload: { error: string } = JSON.parse(data);
           onError(payload.error);
         } catch {
-          onError("Peek stream ended with an error.");
+          onError("The view of the screen stopped because something went wrong.");
         }
         return;
       }

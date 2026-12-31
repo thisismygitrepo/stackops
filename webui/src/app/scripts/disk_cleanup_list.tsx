@@ -136,7 +136,7 @@ export function CleanupList({ targets, loading, risk, term, clearFilters, ...act
           ))}
         </div>
       ) : !listed.length ? (
-        notice({ glyph: "check", tone: "good", title: "Nothing worth cleaning", body: "Every place that usually collects clutter is already clean." })
+        notice({ glyph: "check", tone: "good", title: "Nothing to remove", body: "Every place that usually collects clutter is already empty." })
       ) : (
         !groups.length &&
         notice({
