@@ -20,7 +20,7 @@ import { button, glyphTile, pill } from "../../widgets";
 import { plural } from "../../words";
 import { mark } from "./tools_kit";
 
-const TILES: Record<string, [string, number]> = { user: ["key", 252], workspace: ["folder", 200], member: ["branch", 165], custom: ["pencil", 28] };
+const TILES: Record<string, [string, number]> = { user: ["home", 252], workspace: ["folder", 200], member: ["branch", 165], custom: ["pencil", 28] };
 const MEMBERS_SHOWN = 4;
 
 const shown = (path: string) => tildify(path, state.boot.home);
