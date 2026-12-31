@@ -21,7 +21,7 @@ const KINDS: Record<string, string> = {
   configuration: "Settings",
   plugin: "Plugins",
   mcp: "Tool servers",
-  workspace: "Project scratch folders",
+  workspace: "Scratch folders",
 };
 const HOMES: Record<Wire.DoctorOrigin, string> = {
   admin: "Administrator",
@@ -70,7 +70,7 @@ export function useResetPanel({ tools }: { tools: AppContext["tools"] }) {
       if (!data) throw new Error("No reset preview was returned.");
       const { entries, changes, blockers } = data.plan;
       const blocked = blockers.length > 0;
-      setCount(blocked ? "a preview — blocked as it stands" : entries.length ? "a preview — nothing is changed" : "");
+      setCount(blocked ? "a preview · blocked as it stands" : entries.length ? "a preview · nothing is changed" : "");
       if (entries.length === 0 && !blocked)
         return notice({
           glyph: "check",
@@ -94,7 +94,7 @@ export function useResetPanel({ tools }: { tools: AppContext["tools"] }) {
           hue: blocked ? 32 : 160,
           label: "In the way",
           value: blockers.length,
-          note: blocked ? "a reset stops while these are in scope" : "nothing stops a reset",
+          note: blocked ? "a reset stops on these" : "nothing stops a reset",
         },
       ];
       const rows = () =>
@@ -114,8 +114,8 @@ export function useResetPanel({ tools }: { tools: AppContext["tools"] }) {
             stateCard({
               tone: "warn",
               glyph: "alert",
-              title: "A reset of this scope would be refused",
-              body: `${plural(blockers.length, "item")} in scope ${blockers.length === 1 ? "is" : "are"} read-only, managed elsewhere or unreadable, and a reset is all or nothing. Narrow it so they fall outside: pick another scope above, or one agent, kind or name in the Reset form. They are listed below.`,
+              title: "A reset this wide would be refused",
+              body: `${plural(blockers.length, "item")} ${blockers.length === 1 ? "is" : "are"} read-only, managed elsewhere or unreadable, and a reset is all or nothing. Pick a narrower one above, or one agent or kind in the Reset form.`,
             })}
           {statRow(tiles)}
           <div className="wb-split even">

@@ -7,8 +7,6 @@ import { copyChip, keyValue, notice } from "../../widgets";
 import { humanize, plural, relativeTime } from "../../words";
 import {
   type WorkbenchArea,
-  type Action,
-  actionBlock,
   areaHead,
   installButton,
   pathText,
@@ -31,23 +29,7 @@ const GRANTS: Record<string, Parameters<typeof statusPill>> = {
 };
 const SETTINGS_HINTS: Record<string, string> = { macos: "Change these in System Settings › Privacy & Security." };
 const PLATFORMS: Record<string, string> = { macos: "macOS", linux: "Linux", windows: "Windows" };
-const ACTIONS: Action[] = [
-  { path: CONTROL, blurb: "Agents can look at the screen, move the pointer and type. It stays on until you stop it." },
-  {
-    path: CONTROL,
-    title: "Turn on in gentle mode",
-    blurb: "Agents can press buttons and read windows, but never take over your mouse or keyboard.",
-    preset: { headless: "on" },
-  },
-  {
-    path: "agents add-mcp",
-    title: "Connect an agent to it",
-    blurb: "Add desktop control to an agent's tools so it can start using this computer.",
-    preset: { requested_mcp_servers: HELPER },
-  },
-];
-
-export function ComputerArea({ context: { activity, tools }, setStatus, failStatus, ask }: WorkbenchArea) {
+export function ComputerArea({ context: { activity, tools }, setStatus, failStatus }: WorkbenchArea) {
   const turnOn = (tone: string) => toolButton(tools, CONTROL, { label: "Turn it on", glyph: "power", tone });
 
   function endpointCard(endpoint: Wire.ControlEndpointStatus) {
@@ -70,13 +52,14 @@ export function ComputerArea({ context: { activity, tools }, setStatus, failStat
         tone: "bad",
         glyph: "alert",
         title: "Something else is using its address",
-        body: `Another program already answers at ${new URL(endpoint.mcp_url).host}. Close that program, or pick a different port under Options and when you turn it on.`,
+        body: `Another program already answers at ${new URL(endpoint.mcp_url).host}. Close that program, then turn desktop control on.`,
+        actions: [turnOn("plain")],
       });
     }
     return stateCard({
       glyph: "power",
       title: "Desktop control is off",
-      body: "No agent can touch this computer. Turn it on when you want one to work in your apps for you.",
+      body: "No agent can touch this computer. Turn it on and agents can look at the screen, move the pointer and type until you stop it. In gentle mode they press buttons and read windows, but never take over your mouse or keyboard.",
       actions: [turnOn("primary"), toolButton(tools, CONTROL, { label: "Gentle mode", glyph: "eye", preset: { headless: "on" } })],
     });
   }
@@ -114,6 +97,7 @@ export function ComputerArea({ context: { activity, tools }, setStatus, failStat
     title: "Right now",
     path: "agents computer status",
     extra: ["--json"],
+    tunable: false,
     onFail: failStatus,
     render: (data, { setCount }) => {
       if (typeof data === "string") throw new Error(data || "No desktop status was returned.");
@@ -128,7 +112,7 @@ export function ComputerArea({ context: { activity, tools }, setStatus, failStat
           action: installButton(tools, HELPER, "Install the helper"),
         });
       }
-      setCount(`helper ${helper.version}`);
+      setCount("");
       setStatus(
         endpoint.state === "running" ? "On" : endpoint.state === "foreign" ? "Address in use" : "Off",
         endpoint.state === "running" ? "good" : endpoint.state === "foreign" ? "bad" : "",
@@ -150,12 +134,12 @@ export function ComputerArea({ context: { activity, tools }, setStatus, failStat
   const element = (
     <div className="wb-area">
       {areaHead({
-        ask,
-        title: "Desktop control",
         lede: "Let an agent use this computer the way you do: look at the screen, click, type, and work in any app.",
+        actions: [
+          toolButton(tools, "agents add-mcp", { label: "Connect an agent", glyph: "plug", preset: { requested_mcp_servers: HELPER } }),
+        ],
       })}
       {panel.view}
-      {actionBlock(tools, "Use it", ACTIONS)}
     </div>
   );
   return element;

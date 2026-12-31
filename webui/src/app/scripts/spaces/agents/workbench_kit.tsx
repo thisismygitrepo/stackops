@@ -4,16 +4,14 @@ import type { AppContext, Preset } from "../../context";
 import type { Activity } from "../../activity";
 import { on, state } from "../../../../scripts/state";
 import { toolButton } from "../../space_kit";
-import { emojiTile, sectionHead, stat } from "../../widgets";
-import { titleOf } from "../../words";
+import { button, stat } from "../../widgets";
+import { blurbOf } from "../../words";
 
 export type WorkbenchArea = {
   context: AppContext;
-  ask: React.ReactNode;
   setStatus(text: string, tone: string): void;
   failStatus(): void;
 };
-export type Action = { path: string; title?: string; blurb: string; preset?: Preset; caution?: string };
 type StateCard = {
   tone?: string;
   glyph: string;
@@ -53,52 +51,21 @@ export function useReloadAfterStart(activity: Activity, path: string, { reload }
   }, [activity, path, reload]);
 }
 
-// `ask` is the area's "Ask an agent" button, which stands first.
-export function areaHead({ title, lede, actions = [], ask }: { title: string; lede: string; actions?: React.ReactNode[]; ask: React.ReactNode }) {
+// What the area is for in one line, and its own actions. The area's name is on its tab above, and "Ask an agent" in the page head knows
+// which area is open, so neither is repeated here.
+export function areaHead({ lede, actions = [] }: { lede: string; actions?: React.ReactNode[] }) {
   return (
     <header className="wb-head">
-      <div className="wb-head-text">
-        <h2>{title}</h2>
-        <p>{lede}</p>
-      </div>
-      <div className="view-actions">
-        {ask}
-        {actions}
-      </div>
+      <p>{lede}</p>
+      <div className="view-actions">{actions}</div>
     </header>
   );
 }
 
-// A tool card with its own plain wording and starting values. `caution` marks tools that delete things: they still only open the sheet.
-function actionCard(tools: AppContext["tools"], { path, title, blurb, preset = {}, caution = "" }: Action) {
+// A quiet button for a panel's head: an action on what the panel lists that is not the area's main one. It opens the tool's sheet.
+export function panelTool(tools: AppContext["tools"], path: string, { label, glyph, preset = {} }: { label: string; glyph: string; preset?: Preset }) {
   const node = state.nodes.get(path);
-  return (
-    node && (
-      <button className="tool-card lit" type="button" onClick={() => tools.open(path, { preset })}>
-        {emojiTile(node.icon || "✨", path, 40)}
-        <span className="tool-card-text">
-          <strong>{title ?? titleOf(node)}</strong>
-          <span>{blurb}</span>
-          {caution && (
-            <em>
-              {icon("alert", 12)}
-              {caution}
-            </em>
-          )}
-        </span>
-        {icon("arrow", 14)}
-      </button>
-    )
-  );
-}
-
-export function actionBlock(tools: AppContext["tools"], title: string, items: Action[]) {
-  return (
-    <section className="block">
-      {sectionHead(title)}
-      <div className="tool-grid">{items.map(item => actionCard(tools, item))}</div>
-    </section>
-  );
+  return node && button({ label, glyph, small: true, tone: "ghost", title: blurbOf(node), onclick: () => tools.open(path, { preset }) });
 }
 
 export function installButton(tools: AppContext["tools"], name: string, label: string) {

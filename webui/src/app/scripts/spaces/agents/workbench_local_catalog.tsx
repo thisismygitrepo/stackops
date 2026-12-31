@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type * as Wire from "../../../../api/contracts";
 import type { AppContext } from "../../context";
 import { icon } from "../../../../scripts/dom";
@@ -6,6 +7,8 @@ import { avatar, button, notice, pill } from "../../widgets";
 import { humanize, plural, relativeTime } from "../../words";
 import { cardHead } from "./workbench_kit";
 
+// Twelve fill whole rows whether the grid is two, three or four cards wide.
+const FIRST_MODELS = 12;
 const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
 
 const outside = (href: string, label: string) => (
@@ -27,12 +30,12 @@ function ollamaCard(model: Wire.CatalogModel, tools: AppContext["tools"]) {
         {model.description}
       </p>
       {model.sizes.length > 0 && (
-        <div className="wb-sizes" title="Click a size to download it with Ollama">
+        <div className="wb-sizes">
           {model.sizes.map(size => {
             const tag = `${model.name}:${size}`;
             const detail = [size.toUpperCase(), gigabytes(model.download_sizes_gb?.[size])].filter(Boolean).join(" · ");
             return (
-              <button className="wb-size-pull" type="button" title={`Pull ${tag}`} onClick={() => pull(tag)}>
+              <button className="wb-size-pull" type="button" title={`Download ${tag} with Ollama`} onClick={() => pull(tag)}>
                 {icon("download", 12)}
                 <span>{detail}</span>
               </button>
@@ -44,7 +47,8 @@ function ollamaCard(model: Wire.CatalogModel, tools: AppContext["tools"]) {
         <div className="chip-row">{model.capabilities.map(capability => pill(humanize(capability)))}</div>
         <div className="wb-line-actions">
           {outside(`https://ollama.com/library/${encodeURIComponent(model.name)}`, "ollama.com")}
-          {button({ label: "Pull", glyph: "download", small: true, title: `Download ${model.name} with Ollama`, onclick: () => pull(model.name) })}
+          {model.sizes.length === 0 &&
+            button({ label: "Pull", glyph: "download", small: true, title: `Download ${model.name} with Ollama`, onclick: () => pull(model.name) })}
         </div>
       </footer>
     </article>
@@ -75,21 +79,33 @@ function huggingFaceCard(model: Wire.VllmCatalogModel, tools: AppContext["tools"
 }
 
 export function useCatalogPanel({ tools }: { tools: AppContext["tools"] }) {
+  const [all, showAll] = useState(false);
   // The catalog is read from the internet and takes seconds, and nothing done on this machine changes it. So it is `lasting`: it is fetched on
-  // arrival, by its refresh button and when its Options change, and not again each time a task finishes somewhere in the app.
+  // arrival, by its refresh button and when its search or Options change, and not again each time a task finishes somewhere in the app.
   return useLivePanel<(Wire.CatalogModel | Wire.VllmCatalogModel)[]>({
     title: "Models you can download",
     path: "agents local discover",
     extra: ["--json"],
+    locked: ["timeout"],
+    surface: { query: "Find a model" },
     skeletonShape: "card",
     lasting: true,
     render: (data, { setCount }) => {
+      setCount(Array.isArray(data) && data.length ? plural(data.length, "model") : "");
+      return null;
+    },
+    // Drawn on every repaint, so "Show more" takes effect without the list being fetched again.
+    children: data => {
       const models = Array.isArray(data) ? data : [];
-      setCount(models.length ? `${plural(models.length, "model")} · fetched live` : "");
       if (models.length === 0)
-        return notice({ glyph: "search", title: "Nothing matches", body: "Try a wider size range or another search under Options." });
+        return notice({ glyph: "search", title: "Nothing matches", body: "Try another word, or a wider size range under Options." });
+      const shown = all ? models : models.slice(0, FIRST_MODELS);
       return (
-        <div className="card-grid">{models.map(model => ("parameters" in model ? huggingFaceCard(model, tools) : ollamaCard(model, tools)))}</div>
+        <div className="stack">
+          <div className="card-grid">{shown.map(model => ("parameters" in model ? huggingFaceCard(model, tools) : ollamaCard(model, tools)))}</div>
+          {models.length > shown.length &&
+            button({ label: `Show ${models.length - shown.length} more`, small: true, tone: "ghost", className: "wb-more-models", onclick: () => showAll(true) })}
+        </div>
       );
     },
   });

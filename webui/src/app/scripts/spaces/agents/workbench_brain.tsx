@@ -1,13 +1,14 @@
 import { useState } from "react";
 import type * as Wire from "../../../../api/contracts";
 import type { AppContext } from "../../context";
-import { icon } from "../../../../scripts/dom";
+import { icon, toast } from "../../../../scripts/dom";
+import { asError } from "../../../../scripts/state";
 import { query } from "../../data";
 import { usePanel } from "../../live_panel";
 import { toolButton } from "../../space_kit";
 import { avatar, button, notice } from "../../widgets";
 import { plural } from "../../words";
-import { type Action, type WorkbenchArea, actionBlock, areaHead, barList, previewList, stateCard, statRow, tally } from "./workbench_kit";
+import { type WorkbenchArea, areaHead, barList, previewList, stateCard, statRow, tally } from "./workbench_kit";
 
 type Guide = Omit<Wire.InstructionsReport, "root">;
 type BrainStatus = {
@@ -28,30 +29,6 @@ const WRITER_LIMIT = 6;
 const ALERT_LIMIT = 3;
 // The states of a guide file that an update changes. A file the person changed is not one of them.
 const GUIDE_WAITS = new Set<Wire.ITEM_STATE>(["missing", "behind", "conflict", "unmarked"]);
-const ACTIONS: Action[] = [
-  {
-    path: "agents ask",
-    title: "Ask your Second Brain",
-    blurb: "Get an answer drawn from everything your agents have written down.",
-    preset: { second_brain: "on" },
-  },
-  {
-    path: "agents second-brain init",
-    blurb: "Install or update the guide that tells agents how to keep the notebook. Your own section and anything you changed are kept.",
-  },
-  {
-    path: "agents second-brain alert list",
-    title: "Alerts",
-    blurb: "What your agents flagged so it is not buried in a chat: a leaked secret, or something lost or sent to the wrong place.",
-  },
-  {
-    path: "agents second-brain prune",
-    title: "Clean up unreadable entries",
-    blurb: "See which entries can't be read, then choose whether to remove them.",
-    caution: "Can delete entries",
-  },
-];
-
 const dayOf = (text: string) => Date.parse(`${text}T00:00:00Z`);
 const notebookOf = (path: string) => path.split("/").at(-2) ?? "";
 // Agents sign their notes in many ways ("Codex/root", "codex:/root"); the first word is the agent.
@@ -75,7 +52,7 @@ function guideCard(tools: AppContext["tools"], guide: Guide) {
       glyph: "sync",
       title: "The guide for agents is behind",
       body: `${does.length > 0 ? `An update ${does.join(" and ")}.` : "An update notes what is installed here, so later updates know what you changed."} Your own section and anything you changed are kept.`,
-      actions: [toolButton(tools, "agents second-brain init", { label: "Update the guide", glyph: "sync", tone: "primary" })],
+      actions: [toolButton(tools, "agents second-brain init", { label: "Update the guide", glyph: "sync" })],
     });
   }
   const yours = guide.items.filter(item => item.beside || item.state === "damaged");
@@ -151,22 +128,39 @@ function weekChart(notes: { day: number }[], monday: number) {
   );
 }
 
-export function BrainArea({ context: { tools }, setStatus, failStatus, ask: askAgent }: WorkbenchArea) {
-  const [fromBrain, setFromBrain] = useState(true);
+export function BrainArea({ context: { activity, tools }, setStatus, failStatus }: WorkbenchArea) {
   const [available, setAvailable] = useState(true);
   const [text, setText] = useState("");
-  const ask = () =>
-    tools.open("agents ask", {
-      preset: { ...(text.trim() ? { prompt: text.trim() } : {}), ...(fromBrain && available ? { second_brain: "on" } : {}) },
-    });
+  const [asking, setAsking] = useState(false);
+  // The box asks the notebook straight away and the answer comes in the Activity panel. "Ask a question" in the page head is the form
+  // for everything else: another agent, more thinking, a question that is not about the notebook.
+  async function ask() {
+    const question = text.trim();
+    if (!question || asking) return;
+    setAsking(true);
+    try {
+      await activity.start({
+        title: "Ask your Second Brain",
+        emoji: "🧠",
+        arguments: ["agents", "ask", "--second-brain", "--", question],
+        interactive: false,
+        reveal: true,
+      });
+      setText("");
+    } catch (cause) {
+      toast(asError(cause).message);
+    } finally {
+      setAsking(false);
+    }
+  }
   const resume =
     available && toolButton(tools, "agents run-interactive", { label: "Continue a session", glyph: "clock", preset: { followup: "on" } });
   const question = (
     <input
       className="wb-ask-input"
       type="text"
-      placeholder="Ask a quick question…"
-      aria-label="Your question"
+      placeholder="Ask what your agents wrote down…"
+      aria-label="Your question for the notebook"
       autoComplete="off"
       value={text}
       onChange={e => setText(e.target.value)}
@@ -174,12 +168,6 @@ export function BrainArea({ context: { tools }, setStatus, failStatus, ask: askA
         if (e.key === "Enter") void ask();
       }}
     />
-  );
-  const toggle = available && (
-    <button className="mini-toggle" type="button" role="switch" aria-checked={fromBrain} onClick={() => setFromBrain(!fromBrain)}>
-      <i className="switch" />
-      <span>Answer from my Second Brain</span>
-    </button>
   );
 
   const panel = usePanel({
@@ -319,19 +307,17 @@ export function BrainArea({ context: { tools }, setStatus, failStatus, ask: askA
   const element = (
     <div className="wb-area">
       {areaHead({
-        ask: askAgent,
-        title: "Second Brain",
-        lede: "A shared notebook your agents keep: what they worked on and what they learned, ready for the next one — or for you to ask.",
+        lede: "A shared notebook your agents keep: what they worked on and what they learned, ready for the next one, or for you to ask.",
         actions: [resume],
       })}
-      <div className="wb-ask">
-        {icon("chat", 20)}
-        {question}
-        {toggle}
-        {button({ label: "Ask", glyph: "sparkle", tone: "primary", onclick: ask })}
-      </div>
+      {available && (
+        <div className="wb-ask">
+          {icon("chat", 20)}
+          {question}
+          {button({ label: asking ? "Asking…" : "Ask", glyph: "sparkle", tone: "primary", disabled: asking || !text.trim(), onclick: ask })}
+        </div>
+      )}
       {panel.view}
-      {actionBlock(tools, "Look after it", ACTIONS)}
     </div>
   );
   return element;
