@@ -12,15 +12,7 @@ export const STATES: Record<string, { word: string; tone: string; glyph: string 
 };
 export const STATE_ORDER = Object.keys(STATES);
 
-export const SORTS: [string, string][] = [["newest", "Newest saved"], ["oldest", "Oldest saved"], ["name", "Name"], ["size", "Most repositories"]];
 export const KINDS: [string, string][] = [["all", "All"], ["restorable", "Can go back to"], ["record", "Record only"]];
-
-export const sorters: Record<string, (left: W.VersionView, right: W.VersionView) => number> = {
-  newest: (left, right) => right.position - left.position,
-  oldest: (left, right) => left.position - right.position,
-  name: (left, right) => left.version.localeCompare(right.version, undefined, { numeric: true, sensitivity: "base" }),
-  size: (left, right) => right.repositories.length - left.repositories.length || right.position - left.position,
-};
 
 // Whether a version holds every typed word, in its name, its note, or the path or branch of one of its repositories.
 export function matches(version: W.VersionView, terms: string[]) {

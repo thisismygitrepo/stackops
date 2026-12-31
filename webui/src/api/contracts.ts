@@ -87,6 +87,8 @@ export type ApiRoutes = {
     | `/api/projects/guard`
     | `/api/projects/guard/copy`
     | `/api/projects/guard/repository`
+    | `/api/projects/list`
+    | `/api/projects/register/preview`
     | `/api/projects/versions`
     | `/api/projects/versions/compare`
     | `/api/projects/versions/dates`
@@ -2810,6 +2812,44 @@ export type GuardTarget = {
   remote_from: "saved" | "home" | "none";
   include_ignored: boolean;
   blocked: string;
+};
+
+export type FoundRepository = {
+  name: string;
+  path: string;
+  listed: boolean;
+};
+
+export type ProjectView = {
+  name: string;
+  path: string;
+  guarded: boolean;
+  cloud: string;
+  remote_path: string;
+  state: RepositoryState;
+  changes: string;
+  staged: number;
+  branch: string | null;
+  committed_at: string | null;
+  remotes: number;
+  upstream: string;
+  ahead: number | null;
+  behind: number | null;
+  fetched_at: number | null;
+};
+
+export type ProjectsList = {
+  listed: boolean;
+  problem: string;
+  projects: Array<ProjectView>;
+};
+
+export type RegisterPreview = {
+  folder: string;
+  exists: boolean;
+  found: Array<FoundRepository>;
+  gone: Array<FoundRepository>;
+  cut_short: boolean;
 };
 
 export type ComparedRepository = {

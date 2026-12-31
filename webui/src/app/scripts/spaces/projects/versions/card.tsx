@@ -39,9 +39,8 @@ function repositoryRow(snapshot: W.SnapshotView, compared: W.ComparedRepository 
   );
 }
 
-// A saved version as a card: its name and note, what it covers, one dot for each repository, and the two things to do with it. The dots take
-// the colours of the comparison once there is one. `shown` holds the page's memory of this card: whether it is open and which verdict its
-// rows are narrowed to.
+// A saved version as a card: its name and note, what it covers, and the two things to do with it. Once it was compared with now, the
+// verdicts are counted on it. `shown` holds the page's memory of this card: whether it is open and which verdict its rows are narrowed to.
 export function VersionCard({
   version,
   date,
@@ -104,10 +103,7 @@ export function VersionCard({
       data-version={version.version}
     >
       <header>
-        <span
-          className="projects-versions-order"
-          title={`Saved ${ordinal(version.position + 1)} in this workspace`}
-        >{`#${version.position + 1}`}</span>
+        <span className="projects-versions-order" title={`Saved ${ordinal(version.position + 1)} in this folder`}>{`#${version.position + 1}`}</span>
         <div className="projects-versions-name">
           <h3>{highlight(version.version, term)}</h3>
           <p>{highlight(version.message, term)}</p>
@@ -120,9 +116,9 @@ export function VersionCard({
       <div className="projects-versions-facts">
         {pill(countRepositories(version.repositories.length))}
         {version.guarded > 0 && (
-          <span className="pill accent" title="Repositories kept as an encrypted copy in cloud storage">
+          <span className="pill accent" title="Repositories kept as an encrypted copy in cloud storage, not on a Git host">
             {icon("lock", 12)}
-            {`${version.guarded} guarded`}
+            {`${version.guarded} as encrypted ${version.guarded === 1 ? "copy" : "copies"}`}
           </span>
         )}
         {date !== null && (
@@ -135,25 +131,6 @@ export function VersionCard({
           </span>
         )}
         {record && <span className="pill warn">{`${version.dirty} had uncommitted work`}</span>}
-        <span
-          className="projects-versions-dots"
-          role="img"
-          aria-label={
-            compared
-              ? STATE_ORDER.filter(state => counts[state] > 0)
-                  .map(state => `${counts[state]} ${STATES[state].word.toLowerCase()}`)
-                  .join(", ")
-              : countRepositories(version.repositories.length)
-          }
-        >
-          {version.repositories.map((snapshot: W.SnapshotView) => (
-            <i
-              key={snapshot.path}
-              className={compared ? compared.get(snapshot.path)!.state : snapshot.dirty ? "was-dirty" : ""}
-              title={`${snapshot.path}${compared ? `: ${STATES[compared.get(snapshot.path)!.state].word}` : ""}`}
-            />
-          ))}
-        </span>
       </div>
       {record && (
         <p className="projects-versions-reason">

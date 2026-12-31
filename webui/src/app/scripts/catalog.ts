@@ -45,7 +45,7 @@ export const TOOL_TITLES: Record<string, string> = {
   "devops network ssh change-port": "Change the SSH port", "devops network device connect-wifi": "Connect to Wi-Fi", "devops network cloudflare": "Cloudflare",
   "devops network cloudflare run-tunnel": "Run a tunnel", "devops network cloudflare connect-warp": "Connect WARP", "devops network cloudflare tunnel-status": "Cloudflare tunnel status", "utils machine window": "Manage windows",
   "utils machine mount": "Mount a device", "utils machine list-devices": "Storage devices", "utils machine environment": "Environment",
-  "devops repos sync": "Sync projects", "devops repos register": "Register projects", "devops repos action": "Pull, commit or push a folder",
+  "devops repos sync": "Sync projects", "devops repos register": "Add projects", "devops repos action": "Pull, commit or push a folder",
   "devops config dotfiles": "Dotfiles", "devops config dotfiles sync": "Sync dotfiles", "devops config dotfiles collect": "Collect my settings",
   "devops config dotfiles export": "Move to a new machine", "devops config dotfiles import": "Bring settings from another machine", "devops config dotfiles register": "Add one file",
   "devops data sync": "Back up or retrieve", "devops data register": "Add a backup", "devops data list": "What is backed up",
@@ -355,5 +355,5 @@ export const QUICK_TASKS = [
   { title: "Share a folder", blurb: "Serve files to another device.", glyph: "share", tint: 30, tool: "devops network share-server" },
   { title: "Run a prompt", blurb: "Hand a task to a coding agent.", glyph: "sparkle", tint: 330, tool: "agents run-prompt" },
   { title: "Free up disk space", blurb: "See what takes up room and choose what to remove.", glyph: "trash", tint: 10, hash: "#/machine/cleanup" },
-  { title: "Sync repositories", blurb: "Clone and update every project.", glyph: "branch", tint: 140, tool: "devops repos sync" },
+  { title: "Sync repositories", blurb: "Clone what is missing and sync encrypted copies.", glyph: "branch", tint: 140, tool: "devops repos sync" },
 ];

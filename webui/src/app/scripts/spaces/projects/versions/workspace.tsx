@@ -27,11 +27,10 @@ export function Workspace({ initial, view, surface, onPick }: Props) {
   }
   const box = (
     <PathField
-      label="Workspace"
+      label="Folder"
       kind="folder"
       purpose="projects-versions"
       placeholder="The folder that holds the repositories"
-      places
       value={typed ?? shownPath(view?.workspace || initial)}
       dropSurface={surface}
       folder={view?.exists ? view.workspace : ""}
@@ -45,7 +44,7 @@ export function Workspace({ initial, view, surface, onPick }: Props) {
   );
   return (
     <section className="projects-versions-card projects-versions-workspace">
-      {field("Workspace", box, "Versions are kept in a file named versions.json inside this folder.")}
+      {field("Folder", box, "Its versions are kept in a file named versions.json inside it.")}
       {view && (
         <>
           <p className={`projects-versions-where${view.exists ? "" : " bad"}`}>
@@ -70,12 +69,18 @@ export function Workspace({ initial, view, surface, onPick }: Props) {
           </p>
           {!!view.candidates.length && (
             <div className="projects-versions-others">
-              <span className="dim">Other folders with registered repositories</span>
+              <span className="dim">Other folders with your projects</span>
               {view.candidates.map(item => (
-                <button type="button" key={item.path} className="chip-button" title={item.path} onClick={() => pick(item.path)}>
+                <button
+                  type="button"
+                  key={item.path}
+                  className="chip-button"
+                  title={`${item.path}: ${item.versions > 0 ? plural(item.versions, "saved version") : "no version saved there yet"}`}
+                  onClick={() => pick(item.path)}
+                >
                   {icon("folder", 13)}
                   {shownPath(item.path)}
-                  <b title={item.versions > 0 ? plural(item.versions, "saved version") : "No version saved there yet"}>{item.versions}</b>
+                  {item.versions > 0 && <b title={plural(item.versions, "saved version")}>{item.versions}</b>}
                 </button>
               ))}
             </div>

@@ -6,7 +6,7 @@ import type { PageProps } from "../../Panel";
 import { icon, toast } from "../../../../scripts/dom";
 import { agentButton } from "../../agent_ask";
 import { explainButton } from "../../explainer/open";
-import { backLink } from "../../space_kit";
+import { backLink, refreshButton } from "../../space_kit";
 import { button, notice, skeleton } from "../../widgets";
 import { lookForCopy, readGuardState, readTarget } from "./guard/api";
 import { Picker } from "./guard/picker";
@@ -43,7 +43,7 @@ const NEEDS: [(state: W.GuardState) => boolean, string, string, boolean][] = [
   [
     state => state.clouds_problem === "no_clouds",
     "rclone has no cloud account yet",
-    "A copy needs a cloud to live in. Add an account by running rclone config in a terminal, then read this page again.",
+    "A copy needs a cloud to live in. Add an account by running rclone config in a terminal, then refresh this page.",
     false,
   ],
   [state => state.clouds_problem === "unreadable", "The cloud accounts could not be read", "", false],
@@ -114,18 +114,7 @@ function Guard({ context, initial }: { context: AppContext; initial: string }) {
         <div className="view-actions">
           {explainButton("repos-guard")}
           {agentButton(activity, PLACE)}
-          {button({
-            label: "Read again",
-            glyph: "refresh",
-            title: "Reads the project list, the clouds and the picked repository once more",
-            onclick: refresh,
-          })}
-          {button({
-            label: "All options",
-            glyph: "sliders",
-            title: "The command's own form, with every option it has",
-            onclick: () => tools.open(PATHS.guard, { plain: true, preset: target ? { repo: target.path } : {} }),
-          })}
+          {refreshButton(refresh)}
         </div>
       </header>
       {error &&
@@ -133,7 +122,7 @@ function Guard({ context, initial }: { context: AppContext; initial: string }) {
           glyph: "alert",
           tone: "bad",
           title: "This page could not be read",
-          body: error instanceof HttpError && error.status === 404 ? "The web UI that is running is older than this page" : error.message,
+          body: error instanceof HttpError && error.status === 404 ? "The web UI that is running is older than this page." : error.message,
           action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: refresh })),
         })}
       {need && (
@@ -250,14 +239,15 @@ function Inspector({ context, state, target, need, refresh }: InspectorProps) {
       <div ref={outcomeRef} className="projects-guard-outcome">
         {outcome}
       </div>
-      <Status target={target && { ...target, cloud }} copy={copy} onLook={() => look(n => n + 1)} />
-      <div className={off ? "off" : ""} inert={off || busy}>
-        {form}
-      </div>
-      <div className="projects-guard-go">
-        <span className="tool-problem">{!busy && target && problem}</span>
-        {button({ label: action.label, glyph: "sync", tone: action.risky ? "danger" : "primary", disabled: busy || !!problem, onclick: run })}
-      </div>
+      <Status target={target && { ...target, cloud }} copy={copy} reachable={!state.clouds_problem} onLook={() => look(n => n + 1)} />
+      {form(
+        <footer className="projects-guard-go">
+          <span className="tool-problem">{!busy && target && problem}</span>
+          {button({ label: action.label, glyph: "sync", tone: action.risky ? "danger" : "primary", disabled: busy || !!problem, onclick: run })}
+        </footer>,
+        off,
+        busy,
+      )}
     </div>
   );
 }
