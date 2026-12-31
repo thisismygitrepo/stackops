@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AppContext, Preset } from "../../context";
 import { HttpError, request } from "../../../../scripts/state";
 import { useResource, useStale } from "../../hooks";
@@ -76,14 +76,29 @@ export function chip<T extends string>(id: T, label: string, amount: number, sel
     </button>
   );
 }
-export function Facts({ children }: { children: ReactNode }) {
-  return <dl className="stackops-explore-facts">{children}</dl>;
-}
-export function fact(amount: number | string, label: string, note?: string) {
-  return (
-    <div title={note}>
-      <dt>{label}</dt>
-      <dd>{amount.toLocaleString()}</dd>
-    </div>
-  );
+
+// Moving through the list with the keyboard: Down from the search box lands on the first row, Up and Down go from row to row, and in a
+// tree Right opens a collection and Left closes it. Enter follows the row, as on any link.
+export function listKeys(event: React.KeyboardEvent<HTMLElement>) {
+  const { key, target, currentTarget } = event;
+  if (!(target instanceof HTMLElement) || event.altKey || event.metaKey || event.ctrlKey) return;
+  const inSearch = target.matches('input[type="search"]');
+  const row = target.closest<HTMLElement>("li");
+  const onRow = target.matches("a") && row !== null;
+  if (!inSearch && !onRow) return;
+  if (key === "ArrowDown" || key === "ArrowUp") {
+    const links = [...currentTarget.querySelectorAll<HTMLElement>("li > a")];
+    const next = inSearch ? (key === "ArrowDown" ? links[0] : undefined) : links[links.indexOf(target) + (key === "ArrowDown" ? 1 : -1)];
+    const goal = next ?? (key === "ArrowUp" && onRow ? currentTarget.querySelector<HTMLElement>('input[type="search"]') : null);
+    if (!goal) return;
+    event.preventDefault();
+    goal.focus();
+    goal.scrollIntoView({ block: "nearest" });
+  } else if (onRow && (key === "ArrowRight" || key === "ArrowLeft")) {
+    const fold = row.querySelector<HTMLButtonElement>("button[aria-expanded]");
+    if (fold && (fold.getAttribute("aria-expanded") === "true") === (key === "ArrowLeft")) {
+      event.preventDefault();
+      fold.click();
+    }
+  }
 }

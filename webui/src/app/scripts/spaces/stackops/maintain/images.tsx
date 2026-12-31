@@ -4,15 +4,15 @@ import type * as W from "../../../../../api/contracts";
 import type { AppContext, Preset } from "../../../context";
 import { toast } from "../../../../../scripts/dom";
 import { confirmAction } from "../../../overlays";
-import { button, callout, keyValue, notice, pathChip, pill, skeleton } from "../../../widgets";
+import { button, callout, keyValue, pathChip, pill, skeleton } from "../../../widgets";
 import { formatBytes, humanize } from "../../../words";
-import { runStrip, type Runner, type RunResult } from "./run";
+import { Details, readFailure } from "../kit";
+import type { Runner, RunResult } from "./run";
 import { useSignIn, SignIn } from "./signin";
 import { Segments } from "../../../controls";
-import { DOCKER_APP, DOCKER_TOOL, readDocker, readSignIns, checkSignIn, lines, sectionTitle, since, small } from "./words";
+import { DOCKER_APP, DOCKER_TOOL, readDocker, readSignIns, checkSignIn, lines, partLede, since, small } from "./words";
 
 const KEY = "images";
-const PATH = DOCKER_TOOL.join(" ");
 const LABELS: Record<string, string> = { slim: "Slim", ai: "AI" };
 const labelOf = (variant: string) => LABELS[variant] ?? humanize(variant);
 
@@ -150,14 +150,19 @@ export function Images({ tools, runner, state, preset }: Props) {
     if (!docker.answering) {
       return callout({
         tone: "warn",
-        title: "Docker is installed, but its engine is not answering",
-        text: `${docker.trouble ? `Docker said: ${docker.trouble} ` : ""}Start Docker Desktop, or whichever engine you use, then check again.`,
-        extra: button({
-          label: "Check again",
-          glyph: "refresh",
-          small: true,
-          onclick: () => refreshDocker().catch((error: Error) => toast(error.message)),
-        }),
+        title: "Docker is installed, but it is not running",
+        text: "Start Docker Desktop, or whichever engine you use, then check again.",
+        extra: (
+          <>
+            {button({
+              label: "Check again",
+              glyph: "refresh",
+              small: true,
+              onclick: () => refreshDocker().catch((error: Error) => toast(error.message)),
+            })}
+            {docker.trouble && <Details text={docker.trouble} />}
+          </>
+        ),
       });
     }
     if (!docker.shell)
@@ -190,10 +195,7 @@ export function Images({ tools, runner, state, preset }: Props) {
     const blocked = check?.standing !== "ready" || !!problem;
     return (
       <>
-        <div className="stackops-maintain-images-above">
-          {problem}
-          {runStrip(runner, KEY)}
-        </div>
+        {problem && <div className="stackops-maintain-images-above">{problem}</div>}
         <div className={`stackops-maintain-image-grid${problem ? " off" : ""}`}>
           <div className="stackops-maintain-card">
             <div className="stackops-maintain-variant">
@@ -258,7 +260,13 @@ export function Images({ tools, runner, state, preset }: Props) {
                 .
               </p>
             )}
-            {button({ label: "Build and publish", glyph: "share", tone: "danger", disabled: busy || blocked, onclick: () => build(true) })}
+            {button({
+              label: `Build and publish ${labelOf(image.variant)}`,
+              glyph: "share",
+              tone: "danger",
+              disabled: busy || blocked,
+              onclick: () => build(true),
+            })}
           </div>
         </div>
       </>
@@ -273,36 +281,24 @@ export function Images({ tools, runner, state, preset }: Props) {
             <i className="ring" />
             Asking docker
           </span>
-        ) : docker.answering ? (
-          pill(`Docker ${docker.version} is running`, "good")
         ) : (
-          pill(docker.installed ? "Docker is not answering" : "Docker is not installed", docker.installed ? "warn" : "bad")
+          docker.answering && pill(`Docker ${docker.version} is running`, "good")
         ))}
     </span>
   );
   return (
     <section className="stackops-maintain-section" id="stackops-maintain-images">
-      {sectionTitle(
-        "Docker images",
-        "Build StackOps into an image on this machine. Pushing it to a registry is the second button, and it asks first.",
+      {partLede(
+        "Build StackOps into a Docker image on this machine, from the source folder as it is now. Publishing pushes it to a registry, and asks first.",
         status,
-        button({
-          label: "All options",
-          glyph: "sliders",
-          small: true,
-          tone: "ghost",
-          title: "The build command's own form, with every way it has to pick a sign-in",
-          onclick: () => tools.open(PATH, { plain: true, preset: { variant: docker ? imageOf(docker).variant : variant } }),
-        }),
       )}
       <div className="stackops-maintain-images-body">
         {failure ? (
-          notice({
-            glyph: "alert",
-            tone: "bad",
+          readFailure({
             title: "Docker could not be asked",
-            body: failure,
-            action: button({ label: "Try again", glyph: "refresh", small: true, onclick: refreshDocker }),
+            body: "The server did not say whether Docker runs here and which images it holds.",
+            raw: failure,
+            retry: () => void refreshDocker(),
           })
         ) : docker && listing ? (
           content(docker, listing)

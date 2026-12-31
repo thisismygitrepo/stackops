@@ -1,20 +1,12 @@
 /* StackOps itself › Every command: the tabs, the counts, the bar that narrows the list, then the list with what is picked beside it. The
    `stackops-explore-` rules are shared with the Python API view, which loads this sheet too: the chart, and the cards of the Export tab. */
 .stackops-explore-tabs { margin: -6px 0 18px; }
-.stackops-explore-lede { max-width: 86ch; margin-bottom: 14px; font-size: 13.5px; color: var(--ink-soft); }
 /* The counts of a view, as one line of figures. */
-.stackops-explore-facts { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-bottom: 14px; padding: 10px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
-.stackops-explore-facts > div { display: flex; flex-direction: row-reverse; align-items: baseline; gap: 7px; }
-.stackops-explore-facts dt { font-size: 12.5px; color: var(--ink-faint); }
-.stackops-explore-facts dd { font-size: 19px; font-weight: 720; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.stackops-explore-facts .warn dd { color: var(--warn); }
-.stackops-explore-facts .good dd { color: var(--good); }
 .stackops-commands-remarks { display: grid; gap: 10px; margin-bottom: 14px; }
 .stackops-commands-remarks:empty { display: none; }
 .stackops-commands-remarks .btn { margin-top: 8px; }
 .stackops-commands-toolbar { display: grid; gap: 12px; margin-bottom: 14px; }
 .stackops-commands-toolbar .search-input { width: min(340px, 100%); }
-.stackops-commands-levels { display: inline-flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--ink-faint); }
 .stackops-commands-chip-gap { width: 1px; height: 22px; margin: 5px 4px; background: var(--line-strong); }
 
 .stackops-commands-panes { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); align-items: start; gap: 18px; }
@@ -157,7 +149,6 @@ button.stackops-commands-fold:hover { color: var(--violet); }
 @keyframes stackops-explore-called { 0%, 60% { border-color: var(--violet); box-shadow: var(--ring), var(--shadow); } }
 
 /* The few words on this view's card of the page's overview. */
-.tool-card[href$="/devops/self/commands"] .stackops-glance { font-size: 12px; font-style: normal; font-weight: 600; color: var(--ink-faint); }
 
 @media (max-width: 1180px) {
   .stackops-explore-chart { grid-template-columns: minmax(0, 1fr); }
@@ -169,7 +160,7 @@ button.stackops-commands-fold:hover { color: var(--violet); }
   .stackops-commands-panes { grid-template-columns: minmax(0, 1fr); }
   .stackops-commands-detail { position: static; max-height: none; }
   .stackops-commands:not(.has-pick) .stackops-commands-detail { display: none; }
-  .stackops-commands.has-pick :is(.stackops-commands-list, .stackops-commands-toolbar, .stackops-explore-facts, .stackops-commands-remarks) { display: none; }
+  .stackops-commands.has-pick :is(.stackops-commands-list, .stackops-commands-toolbar, .stackops-commands-remarks) { display: none; }
   .stackops-commands-back { display: block; }
 }
 @media (max-width: 640px) {

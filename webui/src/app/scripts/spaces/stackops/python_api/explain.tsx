@@ -4,10 +4,11 @@ import type * as Wire from "../../../../../api/contracts";
 import { icon } from "../../../../../scripts/dom";
 import { request } from "../../../../../scripts/state";
 import { button, pill, sectionHead } from "../../../widgets";
+import { Details } from "../kit";
 import { API, codeMarked } from "./words";
 
 const EXAMPLE = "stackops.utils.code.run_shell_script";
-// Below this width the panel stands over the list and not beside it (the stylesheet's rule), so its rules start folded away.
+// Below this width the panel stands over the list and not beside it (the stylesheet's rule), so its rules are folded away there.
 const NARROW = "(max-width: 1080px)";
 
 // What the server found for a name, step by step: each rule it passed or the one it failed at, and what would get it listed.
@@ -52,9 +53,10 @@ export function Explanation({ name }: { name: string }) {
       {loading ? (
         <p className="dim">Following the rules</p>
       ) : error ? (
-        <p className="stackops-api-trouble">
-          {error} {button({ label: "Try again", small: true, onclick: () => void reload() })}
-        </p>
+        <div className="stackops-api-trouble">
+          <p>The rules could not be followed for this name. {button({ label: "Try again", small: true, onclick: () => void reload() })}</p>
+          <Details text={error} />
+        </div>
       ) : (
         value && stepsOf(value)
       )}
@@ -73,6 +75,15 @@ export function Explain({ view, arrival }: { view: Wire.ApiView; arrival?: { nam
       setName(arrival.name);
     }
   }, [arrival]);
+  // Beside the list the rules are on show. Over it, in a narrow window, they fold away so the list stays in reach.
+  const [narrow] = useState(() => matchMedia(NARROW).matches);
+  const rules = (
+    <ol className="stackops-api-rules">
+      {view.rules.map(rule => (
+        <li key={rule}>{codeMarked(rule)}</li>
+      ))}
+    </ol>
+  );
   return (
     <article className="stackops-api-card stackops-api-explain">
       <header className="stackops-api-head plain">
@@ -85,17 +96,17 @@ export function Explain({ view, arrival }: { view: Wire.ApiView; arrival?: { nam
           </p>
         </div>
       </header>
-      <details className="fold" open={!matchMedia(NARROW).matches}>
-        <summary>
-          {icon("chevron", 14)}
-          <span>The rules</span>
-        </summary>
-        <ol className="stackops-api-rules">
-          {view.rules.map(rule => (
-            <li key={rule}>{codeMarked(rule)}</li>
-          ))}
-        </ol>
-      </details>
+      {narrow ? (
+        <details className="fold">
+          <summary>
+            {icon("chevron", 14)}
+            <span>The rules</span>
+          </summary>
+          {rules}
+        </details>
+      ) : (
+        rules
+      )}
       <section>
         {sectionHead("Is a name in the list, and why")}
         <form

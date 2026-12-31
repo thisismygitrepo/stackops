@@ -1,16 +1,16 @@
 import { Children, useState } from "react";
 import { asError } from "../../../../../scripts/state";
 import type * as W from "../../../../../api/contracts";
-import type { AppContext } from "../../../context";
 import type { Activity } from "../../../activity";
 import { icon, toast } from "../../../../../scripts/dom";
 import { agentButton } from "../../../agent_ask";
-import { button, notice, skeleton } from "../../../widgets";
+import { button, skeleton } from "../../../widgets";
 import { plural } from "../../../words";
 import { dirtyCount, home } from "../../machine/update/words";
 import { confirmPublish } from "./release_confirm";
-import { runStrip, type Runner, type RunResult } from "./run";
-import { RELEASE_TOOL, describeVersion, sectionTitle } from "./words";
+import type { Runner, RunResult } from "./run";
+import { RELEASE_TOOL, describeVersion, partAddress } from "./words";
+import { readFailure } from "../kit";
 import { restartOffer } from "../../../server_restart";
 import type { Bench } from "../maintain";
 
@@ -61,21 +61,9 @@ export function releaseSteps(state: W.BenchState, plan: W.ReleasePlan) {
   ];
 }
 
-// Release: what the command would change, read before anything runs, then the bump as one button and publishing as a step of its own that
-// asks first. Publishing is the same command with its switch, so it is not something done after a bump: it does the bump and pushes it.
-export function Release({
-  activity,
-  tools,
-  runner,
-  refresh,
-  data,
-}: {
-  activity: Activity;
-  tools: AppContext["tools"];
-  runner: Runner;
-  refresh: () => Promise<Bench>;
-  data: Bench;
-}) {
+// Release: what the command would change, read before anything runs, then the bump as the one main button and publishing as a step of its
+// own that asks first. Publishing is the same command with its switch, so it is not something done after a bump: it does the bump and pushes it.
+export function Release({ activity, runner, refresh, data }: { activity: Activity; runner: Runner; refresh: () => Promise<Bench>; data: Bench }) {
   const [checking, setChecking] = useState(false);
   const snapshot = (state: W.BenchState) => ({
     version: state.version,
@@ -170,16 +158,14 @@ export function Release({
   function content() {
     const { state, release: plan, failures } = data;
     if (failures.release)
-      return notice({
-        glyph: "alert",
-        tone: "bad",
+      return readFailure({
         title: "The release could not be read",
-        body: failures.release,
-        action: button({ label: "Try again", glyph: "refresh", small: true, onclick: refresh }),
+        body: "The server did not say what a release would change in the source folder.",
+        raw: failures.release,
+        retry: refresh,
       });
     if (!state?.checkout || !plan) return skeleton(3, "row");
     const busy = runner.busy || checking;
-    const strip = runStrip(runner, KEY);
     const last = runner.current;
     const installed = last?.key === KEY && last.phase === "done" && last.exitCode === 0 && last.changed;
     const offered = state.releasable && !plan.problem;
@@ -189,6 +175,8 @@ export function Release({
     const pending = state.committed_version && state.committed_version !== state.version;
     const blockers = offered ? publishBlockers(state, plan) : [];
     const dirty = dirtyCount(state.checkout);
+    // The files a release carries that are older than the code they are built from. The architecture graph is not one: git ignores it.
+    const stale = (data.files?.tools ?? []).filter(tool => tool.id !== "graph" && tool.standing !== "current").length;
     const bump = button({
       label: pending ? `Bump again, to ${plan.next_version}` : `Bump to ${plan.next_version || "the next version"}`,
       glyph: "up",
@@ -197,14 +185,13 @@ export function Release({
       onclick: () => release(false),
     });
     const publish = button({
-      label: "Bump, commit and push",
+      label: `Publish ${plan.next_version}`,
       glyph: "share",
       tone: "danger",
       disabled: !offered || busy || !!blockers.length,
       onclick: () => release(true),
     });
     return Children.toArray([
-      strip,
       installed && (
         <p className="stackops-maintain-after">
           {icon("power", 15)}
@@ -230,6 +217,17 @@ export function Release({
           </div>
         </div>
       ),
+      offered && stale > 0 && (
+        <p className="stackops-maintain-caution">
+          {icon("info", 15)}
+          <span>
+            {`${plural(stale, "generated file")} ${stale === 1 ? "is" : "are"} older than the code ${stale === 1 ? "it is" : "they are"} built from, and a release ships ${stale === 1 ? "it" : "them"} as ${stale === 1 ? "it is" : "they are"}. `}
+            <a className="link" href={partAddress("files")}>
+              Look at the generated files
+            </a>
+          </span>
+        </p>
+      ),
       offered && (
         <div className="stackops-maintain-release-grid">
           <div className="stackops-maintain-card">
@@ -239,7 +237,7 @@ export function Release({
           <div className="stackops-maintain-acts">
             <div className="stackops-maintain-card stackops-maintain-act">
               <h4>Bump the version</h4>
-              <p>{`Does the four steps and stops. The ${plural(plan.files.length, "file")} it rewrites stay in the folder for you to look over and commit. Nothing is committed and nothing is pushed.`}</p>
+              <p>{`Does those four steps and stops. The ${plural(plan.files.length, "file")} it rewrites stay in the folder for you to look over and commit. Nothing is committed and nothing is pushed.`}</p>
               {dirty > 0 && !pending && (
                 <p className="stackops-maintain-caution">
                   {icon("info", 15)}
@@ -250,10 +248,10 @@ export function Release({
             </div>
             <div className={`stackops-maintain-card stackops-maintain-publish${blockers.length > 0 ? " blocked" : ""}`}>
               <h4>
-                <span>{`Publish ${plan.next_version}`}</span>
+                <span>Publish it</span>
                 <span className="pill bad">Commits and pushes</span>
               </h4>
-              <p>{`Does the same bump, commits those files as "${plan.commit_title}", tags the commit ${plan.tag}, and pushes ${plan.branch} and the tag to ${plan.repository}. The workflow there puts the release on PyPI. Nothing on this page takes a push back.`}</p>
+              <p>{`Does the same bump, commits those files as "${plan.commit_title}", tags the commit ${plan.tag}, and pushes ${plan.branch} and the tag to ${plan.repository}. The workflow there puts the release on PyPI. Nothing on this page takes a push back. It asks once more before it starts.`}</p>
               {blockers.length > 0 && (
                 <div className="stackops-maintain-blockers">
                   <strong>It cannot be published as the folder stands</strong>
@@ -277,18 +275,6 @@ export function Release({
 
   return (
     <section className="stackops-maintain-section" id="stackops-maintain-release">
-      {sectionTitle(
-        "Release",
-        "Give StackOps its next version number. Publishing it is the second button, and it asks before it pushes.",
-        button({
-          label: "All options",
-          glyph: "sliders",
-          small: true,
-          tone: "ghost",
-          title: "The release command's own form",
-          onclick: () => tools.open(PATH, { plain: true }),
-        }),
-      )}
       <div className="stackops-maintain-release-body">{content()}</div>
     </section>
   );

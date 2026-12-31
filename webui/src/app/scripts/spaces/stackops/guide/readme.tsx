@@ -1,13 +1,13 @@
 import { useMemo, useLayoutEffect, useRef } from "react";
 import { useResource, useStale } from "../../../hooks";
 import type * as W from "../../../../../api/contracts";
-import type { Activity } from "../../../activity";
 import { toast } from "../../../../../scripts/dom";
 import { state } from "../../../../../scripts/state";
-import { button, copyText, notice, pathChip, sectionHead, skeleton } from "../../../widgets";
+import { button, copyText, pathChip, sectionHead, skeleton } from "../../../widgets";
+import { readFailure } from "../kit";
 import { relativeTime } from "../../../words";
 import { renderMarkdown } from "./markdown";
-import { README_PATH, pictureAddress, readReadme } from "./words";
+import { pictureAddress, readReadme } from "./words";
 import type { GuideLink } from "./markdown_inline";
 
 const NOWHERE = "https://readme.invalid/";
@@ -35,7 +35,7 @@ function plainPath(path: string) {
 
 // The readme laid out for reading, on arrival: the file in the source folder, or the copy inside the installed package. `onLinks` hears
 // the links it holds each time it is laid out.
-export function Readme({ activity, onLinks, reveal }: { activity: Activity; onLinks: (links: GuideLink[]) => void; reveal: boolean }) {
+export function Readme({ onLinks, reveal }: { onLinks: (links: GuideLink[]) => void; reveal: boolean }) {
   const { value: view, error, reload } = useResource(readReadme);
   const section = useRef<HTMLElement>(null);
   useStale(reload);
@@ -55,16 +55,6 @@ export function Readme({ activity, onLinks, reveal }: { activity: Activity; onLi
     small: true,
     title: "Copies the readme the way it is written, as Markdown",
     onclick: async () => view?.text && (await copyText(view.text, "Select the text on the page instead.")) && toast("The readme is copied.", "info"),
-  });
-  const terminal = button({
-    label: "Show in a terminal",
-    glyph: "terminal",
-    small: true,
-    title: "Runs the command that prints the readme, in the Activity panel",
-    onclick: () =>
-      activity
-        .start({ title: "Readme", emoji: "📚", arguments: README_PATH.split(" "), interactive: false, reveal: true })
-        .catch((error: Error) => toast(error.message)),
   });
   function jumpTo(name: string) {
     const wanted = decodeURIComponent(name).toLowerCase().replace(/^-+/, "");
@@ -94,7 +84,7 @@ export function Readme({ activity, onLinks, reveal }: { activity: Activity; onLi
   const problem = error || view?.problem;
   return (
     <section className="stackops-guide-readme" ref={section}>
-      {sectionHead("Readme", <span className="spacer" />, copy, terminal)}
+      {sectionHead("Readme", <span className="spacer" />, copy)}
       {view && (
         <p className="stackops-guide-source">
           {view.origin === "folder" ? (
@@ -121,13 +111,7 @@ export function Readme({ activity, onLinks, reveal }: { activity: Activity; onLi
       )}
       <div className="stackops-guide-readme-body">
         {problem
-          ? notice({
-              glyph: "alert",
-              tone: "bad",
-              title: "The readme could not be read",
-              body: problem,
-              action: button({ label: "Try again", glyph: "refresh", small: true, onclick: () => reload() }),
-            })
+          ? readFailure({ title: "The readme could not be read", body: "The server did not give the readme file.", raw: problem, retry: reload })
           : (made?.element ?? skeleton(5, "row"))}
       </div>
     </section>

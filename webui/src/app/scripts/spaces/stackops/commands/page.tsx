@@ -6,9 +6,9 @@ import type { PageProps } from "../../../Panel";
 import { Segments } from "../../../controls";
 import { button, notice, callout } from "../../../widgets";
 import { plural } from "../../../words";
-import { partHead } from "../kit";
+import { partHead, useAsk } from "../kit";
 import { go } from "../words";
-import { explorerTools, useExplorer, useReveal, Facts, fact } from "../explorer";
+import { explorerTools, listKeys, useExplorer, useReveal } from "../explorer";
 import { Chart } from "../commands/chart";
 import { Detail } from "./detail";
 import { Exports } from "./exports";
@@ -106,53 +106,37 @@ function Explorer({
     ];
   }
 
-  function summary() {
-    const { totals } = model;
-    return (
-      <>
-        {" "}
-        <Facts>
-          {fact(totals.commands, "commands", "Every command of the command line")}
-          {fact(totals.collections, "collections", "The groups the commands are kept in, at every level")}
-          {fact(
-            view ? totals.options : "—",
-            "options",
-            view ? `About ${Math.round(totals.options / totals.commands)} a command` : failure ? "They could not be read" : "They are being read",
-          )}
-          {fact(totals.onPages, "shown on a page", `The other ${totals.commands - totals.onPages} are only in the Toolbox`)}
-          {fact(view ? totals.plain : "—", "run without input", "Nothing has to be typed for them")}
-        </Facts>
-        <div className="stackops-commands-remarks">
-          {failure &&
-            callout({
-              tone: "warn",
-              title: "The options could not be read",
-              text: `The list is complete, but the search only covers names and descriptions until they are. ${failure}`,
-              extra: button({ label: "Try again", glyph: "refresh", small: true, onclick: () => reload() }),
-            })}
-          {view &&
-            totals.absent > 0 &&
-            callout({
-              tone: "",
-              title: "This copy of StackOps is installed as a package",
-              text: `${plural(totals.absent, "command")} of the list are only there when StackOps runs from its source folder. They are marked, and typing one here gives an error.`,
-            })}
-        </div>
-      </>
-    );
-  }
+  const { totals } = model;
+  const absent = view ? totals.absent : 0;
+  const ask = useAsk(context.activity, "commands");
   const [exported, setExported] = useState(false);
   if (tab === "export" && !exported) setExported(true);
   return (
     <div className={"stackops-commands" + (tab === "browse" && picked ? " has-pick" : "")}>
-      {partHead({ title: AREA.title, lede: AREA.blurb })}
+      {partHead({ title: AREA.title, lede: "Search the whole command line, read what a command takes and copy the line to type.", actions: [ask] })}
       <div ref={tabs} className="table-bar stackops-explore-tabs">
         <Segments options={TABS} chosen={tab} onPick={id => go(id === "browse" && picked ? nodeAddress(picked) : tabAddress(id))} />
       </div>
 
       {tab === "browse" && (
-        <div className="stackops-commands-browse">
-          {summary()}
+        <div className="stackops-commands-browse" onKeyDown={listKeys}>
+          {(failure || absent > 0) && (
+            <div className="stackops-commands-remarks">
+              {failure &&
+                callout({
+                  tone: "warn",
+                  title: "The options could not be read",
+                  text: "Every command is listed, but until its options are read the search only covers names and descriptions.",
+                  extra: button({ label: "Try again", glyph: "refresh", small: true, onclick: () => reload() }),
+                })}
+              {absent > 0 &&
+                callout({
+                  tone: "",
+                  title: "This copy of StackOps is installed as a package",
+                  text: `${plural(absent, "command")} of the list are only there when StackOps runs from its source folder. They are marked, and typing one here gives an error.`,
+                })}
+            </div>
+          )}
           <Toolbar state={{ ...state, filters }} update={update} reset={reset} shown={shown} model={model} />
           <div className="stackops-commands-panes">
             <div ref={list} className="stackops-commands-list">
@@ -171,18 +155,6 @@ function Explorer({
       )}
       {data && (
         <div className="stackops-commands-chart">
-          {
-            <p className="stackops-explore-lede">
-              <span>
-                {
-                  "Every collection and command, sized by how many commands it holds. Press a collection to look inside it, its centre or the bar above to come back out, and a command to read about it. "
-                }
-              </span>
-              <a className="link" href={tabAddress("export")}>
-                Save it as a file
-              </a>
-            </p>
-          }
           <Chart data={data} describe={describePoint} initial={visit?.preset.view} onPick={value => go(nodeAddress(value))} />
         </div>
       )}
@@ -192,7 +164,6 @@ function Explorer({
             part={tab === "export" ? target : ""}
             preset={visit?.preset ?? {}}
             activity={context.activity}
-            tools={context.tools}
             model={model}
             programs={view?.programs ?? { uv: true, dot: true, uv_path: "", uv_installer: "" }}
           />

@@ -4,10 +4,11 @@ import type { AppContext } from "../../../context";
 import { icon, shellQuote, tildify } from "../../../../../scripts/dom";
 import { state } from "../../../../../scripts/state";
 import { Combo } from "../../../combo";
+import { Segments } from "../../../controls";
 import { confirmAction } from "../../../overlays";
-import { button, copyChip, glyphTile } from "../../../widgets";
+import { copyChip, glyphTile } from "../../../widgets";
 
-export interface ExportAccess extends Pick<AppContext, "activity" | "tools"> {
+export interface ExportAccess extends Pick<AppContext, "activity"> {
   programs: Wire.ExportPrograms;
 }
 
@@ -42,13 +43,12 @@ interface CardProps {
   title: string;
   lede: string;
   off?: boolean;
-  link?: string;
   children?: ReactNode;
   actions: ReactNode;
   notes?: ReactNode;
   outcome?: ReactNode;
 }
-export function ExportCard({ id, glyph, hue, title, lede, off, link, children, actions, notes, outcome }: CardProps) {
+export function ExportCard({ id, glyph, hue, title, lede, off, children, actions, notes, outcome }: CardProps) {
   return (
     <section className={"stackops-explore-card" + (off ? " off" : "")} data-card={id}>
       <header>
@@ -56,11 +56,6 @@ export function ExportCard({ id, glyph, hue, title, lede, off, link, children, a
         <div>
           <h3>{title}</h3>
           <p>{lede}</p>
-          {link && (
-            <a className="link" href={link}>
-              See it in the Chart tab first
-            </a>
-          )}
         </div>
       </header>
       <div className="stackops-explore-fields">{children}</div>
@@ -87,6 +82,7 @@ export function ExportGrid({ part, children }: { part: string; children: ReactNo
     </div>
   );
 }
+// A pick list of a few fixed choices. The first is the usual one, and it is what an empty `value` stands for.
 export function choiceBox({
   label,
   options,
@@ -98,8 +94,7 @@ export function choiceBox({
   value?: string;
   onPick(value: string): void;
 }) {
-  const usual = `Default: ${options[0][1]}`;
-  const initial = options.find(([key]) => key === value)?.[1];
+  const chosen = options.find(([key]) => key === value) ?? options[0];
   return (
     <label className="field">
       <span className="field-label">
@@ -108,12 +103,33 @@ export function choiceBox({
       <Combo
         label={label}
         readOnly
-        placeholder={usual}
-        value={value ? (initial ?? "") : ""}
-        suggest={() => options.map(([key, text]) => ({ value: key, label: key === "" ? usual : text, fill: false }))}
+        value={chosen[1]}
+        suggest={() => options.map(([key, text]) => ({ value: key, label: text, fill: false }))}
         onPick={option => onPick(option.value)}
       />
     </label>
+  );
+}
+
+// A choice of a few, all on show.
+export function segmentField<T extends string>({
+  label,
+  options,
+  chosen,
+  onPick,
+}: {
+  label: string;
+  options: readonly (readonly [T, string])[];
+  chosen: T;
+  onPick(value: T): void;
+}) {
+  return (
+    <div className="field">
+      <span className="field-label">
+        <span>{label}</span>
+      </span>
+      <Segments options={options} chosen={chosen} onPick={onPick} />
+    </div>
   );
 }
 export function switchRow({ label, hint, on, onToggle }: { label: string; hint: string; on: boolean; onToggle(on: boolean): void }) {
@@ -148,18 +164,6 @@ export function confirmReplace(target: { path: string; replaces: boolean }, what
     body: `${short(target.path)} is there already. ${what} is written over it, and what it holds now is gone.`,
     confirm: "Replace it",
     tone: "danger",
-  });
-}
-
-// The tool's own form, for the options a card leaves out.
-export function allOptions(tools: AppContext["tools"], path: string) {
-  return button({
-    label: "All options",
-    glyph: "sliders",
-    tone: "ghost",
-    small: true,
-    title: "Opens the command's own form, with every option it has",
-    onclick: () => tools.open(path, { plain: true }),
   });
 }
 

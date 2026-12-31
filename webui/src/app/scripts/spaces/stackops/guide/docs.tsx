@@ -4,8 +4,9 @@ import { useResource, useVisibleInterval, useStale } from "../../../hooks";
 import type * as W from "../../../../../api/contracts";
 import { icon, toast } from "../../../../../scripts/dom";
 import { asError, api, on, state } from "../../../../../scripts/state";
-import { button, copyChip, keyValue, pathChip, pill, skeleton } from "../../../widgets";
+import { button, copyChip, pathChip, skeleton } from "../../../widgets";
 import { plural, relativeTime } from "../../../words";
+import { Details } from "../kit";
 import { blockedWords, optionHint, OPTION_TITLES, phaseOf, STATUS } from "./docs_words";
 import { takeArrival, DOCS_PATH, SOURCE_PATH, docsRuns, readDocs } from "./words";
 import type { GuideLink } from "./markdown_inline";
@@ -118,8 +119,9 @@ export function DocsCard({ context: { activity, tools }, rest, links }: PageProp
         <div className="stackops-guide-docs-main">
           {failure ? (
             <>
-              {remark("bad", "The state of the documentation could not be read. " + failure)}
+              {remark("bad", "Whether the documentation can run here could not be read.")}
               {button({ label: "Try again", glyph: "refresh", small: true, onclick: () => load() })}
+              <Details text={failure} />
             </>
           ) : (
             skeleton(2, "row")
@@ -196,39 +198,22 @@ export function DocsCard({ context: { activity, tools }, rest, links }: PageProp
           state.nodes.has(SOURCE_PATH) &&
           button({ label: "Get the StackOps source", glyph: "download", tone: "primary", onclick: () => tools.open(SOURCE_PATH) }),
         !answering && (docs.online || online) && webLink(docs.online || online, "Read the docs online", "btn"),
-        // The command itself is only there with a source folder, so its form is only offered with one.
-        docs.source &&
-          state.nodes.has(DOCS_PATH) &&
-          button({
-            label: "All options",
-            glyph: "sliders",
-            tone: "ghost",
-            title: "The command's own form, with every option it has",
-            onclick: () => tools.open(DOCS_PATH, { plain: true }),
-          }),
       ].filter(node => !!node)}
     </div>
   );
+  const link = docs.online || online;
   const facts = (
-    <div className="stackops-guide-docs-facts">
-      {keyValue([
-        ["Source folder", docs.source && pathChip(docs.source)],
-        ["Written as", docs.source && docs.pages > 0 && `${plural(docs.pages, "page")} of text`],
-        ["Last built", docs.source && !docs.blocker && (docs.built_at ? relativeTime(docs.built_at) : "Never on this machine")],
-        [
-          "Docs tool",
-          docs.source &&
-            !docs.blocker &&
-            (docs.tool_ready ? "Installed in the source folder" : "Not installed yet. The first start fetches it, which takes longer."),
-        ],
-        [
-          "Online copy",
-          answering &&
-            (docs.online || online) &&
-            webLink(docs.online || online, (docs.online || online).replace(/^https?:\/\//, ""), "stackops-guide-md-link"),
-        ],
-      ])}
-    </div>
+    <p className="stackops-guide-docs-facts">
+      {[
+        docs.source && <span key="source">{pathChip(docs.source)}</span>,
+        docs.source && docs.pages > 0 && <span key="pages">{plural(docs.pages, "page")}</span>,
+        docs.source && !docs.blocker && (
+          <span key="built">{docs.built_at ? <>last built {relativeTime(docs.built_at)}</> : "never built on this machine"}</span>
+        ),
+        docs.source && !docs.blocker && !docs.tool_ready && <span key="tool">the docs tool is fetched on the first start, which takes longer</span>,
+        answering && link && <span key="online">{webLink(link, link.replace(/^https?:\/\//, ""), "stackops-guide-md-link")}</span>,
+      ].filter(Boolean)}
+    </p>
   );
   return (
     <section ref={section} className={"stackops-guide-docs" + (phase.name === "blocked" ? " stackops-guide-off" : "")} data-phase={phase.name}>
@@ -241,23 +226,20 @@ export function DocsCard({ context: { activity, tools }, rest, links }: PageProp
             <span>{words.line}</span>
           </p>
         </div>
-        <span className="stackops-guide-docs-tag">{pill(words.tag, words.tone)}</span>
       </header>
       {main}
       {["idle", "failed"].includes(phase.name) && (
         <div className="stackops-guide-docs-options">
-          <h4>Before it starts</h4>
           <div>
-            {Object.keys(OPTION_TITLES).map(id => {
-              const off = id === "create_artifacts" && !docs.map_possible;
-              return (
+            {Object.keys(OPTION_TITLES)
+              .filter(id => id !== "create_artifacts" || docs.map_possible)
+              .map(id => (
                 <button
                   key={id}
                   type="button"
-                  className={"field toggle-row" + (off ? " stackops-guide-off" : "")}
+                  className="field toggle-row"
                   role="switch"
-                  disabled={off}
-                  aria-checked={options[id] && !off}
+                  aria-checked={options[id]}
                   onClick={() => setOptions({ ...options, [id]: !options[id] })}
                 >
                   <div>
@@ -268,8 +250,7 @@ export function DocsCard({ context: { activity, tools }, rest, links }: PageProp
                   </div>
                   <i className="switch" />
                 </button>
-              );
-            })}
+              ))}
           </div>
         </div>
       )}

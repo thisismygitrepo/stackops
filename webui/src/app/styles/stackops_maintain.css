@@ -1,22 +1,15 @@
-/* Release and build, the view at #/tools/devops/self/maintain (scripts/spaces/stackops/maintain.js). */
-.stackops-maintain .view-title h2 { font-size: 28px; font-weight: 750; letter-spacing: -0.03em; line-height: 1.15; }
+/* Release and build, the view at #/tools/devops/self/maintain (scripts/spaces/stackops/maintain.tsx). */
 .stackops-maintain code { padding: 1px 5px; font-size: 0.92em; background: var(--well); border-radius: 5px; overflow-wrap: anywhere; }
-.stackops-maintain.loading .view-actions .btn:last-child svg { animation: spin 0.9s linear infinite; }
+.stackops-maintain.loading .view-actions .btn[aria-label="Refresh"] svg { animation: spin 0.9s linear infinite; }
 .stackops-maintain-waiting .skeleton.card { height: 200px; margin-bottom: 18px; border-radius: 28px; }
-.stackops-maintain-bench { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; }
+.stackops-maintain-bench { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.stackops-maintain-tabs { margin: -6px 0 0; }
 .stackops-maintain-lines { display: grid; justify-items: start; gap: 2px; min-width: 0; }
 .stackops-maintain-lines small { font-size: 12.5px; }
 
-/* No source folder: the way to get one, and the three parts named and switched off. */
+/* No source folder: the way to get one. */
 .stackops-maintain-absent { display: grid; gap: 18px; }
 .stackops-maintain-absent > .notice { background: var(--panel); }
-.stackops-maintain-idle { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.stackops-maintain-idle-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 6px 12px; padding: 16px 18px; background: var(--panel); border: 1px dashed var(--line-strong); border-radius: 20px; }
-.stackops-maintain-idle-card > * { opacity: 0.55; }
-.stackops-maintain-idle-card > .pill { grid-column: 2; justify-self: start; opacity: 1; }
-.stackops-maintain-idle-mark { font-size: 22px; line-height: 1.2; filter: grayscale(1); }
-.stackops-maintain-idle-card strong { font-weight: 700; }
-.stackops-maintain-idle-card p { font-size: 13px; color: var(--ink-soft); }
 
 /* The top: the three versions a release moves through, and how the folder stands in git. */
 .stackops-maintain-hero {
@@ -54,12 +47,11 @@
 .stackops-maintain-tally span { grid-column: 1 / -1; font-size: 12px; }
 .stackops-maintain-fetched { margin-top: -4px; font-size: 12px; color: var(--ink-faint); }
 
-/* The three parts under it. One that an address asked for is marked for a moment when it is brought up. */
-.stackops-maintain-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; scroll-margin-top: 18px; }
-.stackops-maintain-section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.stackops-maintain-section-head > div { flex: 1; min-width: 240px; }
-.stackops-maintain-section-head h3 { font-size: 21px; font-weight: 750; letter-spacing: -0.025em; }
-.stackops-maintain-section-head p { max-width: 78ch; font-size: 13.5px; color: var(--ink-soft); }
+/* The three jobs, one on show at a time. A generated file that an address asked for is marked for a moment when it is brought up. */
+.stackops-maintain-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.stackops-maintain-part-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.stackops-maintain-part-head p { flex: 1; min-width: 240px; max-width: 86ch; font-size: 13.5px; color: var(--ink-soft); }
+.stackops-maintain-part-head > :not(p) { margin-left: auto; }
 .stackops-maintain-flash { animation: stackops-maintain-flash 1.4s var(--smooth); border-radius: 24px; }
 @keyframes stackops-maintain-flash { 0%, 55% { box-shadow: 0 0 0 6px var(--violet-wash); } }
 .stackops-maintain-card { display: grid; align-content: start; gap: 10px; min-width: 0; padding: 18px 20px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
@@ -170,15 +162,22 @@
 .stackops-maintain-ack { display: flex; align-items: center; gap: 11px; padding: 11px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer; background: color-mix(in srgb, var(--bad) 11%, transparent); border-radius: 13px; }
 .stackops-maintain-ack input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--bad); cursor: pointer; }
 
+/* Between a wide window and a narrow one the three versions stay on one row: the stops give way, not the row. */
+@media (max-width: 1240px) {
+  .stackops-maintain-track { flex-wrap: nowrap; gap: 8px; }
+  .stackops-maintain-stop { min-width: 0; padding: 10px 12px; }
+  .stackops-maintain-stop strong { font-size: 25px; }
+  .stackops-maintain-track > svg { flex: none; width: 16px; }
+}
 @media (max-width: 1060px) {
   .stackops-maintain-hero, .stackops-maintain-release-grid, .stackops-maintain-image-grid, .stackops-maintain-images-waiting { grid-template-columns: minmax(0, 1fr); }
-  .stackops-maintain-idle { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 860px) {
   .stackops-maintain-tools { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
   .stackops-maintain-hero { padding: 20px 18px; }
+  .stackops-maintain-track { flex-wrap: wrap; }
   .stackops-maintain-stop { min-width: 0; flex: 1 1 96px; }
   .stackops-maintain-stop strong { font-size: 24px; }
   .stackops-maintain-track > svg { display: none; }

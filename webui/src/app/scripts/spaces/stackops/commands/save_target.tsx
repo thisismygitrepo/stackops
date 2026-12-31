@@ -58,7 +58,7 @@ export function useSaveTarget(purpose: string, suggested: string, value: string 
         {extra}
       </p>
     );
-    if (trouble) return say("bad", trouble);
+    if (trouble) return say("bad", "That place could not be looked at. Type it again, or pick it with Browse.");
     if (typed === "") return say("", "Type where the file goes, or pick a folder and add a name.");
     if (!found) return say("busy", "Looking at that place");
     if (found.state === "new") return say("good", `A new file, ${short(found.path)}.`);
