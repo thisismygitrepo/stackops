@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Final, Literal
 
 from stackops.utils.constants import STACKOPS_PYTHON_VERSION
@@ -15,6 +16,8 @@ type FieldChoiceSource = (
     | KeywordChoiceSource
 )
 
+WEB_ASSETS_ROOT: Final = Path(__file__).with_name("web_assets")
+ENTRY_PAGE: Final = Path("bundle", "index.html")
 SERVER_RUNTIME_DEPENDENCIES: Final[tuple[str, ...]] = ("starlette", "uvicorn", "httpx")
 WINDOWS_PTY_DEPENDENCY: Final[str] = "pywinpty"
 

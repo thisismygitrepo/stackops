@@ -1,6 +1,27 @@
 import typer
 
 
+def ensure_webui_bundle() -> None:
+    import shutil
+    import subprocess
+    import sys
+
+    from stackops.scripts.python.helpers.helpers_webui.constants import ENTRY_PAGE, WEB_ASSETS_ROOT
+    from stackops.utils.source_of_truth import REPO_ROOT
+
+    if (WEB_ASSETS_ROOT / ENTRY_PAGE).is_file():
+        return
+
+    frontend = REPO_ROOT / "webui"
+    if not (frontend / "package-lock.json").is_file():
+        raise typer.BadParameter("The Web UI bundle is missing. Reinstall StackOps to restore it.")
+    npm = shutil.which("npm")
+    if npm is None:
+        raise typer.BadParameter("Install Node.js and npm to build the Web UI from this checkout.")
+    typer.echo("Building the Web UI for this checkout…", err=True)
+    subprocess.run([npm, "run", "build:clean"], cwd=frontend, check=True, stdout=sys.stderr)
+
+
 def webui(host: str, port: int | None, open_browser: bool) -> None:
     import json
     import os
@@ -23,6 +44,7 @@ def webui(host: str, port: int | None, open_browser: bool) -> None:
     stackops_executable = shutil.which("stackops", path=str(Path(sys.executable).parent))
     if stackops_executable is None:
         raise typer.BadParameter(f"""The web UI runs commands through the `stackops` executable, and none sits next to {sys.executable}.""")
+    ensure_webui_bundle()
     dependencies = [*SERVER_RUNTIME_DEPENDENCIES, *([WINDOWS_PTY_DEPENDENCY] if platform.system() == "Windows" else [])]
     worker_source = f"""from stackops.scripts.python.helpers.helpers_webui.server_main import run_server
 run_server(host={host!r}, port={port!r}, open_browser={open_browser!r}, stackops_executable={stackops_executable!r}, working_directory={str(Path.cwd())!r})

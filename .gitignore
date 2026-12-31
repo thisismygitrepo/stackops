@@ -202,4 +202,4 @@ package.json
 
 !webui/package.json
 !webui/*.html
-!src/stackops/scripts/python/helpers/helpers_webui/web_assets/bundle/*.html
+/src/stackops/scripts/python/helpers/helpers_webui/web_assets/bundle/

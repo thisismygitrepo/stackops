@@ -58,6 +58,10 @@ stackops webui --help
 
 ## Working on the web UI
 
-The React source lives in `webui/src`. From `webui`, run `npm ci` once and `npm run dev` to rebuild on changes. Run `uv run stackops webui` from the repository root and refresh the page after a rebuild. The Python server handles authentication, assets, API calls and terminal connections on the same origin.
+Published wheels and source distributions include the compiled Web UI. Only developers building from a checkout need Node.js and npm.
 
-Run `npm run build` from `webui` before committing. It regenerates TypeScript contracts from Python models and routes, checks the TypeScript code, and writes the production bundle to `helpers_webui/web_assets/bundle`. Commit the generated contracts and bundle with the sources so Python installs need no frontend build step.
+From a fresh checkout, run `uv run stackops webui` at the repository root. If the bundle is missing, StackOps installs the locked frontend dependencies and builds it before starting the server. To prepare the checkout before running the Python tests, run `npm run build:clean` in `webui`.
+
+Edit the React source in `webui/src`. Run `npm run dev` in `webui` to rebuild on changes, then refresh the page. For a one-off rebuild after pulling frontend changes, run `npm run build`.
+
+`uv build` runs a clean frontend build automatically. It regenerates the TypeScript contracts from Python, checks the types, and packages the Vite output from `helpers_webui/web_assets/bundle`. Commit source changes and any updates to `webui/src/api/contracts.ts`. Git ignores the compiled bundle.

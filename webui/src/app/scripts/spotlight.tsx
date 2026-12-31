@@ -100,7 +100,9 @@ function SearchResults({ context, initial }: { context: AppContext; initial: str
       })),
     [context],
   );
-  useLayoutEffect(() => current.current?.scrollIntoView({ block: "nearest" }), [selected, results]);
+  useLayoutEffect(() => {
+    current.current?.scrollIntoView({ block: "nearest" });
+  }, [selected, results]);
   useEffect(() => {
     let open = true;
     software().then(

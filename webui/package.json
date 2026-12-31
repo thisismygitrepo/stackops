@@ -6,6 +6,7 @@
     "contracts": "uv run --no-project generate_contracts.py",
     "typecheck": "tsc --noEmit",
     "build": "npm run contracts && npm run typecheck && vite build",
+    "build:clean": "npm ci --include=dev && npm run build",
     "dev": "npm run contracts && vite build --watch"
   },
   "dependencies": {

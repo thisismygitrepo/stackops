@@ -14,13 +14,16 @@ def check_webui(
     import json
     import signal
 
+    from stackops.scripts.python.helpers.helpers_webui.cli_webui import ensure_webui_bundle
+    from stackops.scripts.python.helpers.helpers_webui.constants import ENTRY_PAGE, WEB_ASSETS_ROOT
     from stackops.scripts.python.helpers.helpers_webui.webui_check_model import Visit, report_passed, report_payload
     from stackops.scripts.python.helpers.helpers_webui.webui_check_report import print_report, save_last_result
     from stackops.scripts.python.helpers.helpers_webui.webui_check_run import run_check
 
-    # The folder the server serves (`server_app.WEB_ASSETS_ROOT`), named here because the server's packages are not installed for this program.
-    assets_root = Path(__file__).with_name("web_assets") if assets is None else assets.expanduser().resolve()
-    if not assets_root.joinpath("bundle", "index.html").is_file():
+    if assets is None:
+        ensure_webui_bundle()
+    assets_root = WEB_ASSETS_ROOT if assets is None else assets.expanduser().resolve()
+    if not (assets_root / ENTRY_PAGE).is_file():
         raise typer.BadParameter(f"""{assets_root} is not a web assets folder: it has no bundle/index.html.""", param_hint="--assets")
 
     # Stopped from the web UI or by a closed terminal, the check still has a server and a browser to stop: both arrive as Ctrl+C does.
