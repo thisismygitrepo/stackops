@@ -13,6 +13,9 @@ import { state, type CommandNode } from "../../scripts/state";
 const SHOWN: { at: string; groups?: string[]; does?: string[]; opens?: string[] }[] = [
   { at: "#/apps", groups: ["devops software"], does: ["devops software install", "devops software uninstall", "devops software explore", "devops software check", "devops software list"] },
   { at: "#/apps/activity", opens: ["devops software report", "devops software update-attrs"] },
+  // The cloud tools are sheets the Data page opens from its cards; mounting has a page of its own under Machine.
+  { at: "#/data", opens: ["cloud sync", "cloud copy", "cloud transfer"] },
+  { at: "#/machine/cloud-mount", opens: ["cloud mount"] },
   {
     at: "#/data", groups: ["devops data"], does: ["devops data list", "devops data validate"],
     opens: ["devops data sync", "devops data register", "devops data subset", "devops data encrypt", "devops data decrypt"],
@@ -93,7 +96,33 @@ const SHOWN: { at: string; groups?: string[]; does?: string[]; opens?: string[] 
   },
   { at: "#/network/tunnel-connectors", opens: ["devops network cloudflare update-connectors"] },
   { at: "#/network/tunnel-routes", opens: ["devops network cloudflare sync-routes"] },
-  { at: "#/machine", does: ["devops self status"] },
+  // The Agents page: what runs now, health, and one workbench area for each kind of thing agents work with.
+  { at: "#/agents", does: ["agents status"], opens: ["agents run-interactive", "agents ask"] },
+  { at: "#/agents/prompts", opens: ["agents run-prompt"] },
+  { at: "#/agents/health", does: ["agents doctor"], opens: ["agents add-mcp", "agents add-skill", "agents config init", "agents config validate"] },
+  {
+    at: "#/agents/browser", groups: ["agents browser"], does: ["agents browser status", "agents browser profiles"],
+    opens: [
+      "agents browser install", "agents browser launch", "agents browser close", "agents browser batch-launch", "agents browser batch-close",
+      "agents browser declutter", "agents browser replicate",
+    ],
+  },
+  { at: "#/agents/desktop", groups: ["agents computer"], does: ["agents computer status"], opens: ["agents computer control"] },
+  {
+    at: "#/agents/models", groups: ["agents local"], does: ["agents local doctor"],
+    opens: ["agents local discover", "agents local pull", "agents local rm", "agents local connect", "agents local install", "agents local serve"],
+  },
+  { at: "#/agents/second-brain", does: ["agents second-brain status", "agents second-brain alert list"], opens: ["agents second-brain init", "agents second-brain prune"] },
+  { at: "#/agents/loops", groups: ["agents iter"], does: ["agents iter status"], opens: ["agents iter clean", "agents iter close"] },
+  { at: "#/agents/setup", opens: ["agents init", "agents reset"] },
+  { at: "#/machine", groups: ["utils machine"], does: ["devops self status", "utils machine specs"] },
+  { at: "#/machine/processes", opens: ["utils machine kill-process"] },
+  { at: "#/machine/autostart", does: ["utils machine autostart-remove", "utils machine autostart-apply"], opens: ["utils machine autostart", "utils machine autostart-add"] },
+  { at: "#/machine/devices", opens: ["utils machine list-devices"] },
+  { at: "#/machine/mount", opens: ["utils machine mount"] },
+  { at: "#/machine/windows", opens: ["utils machine window"] },
+  { at: "#/machine/environment", opens: ["utils machine environment"] },
+  { at: "#/machine/cleanup", does: ["utils machine clean-drive"] },
   // Routines are Dagu's to run; the page shows how it stands, lists what is registered and writes a new one.
   { at: "#/machine/routines", groups: ["devops routines"], opens: ["devops routines status", "devops routines setup", "devops routines new", "devops routines path"] },
   { at: "#/machine/update", opens: ["devops self update"] },

@@ -40,8 +40,7 @@ function commandEntries({ tools }: AppContext): Entry[] {
       words: node.path,
       lead: () => emojiTile(node.icon || (node.kind === "command" ? "✨" : "🗂️"), node.path, 34),
       go() {
-        if (node.path === "utils machine clean-drive") location.hash = "#/machine/cleanup";
-        else if (node.kind === "command") openTool(tools, node.path);
+        if (node.kind === "command") openTool(tools, node.path);
         else location.hash = collectionHash(node);
       },
     }));

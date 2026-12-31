@@ -18,6 +18,8 @@ export const SPACES = [
 // Views of a page that search lists beside the pages themselves, with the other words a person might type to find them.
 export const PAGE_VIEWS = [
   { title: "Explorer", hint: "Walk through the folders of this machine and look inside files", words: "finder files file manager browse preview", glyph: "folder", hash: "#/data/explorer" },
+  { title: "Terminal", hint: "A shell on this machine, here in the browser", words: "shell console command line prompt", glyph: "terminal", hash: "#/machine/terminal" },
+  { title: "Desktop", hint: "See or control this machine's screen", words: "screen remote desktop vnc display share", glyph: "monitor", hash: "#/machine/desktop" },
 ];
 
 export const WORDS: Record<string, string> = {
@@ -358,7 +360,7 @@ export const BUNDLE_TITLES: Record<string, string> = {
 export const QUICK_TASKS = [
   { title: "Install apps", blurb: "Search the catalog and install in one go.", glyph: "download", tint: 252, hash: "#/apps" },
   { title: "Update StackOps", blurb: "Get the latest version and assets.", glyph: "bolt", tint: 200, tool: "devops self update" },
-  { title: "Sync dotfiles", blurb: "Apply or save your managed settings.", glyph: "sync", tint: 165, hash: "#/dotfiles" },
+  { title: "Apply or save dotfiles", blurb: "Bring your managed settings onto this machine, or save its changes.", glyph: "sync", tint: 165, hash: "#/dotfiles" },
   { title: "Launch a layout", blurb: "Start a saved terminal workspace.", glyph: "layers", tint: 290, hash: "#/sessions" },
   { title: "Share a folder", blurb: "Serve files to another device.", glyph: "share", tint: 30, tool: "devops network share-server" },
   { title: "Run a prompt", blurb: "Hand a task to a coding agent.", glyph: "sparkle", tint: 330, tool: "agents run-prompt" },

@@ -10,6 +10,8 @@
 .view-title h1, .store-hero h1 { font-size: 34px; font-weight: 750; letter-spacing: -0.035em; line-height: 1.1; }
 .view-title p, .store-hero p { margin-top: 6px; max-width: 64ch; font-size: 15px; color: var(--ink-soft); }
 .view-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* While a view reads, the icon that turns is the refresh button's, wherever it stands in the head. */
+.loading .view-actions .btn[aria-label="Refresh"] svg { animation: spin 0.9s linear infinite; }
 .block { margin-top: 30px; }
 .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 

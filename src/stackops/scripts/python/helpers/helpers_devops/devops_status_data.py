@@ -89,7 +89,7 @@ def collect_status_section(section: StatusSection) -> StatusSnapshot:
             case "ssh":
                 ssh = check_ssh_status()
                 complete = ssh["ssh_dir_exists"] and ssh["config_exists"] and bool(ssh["keys"]) and all(key["private_exists"] for key in ssh["keys"])
-                summary = f"""{len(ssh['keys'])} public keys · {'Config found' if ssh['config_exists'] else 'No config'}""" if ssh["ssh_dir_exists"] else "No SSH directory"
+                summary = f"""{len(ssh['keys'])} public {'key' if len(ssh['keys']) == 1 else 'keys'} · {'Config found' if ssh['config_exists'] else 'No config'}""" if ssh["ssh_dir_exists"] else "No SSH directory"
                 return StatusSnapshot(summary, "ready" if complete else "attention", render_ssh_status(ssh), dict(ssh))
             case "configs":
                 return _collect_config_status()

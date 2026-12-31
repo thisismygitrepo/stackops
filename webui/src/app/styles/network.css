@@ -1,5 +1,4 @@
 /* The Network page's own views (scripts/spaces/network/). Shared parts first, then one block per view. */
-.network-part.loading .view-actions .btn:first-child svg { animation: spin 0.9s linear infinite; }
 .network-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .network-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: 18px; margin-top: 18px; }
 .network-card { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; padding: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
@@ -160,7 +159,6 @@
 .network-warp-outcome.bad { --tone: var(--bad); }
 .network-warp-outcome > svg { color: var(--tone); }
 .network-warp-outcome > span { flex: 1 1 260px; }
-.network-warp-options .toggle-row { text-align: left; }
 
 /* Cloudflare tunnels */
 .network-tun-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); align-items: start; gap: 14px; }

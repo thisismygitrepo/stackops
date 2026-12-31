@@ -1,5 +1,4 @@
 /* Settings: the overview's cards, then one block for each of its views (settings files, guided setup, setup scripts, packaged files) and the wizard's sheet. */
-:is(.settings-files, .settings-setup, .settings-assets).loading .view-actions [aria-label="Refresh"] svg { animation: spin 0.9s linear infinite; }
 /* A card or step the address named, marked once as the page lands on it. */
 .settings-spot { animation: settings-spot 1.6s var(--smooth); }
 @keyframes settings-spot { 0%, 45% { border-color: var(--violet); box-shadow: var(--ring); } }

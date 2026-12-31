@@ -1,6 +1,5 @@
 /* Scripts: the list and the script beside it are laid out by the saved prompts' rules (agents_prompts.css). What follows is the page's own. */
 .scripts .prompt-panes { height: clamp(440px, calc(100vh - 300px), 1400px); }
-.scripts-view.loading .view-actions [aria-label="Refresh"] svg { animation: spin 0.9s linear infinite; }
 .scripts-view .panel-body { padding-top: 20px; }
 .scripts-view.loading .panel-body { opacity: 0.55; }
 .scripts .prompt-tools { align-items: start; }

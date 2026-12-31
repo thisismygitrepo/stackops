@@ -1,5 +1,5 @@
 /* Mount cloud storage (spaces/cloud/mount_tool.js): the page at #/machine/cloud-mount and its setup sheet. */
-.cloud-mount.loading .view-actions > .btn:last-child svg, .cloud-mount-busy svg { animation: spin 0.9s linear infinite; }
+.cloud-mount-busy svg { animation: spin 0.9s linear infinite; }
 .cloud-mount-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .cloud-mount-body > .notice { background: var(--panel); }
 .cloud-mount-hint { font-size: 12.5px; color: var(--ink-faint); }

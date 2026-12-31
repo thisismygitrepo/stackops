@@ -1,10 +1,6 @@
 /* The Network page's tools: SSH access and its port, port forwards, Wi-Fi, the WARP cards and the Windows and WSL page. It is loaded by
    those views on their first use. One block per view; the cards themselves are network.css's. */
 
-/* While a view reads, the icon that turns is the refresh button's, wherever it stands in the head. */
-.network-part.loading .view-actions .btn.agent[data-action="ask"] svg { animation: none; }
-.network-part.loading .view-actions .btn[aria-label="Refresh"] svg { animation: spin 0.9s linear infinite; }
-
 /* SSH access: switching it on, where that comes before the keys. */
 .network-ssh-first .network-ssh-setup { margin-top: 18px; }
 

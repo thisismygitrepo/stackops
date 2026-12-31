@@ -30,13 +30,13 @@ export const FILES = {
   repos: { emoji: "🌿", title: "Projects list", about: "The repositories StackOps clones and keeps up to date.", used: { label: "Projects", href: "#/projects" } },
   software: { emoji: "📦", title: "Your own apps", about: "Apps you added to the install catalog.", used: { label: "Apps", href: "#/apps" } },
   "own-prompts": { emoji: "💬", title: "Your prompts", about: "Named prompts of your own, on hand in every project.", used: { label: "Agents", href: "#/agents/prompts" } },
-  "own-mcp": { emoji: "🔌", title: "Your MCP servers", about: "Tool servers of your own, on offer to coding agents in every project.", used: { label: "Agents", href: "#/agents" } },
+  "own-mcp": { emoji: "🔌", title: "Your MCP servers", about: "Tool servers of your own, on offer to coding agents in every project.", used: { label: "Agents", href: "#/agents/health" } },
   prompts: {
     emoji: "💬", title: "Project prompts", about: "Named prompts this project shares with everyone who works in it.", used: { label: "Agents", href: "#/agents/prompts" },
     outside: "The Agents page still lists your own prompts and the built-in ones.",
   },
   mcp: {
-    emoji: "🔌", title: "Project MCP servers", about: "Tool servers this project offers to coding agents.", used: { label: "Agents", href: "#/agents" },
+    emoji: "🔌", title: "Project MCP servers", about: "Tool servers this project offers to coding agents.", used: { label: "Agents", href: "#/agents/health" },
     outside: "Coding agents can still use your own MCP servers and the built-in ones.",
   },
 };

@@ -75,7 +75,7 @@
 .search-input { display: flex; align-items: center; gap: 8px; width: 260px; height: 38px; padding: 0 12px; color: var(--ink-faint); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; transition: border-color 0.2s, box-shadow 0.2s; }
 .search-input:focus-within { border-color: var(--violet); box-shadow: var(--ring); }
 .search-input input { flex: 1; min-width: 0; color: var(--ink); background: none; border: 0; outline: none; }
-.segmented { position: relative; display: inline-flex; justify-self: start; max-width: 100%; padding: 3px; overflow-x: auto; background: var(--well); border-radius: 12px; scrollbar-width: none; }
+.segmented { position: relative; display: inline-flex; justify-self: start; max-width: 100%; min-height: max-content; padding: 3px; overflow-x: auto; background: var(--well); border-radius: 12px; scrollbar-width: none; }
 .segmented button { position: relative; z-index: 1; height: 30px; padding: 0 13px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); border-radius: 9px; transition: color 0.2s; }
 .segmented button:hover { color: var(--ink); }
 .segmented button[aria-pressed="true"] { color: var(--ink); }

@@ -1,3 +1,4 @@
+import platform
 from functools import partial
 from pathlib import Path
 
@@ -49,7 +50,7 @@ CONTAINER_TARGETS: tuple[CleanTarget, ...] = (
 
 TRASH_TARGETS: tuple[CleanTarget, ...] = (
     CleanTarget(
-        key="trash", title="Trash / Recycle Bin", category=CleanCategory.TRASH, risk="caution",
+        key="trash", title="Recycle Bin" if platform.system() == "Windows" else "Trash", category=CleanCategory.TRASH, risk="caution",
         note="Files you already deleted. Emptying is permanent. BleachBit on Linux (only $XDG_DATA_HOME/Trash without it) and Windows; ~/.Trash on macOS.",
         actions={
             "linux": ToolWithPathFallback(

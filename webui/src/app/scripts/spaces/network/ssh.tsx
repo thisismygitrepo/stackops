@@ -113,7 +113,7 @@ export function Page({ context, rest }: PageProps) {
         {keys.data ? (
           <>
             <KeysCard activity={activity} overview={keys.data} />
-            <AddKey ref={keyRef} activity={activity} overview={keys.data} onAdded={refresh} />
+            <AddKey ref={keyRef} activity={activity} overview={keys.data} remote={preset.remote} onAdded={refresh} />
           </>
         ) : (
           keys.loading && skeleton(2, "card")

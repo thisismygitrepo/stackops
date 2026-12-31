@@ -38,17 +38,25 @@ const PRIVATE_KEY_REFUSAL =
 export function AddKey({
   activity,
   overview,
+  remote,
   onAdded,
   ref,
 }: {
   activity: Activity;
   overview: Wire.KeysOverview;
+  remote: string | undefined;
   onAdded: () => void;
   ref: Ref<HTMLElement>;
 }) {
   const { user, candidates } = overview;
-  const [where, setWhere] = useState("here");
-  const [machine, setMachine] = useState("");
+  const [where, setWhere] = useState(remote ? "there" : "here");
+  const [machine, setMachine] = useState(remote ?? "");
+  // Another page that sends a person here with a machine named (Copy files between machines) arrives with that machine filled in.
+  useEffect(() => {
+    if (!remote) return;
+    setWhere("there");
+    setMachine(remote);
+  }, [remote]);
   const [hosts, setHosts] = useState<Wire.SshHost[]>([]);
   const [chosen, setWay] = useState("pasted");
   const [paste, setPaste] = useState("");
