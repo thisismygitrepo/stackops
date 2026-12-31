@@ -1,5 +1,6 @@
 import "../../styles/home.css";
 import { Activity, Suspense, lazy, useMemo, useSyncExternalStore } from "react";
+import type { SetupState } from "../../../api/contracts";
 import { Icon } from "../../../scripts/dom";
 import { state } from "../../../scripts/state";
 import { agentButton } from "../agent_ask";
@@ -12,12 +13,14 @@ import { greeting } from "../words";
 import { CHECKS, HomeStatus, readHealth, useOverviewValue, type Health } from "./home_status";
 import { assets, files, setup, useReading, type FileOverview, type Reading } from "./settings/model";
 import { SettingsOverview } from "./settings/overview";
-import { FILES, FILES_HASH, needsAttention, standingOf, tidyProblem } from "./settings/words";
+import { FILES, FILES_HASH, SETUP_HASH, STEPS, needsAttention, standingOf, stepsDone, tidyProblem } from "./settings/words";
 
 type Concern = { id: string; tone: "warn" | "bad"; title: string; detail: string; href: string };
 
 // What is wrong on this machine, each with the page that puts it right: a check that does not pass, and a settings file with a problem.
-// A step of the guided setup that was never taken is not one of these: its card further down says where the setup stands.
+// A step of the guided setup that was never taken is not one of these, as nothing is wrong and an alert that stays for a step someone
+// does not want would teach them to look past the list. Home does not call the machine "in order" over an unfinished setup either: the
+// line under the greeting then says how many steps are left, and leads to them.
 function concernsOf(health: Health | null | undefined, listing: Reading<FileOverview>): Concern[] {
   const found: Concern[] = [];
   if (health === null) found.push({ id: "checks", tone: "warn", title: "This machine's checks", detail: "They could not be read.", href: "#/machine" });
@@ -37,7 +40,14 @@ function concernsOf(health: Health | null | undefined, listing: Reading<FileOver
   return found;
 }
 
-function Standing({ concerns, checking }: { concerns: Concern[]; checking: boolean }) {
+// How many steps of the guided setup were never taken; none while the setup has not been read or cannot be.
+function stepsLeft({ value }: Reading<SetupState>) {
+  if (!value) return 0;
+  const done = stepsDone(value);
+  return STEPS.filter(step => done[step.id] === false).length;
+}
+
+function Standing({ concerns, checking, left }: { concerns: Concern[]; checking: boolean; left: number }) {
   if (concerns.length > 0) {
     const worst = concerns.some(concern => concern.tone === "bad") ? "bad" : "warn";
     return (
@@ -52,6 +62,20 @@ function Standing({ concerns, checking }: { concerns: Concern[]; checking: boole
       <p className="home-standing">
         <i className="ring" />
         <span>Checking this machine…</span>
+      </p>
+    );
+  if (left > 0)
+    return (
+      <p className="home-standing good">
+        <Icon name="check" size={17} />
+        <strong>Nothing is wrong.</strong>
+        <span>
+          The guided setup has {left} of {STEPS.length} steps left.
+        </span>
+        <a className="home-standing-link" href={SETUP_HASH}>
+          <span>Continue the setup</span>
+          <Icon name="arrow" size={13} />
+        </a>
       </p>
     );
   return (
@@ -105,7 +129,7 @@ function Overview({ context }: { context: AppContext }) {
           <h1>
             {greeting()}, <em>{name}</em>
           </h1>
-          <Standing concerns={concerns} checking={health === undefined || unchecked} />
+          <Standing concerns={concerns} checking={health === undefined || unchecked} left={stepsLeft(steps)} />
         </div>
         <div className="view-actions">
           {explain}

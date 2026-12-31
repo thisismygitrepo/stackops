@@ -31,6 +31,11 @@ interface ComboOptions<T extends ComboOption> {
   large?: boolean;
   readOnly?: boolean;
   emptyText?: string;
+  // The list drops as soon as the box takes the focus on arrival. Without this it waits for a click, a key or typing, so that a box that
+  // is focused as its dialog opens does not cover the fields and buttons under it.
+  opensOnArrival?: boolean;
+  // A value too long for the box is shown from its end, as a path is: the file's name matters more than where the path starts.
+  showsEnd?: boolean;
 }
 
 export function Combo<T extends ComboOption>({
@@ -48,6 +53,8 @@ export function Combo<T extends ComboOption>({
   autoFocus,
   disabled,
   onKeyDown,
+  opensOnArrival,
+  showsEnd,
 }: ComboOptions<T>) {
   const [text, setText] = useState("");
   const [found, setFound] = useState<{ term: string; options: T[] }>();
@@ -56,8 +63,14 @@ export function Combo<T extends ComboOption>({
   const list = useRef<HTMLDivElement>(null);
   const id = useId();
   const ticket = useRef(0);
+  const arriving = useRef(Boolean(autoFocus) && !opensOnArrival);
   const open = Boolean(found);
   const current = value ?? text;
+  const toEnd = () => {
+    const box = holder.current?.querySelector("input");
+    if (showsEnd && box && document.activeElement !== box) box.scrollLeft = box.scrollWidth;
+  };
+  useLayoutEffect(toEnd);
   useLayoutEffect(() => {
     const element = holder.current;
     const panel = list.current;
@@ -149,9 +162,17 @@ export function Combo<T extends ComboOption>({
         readOnly={readOnly}
         disabled={disabled}
         autoFocus={autoFocus}
-        onFocus={() => refresh(current, false)}
+        title={showsEnd && current ? current : undefined}
+        onFocus={() => {
+          // The focus a box is given as it is drawn is not a request for the list.
+          if (arriving.current) arriving.current = false;
+          else void refresh(current, false);
+        }}
         onClick={() => !open && refresh(current, false)}
-        onBlur={hide}
+        onBlur={() => {
+          hide();
+          toEnd();
+        }}
         onKeyDown={keydown}
         onChange={event => {
           const next = event.target.value;

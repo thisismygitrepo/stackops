@@ -14,7 +14,6 @@
 .session-row { display: flex; align-items: center; gap: 13px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; transition: transform 0.25s var(--spring), border-color 0.2s; }
 .session-row:hover { border-color: var(--line-strong); transform: translateX(4px); }
 
-.store-hero { display: grid; gap: 8px; margin: 10px 0 18px; }
 .store-search { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
 .store-search .combo { flex: 1 1 380px; max-width: 720px; }
 .store-search .search-input { flex: 0 1 300px; gap: 10px; height: 58px; padding: 0 18px; font-size: 16px; background: var(--panel-solid); border-radius: 19px; }
@@ -143,9 +142,6 @@
 .group-card em { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12.5px; font-style: normal; font-weight: 650; color: var(--violet); }
 .group-card em svg { transition: transform 0.35s var(--spring); }
 .group-card:hover em svg { transform: translateX(5px); }
-.crumbs { display: flex; align-items: center; gap: 7px; margin-top: 6px; font-size: 13px; color: var(--ink-faint); }
-.crumbs a:hover { color: var(--violet); }
-.crumbs .here { font-weight: 650; color: var(--ink); }
 
 @media (max-width: 1100px) {
 
@@ -162,7 +158,6 @@
 }
 
 /* Apps: the catalog button beside the title, the actions beside the result count, bundle chips, and the pills in an app's sheet. */
-.store-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .result-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 30px; margin-bottom: 12px; }
 .result-row .result-count { margin-bottom: 0; }
 .chip-button svg { flex: none; opacity: 0.75; }

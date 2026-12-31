@@ -186,8 +186,7 @@ export function describeStep(
         ),
       };
     case "multiplexer": {
-      const role = (chosen: string, used: string, what: string) =>
-        chosen ? `${used} for ${what} is your choice` : `${used} for ${what} is the built-in default`;
+      const role = (chosen: string, used: string, what: string) => `${what} ${used}${chosen ? "" : ", the built-in default"}`;
       // The step is set up once both defaults are the person's own choice. While only one of them is, the button names the other and opens
       // the page on it. A bare "Choose" would lead to a page whose first default already reads "Your choice".
       const unpicked = unread ? [] : [!value.session_multiplexer && "session", !value.agent_multiplexer && "agent"].filter(Boolean);
@@ -201,7 +200,7 @@ export function describeStep(
         about: "The program that holds your terminal sessions, and the one agents are looked for in.",
         state: unread
           ? UNREAD
-          : `${role(value.session_multiplexer, value.session_multiplexer_in_use, "sessions")}; ${role(value.agent_multiplexer, value.agent_multiplexer_in_use, "agents")}.`,
+          : `${role(value.session_multiplexer, value.session_multiplexer_in_use, "Sessions start in")}; ${role(value.agent_multiplexer, value.agent_multiplexer_in_use, "agents are looked for in")}.`,
         actions: !unread && (
           <a data-action="main" className={`btn small ${next ? "primary" : "plain"}`} href={href}>
             <span>{label}</span>

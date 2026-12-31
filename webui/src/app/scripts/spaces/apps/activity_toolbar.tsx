@@ -79,7 +79,7 @@ export function Report({ context, model, initial, openApp }: Props) {
                 onClick={() => toggle(flag)}><span>{label}</span><b>{flagCounts[flag].toLocaleString()}</b></button>)}
           </div>
           <span className="spacer" />
-          <Search label="Find by name, project or description" text={filters.term} change={(term) => setFilters({ ...filters, term })} />
+          <Search label="Search these apps" text={filters.term} change={(term) => setFilters({ ...filters, term })} />
         </div>
         {all > 0 && <>
           <ActivityChart bands={filters.bands} counts={bandCounts} change={(bands) => setFilters({ ...filters, bands })} />

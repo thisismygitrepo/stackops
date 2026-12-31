@@ -7,8 +7,9 @@
 .view { max-width: 1280px; margin: 0 auto; }
 .view-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin: 2px 0 24px; }
 .view-title { flex: 1; min-width: 260px; }
-.view-title h1, .store-hero h1 { font-size: 34px; font-weight: 750; letter-spacing: -0.035em; line-height: 1.1; }
-.view-title p, .store-hero p { margin-top: 6px; max-width: 64ch; font-size: 15px; color: var(--ink-soft); }
+.view-title h1 { font-size: 34px; font-weight: 750; letter-spacing: -0.035em; line-height: 1.1; }
+/* Wide enough for a one-sentence lede to stay on one line beside the head's buttons on a wide window, so every head is the same height. */
+.view-title p { margin-top: 6px; max-width: 80ch; font-size: 15px; color: var(--ink-soft); }
 .view-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 /* While a view reads, the icon that turns is the refresh button's, wherever it stands in the head. */
 .loading .view-actions .btn[aria-label="Refresh"] svg { animation: spin 0.9s linear infinite; }
@@ -35,11 +36,11 @@
 .rail-item:hover svg { transform: translateY(-2px) scale(1.14); }
 .rail-item[aria-current="true"] { color: #fff; }
 .rail-item[aria-current="true"] svg { transform: scale(1.08); }
-.rail-marker { position: absolute; top: 0; left: 0; width: 64px; height: 56px; background: var(--brand); border-radius: 18px; box-shadow: var(--glow); opacity: 0; transition: transform 0.55s var(--spring), opacity 0.2s; }
+.rail-marker { position: absolute; top: 0; left: 0; width: 64px; height: 56px; background: var(--brand-ground); border-radius: 18px; box-shadow: var(--glow); opacity: 0; transition: transform 0.55s var(--spring), opacity 0.2s; }
 /* Advanced sits under the list, outside the part that scrolls. The marker cannot reach it, so it carries the marker's look while one of its pages is on show. */
 .rail-advanced { height: 52px; margin-top: 2px; border: 1px solid var(--line-strong); transition: color 0.25s, border-color 0.25s, background 0.25s; }
 .rail-advanced:hover, .rail-advanced.open { color: var(--violet); border-color: var(--violet); }
-.rail-advanced[aria-current="true"] { color: #fff; background: var(--brand); border-color: transparent; box-shadow: var(--glow); }
+.rail-advanced[aria-current="true"] { color: #fff; background: var(--brand-ground); border-color: transparent; box-shadow: var(--glow); }
 .popover:has(> .rail-menu) { padding: 10px; }
 .rail-menu { display: grid; gap: 2px; width: min(310px, calc(100vw - 130px)); }
 .rail-menu-row { display: flex; align-items: center; gap: 12px; padding: 8px; text-align: left; border-radius: 14px; transition: background 0.2s; }
@@ -53,7 +54,7 @@
    page's title does and the last chip ends where the page does. */
 .topbar { display: flex; flex: none; align-items: center; gap: 12px; height: 68px; padding: 0 max(30px, calc((100% - 1280px) / 2 + 2px)) 0 max(26px, calc((100% - 1280px) / 2 - 2px)); }
 .search-pill {
-  display: flex; flex: 0 1 480px; align-items: center; gap: 10px; min-width: 0; height: 44px; padding: 0 12px 0 16px; color: var(--ink-faint); background: var(--panel); border: 1px solid var(--line);
+  display: flex; flex: 0 1 480px; align-items: center; gap: 10px; min-width: min(300px, 30vw); height: 44px; padding: 0 12px 0 16px; color: var(--ink-faint); background: var(--panel); border: 1px solid var(--line);
   border-radius: 15px; transition: border-color 0.25s, box-shadow 0.25s, color 0.25s, transform 0.25s var(--spring);
 }
 .theme-toggle {
@@ -66,7 +67,7 @@
 .search-pill span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .search-pill:hover { color: var(--ink-soft); border-color: var(--violet); box-shadow: 0 0 0 4px rgba(106, 92, 255, 0.12), var(--shadow); transform: translateY(-1px); }
 .folder-chip {
-  display: flex; align-items: center; gap: 7px; max-width: 30vw; height: 38px; padding: 0 12px; font: 12px var(--mono); color: var(--ink-soft); background: var(--panel);
+  display: flex; flex: 0 1 auto; align-items: center; gap: 7px; min-width: 0; max-width: 30vw; height: 38px; padding: 0 12px; font: 12px var(--mono); color: var(--ink-soft); background: var(--panel);
   border: 1px solid var(--line); border-radius: 12px; transition: border-color 0.2s, color 0.2s;
 }
 .folder-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; }
@@ -102,23 +103,25 @@ button.machine-open:hover:not(:disabled) { color: var(--ink); background: var(--
 .machine-note, .machine-problem, .machine-offer { margin: 0 8px 8px 35px; font-size: 12.5px; overflow-wrap: anywhere; }
 .machine-problem { color: var(--bad); }
 .activity-pill {
-  position: relative; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; font-size: 13px; font-weight: 600; color: var(--ink-soft); background: var(--panel);
+  position: relative; display: flex; flex: none; align-items: center; gap: 8px; height: 38px; padding: 0 14px; font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--ink-soft); background: var(--panel);
   border: 1px solid var(--line); border-radius: 12px; transition: border-color 0.2s, color 0.2s, box-shadow 0.3s;
 }
-.activity-pill:hover { color: var(--ink); border-color: var(--violet); }
+.activity-pill:hover, .activity-pill.open { color: var(--ink); border-color: var(--violet); }
 .activity-pill.busy { color: var(--violet); border-color: color-mix(in srgb, var(--violet) 50%, transparent); box-shadow: 0 0 0 4px rgba(106, 92, 255, 0.12); }
 .activity-pill[data-count]:not([data-count=""])::after {
-  content: attr(data-count); display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; color: #fff; background: var(--brand); border-radius: 999px;
+  content: attr(data-count); display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; color: #fff; background: var(--brand-ground); border-radius: 999px;
 }
 .activity-glyph { display: grid; place-items: center; width: 16px; height: 16px; }
 
+/* The open panel starts under the top bar, so the bar stays in reach and the panel's own button can put it away again. Filling the window
+   covers the bar as well. */
 .activity {
-  position: fixed; top: 12px; right: 12px; bottom: 12px; z-index: 40; display: flex; flex-direction: column; width: min(780px, calc(100vw - 24px)); background: var(--panel-solid);
+  position: fixed; top: 70px; right: 12px; bottom: 12px; z-index: 40; display: flex; flex-direction: column; width: min(780px, calc(100vw - 24px)); background: var(--panel-solid);
   border: 1px solid var(--line-strong); border-radius: 26px; box-shadow: var(--shadow-pop); transform: translateX(calc(100% + 30px)); visibility: hidden;
-  transition: transform 0.5s var(--smooth), width 0.4s var(--smooth), visibility 0s 0.5s;
+  transition: transform 0.5s var(--smooth), width 0.4s var(--smooth), top 0.4s var(--smooth), visibility 0s 0.5s;
 }
-.activity[data-mode="open"], .activity[data-mode="max"] { transform: none; visibility: visible; transition: transform 0.5s var(--smooth), width 0.4s var(--smooth); }
-.activity[data-mode="max"] { width: calc(100vw - 24px); }
+.activity[data-mode="open"], .activity[data-mode="max"] { transform: none; visibility: visible; transition: transform 0.5s var(--smooth), width 0.4s var(--smooth), top 0.4s var(--smooth); }
+.activity[data-mode="max"] { top: 12px; width: calc(100vw - 24px); }
 /* The closed panel is hidden, not removed, so its animations (the empty notice, a running task's dot and spinner) would keep the page busy unseen. They rest until it opens. */
 .activity[data-mode="closed"] * { animation-play-state: paused !important; }
 .activity-head { display: flex; align-items: center; gap: 6px; padding: 16px 16px 8px 22px; }
@@ -172,7 +175,7 @@ button.machine-open:hover:not(:disabled) { color: var(--ink); background: var(--
   .stage { padding: 4px 16px 130px 14px; }
   .topbar { padding: 0 16px 0 14px; }
   .folder-chip { display: none; }
-  .view-title h1, .store-hero h1 { font-size: 28px; }
+  .view-title h1 { font-size: 28px; }
 }
 @media (max-width: 520px) {
   .search-pill kbd { display: none; }

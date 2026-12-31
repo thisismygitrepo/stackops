@@ -1,7 +1,6 @@
 /* The StackOps itself page of the Toolbox (scripts/spaces/stackops/page.tsx). Loaded with the page.
-   One of its views starts with its own way back, title and buttons, like a view of any other page, so the Toolbox's trail and heading for
-   the collection are put away while a view is on show. */
-.toolbox:has(.stackops-part) > .crumbs, .toolbox:has(.stackops-part) > .view-head { display: none; }
+   One of its views starts with its own way back, title and buttons, like a view of any other page: the Toolbox leaves its trail and
+   heading for the collection out while a view is on show (spaces/toolbox.tsx). */
 
 /* The overview: six views, so three to a row and never a row with a hole in it. */
 .stackops-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }

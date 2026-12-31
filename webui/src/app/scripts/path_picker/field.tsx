@@ -40,6 +40,7 @@ export interface PathOptions {
   start?: string;
   base?: string;
   remembers?: boolean;
+  opensOnArrival?: boolean;
   onInput?: (text: string) => void;
   onPick?: (path: string, how: PathPick) => void | Promise<void>;
 }
@@ -79,6 +80,7 @@ export function PathField({
   start = "",
   base,
   remembers = true,
+  opensOnArrival,
   onInput,
   onPick,
 }: PathOptions) {
@@ -110,6 +112,8 @@ export function PathField({
     <Combo
       ref={input}
       autoFocus={autoFocus}
+      opensOnArrival={opensOnArrival}
+      showsEnd
       onKeyDown={onKeyDown}
       {...{
         value: current,

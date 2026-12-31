@@ -13,6 +13,9 @@
   --azure: #1ea7fd;
   --mint: #12c99b;
   --brand: linear-gradient(135deg, #6a5cff 0%, #1ea7fd 100%);
+  /* The brand gradient as a ground for white words: a primary button, the rail's marker, a pressed chip. Its far end is a deeper blue, so
+     white reads at 4.5 to 1 or better all the way across. On the brand's own light end it was 2.6 to 1. */
+  --brand-ground: linear-gradient(135deg, #6a5cff 0%, #2a6fe6 100%);
   --brand-wash: linear-gradient(135deg, rgba(106, 92, 255, 0.13), rgba(30, 167, 253, 0.13));
   --violet-wash: rgba(106, 92, 255, 0.14);
   --ring: 0 0 0 4px var(--violet-wash);

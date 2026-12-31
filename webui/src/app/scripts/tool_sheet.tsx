@@ -7,13 +7,15 @@ import { agentButton } from "./agent_ask";
 import { ARRIVAL_VALUES, ESSENTIAL_FLAGS, HOME_PATH_FIELDS, LIVE_PATHS, OMITTED_FIELDS, PASSTHROUGH_TOOLS } from "./catalog";
 import type { AppContext, Guides, Preset, ToolOptions } from "./context";
 import { formDetail, query, type Capture, type FormSpec } from "./data";
+import { FIELD_WORDS, START_WORDS } from "./field_words";
 import { configureForm } from "./form_model";
 import { FriendlyForm } from "./friendly_form";
 import { noteOpened, recall, remember } from "./memory";
 import { showSheet } from "./overlays";
 import { renderResult } from "./result_view";
 import { emojiTile, notice, outputActions, problemNotice, skeleton } from "./widgets";
-import { friendlyText, fullTitleOf, titleOf, trailOf } from "./words";
+import { placeOf } from "./tool_homes";
+import { blurbOf, fullTitleOf, titleOf } from "./words";
 
 const RELOAD_DELAY_MILLISECONDS = 400;
 const EXTRA_ARGUMENTS: FormSpec = {
@@ -51,7 +53,7 @@ function prepare(path: string, parameters: FormSpec[] | null, preset: Preset, on
     }
   }
   const essentials = [...(ESSENTIAL_FLAGS[path] ?? []), ...specs.filter(spec => values.has(spec.name)).flatMap(spec => spec.flags)];
-  const form = configureForm({ parameters: specs, values, essentials, homePaths: HOME_PATH_FIELDS[path], onChange });
+  const form = configureForm({ parameters: specs, values, essentials, homePaths: HOME_PATH_FIELDS[path], words: FIELD_WORDS[path], onChange });
   const words = path.split(" ");
   const prefix = specs.some(spec => spec.flags.includes("--json")) ? [...words, "--json"] : words;
   return { form, live, words, prefix, starting };
@@ -175,7 +177,7 @@ function ToolControls({ node, title, options, activity, sheet, parameters }: Too
         )}
         <button className="btn primary" type="button" ref={primary} disabled={problems.length > 0} onClick={live ? refresh : run}>
           <Icon name={live ? "refresh" : "play"} />
-          <span>{live ? "Refresh" : title.length <= 24 ? title : "Start"}</span>
+          <span>{live ? "Refresh" : (START_WORDS[path] ?? (title.length <= 24 ? title : "Start"))}</span>
         </button>
       </div>
     </>
@@ -187,9 +189,9 @@ function ToolHeader({ node, title }: Pick<Tool, "node" | "title">) {
     <header className="tool-head">
       {emojiTile(node.icon || "✨", node.path, 56)}
       <div>
-        {trailOf(node) && <span className="overline">{trailOf(node)}</span>}
+        <span className="overline">{placeOf(node)}</span>
         <h1>{title}</h1>
-        <p>{friendlyText(node.summary)}</p>
+        <p>{blurbOf(node)}</p>
       </div>
     </header>
   );

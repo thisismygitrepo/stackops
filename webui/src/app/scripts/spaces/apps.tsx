@@ -7,7 +7,7 @@ import type { AppContext } from "../context";
 import { Segments } from "../controls";
 import { software } from "../data";
 import { confirmAction } from "../overlays";
-import { editButton, refreshButton } from "../space_kit";
+import { editButton, refreshButton, viewHead } from "../space_kit";
 import { plural } from "../words";
 import { MY_CATALOG } from "./apps/activity_words";
 import { Browse } from "./apps/browse";
@@ -19,7 +19,7 @@ const Updates = lazy(() => import("./app_updates"));
 const LEDES = {
   browse: "Find an app, select it, install it. Pick as many as you like.",
   updates: "The version you have and the latest release, for the installed apps that come from GitHub.",
-  activity: "When each app's project last had a commit on GitHub. One that nobody has touched for years may be finished, or abandoned.",
+  activity: "When each app's project last had a commit on GitHub. One left untouched for years may be abandoned.",
 };
 const SECTIONS = [
   ["browse", "Browse"],
@@ -119,26 +119,20 @@ export function Apps({ context, rest }: { context: AppContext; rest: string[] })
 
   return (
     <section className="view apps enter">
-      <header className="store-hero">
-        <div className="store-top">
-          <h1>Apps</h1>
-          <div className="view-actions">
-            {ask}
-            {refreshButton(() => setRefresh(count => count + 1))}
-            {editButton(activity, MY_CATALOG, { label: "Edit my catalog" })}
-          </div>
-        </div>
-        <p>{LEDES[section]}</p>
-        <div className="section-bar">
-          <Segments
-            options={SECTIONS}
-            chosen={section}
-            onPick={id => {
-              location.hash = HASHES[id];
-            }}
-          />
-        </div>
-      </header>
+      {viewHead({
+        title: "Apps",
+        lede: LEDES[section],
+        actions: [ask, refreshButton(() => setRefresh(count => count + 1)), editButton(activity, MY_CATALOG, { label: "Edit my catalog" })],
+      })}
+      <div className="section-bar">
+        <Segments
+          options={SECTIONS}
+          chosen={section}
+          onPick={id => {
+            location.hash = HASHES[id];
+          }}
+        />
+      </div>
       <Suspense fallback={<div className="skeleton apps-section-wait" />}>
         {section === "activity" ? (
           <ProjectActivity context={context} rest={rest} refresh={refresh} openApp={openApp} />

@@ -1,6 +1,13 @@
 import { useRead } from "./use_read";
-import { useEffect, useEffectEvent, useCallback } from "react";
+import { useEffect, useEffectEvent, useCallback, useSyncExternalStore } from "react";
 import { on } from "../../scripts/state";
+import type { Activity } from "./activity";
+
+// Whether a task these words start is still running, kept up to date: what a button that starts one shows as busy.
+export function useRunning(activity: Activity, words: readonly string[]) {
+  const key = words.join("\n");
+  return useSyncExternalStore(activity.subscribe, () => Boolean(activity.running(key.split("\n"))));
+}
 
 export function useStale(callback: () => void) {
   const refresh = useEffectEvent(callback);
