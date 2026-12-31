@@ -140,6 +140,8 @@ export const setQuestionAsk = (maker: AskMaker) => {
 };
 export const questionAsk = (question: Question) => askMaker(question);
 
+// A question with two answers. Enter gives the answer that holds the focus: the confirming one, or Cancel when confirming cannot be undone
+// (`tone: "danger"`).
 export async function confirmAction({
   title,
   body,
@@ -154,8 +156,8 @@ export async function confirmAction({
         <p>{body}</p>
         <div className="dialog-actions">
           {ask}
-          {button({ label: "Cancel", onclick: () => close(false) })}
-          {button({ label: confirm, tone, onclick: () => close(true) })}
+          {button({ label: "Cancel", autoFocus: tone === "danger", onclick: () => close(false) })}
+          {button({ label: confirm, tone, autoFocus: tone !== "danger", onclick: () => close(true) })}
         </div>
       </>
     ))) === true

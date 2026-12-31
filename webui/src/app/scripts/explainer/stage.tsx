@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { icon } from "../../../scripts/dom";
 import { Segments } from "../controls";
 import { Drawing, type Diagram } from "./drawing";
@@ -34,6 +34,21 @@ export function Stage({ words, asset, close }: { words: Explanation; asset: Diag
     for (const node of drawing.closest(".ex")!.querySelectorAll<HTMLElement>("[data-variant]"))
       node.classList.toggle("ex-off", node.dataset.variant !== variant);
   }, [step, view, variant]);
+  // The arrow keys go to the next and the previous view from anywhere in the dialog, not only from the row of numbers.
+  const stepTo = useEffectEvent((forward: boolean) => {
+    const views = [...parts.keys()];
+    pick(views[(views.indexOf(view) + (forward ? 1 : views.length - 1)) % views.length]);
+  });
+  useEffect(() => {
+    function keys(event: KeyboardEvent) {
+      if ((event.key !== "ArrowRight" && event.key !== "ArrowLeft") || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (!ref.current?.closest(".backdrop:not(.closing)") || ref.current.closest("[inert]")) return;
+      event.preventDefault();
+      stepTo(event.key === "ArrowRight");
+    }
+    document.addEventListener("keydown", keys);
+    return () => document.removeEventListener("keydown", keys);
+  }, []);
   function press(event: React.SyntheticEvent) {
     const target = event.target instanceof Element && event.target.closest<SVGElement>(".ex-step");
     if (!target) return;

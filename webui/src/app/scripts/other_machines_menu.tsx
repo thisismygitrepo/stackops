@@ -216,7 +216,7 @@ export default function Menu({ popup, activity }: { popup: MachinePopup; activit
         <>
           <p className="dim">
             {answer.closed ??
-              `Pick a machine from your SSH config. Its StackOps web UI is found or started over SSH, and this tab shows it. It keeps running there when the connection drops, and stops by itself after ${lifetime} with no page open and no task running.`}
+              `Pick a machine from your SSH config to see its StackOps in this tab. It stops there by itself after ${lifetime} unused.`}
           </p>
           {answer.machines.length >= FILTER_FROM && (
             <label className="search-input">

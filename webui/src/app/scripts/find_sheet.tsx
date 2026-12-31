@@ -8,7 +8,7 @@ import { agentButton } from "./agent_ask";
 import { capture } from "./data";
 import { showSheet } from "./overlays";
 import { editFile } from "./space_kit";
-import { copyChip, emojiTile, notice, skeleton } from "./widgets";
+import { copyChip, emojiTile, notice, problemNotice, skeleton } from "./widgets";
 import { plural } from "./words";
 
 const SEARCH_DELAY_MILLISECONDS = 350;
@@ -152,7 +152,6 @@ function FindSheet(props: FindProps) {
         <header className="tool-head">
           {tile}
           <div>
-            <span className="overline">StackOps</span>
             <h1>Find in files</h1>
             <p>Looks through {directory} and every folder inside it.</p>
           </div>
@@ -192,9 +191,9 @@ function FindSheet(props: FindProps) {
           ) : loading ? (
             skeleton(4, "row").map((node, index) => <Fragment key={index}>{node}</Fragment>)
           ) : !result ? (
-            notice({ glyph: "search", title: "Type what you are looking for", body: `Every file under ${directory} is searched as you type.` })
+            notice({ glyph: "search", title: "Type what you are looking for", body: "Two letters are enough to start." })
           ) : "error" in result ? (
-            notice({ glyph: "alert", tone: "bad", title: "The search didn't run", body: result.error })
+            problemNotice({ title: "The search didn't run", error: result.error })
           ) : (
             notice({
               glyph: "search",

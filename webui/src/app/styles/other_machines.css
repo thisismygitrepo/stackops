@@ -4,6 +4,11 @@
 .machine-chip.away.reconnecting, .machine-chip.away.reconnecting:hover { color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); border-color: color-mix(in srgb, var(--warn) 50%, transparent); }
 .machine-chip.away.down, .machine-chip.away.down:hover { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); border-color: color-mix(in srgb, var(--bad) 50%, transparent); }
 .machine-panel .machine-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.machine-title { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.machine-title > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Stopping the other machine's StackOps sits beside the way back without competing with it: outlined, and filled only under the pointer. */
+.machine-actions .btn.danger { color: var(--bad); background: transparent; border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+.machine-actions .btn.danger:hover:not(:disabled) { color: #fff; background: linear-gradient(135deg, #f0527a, #d9365a); border-color: transparent; }
 .machine-panel .machine-reason { margin: 0; font-size: 12.5px; overflow-wrap: anywhere; color: var(--ink-soft); }
 .machine-panel .machine-reason.bad { color: var(--bad); }
 .machine-open.locked, .icon-btn.locked, .btn.locked { opacity: 0.45; cursor: not-allowed; }

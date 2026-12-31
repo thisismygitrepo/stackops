@@ -164,9 +164,11 @@ export function FriendlyForm({ form }: { form: Form }) {
       ))}
     </div>
   );
+  // A fold is for the options that come after the main fields. With no main fields it would be the only thing in the form.
+  if (form.primary.length === 0) return form.more.length > 0 && fields(form.more);
   return (
     <>
-      {form.primary.length > 0 && fields(form.primary)}
+      {fields(form.primary)}
       {form.more.length > 0 && (
         <div className="more">
           <button className="more-toggle" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
