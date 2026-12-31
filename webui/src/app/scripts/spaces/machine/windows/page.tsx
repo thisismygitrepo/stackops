@@ -122,7 +122,8 @@ export function WindowsPage({ context: { activity }, title }: { context: AppCont
           {(model || (state.kind === "unavailable" && !settled)) && (
             <span className="windows-stamp" title="The list keeps itself up to date while this page is open.">
               <i className={trouble ? "windows-dot stale" : "windows-dot"} />
-              <span>{trouble ? "Not updating" : "Checked at " + formatClock(checkedAt / 1000)}</span>
+              <strong>{trouble ? "Not updating" : "Live"}</strong>
+              {!trouble && <span>{"updated " + formatClock(checkedAt / 1000)}</span>}
             </span>
           )}
           {agentButton(activity, { commands: [WINDOWS_PATH] })}

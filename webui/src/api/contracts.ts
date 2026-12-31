@@ -31,6 +31,7 @@ export type ApiRoutes = {
     | `/api/dotfiles/register/check`
     | `/api/file`
     | `/api/machine/autostart`
+    | `/api/machine/autostart/count`
     | `/api/machine/autostart/detail`
     | `/api/machine/autostart/layouts`
     | `/api/machine/autostart/remembered`
@@ -187,6 +188,7 @@ export type ApiRoutes = {
     | `/api/dotfiles/import/receive`
     | `/api/machine/autostart/${string}`
     | `/api/machine/autostart/apply`
+    | `/api/machine/autostart/commands`
     | `/api/machine/autostart/layouts`
     | `/api/machine/autostart/scripts`
     | `/api/machine/desktop/novnc/prepare`
@@ -205,6 +207,7 @@ export type ApiRoutes = {
     | `/api/network/upkeep/connector`
     | `/api/network/upkeep/routes`
     | `/api/network/upkeep/routes/preview`
+    | `/api/network/warp/disconnect`
     | `/api/network/wifi/connect`
     | `/api/other-machines/adopt`
     | `/api/other-machines/connect`
@@ -1692,6 +1695,11 @@ export type RemovedLoginItem = {
 
 export type StartManner = "always" | "timer" | "demand";
 
+export type StartupCount = {
+  starting: number;
+  off: number;
+};
+
 export type StartupDetail = {
   arguments: Array<string>;
   working_directory: string;
@@ -2244,6 +2252,7 @@ export type NetworkForwardsStopAnswer = {
 
 export type NetworkGlance = {
   keys: number;
+  ssh_answers: boolean;
   forwards: number;
   wifi: WifiCurrent;
   wifi_adapter: boolean;

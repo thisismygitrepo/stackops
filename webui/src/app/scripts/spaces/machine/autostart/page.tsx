@@ -28,7 +28,7 @@ import { StartupList, readList } from "./remembered";
 import { StartupRows } from "./rows";
 import { Summary } from "./summary";
 import { StartupToolbar } from "./toolbar";
-import { problemDetails } from "./problem";
+import { failureNotice } from "../failure";
 import { COMMAND, GROUPINGS, KINDS, SCOPES, systemName } from "./words";
 import { olderServer, orRestart } from "../../../server_restart";
 
@@ -82,7 +82,7 @@ export function StartupPage({ context: { activity, tools }, incoming }: { contex
     if (!incoming || consumed.current === incoming) return;
     consumed.current = incoming;
     const preset = incoming;
-    if (preset.add_entry) addEntry();
+    if (preset.add_entry) addEntry(typeof preset.add_command === "string" ? preset.add_command : undefined);
     const kinds = [preset.category ?? []]
       .flat()
       .map(option => (Object.keys(KINDS) as (keyof typeof KINDS)[]).find(id => KINDS[id].option === String(option).toLowerCase()))
@@ -96,11 +96,12 @@ export function StartupPage({ context: { activity, tools }, incoming }: { contex
     change({ term, picks, system: view.system || everything || kinds.some(id => id === "system-os") });
   }, [incoming]);
 
-  // One of the scripts StackOps keeps or of the layouts saved in the dotfiles, picked in a dialog and set to start on its own. The list
-  // is read again once it is added.
-  const addEntry = () =>
+  // One of the scripts StackOps keeps, a layout saved in the dotfiles or a typed command, chosen in a dialog and set to start on its own.
+  // The list is read again once it is added.
+  const addEntry = (command?: string) =>
     openAddEntry({
       activity,
+      command,
       onAdded: (title, when) => {
         show({
           said:
@@ -126,12 +127,11 @@ export function StartupPage({ context: { activity, tools }, incoming }: { contex
     // The running server is older than this page: it has no such address yet.
     if (problem.status === 404)
       return notice({ glyph: "refresh", title: "StackOps needs a restart to show this page", body: olderServer(), action: orRestart(again) });
-    return notice({
-      glyph: "alert",
-      tone: "bad",
+    return failureNotice({
       title: "The startup programs could not be read",
-      body: "The system did not say what starts on its own. Nothing was changed.",
-      action: problemDetails(problem.message, again),
+      plain: "The system did not say what starts on its own. Nothing was changed.",
+      error: problem.message,
+      retry: refresh,
     });
   }
 
@@ -179,8 +179,8 @@ export function StartupPage({ context: { activity, tools }, incoming }: { contex
         <div className="view-actions">
           {agentButton(activity, { commands: [COMMAND, ADD_COMMAND, REMOVE_COMMAND, APPLY_COMMAND] })}
           {refreshButton(refresh)}
-          <Button primary glyph="plus" title="Start one of your scripts or terminal layouts every time you sign in" onClick={addEntry}>
-            Add a script or layout
+          <Button primary glyph="plus" title="Start a script, a terminal layout or a command every time you sign in" onClick={() => addEntry()}>
+            Add to startup
           </Button>
         </div>
       </header>

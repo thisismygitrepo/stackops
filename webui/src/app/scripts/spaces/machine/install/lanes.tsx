@@ -4,10 +4,9 @@ import { type CurrentState, home } from "../update/words";
 import { type Lane, type Release, type InstallationView, checkoutLine, installBlocker, laneOf, usualTrouble } from "./words";
 import type * as Wire from "../../../../../api/contracts";
 import { icon } from "../../../../../scripts/dom";
-import { button, copyChip, glyphTile, notice, pathChip, pill } from "../../../widgets";
+import { button, copyChip, glyphTile, pathChip, pill } from "../../../widgets";
 import { relativeTime } from "../../../words";
-import { orRestart } from "../../../server_restart";
-import { problemDetails } from "../autostart/problem";
+import { failureNotice } from "../failure";
 
 const line = (...content: (React.ReactNode | React.ReactNode[])[]) => <p className="machine-install-line">{Children.toArray(content)}</p>;
 const trouble = (text: string) => (
@@ -128,12 +127,11 @@ export function Lanes({ onSwitch, onSource, onRetry, host, ...props }: LanesProp
     busy,
   }: InstallationView & { plan: Wire.MachineInstallPlan | null; failure: string; release: Release | null; folder: Wire.FolderView | null }) {
     if (failure) {
-      return notice({
-        glyph: "alert",
-        tone: "bad",
+      return failureNotice({
         title: "How StackOps can be installed here could not be read",
-        body: "StackOps could not look at uv, git and the source folder on this machine. Nothing was changed.",
-        action: problemDetails(failure, orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: onRetry }))),
+        plain: "StackOps could not look at uv, git and the source folder on this machine. Nothing was changed.",
+        error: failure,
+        retry: onRetry,
       });
     }
     if (plan === null) {

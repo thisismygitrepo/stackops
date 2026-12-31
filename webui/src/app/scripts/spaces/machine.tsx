@@ -1,6 +1,6 @@
 import "../../styles/machine_overview.css";
 import { Fragment, lazy } from "react";
-import type { DesktopStatus } from "../../../api/contracts";
+import type { DesktopStatus, StartupCount } from "../../../api/contracts";
 import { Icon } from "../../../scripts/dom";
 import { request } from "../../../scripts/state";
 import { agentButton } from "../agent_ask";
@@ -21,7 +21,7 @@ const ABOUT: Door[] = [
   { tool: "utils machine environment", blurb: "Its variables, and where it looks for programs" },
   { tool: "devops self update", blurb: "What is installed and what is newer" },
 ];
-const DESKTOP: Door = { href: "#/machine/desktop/connect", emoji: "🖥️", title: "Desktop", blurb: "See or control this machine's screen" };
+const DESKTOP: Door = { href: "#/machine/desktop", emoji: "🖥️", title: "Desktop", blurb: "See or control this machine's screen" };
 const STORAGE: Door[] = [
   { tool: "utils machine list-devices", blurb: "Every disk, how full it is and where it is mounted" },
   { href: CLEANUP_HASH, emoji: "🧹", title: "Free up disk space", blurb: "See what takes up room and remove it" },
@@ -41,11 +41,13 @@ const loaders = {
   ...pageLoaders("machine"),
 };
 const readDesktop = (signal: AbortSignal) => request<DesktopStatus>("GET", "/api/machine/desktop/status", undefined, signal);
+const readStartup = (signal: AbortSignal) => request<StartupCount>("GET", "/api/machine/autostart/count", undefined, signal);
 
 // The Machine page: what this computer is, how full and how busy it is, and whether anything is wrong, read in one look. The views of the
 // area hang off the panel they belong to.
 function MachineOverview({ context: { activity, tools } }: Pick<PageProps, "context">) {
   const desktop = useReading(readDesktop);
+  const startup = useReading(readStartup);
   const { specs, storage, busy, loading, refresh } = useMachineReading();
   const issues = issuesOf(storage.data, busy.data);
   const complete = Boolean(storage.data && busy.data && busy.data.machine.cpu !== null);
@@ -85,7 +87,7 @@ function MachineOverview({ context: { activity, tools } }: Pick<PageProps, "cont
       <div className={loading ? "mach-panels loading" : "mach-panels"}>
         <AboutPanel specs={specs} model={busy.data} doors={desktop?.has_desktop ? [...ABOUT, DESKTOP] : ABOUT} {...shared} />
         <StoragePanel storage={storage} doors={STORAGE} {...shared} />
-        <ActivityPanel busy={busy} doors={ACTIVITY} {...shared} />
+        <ActivityPanel busy={busy} startup={startup} doors={ACTIVITY} {...shared} />
       </div>
     </div>
   );

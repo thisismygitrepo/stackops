@@ -222,7 +222,7 @@ export function Page({ context: { activity } }: PageProps) {
         lede: "A connector is the cloudflared program that keeps a tunnel connected. Machines are updated one at a time, so a tunnel on two of them stays up.",
         actions: [agentButton(activity, { title: TITLE, commands: [PATHS.updateConnectors, PATHS.tunnelStatus] }), refreshButton(reload)],
       })}
-      {problem && failNotice(problem, reload)}
+      {problem && failNotice(problem, reload, "The connectors could not be read")}
       {runBanner({
         run: view.run,
         words: RUN_WORDS,

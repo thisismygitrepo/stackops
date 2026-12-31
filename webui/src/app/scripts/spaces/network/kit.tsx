@@ -33,12 +33,14 @@ export const reason = (text: string) => (
   </p>
 );
 
-// A problem that takes the place of a view's content. Most often a server started before these routes existed, which only a restart brings in.
-export function failNotice(error: Error, retry: () => void) {
+// A problem that takes the place of a view's content: `title` says what could not be read, as the views of the Machine page do. What the
+// server said is put in plain words by the notice itself, with the original behind Details. Most often it is a server started before
+// these routes existed, which only a restart brings in.
+export function failNotice(error: Error, retry: () => void, title: string = "This didn't load") {
   return notice({
     glyph: "alert",
     tone: "bad",
-    title: "This didn't load",
+    title,
     body: error.message,
     action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: retry })),
   });

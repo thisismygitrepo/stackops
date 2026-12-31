@@ -113,3 +113,10 @@
 .autostart-add-options .field-hint:empty { display: none; }
 .autostart-add-hint { padding: 12px 22px 14px; font-size: 13px; line-height: 1.5; color: var(--ink-soft); overflow-wrap: anywhere; }
 .autostart-add-hint:empty { display: none; }
+/* A command is typed, not picked from a list. */
+.autostart-add-typed { padding: 0 22px; }
+.autostart-add-typed .text-input { font-family: var(--mono); font-size: 13px; }
+/* Why it was not added, above the buttons, where a long sentence has room. */
+.autostart-add-problem { margin: -4px 22px 14px; padding: 9px 12px; font-size: 13px; line-height: 1.45; color: var(--bad); overflow-wrap: anywhere; background: color-mix(in srgb, var(--bad) 10%, transparent); border-radius: 11px; }
+.autostart-add-problem:empty { display: none; }
+.dialog.autostart-add .vault-form-foot > .btn.agent { margin-right: auto; }

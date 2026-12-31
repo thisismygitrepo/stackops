@@ -10,7 +10,7 @@ import { cardHead } from "./kit";
 import { useProposal, requestCard } from "./send_proposal";
 import { Switch, pickOne } from "./share/access";
 import { goRow, moreStep, shareForm, step } from "./share/form";
-import { SHARES, qrButton, reasonIn, receiptOf, type Sent } from "./share/kit";
+import { SHARES, confirmInstall, qrButton, reasonIn, receiptOf, type Sent } from "./share/kit";
 import { sharePart, type ShareContext } from "./share/page";
 type Waiting = Extract<Sent, { status: "waiting" }>;
 
@@ -243,7 +243,16 @@ function Form({ overview: { tools }, preset, task }: ShareContext) {
           <Switch label="Zip the folder first" hint="It travels as one file and is unpacked by whoever receives it." value={zip} onChange={setZip} />
         ),
       ),
-    goRow(!busy && problem, button({ label, glyph: "up", tone: "primary", disabled: busy || !!problem, onclick: () => start(send) })),
+    goRow(
+      !busy && problem,
+      button({
+        label,
+        glyph: "up",
+        tone: "primary",
+        disabled: busy || !!problem,
+        onclick: async () => (!installs || (await confirmInstall("croc", asked ? "make the QR code" : "send"))) && start(send),
+      }),
+    ),
   );
 }
 

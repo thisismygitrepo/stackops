@@ -77,7 +77,6 @@
 .network-warpswitch-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); align-items: start; gap: 12px; padding-bottom: 14px; }
 .network-warpswitch .segmented { justify-self: start; }
 .network-warp-retry { display: flex; margin-top: 6px; }
-.network-warp-address .fold { margin-top: 6px; }
 .network-warpswitch-sentence { font-size: 13.5px; color: var(--ink-soft); }
 
 /* Cloudflare WARP: what is kept out */

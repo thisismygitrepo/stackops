@@ -6,7 +6,7 @@ import { api, request } from "../../../../../scripts/state";
 import { agentButton } from "../../../agent_ask";
 import { consoleText } from "../../../console_session";
 import { explainButton } from "../../../explainer/open";
-import { openPopover } from "../../../overlays";
+import { confirmAction, openPopover } from "../../../overlays";
 import { qrImage } from "../../../qr";
 import { button, copyChip, notice } from "../../../widgets";
 import { partHead } from "../kit";
@@ -83,6 +83,15 @@ export const installLink = (name: string, primary: boolean = false, called: stri
     <span>{`Install ${called}`}</span>
   </a>
 );
+
+// A Share page whose program is missing installs it on the way, and its button says so. Installing changes the machine beyond the one
+// share, so it is asked about once more before anything is downloaded. `action` is what the button goes on to do, as in "start sharing".
+export const confirmInstall = (called: string, action: string) =>
+  confirmAction({
+    title: `Install ${called}?`,
+    body: `${called} is not on this machine yet. StackOps downloads and installs it, and then goes on to ${action}.`,
+    confirm: `Install and ${action}`,
+  });
 
 // Stands in for a page's form while the program it cannot do without is missing. `called` is that program's name in plain words.
 export function missingTool(name: string, what: string, called: string = name) {

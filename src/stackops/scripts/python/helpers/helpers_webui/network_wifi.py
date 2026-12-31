@@ -139,9 +139,13 @@ def connect_wifi(body: object) -> ConnectAnswer | WifiProblem:
     answer: ConnectAnswer = {"connected": True, "name": name, "kept": False, "keep_problem": ""}
     if kind != "new" or not keep:
         return answer
-    from stackops.scripts.python.helpers.helpers_network.wifi_saved import save_network
+    from stackops.scripts.python.helpers.helpers_network.wifi_saved import read_saved_networks, save_network
 
     try:
+        # Two entries for one network is nothing the Vault page reports as wrong, so it is said here what to do about it.
+        holding = [network["entry"] for network in read_saved_networks() if network["ssid"] == name]
+        if len(holding) > 1:
+            return {**answer, "keep_problem": f"""{len(holding)} Vault entries hold {name}, so its password was not kept. Remove all but one of them on the Vault page."""}
         save_network(name, password)
     except (StackOpsSecretsError, OSError, RuntimeError, ValueError):
         return {**answer, "keep_problem": "The password could not be kept in the vault. The Vault page says what is wrong with it."}

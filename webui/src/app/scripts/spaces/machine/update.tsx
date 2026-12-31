@@ -22,8 +22,8 @@ import { toast } from "../../../../scripts/dom";
 import { agentButton } from "../../agent_ask";
 import { useStale } from "../../hooks";
 import { backLink, refreshButton } from "../../space_kit";
-import { button, notice, skeleton } from "../../widgets";
-import { problemDetails } from "./autostart/problem";
+import { skeleton } from "../../widgets";
+import { failureNotice } from "./failure";
 import { facts } from "./update/facts";
 import { Hero } from "./update/hero";
 import { News, hasNews } from "./update/news";
@@ -32,7 +32,6 @@ import { installBanner } from "./install/outcome";
 import { Install } from "./install/part";
 import { PART_HASHES, readFolder } from "./install/words";
 import { blockerOf, cautionOf, verdictOf } from "./update/verdict";
-import { orRestart } from "../../server_restart";
 
 const arrival = toolArrival(UPDATE_HASH);
 export const open = arrival.open;
@@ -237,7 +236,7 @@ export function Page({ context: { activity }, rest }: PageProps) {
         <div className="view-title">
           {backLink("#/machine", "Machine")}
           <h1>{UPDATE_TITLE}</h1>
-          <p>An update takes a minute or two and runs where you can watch it. The web UI then needs a restart to show the new version.</p>
+          <p>The version installed on this machine, and what is newer. After an update the web UI needs a restart to show the new version.</p>
         </div>
         <div className="view-actions">
           {agentButton(activity, { commands: [UPDATE_PATH] })}
@@ -245,12 +244,11 @@ export function Page({ context: { activity }, rest }: PageProps) {
         </div>
       </header>
       {failure ? (
-        notice({
-          glyph: "alert",
-          tone: "bad",
+        failureNotice({
           title: "This machine's install could not be read",
-          body: "StackOps could not find out which version is installed here. Nothing was changed.",
-          action: problemDetails(failure, orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: check }))),
+          plain: "StackOps could not find out which version is installed here. Nothing was changed.",
+          error: failure,
+          retry: check,
         })
       ) : !state ? (
         <div className="machine-update-waiting">

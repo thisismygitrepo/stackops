@@ -180,7 +180,7 @@ export const TOOL_BLURBS: Record<string, string> = {
   "cloud onedrive": "Browse, search, upload and download your OneDrive files.",
   "utils machine kill-process": "See what is running and what uses the most CPU and memory, and stop what you do not need.",
   "utils machine autostart": "See what starts with this computer and at sign-in, what is running now, and turn off what you do not need.",
-  "utils machine autostart-add": "Pick one of your scripts or layouts and have it start on its own, here and on your other machines.",
+  "utils machine autostart-add": "Pick one of your scripts or layouts, or type a command, and have it start on its own, here and on your other machines.",
   "utils machine autostart-remove": "Stop a script or a layout you added from starting on its own here. It is not deleted.",
   "utils machine autostart-apply": "Start on this machine what your startup list names for it.",
   "utils machine list-devices": "Every disk and volume on this computer, how full each one is, and a way to mount, unmount or eject it.",

@@ -1,7 +1,7 @@
 import type { WindowState } from "./model";
 import { button, glyphTile, notice, skeleton } from "../../../widgets";
 import { orRestart } from "../../../server_restart";
-import { problemDetails } from "../autostart/problem";
+import { failureNotice } from "../failure";
 
 const UNSUPPORTED = {
   wayland: {
@@ -73,11 +73,10 @@ export function stateView(state: WindowState, { onOpenSettings, onCheck }: { onO
       action: orRestart(),
     });
   }
-  return notice({
-    glyph: "alert",
-    tone: "bad",
+  return failureNotice({
     title: "The windows could not be listed",
-    body: "The system did not say which windows are open. Nothing was changed.",
-    action: problemDetails(state.message, button({ label: "Try again", glyph: "refresh", small: true, onclick: onCheck })),
+    plain: "The system did not say which windows are open. Nothing was changed.",
+    error: state.message,
+    retry: onCheck,
   });
 }

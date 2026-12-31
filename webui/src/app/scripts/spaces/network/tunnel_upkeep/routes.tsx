@@ -66,7 +66,7 @@ export function Page({ context: { activity } }: PageProps) {
         lede: "Copies chosen routes from one machine's tunnel settings to another's, so both answer for the same public addresses.",
         actions: [agentButton(activity, { title: TITLE, commands: [PATHS.syncRoutes, PATHS.tunnelStatus] }), refreshButton(reload)],
       })}
-      {problem && failNotice(problem, reload)}
+      {problem && failNotice(problem, reload, "The tunnel settings could not be read")}
       {local ? (
         <Copy key={JSON.stringify(preset)} activity={activity} preset={preset} local={local} hosts={hosts ?? []} revision={revision} />
       ) : (

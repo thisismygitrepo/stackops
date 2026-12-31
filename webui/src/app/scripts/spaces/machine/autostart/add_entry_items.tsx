@@ -4,13 +4,14 @@ import { avatar, highlight } from "../../../widgets";
 import { plural } from "../../../words";
 import { scriptRow } from "../../scripts/script_row";
 import { fileOf, haystackOf, keyOf } from "../../scripts/words";
-import { addLayout, addScript, readLayouts } from "./api";
+import { addCommand, addLayout, addScript, readLayouts } from "./api";
 
 // The place of the scripts in the dotfiles, as the server names it: the one place that is the same on every machine.
 const DOTFILES_PLACE = "user";
 // A Python script is the same script on every system; a shell script is offered on the system it is written for.
 const startsHere = (script: Wire.ScriptView) => (state.boot.platform === "Windows" ? [".py", ".ps1"] : [".py", ".sh"]).includes(script.suffix);
-// The two things that can be set to start on their own, with the words the dialog uses for each and where a person makes one.
+// The three things that can be set to start on their own, with the words the dialog uses for each and where a person makes one. A
+// script and a layout are picked from what the dotfiles hold; a command is typed.
 export const KINDS = {
   script: {
     label: "A script",
@@ -36,7 +37,28 @@ export const KINDS = {
     open: "Open Sessions",
     hash: "#/sessions",
   },
+  command: {
+    label: "A command",
+    search: "",
+    pick: "",
+    glyph: "terminal",
+    none: "",
+    about: "",
+    open: "",
+    hash: "",
+  },
 };
+
+// A typed command as something to add: the startup list in the dotfiles names it by its own text, so other machines can start it too.
+export const commandChoice = (text: string) => ({
+  kind: "command" as const,
+  key: "command",
+  title: text,
+  haystack: "",
+  listed: true,
+  runs: `${text} runs`,
+  add: (when: Wire.StartupWhen, systems: string[]) => addCommand(text, when, systems),
+});
 
 type RowOptions = { term: string; chosen: boolean; onPick(): void };
 export type StartupChoice = Awaited<ReturnType<typeof readItems>>["items"][number];

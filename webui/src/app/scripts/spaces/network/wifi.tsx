@@ -90,15 +90,17 @@ export function Page({ context: { activity } }: PageProps) {
         lede: "The network this machine is on, how strong it is, and the others it knows.",
         actions: [agentButton(activity, { title: "Wi-Fi", commands: [PATHS.wifi] }), refreshButton(refresh)],
       })}
-      {error && failNotice(error, refresh)}
+      {error && failNotice(error, refresh, "Wi-Fi could not be read")}
       <div className="network-stack">
-        <section className="network-hero network-wifi-hero">
-          {overview ? (
-            <WifiHero overview={overview} signal={signal} signalPending={overview.signal_later && !strength} address={address ?? ""} />
-          ) : (
-            loading && skeleton(1, "card")
-          )}
-        </section>
+        {(overview || loading) && (
+          <section className="network-hero network-wifi-hero">
+            {overview ? (
+              <WifiHero overview={overview} signal={signal} signalPending={overview.signal_later && !strength} address={address ?? ""} />
+            ) : (
+              skeleton(1, "card")
+            )}
+          </section>
+        )}
         {overview && (
           <NetworksCard
             overview={overview}

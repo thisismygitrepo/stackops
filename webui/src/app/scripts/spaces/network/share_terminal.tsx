@@ -8,7 +8,7 @@ import { button, field, keyValue } from "../../widgets";
 import { reason } from "./kit";
 import { useAccess, usePort, useReach, Switch, removeSecret } from "./share/access";
 import { goRow, moreStep, shareForm, step } from "./share/form";
-import { SHARES, SHARE_API, linkPanel, reasonIn, receiptOf, type Watched, type Ready } from "./share/kit";
+import { SHARES, SHARE_API, confirmInstall, linkPanel, reasonIn, receiptOf, type Watched, type Ready } from "./share/kit";
 import { sharePart, type ShareContext } from "./share/page";
 
 const SHARE = SHARES.terminal;
@@ -167,7 +167,16 @@ function Form({ preset, overview, running, task }: ShareContext) {
         onChange={setKeep}
       />,
     ),
-    goRow(!busy && problem, button({ label, glyph: "terminal", tone: "primary", disabled: busy || !!problem, onclick: () => start(share) })),
+    goRow(
+      !busy && problem,
+      button({
+        label,
+        glyph: "terminal",
+        tone: "primary",
+        disabled: busy || !!problem,
+        onclick: async () => (tools.ttyd || (await confirmInstall("ttyd", "start sharing"))) && start(share),
+      }),
+    ),
   );
 }
 

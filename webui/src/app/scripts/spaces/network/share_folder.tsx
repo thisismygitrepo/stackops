@@ -7,7 +7,7 @@ import { button, keyValue } from "../../widgets";
 import { choiceCards } from "./kit";
 import { useAccess, usePort, useReach, Switch, removeSecret } from "./share/access";
 import { goRow, moreStep, shareForm, step } from "./share/form";
-import { SHARES, linkPanel, reasonIn, receiptOf, type Watched, type Ready } from "./share/kit";
+import { SHARES, confirmInstall, linkPanel, reasonIn, receiptOf, type Watched, type Ready } from "./share/kit";
 import { sharePart, type ShareContext } from "./share/page";
 
 const SHARE = SHARES.folder;
@@ -135,7 +135,16 @@ function Form({ preset, overview, running, task }: ShareContext) {
         onChange={setKeep}
       />,
     ),
-    goRow(!busy && problem, button({ label, glyph: "share", tone: "primary", disabled: busy || !!problem, onclick: () => start(share) })),
+    goRow(
+      !busy && problem,
+      button({
+        label,
+        glyph: "share",
+        tone: "primary",
+        disabled: busy || !!problem,
+        onclick: async () => (tools[program] || (await confirmInstall(PROGRAM_NAMES[program], "start sharing"))) && start(share),
+      }),
+    ),
   );
 }
 

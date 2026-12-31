@@ -1,4 +1,6 @@
 .machine-term { display: grid; gap: 16px; }
+/* The grid's own gap already stands between the head and what follows it. */
+.machine-term > .view-head { margin-bottom: 8px; }
 .machine-term-bar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
   padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);

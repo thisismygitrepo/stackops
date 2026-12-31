@@ -9,10 +9,10 @@ import { LinkCard, Tile } from "../cards";
 import { pageLoaders } from "../features";
 import { Parts, type PageProps } from "../Panel";
 import { ReadPanel, useReading } from "../ReadPanel";
-import { copyChip } from "../widgets";
+import { copyChip, problemDetails } from "../widgets";
 import { hueOf } from "../words";
 import { SHARES, hashOf } from "./network/shares";
-import { ACCESS_CARDS, GLANCE_WORDS, PATHS, sshGlance, type Glance } from "./network/words";
+import { ACCESS_CARDS, GLANCE_WORDS, LOOKUP_FAILED, PATHS, sshGlance, type Glance } from "./network/words";
 import { usePanelQuery } from "./query_panel";
 
 export type Addresses = {
@@ -38,12 +38,7 @@ function Connections({ data }: { data: Addresses }) {
       <span className="stat-label">{label}</span>
       {value ? copyChip(value) : <strong className="dim">Not known</strong>}
       <span className="dim">{note}</span>
-      {detail && (
-        <details>
-          <summary>Details</summary>
-          <code>{detail}</code>
-        </details>
-      )}
+      {detail && problemDetails(detail)}
     </article>
   );
   return (
@@ -53,7 +48,7 @@ function Connections({ data }: { data: Addresses }) {
         {address(
           "On the internet",
           ip?.ip,
-          ip ? [ip.city, ip.country_name, ip.org].filter(Boolean).join(" · ") || "what other networks see" : "The lookup of this address did not work.",
+          ip ? [ip.city, ip.country_name, ip.org].filter(Boolean).join(" · ") || "what other networks see" : LOOKUP_FAILED,
           ip ? null : data.public_error,
         )}
         {address("Hardware address", lan?.mac_address ?? undefined, "of the network card, for a router's list of devices")}
@@ -109,15 +104,20 @@ function Access() {
   return (
     <div className="network-rows">
       {ACCESS_CARDS.map(card => (
-        <AccessRow key={card.id} {...card} glance={data && (card.id === "ssh" ? sshGlance(data, checks?.summary) : GLANCE_WORDS[card.id](data))} />
+        <AccessRow key={card.id} {...card} glance={data && (card.id === "ssh" ? sshGlance(data, checks) : GLANCE_WORDS[card.id](data))} />
       ))}
       {state.boot.platform !== "macOS" && <Wsl />}
     </div>
   );
 }
 
-// The program a Share page cannot start without, where there is one. Sending and receiving also work through Magic Wormhole, which needs none.
-const tools: Partial<Record<keyof typeof SHARES, [string, string]>> = { terminal: ["ttyd", "ttyd"], workspace: ["code", "VS Code"] };
+// The program a Share page installs or asks for before it can start, where there is one: its name in plain words, then the programs any
+// one of which will do. Sending and receiving also work through Magic Wormhole, which needs none.
+const tools: Partial<Record<keyof typeof SHARES, [string, string[]]>> = {
+  folder: ["File Browser", ["filebrowser", "miniserve", "easy-sharing", "qrcp"]],
+  terminal: ["ttyd", ["ttyd"]],
+  workspace: ["VS Code", ["code"]],
+};
 
 function Share() {
   const data = useReading(readShares);
@@ -134,7 +134,7 @@ function Share() {
                 {count} {id === "send" || id === "receive" ? "under way" : "shared right now"}
               </em>
             ) : (
-              data && tool && !data.tools[tool[0]] && <em className="network-glance">{tool[1]} is not installed</em>
+              data && tool && !tool[1].some(name => data.tools[name]) && <em className="network-glance">{tool[0]} is not installed</em>
             )}
           </LinkCard>
         );

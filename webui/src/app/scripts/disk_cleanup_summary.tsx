@@ -76,6 +76,7 @@ export function CleanupSummary({
   safe,
   places,
   picked,
+  onTickSafe,
 }: {
   scan: Progress;
   drive: ReturnType<Scanner["disk"]>;
@@ -83,6 +84,8 @@ export function CleanupSummary({
   safe: number;
   places: number;
   picked: number;
+  // Ticks every safe place that is not ticked yet. Left out when there is none.
+  onTickSafe?: () => void;
 }) {
   const figure = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -117,6 +120,11 @@ export function CleanupSummary({
             </>
           )}
         </p>
+        {onTickSafe && (
+          <Button small glyph="check" className="cleanup-tick-safe" title="Safe places come back by themselves the next time they are needed" onClick={onTickSafe}>
+            Tick the safe ones
+          </Button>
+        )}
         {scan.busy && <ScanProgress scan={scan} />}
       </div>
       {drive && <Disk drive={drive} picked={picked} />}
@@ -124,6 +132,7 @@ export function CleanupSummary({
   );
 }
 
+// What is ticked, and the one button that removes it. It is on the page only while something is ticked.
 export function CleanupTray({
   count,
   bytes,
@@ -145,21 +154,15 @@ export function CleanupTray({
     <div className="tray cleanup-tray" ref={tray}>
       <Tile icon="trash" hue={350} size={38} />
       <div className="cleanup-tray-text">
-        <strong>{count ? `${plural(count, "place")} ticked` : "Nothing ticked yet"}</strong>
-        <span>
-          {count
-            ? `You will free ${bytes > 0 ? `about ${sizeText(bytes)}` : "an unknown amount"}${unsure && bytes > 0 ? " or more" : ""}`
-            : "Tick the places you want to empty."}
-        </span>
+        <strong>{`${plural(count, "place")} ticked`}</strong>
+        <span>{`You will free ${bytes > 0 ? `about ${sizeText(bytes)}` : "an unknown amount"}${unsure && bytes > 0 ? " or more" : ""}`}</span>
       </div>
       <span className="spacer" />
-      {count > 0 && (
-        <Button className="ghost" onClick={onClear}>
-          Clear
-        </Button>
-      )}
-      <Button primary glyph="trash" disabled={count === 0} onClick={onClean}>
-        {count ? `Remove ${plural(count, "place")}…` : "Remove…"}
+      <Button className="ghost" onClick={onClear}>
+        Clear
+      </Button>
+      <Button primary glyph="trash" onClick={onClean}>
+        {`Remove ${plural(count, "place")}…`}
       </Button>
     </div>
   );

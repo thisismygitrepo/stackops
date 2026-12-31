@@ -10,6 +10,9 @@ export const shareForm = (surface: Ref<HTMLDivElement> | undefined, ...parts: Re
     ref={surface}
     onKeyDown={event => {
       if (event.key !== "Enter" || !(event.target instanceof HTMLInputElement) || !event.target.classList.contains("text-input")) return;
+      // The keystroke ends here. Left to go on, it would also press whatever the button brings up and puts the focus on, such as the
+      // confirming button of a question, and so answer the question nobody has read yet.
+      event.preventDefault();
       event.currentTarget.querySelector<HTMLButtonElement>(".share-go .btn.primary:not(:disabled)")?.click();
     }}
   >

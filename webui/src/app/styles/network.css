@@ -63,11 +63,9 @@
 .network-address { display: grid; justify-items: start; align-content: start; gap: 3px; min-width: 0; padding: 14px 16px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 16px; }
 .network-address .copy-chip { margin-left: -8px; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
 .network-address > strong { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
-.network-address > .dim, .network-address details { font-size: 12.5px; }
-.network-address details { color: var(--ink-faint); }
-.network-address summary { cursor: pointer; }
-.network-address summary:hover { color: var(--ink-soft); }
-.network-address details code { display: block; margin-top: 4px; font-size: 12px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.network-address > .dim { font-size: 12.5px; }
+/* The shared Details fold, set flush with the card's text. */
+.network-address .problem-details summary, .network-warp-address .problem-details summary { margin-left: -9px; }
 .network-share-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(300px, (100% - 24px) / 3), 1fr)); gap: 12px; }
 .network-share-grid .tool-card-text span { -webkit-line-clamp: 3; }
 .network-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }

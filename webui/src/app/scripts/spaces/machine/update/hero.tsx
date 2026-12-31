@@ -24,8 +24,8 @@ export function Hero({ state, verdict, blocker, caution, options, busy, updating
     extras.length > 0
       ? `With your choices it also ${extras.join(" and ")}. It asks before it starts.`
       : verdict.settled
-        ? "Runs the same steps again, which still brings the packages StackOps uses up to date. About a minute or two."
-        : "Takes a minute or two. It runs in the Activity panel, where you can watch it.";
+        ? "Runs the same steps again, which still brings the packages StackOps uses up to date."
+        : "It runs in the Activity panel, where you can watch it.";
   const label = updating ? "Updating" : verdict.target ? `Update to ${verdict.target}` : verdict.settled ? "Update anyway" : "Update StackOps";
   return (
     <section className="machine-update-hero" data-tone={blocker ? "warn" : verdict.tone}>

@@ -94,7 +94,7 @@ export function Page({ context, rest }: PageProps) {
           refreshButton(refresh),
         ],
       })}
-      {error && failNotice(error, refresh)}
+      {error && failNotice(error, refresh, "Windows and WSL could not be read")}
       {overview && words ? (
         <div className="network-stack">
           <section className="network-hero">
