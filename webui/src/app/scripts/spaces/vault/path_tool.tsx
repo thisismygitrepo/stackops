@@ -9,10 +9,11 @@ import { agentButton } from "../../agent_ask";
 import { PLACES } from "../../agent_places";
 import { markStale } from "../../data";
 import { confirmAction } from "../../overlays";
-import { button, pathChip, sectionHead, skeleton } from "../../widgets";
+import { sectionHead, skeleton } from "../../widgets";
+import { refreshButton } from "../../space_kit";
 import { ignorePlace, protectPlace, readPlaces } from "./path_api";
 import { Custom } from "./path_custom";
-import { folderCard, summaryBand } from "./path_folder";
+import { summaryBand } from "./path_folder";
 import { placeCard } from "./path_place";
 import { ABOUT, CUSTOM, PATH, WHERE_HASH, shown } from "./path_words";
 import { useRead } from "../../use_read";
@@ -34,7 +35,7 @@ export function Page({ context: { activity, tools } }: PageProps) {
   const [custom, setCustom] = useState("");
   const [asked, setAsked] = useState("");
   const host = useRef<HTMLDivElement>(null);
-  const { data: view, error, refresh, loading } = useRead(useCallback(signal => readPlaces(custom, signal), [custom]));
+  const { data: view, error, refresh } = useRead(useCallback(signal => readPlaces(custom, signal), [custom]));
   useStale(refresh);
   useEffect(() => {
     if (!request) return;
@@ -77,7 +78,7 @@ export function Page({ context: { activity, tools } }: PageProps) {
     <div className="vault-path" ref={host}>
       {partHead({
         title: "Where the vault is kept",
-        lede: "Every place a vault file can live for the folder you work in, and how each one is kept. Nothing here reads a login or a value.",
+        lede: "Every place a vault file can live for the folder you work in, and how each one is kept.",
         actions: (
           <>
             {agentButton(activity, {
@@ -87,15 +88,7 @@ export function Page({ context: { activity, tools } }: PageProps) {
               about: ABOUT,
               ideas: ["Is my vault file safe where it is?", "Move my vault file out of this project"],
             })}
-            <button type="button" className="btn plain" disabled={loading} onClick={refresh}>
-              Look again
-            </button>
-            {button({
-              label: "All options",
-              glyph: "sliders",
-              title: "The command's own form, with every option it has",
-              onclick: () => tools.open(PATH, { plain: true }),
-            })}
+            {refreshButton(refresh)}
           </>
         ),
       })}
@@ -107,16 +100,8 @@ export function Page({ context: { activity, tools } }: PageProps) {
         <>
           <div className="vault-path-top">{summaryBand(view)}</div>
           <section className="block">
-            {sectionHead("The folder you work in")}
-            {folderCard(view)}
-          </section>
-          <section className="block">
             {sectionHead("The places, in the order they are read")}
             <ol className="vault-path-route">{view.places.map((place, index) => card(place, index + 1))}</ol>
-            <p className="vault-path-shipped">
-              <span>The schema file beside each vault file is a copy of the one StackOps ships:</span>
-              {pathChip(view.packaged_schema)}
-            </p>
           </section>
         </>
       )}

@@ -1,6 +1,6 @@
 /* Copy part of the vault (spaces/vault/copy_sheet.js): a side sheet wide enough for two things at once. On one side the logins of a vault
    file to tick, on the other where the copy goes and what it does there. In a narrow window the two follow each other. */
-.sheet.wide.vault-copy-sheet { width: min(1180px, 100%); }
+.sheet.wide.vault-copy-sheet { width: min(1120px, 100%); }
 .vault-copy-shell { gap: 18px; }
 .vault-copy-body { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .vault-copy-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; min-width: 0; }
@@ -27,14 +27,14 @@
 .vault-copy-line:hover { background: var(--well); }
 .vault-copy-item:has(.vault-copy-check:checked) > .vault-copy-line { background: var(--brand-wash); }
 .vault-copy-row { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; padding: 9px 6px 9px 14px; cursor: pointer; }
-.vault-copy-row-text { display: grid; flex: 1 1 auto; min-width: 0; }
+.vault-copy-row-text { display: grid; flex: 1 1 11em; min-width: 0; }
 .vault-copy-row-text strong { overflow: hidden; font-size: 13.5px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .vault-copy-row-text strong .dim { font-weight: 500; }
 .vault-copy-row-text > span { overflow: hidden; font-size: 12.5px; color: var(--ink-soft); text-overflow: ellipsis; white-space: nowrap; }
 .vault-copy-why code { font-size: 12px; color: var(--ink); }
 /* A tag that does not fit beside the name goes to a second line, which is not shown: the size of the login always is. The name gives up
    room only once every tag has gone, which is what the lopsided shrink says. */
-.vault-copy-row-meta { display: flex; flex: 0 1000 auto; flex-flow: row-reverse wrap; align-items: center; gap: 22px 7px; min-width: 10.5em; height: 22px; overflow: hidden; font-size: 12px; white-space: nowrap; }
+.vault-copy-row-meta { display: flex; flex: 0 1 auto; flex-flow: row-reverse wrap; align-items: center; gap: 22px 7px; min-width: 10.5em; height: 22px; overflow: hidden; font-size: 12px; white-space: nowrap; }
 .vault-copy-row-meta > * { flex: none; }
 .vault-copy-there { display: contents; }
 .vault-copy-peek-toggle svg { transition: transform 0.3s var(--smooth); }

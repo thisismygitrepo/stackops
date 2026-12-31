@@ -1,9 +1,9 @@
 import { icon, tildify } from "../../../../scripts/dom";
 import type * as Wire from "../../../../api/contracts";
 import { state } from "../../../../scripts/state";
-import { button, callout, copyChip, pathChip, pill } from "../../widgets";
+import { button, callout, copyChip, pill } from "../../widgets";
 import { plural } from "../../words";
-import { addLabel, lastName, parentOf } from "./init_words";
+import { addLabel, lastName, parentOf, shortPath } from "./init_words";
 import { mark } from "./tools_kit";
 
 export const IGNORE_FILE = ".gitignore";
@@ -12,7 +12,7 @@ const shown = (path: string) => tildify(path, state.boot.home);
 
 // The folder the file goes in, drawn as it will stand on the disk: what is made, what each file is for, and who can read it. What needs
 // no decision is said under it in a line: the folders made on the way, and a rule that already keeps the file out of Git.
-function tree(place: Wire.VaultInitPlace) {
+function tree(place: Wire.VaultInitPlace, project: string) {
   const made = place.folders.length;
   const git = place.git;
   const notes = [
@@ -37,7 +37,7 @@ function tree(place: Wire.VaultInitPlace) {
     <div className="vault-init-tree">
       <header>
         {icon("folder", 16)}
-        {pathChip(parentOf(place.path))}
+        {copyChip(parentOf(place.path), shortPath(parentOf(place.path), project))}
         {made > 0 ? pill("New folder", "accent") : pill("Already there")}
       </header>
       <ul>
@@ -147,7 +147,7 @@ export function Preview({
   const count = view.starter.length;
   return (
     <div className="vault-init-preview">
-      {tree(place)}
+      {tree(place, view.project)}
       {place.id === "user" &&
         !view.dotfiles &&
         callout({
@@ -159,13 +159,10 @@ export function Preview({
       {gitBlock(place)}
       <div className="vault-init-starter">
         <strong>{`It starts with ${plural(count, "example login")}`}</strong>
-        <p>
-          Every new vault file begins with them, to show what a login looks like. Their values are placeholders, not real secrets: change them into
-          your own on the Vault page, or remove them.
-        </p>
+        <p>Their values are placeholders, to show what a login looks like. Change them into your own on the Vault page, or remove them.</p>
         <div className="vault-init-logins">{view.starter.map(loginCard)}</div>
         <div className="vault-init-own">
-          <p>{`Rather begin with your own? “${addLabel()}” creates the file with what you add alone, and no examples.`}</p>
+          <p>{`To begin with your own instead, ${addLabel().toLowerCase()}: that creates the file with it alone, and no examples.`}</p>
           {button({ label: addLabel(), glyph: "arrow", small: true, onclick: () => onStartOwn(place!) })}
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { type CopySource, CUSTOM, PATH, capital, carryTicks, fileWords, fromOf, several, switchedOn } from "./copy_words";
 import type * as Wire from "../../../../api/contracts";
+import { tildify } from "../../../../scripts/dom";
 import { HttpError, state } from "../../../../scripts/state";
 import type { AppContext, Preset } from "../../context";
 import "../../../styles/vault_subset.css";
@@ -110,21 +111,6 @@ function Copy({ context: { activity, tools }, preset, close }: { context: AppCon
     }
     setChosen(next);
   }
-  function handOver() {
-    const file: Preset =
-      !source || source.blank
-        ? {}
-        : source.name === "user" || source.name === "workspace"
-          ? { secrets_source: source.name }
-          : { custom_path: source.path };
-    return {
-      ...file,
-      ...(where.path && { output_path: where.path }),
-      ...(where.conflict === "append" || where.conflict === "overwrite" ? { on_conflict: where.conflict } : {}),
-      ...(logins.length > 0 && { entry_indices: logins.map(login => login.index).join(" ") }),
-    };
-  }
-
   // What stands where the list would be, for a file nothing can be chosen from.
   function standIn() {
     if (source.pending) return <div>{skeleton(4, "row")}</div>;
@@ -184,7 +170,7 @@ function Copy({ context: { activity, tools }, preset, close }: { context: AppCon
   function more(done: Wire.VaultSubsetCopied) {
     setChosen(new Set());
     setReceipt(undefined);
-    where.go(done.path, "append", false);
+    where.go(tildify(done.path, state.boot.home), "append", false);
     from.refresh();
   }
 
@@ -236,25 +222,24 @@ function Copy({ context: { activity, tools }, preset, close }: { context: AppCon
         </div>
       </div>
       <div className="sheet-foot">
+        {agentButton(activity, {
+          ...PLACES.vault,
+          title: titleOf(node),
+          commands: [PATH],
+          about: "Copies the logins a person ticks from one vault file into another: a new file, or one that is there, added to or replaced.",
+        })}
         {receipt ? (
           <>
             <span className="spacer" />
-            {button({ label: "Copy more", title: "Back to the list, to copy more logins to the same file", onclick: () => more(receipt.done) })}
-            {button({ label: "Done", tone: "primary", onclick: close })}
+            {button({ label: "Copy more", glyph: "copy", title: "Back to the list, to copy more logins to the same file", onclick: () => more(receipt.done) })}
+            {button({ label: "Done", tone: "primary", autoFocus: true, onclick: close })}
           </>
         ) : (
           <>
-            {agentButton(activity, {
-              ...PLACES.vault,
-              title: titleOf(node),
-              commands: [PATH],
-              about: "Copies the logins a person ticks from one vault file into another: a new file, or one that is there, added to or replaced.",
-            })}
             <span className={`vault-copy-tally${why ? " waiting" : ""}`}>{note}</span>
             <span className="tool-problem" role="alert">
               {problem}
             </span>
-            {button({ label: "All options", glyph: "sliders", tone: "ghost", onclick: () => tools.open(PATH, { plain: true, preset: handOver() }) })}
             {button({ label: "Cancel", onclick: close })}
             {button({
               label,

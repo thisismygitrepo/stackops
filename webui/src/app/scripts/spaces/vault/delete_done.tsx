@@ -11,13 +11,9 @@ export function doneView(receipt: Wire.VaultRemovalReceipt) {
   const gone = things.logins + things.secrets + things.values === 1 ? "It is gone from the vault." : "They are gone from the vault.";
   return (
     <div className="vault-delete-done">
-      <header>
-        {mark(receipt.stopped ? "warn" : "good", 26)}
-        <div>
-          <h2>{`Removed ${countsText(things)}`}</h2>
-          <p>{receipt.stopped ? "Not everything that was ticked went." : `${gone} No copy was kept.`}</p>
-        </div>
-      </header>
+      {mark(receipt.stopped ? "warn" : "good", 26)}
+      <h2>{`Removed ${countsText(things)}`}</h2>
+      <p>{receipt.stopped ? "Not everything that was ticked went." : `${gone} No copy was kept.`}</p>
       {receipt.stopped && (
         <p className="vault-delete-note warn" role="alert">
           {icon("alert", 15)}

@@ -54,7 +54,6 @@ function fileFact({ place, view, activity, tools }: PathFacts) {
         button({
           label: "Create it",
           glyph: "plus",
-          tone: "primary",
           small: true,
           onclick: () => tools.open(INIT_PATH, { preset: targetOf(place) }),
         }),
@@ -231,7 +230,7 @@ function copiesFact({ place }: PathFacts) {
   );
 }
 
-function schemaFact({ place, tools }: PathFacts) {
+function schemaFact({ place }: PathFacts) {
   const { schema } = place;
   const name = schema.path.split(/[\\/]/).pop();
   if (schema.state === "current")
@@ -240,14 +239,7 @@ function schemaFact({ place, tools }: PathFacts) {
     "note",
     "Schema file",
     schema.state === "missing" ? "Missing" : "From another version of StackOps",
-    `The vault works without it. A text editor reads ${name} to check the vault file as you type.`,
-    button({
-      label: "Check the vault file",
-      glyph: "arrow",
-      small: true,
-      title: "Opens the check of this vault file, which can put the schema file in place",
-      onclick: () => tools.open(VALIDATE_PATH, { preset: targetOf(place) }),
-    }),
+    `The vault works without it. A text editor reads ${name} to check the vault file as you type; the check below puts it in place.`,
   );
 }
 

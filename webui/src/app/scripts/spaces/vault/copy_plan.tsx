@@ -99,9 +99,7 @@ export function Plan({
       </h3>
       <div className="vault-copy-plan-body" ref={body}>
         {!logins.length ? (
-          <p className="vault-copy-plan-empty">
-            Nothing is ticked yet. The logins you tick are listed here, each with what happens to it at the place the copy goes to.
-          </p>
+          <p className="vault-copy-plan-empty">Tick logins to see what the copy does with each.</p>
         ) : (
           <>
             <p className={`vault-copy-plan-sum${where.ready ? "" : " waiting"}`}>{summary}</p>

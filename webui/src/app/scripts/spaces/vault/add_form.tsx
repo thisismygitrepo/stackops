@@ -94,9 +94,7 @@ export function useAddForm(sources: Wire.VaultAddPlace[], initial: string, prese
         <section className="vault-add-block">
           <h3>Its values</h3>
           <Values rows={start.rows} update={items => setStart({ ...start, rows: items })} notes={notes} onLines={paste.take} focus={!!name} />
-          <p className="field-hint">
-            A value's name is the variable a terminal or a program finds it under. What you type is covered. The eye on a row shows it.
-          </p>
+          <p className="field-hint">A value's name is the variable a terminal or a program finds it under.</p>
         </section>
         <When schedule={schedule} update={setSchedule} />
         <MoreDetails

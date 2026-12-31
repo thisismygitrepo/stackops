@@ -1,5 +1,6 @@
 import type { Preset } from "../../context";
 import type * as Wire from "../../../../api/contracts";
+import { tildify } from "../../../../scripts/dom";
 import { state } from "../../../../scripts/state";
 import { plural, titleOf } from "../../words";
 
@@ -15,6 +16,8 @@ const SOURCES: Record<string, string> = { user: "user", u: "user", workspace: "w
 export const kindOf = (id: string) => id === "user" || id === "workspace" || id === "custom" ? id : "member";
 export const memberOf = (id: string) => id.split(":").slice(1).join(":");
 export const lastName = (path: string) => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path;
+// A path inside the project is written from the project's folder on; any other from the home folder. The whole path is the chip's to copy.
+export const shortPath = (path: string, project: string) => (project && path.startsWith(`${project}/`) ? `${lastName(project)}/${path.slice(project.length + 1)}` : tildify(path, state.boot.home));
 export const parentOf = (path: string) => path.slice(0, Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\")));
 export const canCreate = (place: Wire.VaultInitPlace | null | undefined): place is Wire.VaultInitPlace & { state: "free" } => place?.state === "free";
 // What the tool that adds to a vault is called, so a button that leads to it carries the name the person then sees on it.
@@ -88,7 +91,7 @@ export function standingWords(places: Wire.VaultInitPlace[], wanted: ReturnType<
   const files = places.filter((place) => place.state === "vault" || place.state === "unreadable").length;
   return {
     title: files === 1 && places.length === 1 ? "Your vault file is already there" : files === places.length ? `All ${files} vault files for this folder are already there` : "No place for this folder can take a new vault file",
-    text: `Creating never replaces a file, so what is there stays as it is. ${places.some((place) => place.state === "vault") ? `To put something into a vault, use ${addLabel()} on its row.` : "Check the files to see what stands in the way."} A file somewhere else can still be created below.`,
+    text: `Creating never replaces a file, so what is there stays as it is. ${places.some((place) => place.state === "vault") ? "A login is added to one on the Vault page." : "Check the files to see what stands in the way."} A file somewhere else can still be created below.`,
     place: null,
   };
 }

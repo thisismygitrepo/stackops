@@ -90,13 +90,12 @@ button.vault-init-place:hover .vault-init-radio { border-color: var(--violet); }
 .sheet-foot .vault-init-problem:not(:empty) { flex: 1 0 100%; order: -1; padding: 0 2px 2px; font-size: 13px; }
 
 /* The end of the job: what stands on the disk now, and what to do next. */
-.vault-init-done { display: grid; gap: 22px; min-width: 0; animation: swap-in 0.32s var(--smooth); }
-.vault-init-done > header { display: flex; align-items: center; gap: 16px; min-width: 0; }
-.vault-init-done > header .vault-tools-mark { width: 56px; height: 56px; animation: pop-in 0.5s var(--spring); }
-.vault-init-done > header > div { display: grid; flex: 1; justify-items: start; gap: 2px; min-width: 0; padding-right: 36px; }
-.vault-init-done > header h2 { font-size: 22px; font-weight: 750; letter-spacing: -0.02em; overflow-wrap: anywhere; }
-.vault-init-done > header .copy-chip { margin-left: -8px; }
-.vault-init-done > header .copy-chip span { overflow: visible; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.vault-init-done { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 8px; min-width: 0; padding: 14px 0 4px; animation: swap-in 0.32s var(--smooth); }
+.vault-init-done > .vault-tools-mark { width: 56px; height: 56px; margin-bottom: 6px; animation: pop-in 0.5s var(--spring); }
+.vault-init-done > h2 { font-size: 22px; font-weight: 750; letter-spacing: -0.02em; text-align: center; overflow-wrap: anywhere; }
+.vault-init-done > .copy-chip { max-width: 100%; margin: 0 0 12px; background: var(--well); }
+.vault-init-done > :is(ul, section) { justify-self: stretch; }
+.vault-init-done > section { margin-top: 12px; }
 .vault-init-receipt { display: grid; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 18px; }
 .vault-init-receipt li { display: flex; align-items: flex-start; gap: 11px; padding: 11px 14px; }
 .vault-init-receipt li + li { border-top: 1px solid var(--line); }
