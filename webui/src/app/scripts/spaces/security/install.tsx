@@ -11,18 +11,17 @@ import { plural } from "../../words";
 import { InstallPlan, keyOf } from "./install_plan";
 import { RunPicker, useScans, type RunFilter } from "./run_picker";
 import { readInstallPlan } from "./tools_api";
-import { everyOption, part, shownPath, toolHead } from "./tools_kit";
+import { createScanStarter } from "./scan_start";
+import { part, shownPath, toolHead } from "./tools_kit";
 import { outcomeCard, RunCard, useWatched } from "./tools_run";
 
 const PATH = "devops security install";
 const TOKENS = PATH.split(" ");
-const SCAN_PATH = "devops security scan";
 const LEDE = "Put apps back from the copies a scan uploaded, once the scan found them clean.";
 const FIT: RunFilter = {
   label: "With apps to install",
   accepts: run => run.installable > 0,
   note: run => (run.installable > 0 ? `${run.installable} to install` : "Nothing to install"),
-  sort: ["Most to install", (first, second) => second.installable - first.installable],
 };
 
 const SAID_LIMIT = 200;
@@ -55,7 +54,8 @@ export function open(context: AppContext, { preset }: { preset: Preset }) {
   return showSheet({ label: "Install from a scan", wide: true }, close => <Install context={context} preset={preset} close={close} />);
 }
 
-function Install({ context: { activity, tools }, preset, close }: Options) {
+function Install({ context, preset, close }: Options) {
+  const { activity } = context;
   const scans = useScans(preset.run, FIT);
   const { data: current, error, loading, refresh } = useLookup(scans.current, readInstallPlan, 0);
   const watched = useWatched(activity);
@@ -69,9 +69,10 @@ function Install({ context: { activity, tools }, preset, close }: Options) {
   const chosen = picked ?? new Set((asked.length ? asked : able).map(keyOf));
   const going = able.filter(entry => chosen.has(keyOf(entry)));
   const ready = going.length && !loading && !note && !outcome;
+  // A scan keeps copies only when it is started with that switch on, so the way there opens the scan's own question with it on.
   const scanWithUpload = () => {
     close();
-    tools.open(SCAN_PATH, { preset: { all_apps: "on", upload: "on" } });
+    void createScanStarter(context).everything({ keep: true });
   };
   function loadPlan(id: string) {
     choose(undefined);
@@ -244,8 +245,8 @@ function Install({ context: { activity, tools }, preset, close }: Options) {
               notice({
                 glyph: "clock",
                 title: "No scans yet",
-                body: "Apps are installed from the cloud copies a scan keeps of the clean ones. Run a scan with uploading on, then come back here.",
-                action: button({ label: "Scan with uploading on", glyph: "shield", tone: "primary", onclick: scanWithUpload }),
+                body: "Apps are installed from the copies a scan keeps in your cloud storage. Start a scan that keeps copies, then come back here.",
+                action: button({ label: "Scan and keep copies", glyph: "shield", onclick: scanWithUpload }),
               })
             ) : (
               <>
@@ -257,7 +258,6 @@ function Install({ context: { activity, tools }, preset, close }: Options) {
       </div>
       <div className="sheet-foot">
         {agentButton(activity, { commands: [PATH] })}
-        {everyOption({ tools, sheet: { close }, path: PATH, preset })}
         <span className="tool-problem">{scans.warning}</span>
         {button({
           label: going.length ? "Install " + plural(going.length, "app") : "Install",

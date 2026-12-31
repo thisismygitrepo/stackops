@@ -1,10 +1,9 @@
 import { Children, useRef, useEffect, useState } from "react";
 import type * as Wire from "../../../../api/contracts";
-import type { AppContext, Preset } from "../../context";
 import { icon, tildify } from "../../../../scripts/dom";
 import { state } from "../../../../scripts/state";
 import { PathField, type PathOptions } from "../../path_picker/field";
-import { button, emojiTile } from "../../widgets";
+import { emojiTile } from "../../widgets";
 import { formatBytes, plural, relativeTime, titleOf } from "../../words";
 
 const TYPING_PAUSE_MILLISECONDS = 250;
@@ -41,20 +40,6 @@ export const part = (title: string, ...content: (React.ReactNode | React.ReactNo
     {Children.toArray(content)}
   </section>
 );
-
-// The way to the command's own form, which has every option the view leaves out. It goes in the sheet's foot.
-export function everyOption({ tools, sheet, path, preset }: { tools: AppContext["tools"]; sheet: { close(): void }; path: string; preset: Preset }) {
-  return button({
-    label: "Every option",
-    glyph: "sliders",
-    tone: "ghost",
-    title: "The command's own form, with everything it can do",
-    onclick: () => {
-      sheet.close();
-      tools.open(path, { preset, plain: true });
-    },
-  });
-}
 
 // A box for a file or a folder on this machine: the app's path box, with its suggestions, its explorer and a place to drop onto. `kind` is
 // what it takes ("any", "file" or "folder"), `fresh` says the path may not be there yet, and `roomy` adds the shortcuts and the strip to drop

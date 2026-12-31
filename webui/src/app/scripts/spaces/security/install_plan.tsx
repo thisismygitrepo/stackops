@@ -30,8 +30,8 @@ function nothingToInstall(plan: Wire.SecurityScanPlansInstallPlan, { onScanWithU
     return notice({
       glyph: "up",
       title: "This scan kept no cloud copies",
-      body: "Installing downloads the copy a scan uploads of each clean app. This scan uploaded none, because uploading is off unless a scan is started with it. Run a scan with uploading on, then install from that one.",
-      action: button({ label: "Scan with uploading on", glyph: "shield", tone: "primary", onclick: onScanWithUpload }),
+      body: "Installing downloads the copy a scan keeps of each clean app in your cloud storage. This scan kept none. Start a scan that keeps copies, then install from that one.",
+      action: button({ label: "Scan and keep copies", glyph: "shield", onclick: onScanWithUpload }),
     });
   }
   return notice({
@@ -111,7 +111,6 @@ export function InstallPlan({
   const able = plan.rows.filter(entry => entry.reason === "ready");
   const going = able.filter(entry => chosen.has(keyOf(entry)));
   const replaced = going.filter(entry => entry.installed_at !== null).length;
-  const share = (count: number) => ({ "--share": count / plan.rows.length }) as React.CSSProperties;
   return (
     <div className="sec-install-plan">
       <div className="sec-install-summary">
@@ -119,13 +118,6 @@ export function InstallPlan({
           nothingToInstall(plan, { onScanWithUpload })
         ) : (
           <>
-            <span
-              className="sec-meter"
-              title={`${going.length} chosen · ${able.length - going.length} not chosen · ${plan.rows.length - able.length} left alone`}
-            >
-              <i className="go" style={share(going.length)} />
-              <i className="wait" style={share(able.length - going.length)} />
-            </span>
             <div className="sec-install-counts">
               <span>
                 <strong>{String(going.length)}</strong>
@@ -151,7 +143,8 @@ export function InstallPlan({
           </>
         )}
       </div>
-      <div className="sec-install-bar">
+      {/* Telling the two kinds apart is only a question when a scan holds both. */}
+      <div className="sec-install-bar" hidden={!able.length || able.length === plan.rows.length}>
         <div className="chip-row">
           {FILTERS.map(([id, label, test]) => (
             <button key={id} className="chip-button" type="button" aria-pressed={id === filter} onClick={() => setFilter(id)}>

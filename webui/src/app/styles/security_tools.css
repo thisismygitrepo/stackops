@@ -82,8 +82,6 @@
 .sec-runs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .sec-runs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .sec-runs-bar .search-input { flex: 1 1 200px; width: auto; height: 34px; }
-.sec-runs-bar .segmented button { height: 26px; padding: 0 10px; font-size: 12px; }
-.sec-runs-bar .segmented-thumb { height: 26px; }
 .sec-runs-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; max-height: 268px; padding: 4px; overflow-y: auto; border: 1px solid var(--line); border-radius: 16px; }
 .sec-runs-row, .sec-runs-chosen { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; width: 100%; padding: 8px 10px; border: 1px solid transparent; border-radius: 12px; }
 .sec-runs-row { transition: background 0.2s, border-color 0.2s; }
@@ -105,6 +103,7 @@
 .sec-install-counts strong { margin-right: 3px; font-size: 16px; font-weight: 750; color: var(--ink); font-variant-numeric: tabular-nums; }
 .sec-install-where { font-size: 13px; color: var(--ink-soft); }
 .sec-install-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.sec-install-bar[hidden], .sec-runs-bar:empty { display: none; }
 .sec-install-bar .search-input { flex: 0 1 200px; height: 34px; }
 .sec-install-picks { display: flex; flex-wrap: wrap; gap: 4px; margin: -4px 0; }
 .sec-install-picks:empty { display: none; }
@@ -116,7 +115,8 @@ button.sec-install-row[aria-checked="true"] { background: var(--brand-wash); bor
 .sec-install-row.skipped .avatar { opacity: 0.45; filter: grayscale(1); }
 .sec-install-text { display: grid; flex: 1 1 220px; min-width: 0; }
 .sec-install-text strong { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 650; }
-.sec-install-text strong > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sec-install-text strong > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sec-install-text strong > .version { flex: 0 1 auto; }
 .sec-install-text > span { overflow: hidden; font-size: 12.5px; color: var(--ink-soft); text-overflow: ellipsis; white-space: nowrap; }
 .sec-install-row.skipped .sec-install-text > span { white-space: normal; }
 
@@ -154,7 +154,6 @@ button.sec-install-row[aria-checked="true"] { background: var(--brand-wash); bor
 
 /* Encrypt and decrypt: the two halves, the password boxes, and the keys to choose from. */
 .sec-lock-mode { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: -6px; }
-.sec-lock-gpg { font-size: 12.5px; color: var(--ink-faint); }
 .sec-secret { display: grid; grid-template-columns: minmax(0, 1fr) 32px; align-items: center; gap: 8px 6px; max-width: 460px; }
 .sec-secret .text-input:last-child { grid-column: 1; }
 .sec-tool .field .combo.pick-only { max-width: 280px; }

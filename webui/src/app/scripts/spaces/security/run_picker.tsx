@@ -1,24 +1,23 @@
 import { useState, Children } from "react";
-import { Search, Segments } from "../../controls";
+import { Search } from "../../controls";
 import { useRead } from "../../use_read";
 import { readRuns } from "./tools_api";
 import { notice, skeleton, button, glyphTile, pill } from "../../widgets";
 import type * as Wire from "../../../../api/contracts";
 import { plural } from "../../words";
-import { countsLine, RUN_STATES, runTiming, scopeTitle } from "./words";
+import { countsLine, RUN_STATES, runTiming, runWords, scopeTitle } from "./words";
 
 const SCOPE_GLYPHS = { all: "shield", apps: "apps", path: "report" };
 const STATE_HUES: Record<string, number> = { good: 155, warn: 35, bad: 345, accent: 252, "": 220 };
-const NEWEST = "newest";
 
-// The saved scans as a list to choose one from, never an ID to type. The chosen scan stands on a line of its own with "Change" beside it; the
-// list opens with a search over app names and dates, a filter, and a sort. `fit` is what the tool cares about in a scan:
-// `{ label, accepts(run), note(run), sort: [label, compare] }`. It names the filter, puts a word on each row, and offers a second order.
+// The saved scans as a list to choose one from, never an ID to type, newest first. The chosen scan stands on a line of its own with
+// "Change" beside it; the list opens with a filter, and with a search over app names and dates once it is long.
+// `fit` is what the tool cares about in a scan: `{ label, accepts(run), note(run) }`. It names the filter and puts a word on each row.
+const SEARCH_FROM = 8;
 export interface RunFilter {
   label: string;
   accepts(run: Wire.RunChoice): boolean;
   note(run: Wire.RunChoice): string;
-  sort: [string, (first: Wire.RunChoice, second: Wire.RunChoice) => number];
 }
 
 export function RunPicker({
@@ -35,7 +34,6 @@ export function RunPicker({
   const [open, show] = useState(picked === null);
   const [only, filter] = useState(false);
   const [query, search] = useState("");
-  const [order, sort] = useState<typeof NEWEST | "fit">(NEWEST);
   const term = query.trim().toLowerCase();
   const fitting = runs.filter(fit.accepts).length;
   const chips = (
@@ -49,8 +47,6 @@ export function RunPicker({
       <b>{count}</b>
     </button>
   ));
-  const words = (run: Wire.RunChoice) =>
-    `${scopeTitle(run)} ${run.apps.join(" ")} ${new Date(run.started_at).toLocaleDateString()} ${new Date(run.started_at).toLocaleDateString([], { month: "long" })} ${RUN_STATES[run.status][0]}`.toLowerCase();
 
   function runLine(run: Wire.RunChoice) {
     const [label, tone] = RUN_STATES[run.status];
@@ -77,22 +73,12 @@ export function RunPicker({
         </div>
       </div>
     );
-  const found = runs.filter(item => (!only || fit.accepts(item)) && words(item).includes(term));
-  if (order !== NEWEST) found.sort(fit.sort[1]);
+  const found = runs.filter(item => (!only || fit.accepts(item)) && runWords(item).includes(term));
   return (
     <div className="sec-runs">
       <div className="sec-runs-bar">
-        <div className="chip-row">{chips}</div>
-        <span className="spacer" />
-        <Segments
-          options={[
-            [NEWEST, "Newest first"],
-            ["fit", fit.sort[0]],
-          ]}
-          chosen={order}
-          onPick={sort}
-        />
-        <Search label="Find a scan by app or date" text={query} change={search} />
+        {fitting > 0 && fitting < runs.length && <div className="chip-row">{chips}</div>}
+        {runs.length > SEARCH_FROM && <Search label="Find a scan by app or date" text={query} change={search} />}
       </div>
       <ul className="sec-runs-list">
         {found.length ? (

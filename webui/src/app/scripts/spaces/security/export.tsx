@@ -10,7 +10,7 @@ import { formatBytes, plural } from "../../words";
 import { RunPicker, useScans, type RunFilter } from "./run_picker";
 import { createScanStarter } from "./scan_start";
 import { checkExportPlace, exportRun, readExportPlan } from "./tools_api";
-import { everyOption, part, PathBox, shownPath, statusLine, toolHead } from "./tools_kit";
+import { part, PathBox, shownPath, statusLine, toolHead } from "./tools_kit";
 import { outcomeCard } from "./tools_run";
 import { EXPORT_FILES } from "./tools_words";
 
@@ -20,7 +20,6 @@ const FIT: RunFilter = {
   label: "Ran to the end",
   accepts: run => ["completed", "completed_with_errors"].includes(run.status),
   note: () => "",
-  sort: ["Most files", (first, second) => second.targets - first.targets],
 };
 const PLACES: Record<Wire.ExportPlaceState, ["good" | "bad", (place: Wire.ExportPlace) => string]> = {
   exists: ["bad", () => "Something is already there. An export needs a folder of its own, so add the name of a new one."],
@@ -67,7 +66,7 @@ export function open(context: AppContext, { preset }: { preset: Preset }) {
 }
 
 function Export({ context, preset, close }: Options) {
-  const { activity, tools } = context;
+  const { activity } = context;
   const { runs, current, choose, pending, warning } = useScans(preset.run);
   const { data: plan, error, refresh, loading } = useLookup(current, readExportPlan, 0);
   const [custom, change] = useState<string | undefined>(preset.output || undefined);
@@ -199,7 +198,6 @@ function Export({ context, preset, close }: Options) {
       </div>
       <div className="sheet-foot">
         {agentButton(activity, { commands: [PATH] })}
-        {everyOption({ tools, sheet: { close }, path: PATH, preset })}
         <span className="tool-problem">{failure || warning}</span>
         {button({ label: "Export", glyph: "up", tone: "primary", onclick: run, disabled: !ready })}
       </div>

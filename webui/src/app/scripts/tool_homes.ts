@@ -71,9 +71,9 @@ const SHOWN: { at: string; groups?: string[]; does?: string[]; opens?: string[] 
   { at: "#/scripts", groups: ["devops scripts"], does: ["devops scripts run", "devops scripts list", "devops scripts path", "devops scripts edit"] },
   {
     at: "#/security", groups: ["devops security"], does: ["devops security scan", "devops security status", "devops security list"],
-    opens: ["devops security upload", "devops security download", "devops security install", "devops security export"],
   },
   { at: "#/security/scans", does: ["devops security report", "devops security history"] },
+  { at: "#/security/tools", opens: ["devops security upload", "devops security download", "devops security install", "devops security export"] },
   {
     at: "#/network", groups: ["devops network", "devops network device"], does: ["devops network show-address"],
     opens: [

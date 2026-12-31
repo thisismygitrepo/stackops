@@ -10,7 +10,7 @@ import { button, copyChip, notice, pill } from "../../widgets";
 import { formatBytes } from "../../words";
 import { createScanStarter } from "./scan_start";
 import { checkDriveLink, readDownloadPlace } from "./tools_api";
-import { everyOption, failureIn, part, pathWord, printedLines, statusLine, toolHead } from "./tools_kit";
+import { failureIn, part, pathWord, printedLines, statusLine, toolHead } from "./tools_kit";
 import { type End, type Run, outcomeCard, RunCard, RunHolder, useWatched } from "./tools_run";
 import { LINK_FORMS, LINK_STATES } from "./tools_words";
 
@@ -59,7 +59,7 @@ function linkStatus(link: Wire.DriveLink) {
 }
 
 function Download({ context, preset, close }: { context: AppContext; preset: Preset; close(): void }) {
-  const { activity, tools } = context;
+  const { activity } = context;
   const [typed, setTyped] = useState(preset.url ?? "");
   const { data: link, error, loading } = useLookup(typed.trim(), checkDriveLink, CHECK_DELAY_MILLISECONDS);
   const { data: place, error: problem } = useRead(readDownloadPlace);
@@ -189,7 +189,6 @@ function Download({ context, preset, close }: { context: AppContext; preset: Pre
       </div>
       <div className="sheet-foot">
         {agentButton(activity, { commands: [PATH] })}
-        {everyOption({ tools, sheet: { close }, path: PATH, preset })}
         <span className="tool-problem" />
         {button({ label: "Download", glyph: "download", tone: "primary", onclick: download, disabled: !usable || watched.busy })}
       </div>

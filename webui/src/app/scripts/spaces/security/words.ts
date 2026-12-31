@@ -3,9 +3,11 @@ import { formatDuration } from "../../../../scripts/dom";
 import { plural, relativeTime } from "../../words";
 
 export const SCANS_HASH = "#/security/scans";
+export const TOOLS_HASH = "#/security/tools";
 export const SCAN_COMMAND = ["devops", "security", "scan"];
 export const STATUS_QUERY = ["devops", "security", "status", "--json"];
 export const VIRUSTOTAL_FILE_ADDRESS = "https://www.virustotal.com/gui/file/";
+export const VIRUSTOTAL_KEY_ADDRESS = "https://www.virustotal.com/gui/my-apikey";
 
 // What each verdict of the scanner is called on the page, and its colour.
 type Status = [label: string, tone: "good" | "warn" | "bad" | "accent" | ""];
@@ -29,17 +31,33 @@ export function groupOf({ verdict, changed_since }: Target): Group {
   if (changed_since) return "changed";
   return verdict === "clean" || verdict === "unchecked" ? verdict : GROUP_OF[verdict];
 }
+// What a scan would still tell something about: a file that changed, got no answer, or was never checked.
 export const needsScan = (target: Target) => ["changed", "unknown", "unchecked"].includes(groupOf(target));
 
 export const RUN_STATES: Record<RunStatus, Status> = {
   completed: ["Completed", "good"], completed_with_errors: ["Completed with problems", "warn"], failed: ["Failed", "bad"], interrupted: ["Interrupted", "warn"],
-  empty: ["Nothing matched", ""], running: ["Unfinished", "accent"],
+  empty: ["Nothing matched", ""], running: ["Not finished", "accent"],
 };
+
+// What a scan found, ahead of how it ended: a detection is the first thing its row says.
+export function runFinding(run: ScanOverviewRunSummary): Status {
+  const flagged = run.counts.flagged ?? 0;
+  const review = run.counts.review ?? 0;
+  if (flagged > 0) return [`${flagged} flagged`, "bad"];
+  if (review > 0) return [`${review} worth a look`, "warn"];
+  return run.status === "completed" && run.targets > 0 ? ["Clean", "good"] : RUN_STATES[run.status];
+}
 
 export function scopeTitle(run: ScanOverviewRunSummary) {
   if (run.scope === "all") return "Every installed app";
   if (run.scope === "path") return run.requested[0]?.split(/[\\/]/).at(-1) ?? "One file";
   return run.requested.length <= 3 ? run.requested.join(", ") : `${run.requested.slice(0, 3).join(", ")} and ${run.requested.length - 3} more`;
+}
+
+// Everything a scan can be found by: what it covered, the apps in it, its date, how it ended and what it found.
+export function runWords(run: ScanOverviewRunSummary & { apps: string[] }) {
+  const started = new Date(run.started_at);
+  return `${scopeTitle(run)} ${run.apps.join(" ")} ${started.toLocaleDateString()} ${started.toLocaleDateString([], { month: "long" })} ${RUN_STATES[run.status][0]} ${runFinding(run)[0]}`.toLowerCase();
 }
 
 export function runTiming(run: ScanOverviewRunSummary) {
@@ -48,11 +66,25 @@ export function runTiming(run: ScanOverviewRunSummary) {
 }
 
 export function countsLine(counts: Partial<ScanOverviewRunSummary["counts"]>) {
-  const flagged = (counts.flagged ?? 0) + (counts.review ?? 0);
   const unknown = (counts.failed ?? 0) + (counts.no_verdict ?? 0);
   const left = (counts.pending ?? 0) + (counts.not_scanned ?? 0);
-  return [counts.clean && `${counts.clean} clean`, flagged && `${flagged} flagged`, unknown && `${unknown} not checked`, left && `${left} not reached`].filter(Boolean).join(" · ") || "nothing to check";
+  const parts = [
+    counts.clean && `${counts.clean} clean`, counts.flagged && `${counts.flagged} flagged`, counts.review && `${counts.review} worth a look`,
+    unknown && `${unknown} not checked`, left && `${left} not reached`,
+  ];
+  return parts.filter(Boolean).join(" · ") || "nothing to check";
 }
 
-export const enginesLine = (target: ScanOverviewTargetView) =>
-  target.verdict_engines > 0 ? `${target.flagged_engines} of ${plural(target.verdict_engines, "engine")}` : target.verdict === "no_verdict" ? "no engine gave a verdict" : "";
+export function enginesLine(target: ScanOverviewTargetView) {
+  if (target.verdict_engines === 0) return target.verdict === "no_verdict" ? "No engine gave a verdict" : "";
+  const engines = plural(target.verdict_engines, "engine");
+  return target.flagged_engines > 0 ? `Flagged by ${target.flagged_engines} of ${engines}` : `None of ${engines} flagged it`;
+}
+
+// What went wrong, for a person: a sentence the view gives, with what the program itself said kept apart as the detail. A message that
+// reads like a program's own failure (an exception's name, a traceback, a system error number) is never shown as the explanation.
+const RAW_FAILURE = /\b\w+(Error|Exception)\b|Traceback|\[Errno|^\s*File "|returned non-zero|^It stopped with code/;
+export function failureWords(error: string, plain: string) {
+  const said = error.trim().replace(/^error:\s*/i, "");
+  return !said || RAW_FAILURE.test(said) ? { text: plain, detail: said } : { text: said, detail: "" };
+}
