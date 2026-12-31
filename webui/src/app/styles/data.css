@@ -23,9 +23,6 @@
 .backup-fold > summary .backup-title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .data-sheet { gap: 18px; }
-.data-sheet-head { display: flex; align-items: flex-start; gap: 14px; padding-right: 36px; }
-.data-sheet-head h2 { font-size: 22px; font-weight: 750; letter-spacing: -0.025em; }
-.data-sheet-head p { font-size: 13.5px; color: var(--ink-soft); }
 .data-way { display: flex; }
 .data-sheet .field-label .count { font-weight: 500; }
 .data-sheet .field-label .btn { height: 24px; margin: -2px 0; }
@@ -42,8 +39,7 @@
 .data-pick-text span { overflow: hidden; font: 12px var(--mono); color: var(--ink-faint); text-overflow: ellipsis; white-space: nowrap; }
 .data-remarks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .data-remarks:empty { display: none; }
-.data-problem { max-width: 46ch; font-size: 12.5px; text-align: right; color: var(--warn); }
-.data-problem:empty { display: none; }
+.tool-problem.data-problem { color: var(--warn); }
 .data-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: start; gap: 14px; }
 .data-status { font-size: 12.5px; color: var(--ink-faint); overflow-wrap: anywhere; }
 .data-status.good { color: var(--good); }

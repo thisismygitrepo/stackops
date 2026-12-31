@@ -132,7 +132,7 @@ export function Page({ context: { activity, tools } }: PageProps) {
         ),
       })}
       {error ? (
-        loadProblem(error, { retry: refresh, tools, path: UNLOCK_PATH })
+        loadProblem(error, { retry: refresh, tools, path: UNLOCK_PATH, title: "Bitwarden could not be asked" })
       ) : !place || !data ? (
         skeleton(2, "card")
       ) : (

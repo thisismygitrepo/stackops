@@ -1,38 +1,17 @@
-import { Icon } from "../../../../scripts/dom";
 import { state } from "../../../../scripts/state";
 import type { AppContext } from "../../context";
-import { linkCard } from "../../space_kit";
-import { emojiTile } from "../../widgets";
-import { titleOf } from "../../words";
+import { linkCard, toolCard } from "../../space_kit";
+import { blurbOf, titleOf } from "../../words";
 
-// The cards under the list, two rows of four. Each says what it is for in a line that fits the card, so nothing is cut off; the tools' own
-// longer descriptions stay with their sheets and with search.
-const FILE_TOOLS: [string, string, string?][] = [
-  ["cloud transfer", "Copy a file or folder to or from another machine of yours."],
-  ["devops data encrypt", "Lock a file or folder with a password or key, or open one.", "Encrypt or decrypt"],
-  ["devops data subset", "Write some of your backups to a list file of their own."],
-];
-const CLOUD_TOOLS: [string, string, string?][] = [
-  ["cloud sync", "Compare a folder here with one in your cloud, then sync."],
-  ["cloud copy", "Send a file or folder to a cloud account, or bring one back."],
-  ["cloud mount", "Show a cloud account as a folder on this machine."],
-];
+// The cards under the list, two rows of four. A card says what the rest of the app says of its tool (catalog.ts), so a tool reads the same
+// here, in search and on the other pages that lead to it. Encrypt is the one card that stands for two tools, and is named for both.
+const FILE_TOOLS: [string, string?][] = [["cloud transfer"], ["devops data encrypt", "Encrypt or decrypt"], ["devops data subset"]];
+const CLOUD_TOOLS = ["cloud sync", "cloud copy", "cloud mount"];
 
 export function Tools({ context: { tools } }: { context: AppContext }) {
-  const card = ([path, blurb, title]: [string, string, string?]) => {
+  const card = (path: string, label?: string) => {
     const node = state.nodes.get(path);
-    return (
-      node && (
-        <button key={path} className="tool-card lit" type="button" onClick={() => tools.open(path)}>
-          {emojiTile(node.icon || "✨", path, 40)}
-          <span className="tool-card-text">
-            <strong>{title ?? titleOf(node)}</strong>
-            <span>{blurb}</span>
-          </span>
-          <Icon name="arrow" size={14} />
-        </button>
-      )
-    );
+    return node && toolCard(tools, node, label);
   };
   const onedrive = state.nodes.get("cloud onedrive");
   return (
@@ -49,7 +28,7 @@ export function Tools({ context: { tools } }: { context: AppContext }) {
             title: "Explorer",
             blurb: "Walk through this machine's folders and look inside files.",
           })}
-          {FILE_TOOLS.map(card)}
+          {FILE_TOOLS.map(([path, label]) => card(path, label))}
         </div>
       </section>
       <section className="block">
@@ -57,14 +36,14 @@ export function Tools({ context: { tools } }: { context: AppContext }) {
           <h2>Cloud storage</h2>
         </div>
         <div className="tool-grid data-tools">
-          {CLOUD_TOOLS.map(card)}
+          {CLOUD_TOOLS.map(path => card(path))}
           {onedrive &&
             linkCard({
               href: "#/tools/cloud/onedrive",
               emoji: onedrive.icon || "🗂️",
               name: onedrive.path,
               title: titleOf(onedrive),
-              blurb: "Browse, upload and download with your Microsoft account.",
+              blurb: blurbOf(onedrive),
             })}
         </div>
       </section>

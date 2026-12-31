@@ -21,7 +21,8 @@ const REGISTER_PATH = "devops data register";
 type Page = { context: AppContext };
 
 // Four things worth knowing before reading the list: how much is on it, whether it is all on this machine, whether it is all protected, and
-// which cloud holds the copies. `status` is missing while it is read; `unknown` says it could not be read.
+// which cloud holds the copies. `status` is missing while it is read; `unknown` says it could not be read. With no cloud chosen the last one
+// is left out: the line above the tiles says so, and has the button that chooses one.
 function Stats({ shown, groups, status, unknown }: { shown: Backup[]; groups: number; status?: BackupStatus; unknown: boolean }) {
   const here = shown.filter(appliesHere);
   const absent = here.filter(item => !item.local_exists).length;
@@ -44,13 +45,14 @@ function Stats({ shown, groups, status, unknown }: { shown: Backup[]; groups: nu
         value: encrypted,
         note: open ? `${open} not encrypted` : "all of them",
       })}
-      {stat({
-        glyph: "sync",
-        hue: 200,
-        label: "Kept in",
-        value: unknown ? "Unknown" : status && (status.cloud_config ?? "None"),
-        note: unknown ? "could not be read" : status?.cloud_config ? "your usual cloud" : status ? "asked for every time" : "",
-      })}
+      {!status?.cloud_selection_required &&
+        stat({
+          glyph: "sync",
+          hue: 200,
+          label: "Kept in",
+          value: unknown ? "Unknown" : status && (status.cloud_config ?? "None"),
+          note: unknown ? "could not be read" : status?.cloud_config ? "your usual cloud" : "",
+        })}
     </div>
   );
 }

@@ -148,10 +148,11 @@ function Sync({ context: { activity }, preset, close, sync }: Options & { sync: 
   return (
     <>
       <div className="sheet-body dotfiles-sheet" inert={busy}>
-        <header className="dotfiles-sheet-head">
-          {emojiTile(state.nodes.get(SYNC_PATH)?.icon || "🔄", SYNC_PATH, 46)}
+        <header className="tool-head">
+          {emojiTile(state.nodes.get(SYNC_PATH)?.icon || "🔄", SYNC_PATH, 56)}
           <div>
-            <h2>{words.title}</h2>
+            <span className="overline">Dotfiles</span>
+            <h1>{words.title}</h1>
             <p>{words.lede}</p>
           </div>
         </header>
@@ -259,8 +260,7 @@ function Sync({ context: { activity }, preset, close, sync }: Options & { sync: 
       </div>
       <div className="sheet-foot">
         {agentButton(activity, { ...PLACES.dotfiles, title: words.title, commands: [SYNC_PATH] })}
-        <span className="spacer" />
-        <span className="dotfiles-problem">{!busy && problem}</span>
+        <span className="tool-problem dotfiles-problem">{!busy && problem}</span>
         {button({
           label: chosen.length ? `${words.verb} ${plural(chosen.length, "group")}` : words.verb,
           glyph: direction === "up" ? "up" : "download",

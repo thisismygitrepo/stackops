@@ -133,10 +133,11 @@ function Sync({ context: { activity, tools }, preset, close, facts, source }: Op
   return (
     <>
       <div className="sheet-body data-sheet" inert={busy}>
-        <header className="data-sheet-head">
-          {emojiTile(state.nodes.get(SYNC_PATH)?.icon || "🔄", SYNC_PATH, 46)}
+        <header className="tool-head">
+          {emojiTile(state.nodes.get(SYNC_PATH)?.icon || "🔄", SYNC_PATH, 56)}
           <div>
-            <h2>{words.title}</h2>
+            <span className="overline">Data</span>
+            <h1>{words.title}</h1>
             <p>{words.lede}</p>
           </div>
         </header>
@@ -259,8 +260,7 @@ function Sync({ context: { activity, tools }, preset, close, facts, source }: Op
       </div>
       <div className="sheet-foot">
         {agentButton(activity, { ...PLACES.data, title: words.title, commands: [SYNC_PATH] })}
-        <span className="spacer" />
-        <span className="data-problem">{!busy && problem}</span>
+        <span className="tool-problem data-problem">{!busy && problem}</span>
         {button({
           label: chosen.length ? `${words.verb} ${plural(chosen.length, "item")}` : words.verb,
           glyph: direction === "up" ? "up" : "download",

@@ -225,7 +225,6 @@ function Delete({ activity, tools, close, preset }: Context & { close(): void; p
             <span className="tool-problem" role="alert">
               {problem}
             </span>
-            {button({ label: "Cancel", onclick: close })}
             {button({
               label: plan ? `Remove ${countsText(thingsOf(plan))}` : "Remove",
               glyph: "trash",

@@ -171,7 +171,7 @@ export function useUpload(options: CopyOptions) {
       confirm:
         notes.length > 0
           ? {
-              title: overwrite ? `Replace ${clash === "file" ? arrival : `files in ${arrival}`}?` : `Upload ${source.name} and make a link?`,
+              title: overwrite ? `Replace ${clash === "file" ? `“${arrival}”` : `files in “${arrival}”`}?` : `Upload “${source.name}” and make a link?`,
               body: notes.join(" "),
               confirm: overwrite ? "Upload and replace" : "Upload",
               tone: overwrite ? "danger" : "primary",

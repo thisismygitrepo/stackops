@@ -10,7 +10,7 @@ import { consoleText } from "../../console_session";
 import { useLookup } from "../../use_read";
 import { showSheet, type Close } from "../../overlays";
 import { PathField } from "../../path_picker/field";
-import { avatar, button, field, pill, skeleton } from "../../widgets";
+import { avatar, button, emojiTile, field, pill, skeleton } from "../../widgets";
 import { plural } from "../../words";
 import { readGuardState } from "./guard/api";
 import { previewRegister } from "./list/api";
@@ -33,7 +33,7 @@ const MODE_WORDS: Record<Mode, string> = {
 
 // `devops repos register` as a sheet: pick a folder, see which repositories it holds and what the list would gain and lose, then add them.
 export function open(context: AppContext, { preset }: { preset: Preset }) {
-  return showSheet({ label: "Add projects" }, close => <Register context={context} preset={preset} close={close} />);
+  return showSheet({ label: "Add projects", wide: true }, close => <Register context={context} preset={preset} close={close} />);
 }
 
 function Register({ context: { activity }, preset, close }: { context: AppContext; preset: Preset; close: Close }) {
@@ -124,6 +124,7 @@ function Register({ context: { activity }, preset, close }: { context: AppContex
     <>
       <div className="sheet-body projects-register" ref={surface}>
         <header className="tool-head">
+          {emojiTile(app.nodes.get(PATH)?.icon || "📝", PATH, 56)}
           <div>
             <span className="overline">Projects</span>
             <h1>Add projects</h1>
@@ -190,7 +191,8 @@ function Register({ context: { activity }, preset, close }: { context: AppContex
                     {gone.length === 1
                       ? `${gone[0].name} is in your list under this folder but is`
                       : `${gone.length} projects are in your list under this folder but are`}{" "}
-                    not on this machine. Adding this folder drops {gone.length === 1 ? "it" : "them"} from the list.
+                    not on this machine. Adding this folder drops {gone.length === 1 ? "it" : "them"} from the list. To keep{" "}
+                    {gone.length === 1 ? "it" : "them"}, pick one repository instead of the folder.
                   </span>
                 </p>
               )}
@@ -229,20 +231,15 @@ function Register({ context: { activity }, preset, close }: { context: AppContex
         )}
       </div>
       <div className="sheet-foot">
-        {agentButton(
-          activity,
-          {
-            title: "Add projects",
-            commands: [PATH],
-            about:
-              "Scanning a folder for Git repositories and putting them in the project list, with how each is synced: through its Git host, or as an encrypted copy in cloud storage.",
-            notes: folder ? [`The folder picked is ${folder}.`] : [],
-            ideas: ["Which of my repositories should be kept as encrypted copies?"],
-          },
-          { small: true },
-        )}
+        {agentButton(activity, {
+          title: "Add projects",
+          commands: [PATH],
+          about:
+            "Scanning a folder for Git repositories and putting them in the project list, with how each is synced: through its Git host, or as an encrypted copy in cloud storage.",
+          notes: folder ? [`The folder picked is ${folder}.`] : [],
+          ideas: ["Which of my repositories should be kept as encrypted copies?"],
+        })}
         <span className="tool-problem">{!busy && problem}</span>
-        {button({ label: "Cancel", disabled: busy, onclick: () => close() })}
         {button({ label, glyph: "plus", tone: "primary", disabled: busy || !current || !!problem, onclick: run })}
       </div>
     </>

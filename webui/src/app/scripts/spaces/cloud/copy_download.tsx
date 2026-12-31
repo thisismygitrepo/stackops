@@ -218,7 +218,7 @@ export function useDownload(options: CopyOptions) {
         ].filter((argument): argument is string => Boolean(argument)),
       confirm: overwrite
         ? {
-            title: `Replace ${name} on this machine?`,
+            title: `Replace “${name}” on this machine?`,
             body: `${whole ? "The whole folder" : "The file"} at ${shownPath(target)} is deleted${whole ? ", with everything in it," : ""} and what arrives takes its place. That cannot be undone.`,
             confirm: "Download and replace",
             tone: "danger",

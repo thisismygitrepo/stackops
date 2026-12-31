@@ -315,12 +315,7 @@ function Rotate({
         {step === "values" && filled > 0 && total > 1 && <span className="vault-rotate-tally">{tally}</span>}
         <span className="spacer" />
         {step === "choose" || step === "values" ? (
-          <>
-            {button({ label: step === "choose" ? "Close" : "Cancel", onclick: () => leave() })}
-            {step === "values" &&
-              total > 0 &&
-              button({ label: "Check the change", glyph: "arrow", tone: "primary", disabled: !filled, onclick: check })}
-          </>
+          step === "values" && total > 0 && button({ label: "Check the change", glyph: "arrow", tone: "primary", disabled: !filled, onclick: check })
         ) : step === "done" && done ? (
           <>
             {button({

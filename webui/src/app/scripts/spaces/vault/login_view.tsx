@@ -183,7 +183,7 @@ export function LoginView({
         <div className="prompt-actions">
           {button({ label: "Edit", glyph: "pencil", title: "Change this login, its secrets or their values", onclick: () => actions.edit(login) })}
           {button({
-            label: "Delete",
+            label: "Remove",
             glyph: "trash",
             tone: "plain caution",
             title: "Remove this login and its secrets from the vault. You are asked first.",

@@ -108,7 +108,7 @@ export function planOf(from: EndReading, to: EndReading, { packed, relay, replac
     label: to.machine === null ? "Copy" : `Copy to ${nameOfMachine(to.machine)}`,
     title: complete ? `Copy ${lastName(item.path)} ${toOther ? `to ${to.machine}` : `from ${from.machine}`}` : "",
     confirm: replaces
-      ? { title: `Replace ${to.name} on ${nameOfMachine(destination)}?`, body: lost, confirm: "Replace and copy", tone: "danger" }
+      ? { title: `Replace “${to.name}” on ${nameOfMachine(destination)}?`, body: lost, confirm: "Replace and copy", tone: "danger" }
       : null,
     arguments: complete
       ? argumentsOf({

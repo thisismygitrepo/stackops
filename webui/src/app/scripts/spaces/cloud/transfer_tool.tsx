@@ -8,7 +8,7 @@ import { asError, state } from "../../../../scripts/state";
 import { agentButton } from "../../agent_ask";
 import { confirmAction, showSheet } from "../../overlays";
 import { button, emojiTile, skeleton } from "../../widgets";
-import { titleOf, trailOf } from "../../words";
+import { titleOf } from "../../words";
 import { readMachines, type TransferFacts } from "./transfer_api";
 import { End, useEnd, type Draft, type EndReading, type EndRole } from "./transfer_end";
 import { noteUsedMachine, usedMachines } from "./transfer_machines";
@@ -33,7 +33,7 @@ function Header() {
     <header className="tool-head">
       {emojiTile(node.icon || "📦", node.path, 56)}
       <div>
-        <span className="overline">{trailOf(node)}</span>
+        <span className="overline">Files</span>
         <h1>{titleOf(node)}</h1>
         <p>{LEDE}</p>
       </div>
