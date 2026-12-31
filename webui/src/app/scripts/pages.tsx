@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, type ReactNode } from "react";
 import type { SpaceId } from "./context";
 
 import type { PageProps } from "./Panel";
+import { button, pageLoading, problemNotice } from "./widgets";
 
 const pages = {
   home: lazy(() => import("./spaces/home").then(m => ({ default: m.Home }))),
@@ -19,25 +20,38 @@ const pages = {
   tools: lazy(() => import("./spaces/toolbox").then(m => ({ default: m.Toolbox }))),
 } satisfies Record<SpaceId, React.ComponentType<PageProps>>;
 
-class PageError extends Component<{children: ReactNode}> {
+// A page that threw while drawing itself. Going to another address clears it, as does Try again; Reload is for the case where the app's own
+// files changed under an open tab.
+class PageError extends Component<{ address: string; children: ReactNode }> {
   state = { message: "" };
   static getDerivedStateFromError(error: Error) {
-    return { message: error.message };
+    return { message: error.message || String(error) };
+  }
+  componentDidUpdate(previous: { address: string }) {
+    if (previous.address !== this.props.address && this.state.message) this.setState({ message: "" });
   }
   render() {
     if (!this.state.message) return this.props.children;
-    return <section role="alert" className="notice bad">
-      <h3>Couldn’t open this page</h3><p>{this.state.message}</p>
-      <button type="button" className="btn primary" onClick={() => location.reload()}>Reload</button>
-    </section>;
+    return (
+      <section className="view">
+        {problemNotice({
+          title: "This page could not be shown",
+          error: this.state.message,
+          retry: () => this.setState({ message: "" }),
+          action: button({ label: "Reload", small: true, title: "Loads the app again from the server", onclick: () => location.reload() }),
+        })}
+      </section>
+    );
   }
 }
 
 export function Page({ space, context, rest }: PageProps & { space: SpaceId }) {
   const Current = pages[space];
-  return <PageError key={space}>
-    <Suspense fallback={<section className="view" role="status" aria-label="Loading"><div className="skeleton card" /></section>}>
-      <Current context={context} rest={rest} />
-    </Suspense>
-  </PageError>;
+  return (
+    <PageError key={space} address={[space, ...rest].join("/")}>
+      <Suspense fallback={<section className="view">{pageLoading}</section>}>
+        <Current context={context} rest={rest} />
+      </Suspense>
+    </PageError>
+  );
 }

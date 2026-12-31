@@ -20,7 +20,8 @@ function makeField(spec: FormSpec, options: FormOptions, changed: () => void) {
   const help = friendlyText(spec.help);
   const kept = help.split(/(?<=[.;])\s+/).filter(sentence => !/comma|repeat|\w,\w/i.test(sentence)).join(" ");
   const hint = spec.listed ? kept.charAt(0).toUpperCase() + kept.slice(1) : help;
-  const placeholder = spec.default ? `Default: ${spec.default}` : LONG_TEXT_NAMES.has(spec.name) ? "Type here…" : spec.multiple ? "Separate several with spaces" : "";
+  const usualValue = spec.control === "path" && spec.default === "." ? "the working folder" : spec.default;
+  const placeholder = usualValue ? `Default: ${usualValue}` : LONG_TEXT_NAMES.has(spec.name) ? "Type here…" : spec.multiple ? "Separate several with spaces" : "";
   const followed = spec.follows ? parameters.find(other => other.name === spec.follows) : undefined;
   const choices = () => followed ? spec.choices_by?.[values.get(followed.name) || followed.default] ?? [] : spec.choices;
   const noChoices = followed ? `None for this ${labelOf(followed).toLowerCase()} yet` : "Nothing matches";

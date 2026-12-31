@@ -2,13 +2,14 @@ import { useCallback, useEffect, useEffectEvent, useReducer, useRef, useState, t
 import { asError } from "../../scripts/state";
 import { icon } from "../../scripts/dom";
 import { Search, Segments } from "./controls";
-import { formDetail, query, type FormSpec } from "./data";
+import { HIDDEN_FLAGS } from "./catalog";
+import { commandDetail, formDetail, query, type FormSpec } from "./data";
 import { configureForm } from "./form_model";
 import { FriendlyForm } from "./friendly_form";
 import { useStale } from "./hooks";
 import { recall, remember } from "./memory";
 import { openPopover } from "./overlays";
-import { button, iconButton, notice, skeleton } from "./widgets";
+import { button, iconButton, problemNotice, skeleton } from "./widgets";
 import { humanize } from "./words";
 
 const RELOAD_DELAY_MILLISECONDS = 350;
@@ -74,17 +75,7 @@ export function usePanel<T>({
       const explained = explain?.(error, controls);
       setCount("");
       if (!explained) onFail?.();
-      setContent({
-        node:
-          explained ??
-          notice({
-            glyph: "alert",
-            tone: "bad",
-            title: "This didn't load",
-            body: error.message,
-            action: button({ label: "Try again", glyph: "refresh", small: true, onclick: reload }),
-          }),
-      });
+      setContent({ node: explained ?? problemNotice({ error, retry: reload }) });
     } finally {
       if (mine === ticket.current) setLoading(false);
     }
@@ -203,6 +194,22 @@ export function useLivePanel<T>({
       });
     return pending.current;
   }
+  // A command that takes nothing a person could set here has no Options button: it would open on an empty box.
+  const [bare, setBare] = useState(false);
+  useEffect(() => {
+    if (!tunable || surfaced.length) return;
+    let current = true;
+    commandDetail(path).then(
+      ({ parameters }) => {
+        const open = (parameters ?? []).filter(spec => !spec.flags.some(flag => HIDDEN_FLAGS.has(flag)) && !locked.includes(spec.name));
+        if (current) setBare(open.length === 0);
+      },
+      () => {},
+    );
+    return () => {
+      current = false;
+    };
+  }, [path, tunable]);
   const popup = useRef<ReturnType<typeof openPopover>>(undefined);
   useEffect(
     () => () => {
@@ -271,7 +278,7 @@ export function useLivePanel<T>({
         </div>
       )}
       {actions}
-      {tunable && (!surfaced.length || form?.count !== 0) && (
+      {tunable && !bare && (!surfaced.length || form?.count !== 0) && (
         <button className="btn small ghost tune" type="button" title="Change what this shows" onClick={event => tune(event.currentTarget)}>
           {icon("sliders", 14)}
           <span>Options</span>
@@ -289,7 +296,7 @@ export function useLivePanel<T>({
       const current = form ?? (values.size || surfaced.length ? await buildForm() : undefined);
       const tokens = current?.collect().tokens ?? [];
       const result = await query<T>([...path.split(" "), ...(typeof extra === "function" ? extra() : extra), ...tokens], fresh);
-      if (result.json === undefined) throw new Error(result.text || "The command returned no details.");
+      if (result.json === undefined) throw new Error(result.text || "Nothing came back to show.");
       return result.json;
     },
     render: (data, hooks) => render(data, { ...hooks, options: values }),

@@ -1,5 +1,6 @@
 import { memo, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { plainProblem } from "./problems";
 
 const ICONS: Record<string, React.ReactElement> = {
   home: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
@@ -284,9 +285,10 @@ function dismiss(id: number) {
   toasts = toasts.filter(note => note.id !== id);
   listeners.forEach(notify => notify());
 }
+// An error is said in plain words (problems.ts); a toast has no room for what the failing program printed.
 export function toast(message: string, tone = "error") {
   const id = nextId++;
-  toasts = [...toasts, { id, tone, message }];
+  toasts = [...toasts, { id, tone, message: tone === "error" ? plainProblem(message).text : message }];
   listeners.forEach(notify => notify());
   setTimeout(() => dismiss(id), tone === "error" ? 9000 : 4000);
 }
@@ -297,6 +299,7 @@ export function Toasts() {
     <div className="toasts" role="status">
       {notes.map(note => (
         <div key={note.id} className={"toast " + note.tone} title="Click to dismiss" onClick={() => dismiss(note.id)}>
+          <Icon name={note.tone === "error" ? "alert" : "check"} size={15} />
           <span>{note.message}</span>
         </div>
       ))}

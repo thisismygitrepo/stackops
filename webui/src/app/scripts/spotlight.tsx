@@ -1,17 +1,25 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Icon } from "../../scripts/dom";
-import { state } from "../../scripts/state";
+import { state, type CommandNode } from "../../scripts/state";
 import { agentButton } from "./agent_ask";
 import { PAGE_VIEWS, QUICK_TASKS, SPACES } from "./catalog";
 import type { AppContext } from "./context";
 import { software } from "./data";
 import { recentTools } from "./memory";
 import { closeAll, showDialog } from "./overlays";
-import { collectionHash, openTool } from "./tool_homes";
+import { collectionHash, homeOf, movedTo, openTool } from "./tool_homes";
 import { avatar, emojiTile, glyphTile } from "./widgets";
 import { blurbOf, fullTitleOf, plainText, trailOf } from "./words";
 
-const GROUPS = ["Recent", "Suggested", "Pages", "Apps", "Tools", "Collections"] as const;
+// Where a tool is found: the page that shows it, or its collection in the Toolbox when no page does.
+function placeOf(node: CommandNode) {
+  const hash = node.kind === "command" ? homeOf(node.path)?.hash : movedTo(node);
+  const page = hash && SPACES.find(space => space.id !== "home" && (hash === space.hash || hash.startsWith(space.hash + "/")));
+  return page ? page.title : trailOf(node);
+}
+
+// The order groups are listed in when their best matches are equally good: what the app itself does comes before the catalog of apps.
+const GROUPS = ["Recent", "Suggested", "Pages", "Tools", "Apps", "Collections"] as const;
 type Group = (typeof GROUPS)[number];
 interface Entry {
   title: string;
@@ -28,7 +36,7 @@ function commandEntries({ tools }: AppContext): Entry[] {
     .map(node => ({
       group: node.kind === "command" ? "Tools" : "Collections",
       title: fullTitleOf(node),
-      hint: [trailOf(node), blurbOf(node)].filter(Boolean).join(" — "),
+      hint: [placeOf(node), blurbOf(node)].filter(Boolean).join(" — "),
       words: node.path,
       lead: () => emojiTile(node.icon || (node.kind === "command" ? "✨" : "🗂️"), node.path, 34),
       go() {
@@ -73,7 +81,9 @@ function searchIndex(context: AppContext, apps: Entry[]) {
       .filter(({ text }) => terms.every(term => text.includes(term)))
       .map(({ entry, title }) => ({ entry, score: rank(title) }))
       .sort((a, b) => a.score - b.score || a.entry.title.length - b.entry.title.length);
-    return GROUPS.flatMap(group =>
+    // The group holding the closest match comes first, so a word that names a tool is not pushed down by apps that merely mention it.
+    const best = (group: Group) => found.find(({ entry }) => entry.group === group)?.score ?? Infinity;
+    return GROUPS.toSorted((a, b) => best(a) - best(b)).flatMap(group =>
       found
         .filter(({ entry }) => entry.group === group)
         .slice(0, 7)

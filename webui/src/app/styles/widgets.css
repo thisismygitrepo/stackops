@@ -5,7 +5,8 @@
 }
 .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--violet); box-shadow: var(--shadow); }
 .btn:active:not(:disabled) { transform: scale(0.96); }
-.btn.primary { color: #fff; background: var(--brand); border-color: transparent; box-shadow: 0 10px 26px -12px var(--violet); }
+/* The shade under the words keeps white readable where the gradient runs to its light blue end. */
+.btn.primary { color: #fff; text-shadow: 0 1px 2px rgba(22, 24, 90, 0.3); background: var(--brand); border-color: transparent; box-shadow: 0 10px 26px -12px var(--violet); }
 .btn.primary::after {
   content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.38) 50%, transparent 70%); transform: translateX(-120%);
   transition: transform 0.7s var(--smooth);
@@ -54,6 +55,17 @@
 .notice h3 { font-size: 16px; font-weight: 700; color: var(--ink); }
 .notice p { max-width: 52ch; font-size: 13.5px; overflow-wrap: anywhere; }
 .notice .btn, .notice .dialog-actions { margin-top: 10px; }
+/* What a failure said in its own words, under the notice that says it plainly (`problemDetails` in widgets.tsx). */
+.problem-details { width: 100%; max-width: 68ch; margin-top: 6px; font-size: 12.5px; }
+.problem-details summary { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; color: var(--ink-faint); cursor: pointer; list-style: none; border-radius: 8px; transition: color 0.2s, background 0.2s; }
+.problem-details summary::-webkit-details-marker { display: none; }
+.problem-details summary::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform 0.2s; }
+.problem-details[open] summary::after { margin-top: 3px; transform: rotate(-135deg); }
+.problem-details summary:hover { color: var(--ink); background: var(--well); }
+.problem-details pre { max-height: 190px; margin-top: 6px; padding: 10px 12px; overflow: auto; font: 12px/1.5 var(--mono); color: var(--ink-soft); text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--well); border-radius: 10px; }
+/* A page whose code is still on the way (`pageLoading`): a title, a line under it and a grid, in the places a page has them. */
+.skeleton.title { width: 220px; height: 38px; margin: 2px 0 10px; border-radius: 12px; }
+.skeleton.lede { width: min(460px, 70%); height: 18px; margin-bottom: 26px; border-radius: 8px; }
 .section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .section-head h2 { font-size: 12px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-faint); }
 .update-group, .scan-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }

@@ -14,6 +14,8 @@ import { button, glyphTile } from "./widgets";
 const advanced = SPACES.filter(space => "advanced" in space);
 const primary = SPACES.filter(space => !("advanced" in space));
 const purpose = "working-folder";
+// The shortcut to the working folder is left out where the working folder itself is being chosen.
+const OWN_PLACE = ["working"];
 
 export const Rail = memo(function Rail({ active }: { active: SpaceId }) {
   const marker = useRef<HTMLElement>(null);
@@ -37,7 +39,6 @@ export const Rail = memo(function Rail({ active }: { active: SpaceId }) {
     const popover = openPopover(
       anchor,
       <div className="rail-menu">
-        <h3>Advanced</h3>
         {advanced.map(item => (
           <a key={item.id} className="rail-menu-row" href={item.hash} aria-current={active === item.id} onClick={() => popover.close()}>
             {glyphTile(item.glyph, 245, 36)}
@@ -123,7 +124,7 @@ function WorkingDirectory() {
             <h3>Working folder</h3>
             {button({ label: "Use this folder", tone: "primary", small: true, onclick: apply })}
           </div>
-          <p className="dim">Tasks run here, and pages show what belongs to this folder.</p>
+          <p className="dim">Tasks start in this folder, and pages show what belongs to it.</p>
           <PathField
             ref={input}
             autoFocus
@@ -134,6 +135,7 @@ function WorkingDirectory() {
             placeholder="Type a folder"
             emptyText="No folders to suggest"
             places
+            omitPlaces={OWN_PLACE}
             remembers={false}
             onInput={text => {
               chosen = text;
@@ -160,7 +162,13 @@ function WorkingDirectory() {
     });
   }
   return (
-    <button className="folder-chip" type="button" title="Change the folder tasks run in" onClick={event => select(event.currentTarget)}>
+    <button
+      className="folder-chip"
+      type="button"
+      title={`Working folder: ${directory}\nTasks start here. Click to change it.`}
+      aria-label={`Working folder: ${directory}`}
+      onClick={event => select(event.currentTarget)}
+    >
       <Icon name="folder" size={15} />
       <span>‎{tildify(directory, state.boot.home)}</span>
     </button>

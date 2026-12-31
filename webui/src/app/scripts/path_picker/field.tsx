@@ -35,6 +35,7 @@ export interface PathOptions {
   emptyText?: string;
   fresh?: boolean;
   places?: boolean;
+  omitPlaces?: readonly string[];
   dropZone?: boolean;
   start?: string;
   base?: string;
@@ -73,6 +74,7 @@ export function PathField({
   emptyText = "Nothing here by that name",
   fresh = false,
   places = false,
+  omitPlaces = [],
   dropZone = false,
   start = "",
   base,
@@ -252,7 +254,7 @@ export function PathField({
       {places && quick && (
         <div className="pick-quick">
           {quick.places
-            .filter(place => QUICK_PLACES.includes(place.id))
+            .filter(place => QUICK_PLACES.includes(place.id) && !omitPlaces.includes(place.id))
             .map(place => chip(place.label, "folder", place.path, () => usePlace(place.path)))}
           {recent.map(path => chip(lastName(path), "clock", "Picked before: " + path, () => set(path, { by: "recent" })))}
           {quick.frequent

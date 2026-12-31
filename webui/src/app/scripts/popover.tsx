@@ -2,6 +2,10 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 export type PopoverOptions = { align?: "start" | "end" | "beside"; onClose?: () => void };
 const openers = new WeakMap<Element, Element | null>();
+// The gap kept to the window's edge and to the button, and the least height a popover is given however little room there is.
+const EDGE = 12;
+const GAP = 8;
+const SMALLEST_ROOM = 220;
 
 export function Popover({
   anchor,
@@ -24,16 +28,23 @@ export function Popover({
       const width = panel.offsetWidth;
       const height = panel.offsetHeight;
       if (align === "beside") {
-        panel.style.left = `${Math.max(12, Math.min(box.right + 14, window.innerWidth - width - 12))}px`;
-        panel.style.top = `${Math.max(12, Math.min(box.bottom - height, window.innerHeight - height - 12))}px`;
+        panel.style.left = `${Math.max(EDGE, Math.min(box.right + 14, window.innerWidth - width - EDGE))}px`;
+        panel.style.top = `${Math.max(EDGE, Math.min(box.bottom - height, window.innerHeight - height - EDGE))}px`;
         return;
       }
       const left = align === "end" ? box.right - width : box.left;
-      panel.style.left = `${Math.max(12, Math.min(left, window.innerWidth - width - 12))}px`;
-      const below = window.innerHeight - box.bottom;
-      const above = below < height + 24 && box.top > below;
+      panel.style.left = `${Math.max(EDGE, Math.min(left, window.innerWidth - width - EDGE))}px`;
+      // It opens on the side of its button with the room for it, and is no taller than that room: what does not fit scrolls inside it, so
+      // the popover never lies over the button that opened it.
+      const full = panel.scrollHeight + height - panel.clientHeight;
+      const below = window.innerHeight - box.bottom - GAP - EDGE;
+      const over = box.top - GAP - EDGE;
+      const above = full > below && over > below;
+      const room = Math.max(SMALLEST_ROOM, above ? over : below);
+      panel.style.maxHeight = `${room}px`;
       panel.classList.toggle("above", above);
-      panel.style.top = `${Math.max(12, Math.min(above ? box.top - height - 8 : box.bottom + 8, window.innerHeight - height - 12))}px`;
+      const top = above ? box.top - GAP - Math.min(full, room) : box.bottom + GAP;
+      panel.style.top = `${Math.max(EDGE, Math.min(top, window.innerHeight - Math.min(full, room) - EDGE))}px`;
     };
     place();
     // Placed again when its content grows, as when "More options" opens.

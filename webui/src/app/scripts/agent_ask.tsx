@@ -138,8 +138,7 @@ function Ask({ activity, place }: { activity: Activity; place: AgentPlace }) {
       </div>
       <span className="tool-problem">{problem}</span>
       <p className="agent-ask-note">
-        Opens a chat in the Activity panel, where you can go on talking. The agent is told where you are, and has StackOps' own guide to look the rest
-        up in.
+        The chat opens in the Activity panel. The agent is told which page you are on.
       </p>
     </div>
   );

@@ -4,9 +4,9 @@ import { on } from "../../../scripts/state";
 import { agentButton } from "../agent_ask";
 import { filePlace, PLACES } from "../agent_places";
 import type { AppContext } from "../context";
-import { Button } from "../controls";
 import { query } from "../data";
 import { editButton } from "../space_kit";
+import { problemNotice } from "../widgets";
 
 type QueryState<T> = { data?: T; error?: string; loading: boolean };
 
@@ -19,7 +19,7 @@ export function usePanelQuery<T>(args: string[]) {
     setState(previous => (previous.loading ? previous : { ...previous, loading: true }));
     query<T>(args, attempt.fresh)
       .then(({ json }) => {
-        if (json === undefined) throw new Error("The command did not return a JSON report.");
+        if (json === undefined) throw new Error("Nothing came back to show.");
         if (current) setState({ data: json, loading: false });
       })
       .catch((error: unknown) => {
@@ -73,18 +73,7 @@ export function QueryPanel({ context, kind, result, count, controls, children, e
       </header>
       <div className="panel-body">
         {error
-          ? (explain?.(error) ?? (
-              <div className="notice bad">
-                <span className="notice-glyph">
-                  <Icon name="alert" size={22} />
-                </span>
-                <h3>This didn't load</h3>
-                <p>{error}</p>
-                <Button small glyph="refresh" onClick={refresh}>
-                  Try again
-                </Button>
-              </div>
-            ))
+          ? (explain?.(error) ?? problemNotice({ error, retry: refresh }))
           : data === undefined
             ? Array.from({ length: 3 }, (_, index) => <div key={index} className={`skeleton ${shape}`} />)
             : children}

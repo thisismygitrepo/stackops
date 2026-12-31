@@ -41,8 +41,9 @@ function Menu({ away, view, reconnect }: MenuProps) {
   const { boot } = state;
   const { machine, name } = away;
   const [help] = useState(() => explainButton("other-machines", { small: true }));
-  const back = (
-    <a className="btn" href="/">
+  // One button is drawn as the main one: the way back while the connection holds, and making the connection again while it does not.
+  const back = (main: boolean) => (
+    <a className={main ? "btn primary" : "btn"} href="/">
       <Icon name="back" />
       <span>Back to {name}</span>
     </a>
@@ -53,20 +54,20 @@ function Menu({ away, view, reconnect }: MenuProps) {
   return (
     <>
       <div className="tune-head">
-        <h3>{machine}</h3>
-        <span className={`pill ${tone}`}>{label}</span>
+        <h3 className="machine-title">
+          <span>{machine}</span>
+          <span className={`pill ${tone}`}>{label}</span>
+        </h3>
+        {help}
       </div>
       {view.state === "connected" ? (
         <>
           <p className="dim">
-            You are looking at {boot.user}@{boot.host}, opened from {name}. Tasks you start here run there.
-          </p>
-          <p className="dim">
-            This web UI keeps running when the connection drops, and {name} connects again by itself. It stops by itself after{" "}
-            {lifetimeWords(away.idle_stop_seconds)} with no page open and no task running.
+            You are looking at {boot.user}@{boot.host}, opened from {name}. Tasks you start here run there. StackOps there keeps running if the
+            connection drops, and stops by itself after {lifetimeWords(away.idle_stop_seconds)} unused.
           </p>
           <div className="machine-actions">
-            {back}
+            {back(true)}
             <button
               type="button"
               className="btn danger"
@@ -74,9 +75,8 @@ function Menu({ away, view, reconnect }: MenuProps) {
               onClick={() => stopHere(machine)}
             >
               <Icon name="power" />
-              <span>Stop the web UI here</span>
+              <span>Stop the web UI there</span>
             </button>
-            {help}
           </div>
         </>
       ) : (
@@ -93,7 +93,7 @@ function Menu({ away, view, reconnect }: MenuProps) {
                 {again}
               </Button>
             )}
-            {back}
+            {back(!again)}
           </div>
         </>
       )}

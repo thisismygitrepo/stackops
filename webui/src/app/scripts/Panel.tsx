@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ComponentType, type ReactNode } from "react";
 import type { AppContext } from "./context";
+import { pageLoading } from "./widgets";
 
 export type PageProps = { context: AppContext; rest: string[] };
 export type PanelLoader = () => Promise<ComponentType<PageProps>>;
@@ -12,13 +13,7 @@ export function Panel({ load, context, rest }: PageProps & { load: PanelLoader }
     panels.set(load, View);
   }
   return (
-    <Suspense
-      fallback={
-        <div role="status" aria-label="Loading">
-          <div className="skeleton card" />
-        </div>
-      }
-    >
+    <Suspense fallback={pageLoading}>
       <View context={context} rest={rest} />
     </Suspense>
   );

@@ -55,7 +55,7 @@ function Modal({ layer, covered }: { layer: Layer; covered: boolean }) {
     >
       {sheet ? (
         <aside {...props} className={"sheet" + (options.wide ? " wide" : "") + (options.className ? " " + options.className : "")}>
-          <button className="icon-btn sheet-close" type="button" aria-label="Close" onClick={dismiss}>
+          <button className="icon-btn sheet-close" type="button" title="Close" aria-label="Close" onClick={dismiss}>
             {icon("close")}
           </button>
           {content}
@@ -140,6 +140,8 @@ export const setQuestionAsk = (maker: AskMaker) => {
 };
 export const questionAsk = (question: Question) => askMaker(question);
 
+// A question with two answers. Enter gives the answer that holds the focus: the confirming one, or Cancel when confirming cannot be undone
+// (`tone: "danger"`).
 export async function confirmAction({
   title,
   body,
@@ -154,8 +156,8 @@ export async function confirmAction({
         <p>{body}</p>
         <div className="dialog-actions">
           {ask}
-          {button({ label: "Cancel", onclick: () => close(false) })}
-          {button({ label: confirm, tone, onclick: () => close(true) })}
+          {button({ label: "Cancel", autoFocus: tone === "danger", onclick: () => close(false) })}
+          {button({ label: confirm, tone, autoFocus: tone !== "danger", onclick: () => close(true) })}
         </div>
       </>
     ))) === true
