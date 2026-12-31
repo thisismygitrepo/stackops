@@ -1,11 +1,13 @@
 import type { ListedLogin } from "./logins_read";
 import { type SearchContext, excerpt, hiddenReasons, marked } from "./search_words";
 import type * as Wire from "../../../../api/contracts";
+import "../../../styles/vault_tools.css";
+import { icon } from "../../../../scripts/dom";
 import { avatar, pill } from "../../widgets";
 import { plural } from "../../words";
 import { rotationWords } from "./file_words";
 import { CopyButton } from "./login_values";
-import { keyOf, placeLabel, valueCount } from "./words";
+import { keyOf, kindOf, placeGlyph, placeLabel, valueCount } from "./words";
 
 const LABELS_ON_A_LINE = 2;
 const REASONS_ON_A_LINE = 2;
@@ -39,11 +41,28 @@ function labels(login: ListedLogin, hits: Wire.VaultSearchBundle[], { terms, que
   ];
 }
 
+// Which vault file a login is kept in, as a mark that reads the same wherever it stands: the place's icon and its name.
+export const placeTag = (source: string) => (
+  <span className={`vault-place ${kindOf(source)}`}>
+    {icon(placeGlyph(source), 12)}
+    {placeLabel(source)}
+  </span>
+);
+
+// The line that opens one place's logins in a list that is in the files' own order.
+export const placeHead = (source: string, count: number) => (
+  <h3 key={`head ${source}`} className={`vault-place-head ${kindOf(source)}`} role="presentation">
+    {icon(placeGlyph(source), 14)}
+    <span>{placeLabel(source)}</span>
+    <b>{count.toLocaleString()}</b>
+  </h3>
+);
+
 // One line of the list: the login, what it is for or else the names of its values, and what needs attention. `hits` are the login's secrets
 // that are on show, as the search knows them: all of them, or the ones a search picked out. Then the line says which those are, with every
 // search word marked where it was found; a word found only in what the line does not show brings that note onto the line.
 // `query` is what is being looked for and `terms` its words; `narrowed` says the search asks for something. `several` says the logins come
-// from more than one file, so each line also says which. `read(bundle, key)` fetches one value.
+// from more than one file and are not listed under a head for each, so each line also says which. `read(bundle, key)` fetches one value.
 export function loginRow(
   login: ListedLogin,
   {
@@ -118,15 +137,14 @@ export function loginRow(
             </span>
           ))}
           <span className="prompt-row-meta">
+            {several && placeTag(login.source)}
             {pressing?.rotation && pill(rotationWords(pressing.rotation).text, pressing.rotation.state === "due" ? PRESSING.due : PRESSING.soon)}
             {labels(login, hits, { terms, query })}
-            <span className="dim">
-              {hits.length < login.secrets.length
-                ? `${hits.length} of ${plural(login.secrets.length, "secret")}`
-                : several
-                  ? `${placeLabel(login.source)} · ${count}`
-                  : count}
-            </span>
+            {hits.length < login.secrets.length ? (
+              <span className="dim">{`${hits.length} of ${plural(login.secrets.length, "secret")}`}</span>
+            ) : (
+              !narrowed && <span className="dim">{count}</span>
+            )}
           </span>
         </span>
       </button>

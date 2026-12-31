@@ -109,10 +109,6 @@ export function within(model: ReturnType<typeof shape>, scope: string) {
     // The logins and secrets that go without each optional note.
     lacking: {
       description: logins.filter(row => !row.notes.includes("description")),
-      account: logins.filter(row => !row.notes.includes("account")),
-      username: logins.filter(row => !row.notes.includes("username")),
-      email: logins.filter(row => !row.notes.includes("email")),
-      url: logins.filter(row => !row.notes.includes("url")),
       described: secrets.filter(row => !row.described),
       tagged: secrets.filter(row => row.tags.length === 0),
       scoped: secrets.filter(row => row.scopes.length === 0),

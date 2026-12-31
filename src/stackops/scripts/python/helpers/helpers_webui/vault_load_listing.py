@@ -9,6 +9,7 @@ from typing import TypedDict
 from stackops.scripts.python.helpers.helpers_devops.cli_config_secrets_candidates import SecretCandidate, build_secret_candidates
 from stackops.scripts.python.helpers.helpers_devops.cli_config_secrets_validation import is_valid_env_name
 from stackops.scripts.python.helpers.helpers_webui.runs import build_run_environment
+from stackops.scripts.python.helpers.helpers_webui.vault_file_problem import vault_problem_line
 from stackops.scripts.python.helpers.helpers_webui.vault_form import VaultProblem
 from stackops.scripts.python.helpers.helpers_webui.vault_load_constants import CUSTOM_SOURCE, WINDOWS_SHELLS, TerminalHolds
 from stackops.scripts.python.helpers.helpers_webui.vault_views import vault_sources
@@ -102,11 +103,13 @@ def _open_source(name: str, path: Path) -> OpenedSource:
     try:
         version = hashlib.sha256(path.read_bytes()).hexdigest()
     except OSError as error:
-        return OpenedSource(name=name, path=path, exists=True, version="", problem=f"""The file cannot be opened: {error.strerror}.""", candidates=[])
+        return OpenedSource(name=name, path=path, exists=True, version="", problem=f"""This account could not open the file. The machine said: {error.strerror or error}.""", candidates=[])
     try:
         secrets_file = load_secrets_file(path)
     except SecretsSchemaError as error:
-        return OpenedSource(name=name, path=path, exists=True, version=version, problem=str(error), candidates=[])
+        return OpenedSource(name=name, path=path, exists=True, version=version, problem=vault_problem_line(message=str(error), path=path), candidates=[])
+    except UnicodeDecodeError:
+        return OpenedSource(name=name, path=path, exists=True, version=version, problem="The file is not text, so it cannot be a vault file.", candidates=[])
     candidates = [replace(candidate, source_name=name, source_path=path) for candidate in build_secret_candidates(secrets_file)]
     return OpenedSource(name=name, path=path, exists=True, version=version, problem="", candidates=candidates)
 

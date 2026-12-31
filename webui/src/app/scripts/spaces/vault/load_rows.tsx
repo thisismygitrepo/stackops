@@ -1,7 +1,8 @@
 import { Children } from "react";
 import { Check } from "./pair_rows";
 import { type LoadSecret, CUSTOM, placeOf, secretLabel } from "./load_words";
-import { avatar, button, highlight, pill } from "../../widgets";
+import { placeTag } from "./login_list";
+import { avatar, button, highlight } from "../../widgets";
 import { plural } from "../../words";
 import { rotationNote } from "./words";
 
@@ -28,14 +29,23 @@ function refusal(secret: LoadSecret, onFix: (secret: LoadSecret) => void) {
   );
 }
 
+// A secret that is past its own replacement date says so.
+const overdue = (secret: LoadSecret) =>
+  rotationNote(secret.rotation ?? {})?.tone === "warn" && (
+    <span className="pill warn" title="Past its replacement date">
+      Overdue
+    </span>
+  );
+// Which file a secret is in, marked the way the list of logins marks it.
+const place = (source: string) => (source === CUSTOM ? <span className="dim">{placeOf(source)}</span> : placeTag(source));
 const labels = (secret: LoadSecret, several: boolean) => [
-  rotationNote(secret.rotation ?? {})?.tone === "warn" && pill("Rotation due", "warn"),
+  overdue(secret),
   ...[...new Set([...secret.login_tags, ...secret.tags])].slice(0, 2).map(name => (
     <span key={name} className="pill">
       {name}
     </span>
   )),
-  several && <span className="dim">{placeOf(secret.source)}</span>,
+  several && place(secret.source),
 ];
 
 // A tick box wired to one secret. Its row cannot be ticked when the command would refuse the secret.
@@ -108,7 +118,7 @@ export function loginGroup(
               {name}
             </span>
           ))}
-          {several && <span className="dim">{placeOf(first.source)}</span>}
+          {several && place(first.source)}
         </span>
       </label>
       {group.map((secret, position) => (
@@ -119,7 +129,7 @@ export function loginGroup(
             {what(secret, onFix)}
           </span>
           <span className="vault-load-row-meta">
-            {rotationNote(secret.rotation ?? {})?.tone === "warn" && pill("Rotation due", "warn")}
+            {overdue(secret)}
             {secret.tags.slice(0, 2).map(name => (
               <span key={name} className="pill">
                 {name}

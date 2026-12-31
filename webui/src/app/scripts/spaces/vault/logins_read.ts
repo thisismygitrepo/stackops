@@ -20,6 +20,15 @@ export type VaultData = {
 // secret's labels (`bundles`), and the logins in the files' order, each with the labels of its own secrets in `bundles`.
 export const emptyVault = (): VaultData => ({ sources: [], files: new Map(), bundles: [], logins: [] });
 
+// The same vault with every value covered: what is drawn between asking for less to be shown and the answer.
+export const covered = (vault: VaultData): VaultData => ({
+  ...vault,
+  logins: vault.logins.map(login => ({
+    ...login,
+    secrets: login.secrets.map(secret => ({ ...secret, values: secret.values.map(value => ({ ...value, text: null })) })),
+  })),
+});
+
 // The logins, with as much of each value as `reveal` asks for, and the labels are two readings a moment apart. A file that changed in
 // between is read once more.
 export async function readVault(reveal: Wire.VaultReveal, signal: AbortSignal, again: boolean): Promise<VaultData> {

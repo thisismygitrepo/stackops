@@ -248,7 +248,6 @@ function Load({ context: { tools, activity }, close, preset }: { context: AppCon
         <span className="tool-problem" role="alert">
           {problem}
         </span>
-        {button({ label: "All options", glyph: "sliders", tone: "ghost", onclick: () => tools.open(PATH, { plain: true }) })}
         {button({ label: "Cancel", onclick: close })}
         {button({
           label: start === "shell" ? "Open the terminal" : "Run the program",

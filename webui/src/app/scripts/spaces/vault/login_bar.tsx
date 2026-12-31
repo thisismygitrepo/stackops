@@ -4,6 +4,7 @@ import { button, iconButton } from "../../widgets";
 import { tallyOf } from "./search_states";
 
 const placeholder = "Search by login, account, tag, scope or the name of a value";
+
 export function SearchBar({
   input,
   text,
@@ -11,7 +12,6 @@ export function SearchBar({
   clear,
   step,
   open,
-  options,
 }: {
   input: Ref<HTMLInputElement>;
   text: string;
@@ -19,7 +19,6 @@ export function SearchBar({
   clear(): void;
   step(move: number): void;
   open(): void;
-  options(): void;
 }) {
   return (
     <div className="vault-find-bar">
@@ -43,12 +42,7 @@ export function SearchBar({
           }}
         />
         {text && iconButton("close", "Clear the search", clear)}
-        <span className="vault-find-keys">
-          <kbd>↑</kbd>
-          <kbd>↓</kbd>to move<kbd>Enter</kbd>to open
-        </span>
       </label>
-      {button({ label: "All options", glyph: "sliders", title: "The search command's own form, with every option it has", onclick: options })}
     </div>
   );
 }
@@ -69,14 +63,13 @@ export function SearchSummary({
     <div className="vault-find-summary">
       <p className="vault-find-tally">{tallyOf({ secrets, total, logins })}</p>
       <span className="spacer" />
-      {button({ label: "Show everything", small: true, tone: "ghost", onclick: clear })}
+      {logins > 0 && button({ label: "Show everything", small: true, tone: "ghost", onclick: clear })}
       {narrowed &&
         secrets > 0 &&
         button({
           label: secrets === 1 ? "Load it into a terminal" : `Load these ${secrets} into a terminal`,
           glyph: "terminal",
           small: true,
-          tone: "primary",
           title: "Opens the tool that makes these secrets' values available to a terminal or a program",
           onclick: load,
         })}

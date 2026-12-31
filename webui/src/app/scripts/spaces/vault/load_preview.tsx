@@ -80,7 +80,7 @@ function clashBlock(clashes: Clash[], what: string, onKeep: Keep) {
         {mark("bad", 14)}
         <div>
           <strong>{`${plural(names, "name")} would get two different values`}</strong>
-          <p>{`A ${what} holds one value under a name, and the command will not choose between them. Keep one side:`}</p>
+          <p>{`A ${what} holds one value under a name. Keep one side:`}</p>
         </div>
       </header>
       {clashes.map((clash, index) => (

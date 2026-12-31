@@ -56,20 +56,17 @@ export function rotationWords(row: StatsSecret) {
   if (rotation.state === "unscheduled") return { tone: "", text: "No interval set", detail: `${replaced}, ${plural(rotation.age, "day")} ago` };
   if (rotation.state === "ahead") return { tone: "", text: "Dated in the future", detail: `Says it was replaced on ${dayWords(rotation.last)}` };
   if (rotation.state === "unreadable") return { tone: "", text: "Date cannot be read", detail: `“${rotation.last}” is not a date` };
-  return { tone: "", text: "Empty record", detail: "Its rotation record holds neither a date nor an interval" };
+  return { tone: "", text: "Empty record", detail: "Its replacement record holds neither a date nor an interval" };
 }
 
 // A login as a line of text, and the same for one of its secrets.
 export const loginWords = (row: StatsRow) => (row.account ? `${row.login} · ${row.account}` : row.login);
 export const secretWords = (row: StatsSecret) => `${loginWords(row)} / ${row.secret}`;
 
-// The optional notes a login or secret can carry: [what it is called in the model, what it is a share of, carrying it in words, going without it].
+// The notes that make a login or secret easier to find: [what it is called in the model, what it is a share of, carrying it in words, going
+// without it]. An account, a user name, an email and a web address are left out: a login that has none is not short of anything.
 export const NOTES = [
   ["description", "logins", "say what they are for", "do not say what they are for"],
-  ["account", "logins", "name their account", "do not name their account"],
-  ["username", "logins", "have a user name", "have no user name"],
-  ["email", "logins", "have an email", "have no email"],
-  ["url", "logins", "have a web address", "have no web address"],
   ["described", "secrets", "say what they are for", "do not say what they are for"],
   ["tagged", "secrets", "carry a tag", "carry no tag"],
   ["scoped", "secrets", "carry a scope", "carry no scope"],

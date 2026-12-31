@@ -4,7 +4,8 @@ import type { PageProps } from "../../Panel";
 import type { AppContext, Preset } from "../../context";
 import { agentButton } from "../../agent_ask";
 import { PLACES } from "../../agent_places";
-import { button, skeleton } from "../../widgets";
+import { refreshButton } from "../../space_kit";
+import { skeleton } from "../../widgets";
 import { readHolds, shape } from "./stats_model";
 import { Overview } from "./stats_overview";
 import { HOLDS_HASH, STANDINGS, STATS_PATH } from "./stats_words";
@@ -26,7 +27,7 @@ export function open({ tools }: AppContext, { preset }: { preset: Preset }) {
 export function Page({ context: { activity, tools }, rest }: PageProps) {
   const request = route.useRequest();
   const standing = STANDINGS.find(item => item.id === rest[0])?.id;
-  const { data, refresh, loading, error } = useRead(readHolds);
+  const { data, refresh, error } = useRead(readHolds);
   useStale(refresh);
   const model = useMemo(() => data && shape(data), [data]);
   return (
@@ -43,15 +44,7 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
               about: ABOUT,
               ideas: ["Which secrets should I replace first, and how?"],
             })}
-            <button className="btn plain" type="button" title="Reads the vault files once more" disabled={loading} onClick={refresh}>
-              Count again
-            </button>
-            {button({
-              label: "All options",
-              glyph: "sliders",
-              title: "The command's own form, with every option it has",
-              onclick: () => tools.open(STATS_PATH, { plain: true }),
-            })}
+            {refreshButton(refresh)}
           </>
         ),
       })}

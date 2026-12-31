@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type * as Wire from "../../../../api/contracts";
-import { HttpError } from "../../../../scripts/state";
+import { icon } from "../../../../scripts/dom";
+import { HttpError, state } from "../../../../scripts/state";
 import { agentButton } from "../../agent_ask";
 import { LOGIN_PLACE, PLACES } from "../../agent_places";
 import type { AppContext } from "../../context";
@@ -8,23 +9,24 @@ import { Button, Segments } from "../../controls";
 import { markStale } from "../../data";
 import { useStale } from "../../hooks";
 import { iconButton, skeleton } from "../../widgets";
-import { plural } from "../../words";
+import { plural, titleOf } from "../../words";
 import { SearchBar, SearchSummary } from "./login_bar";
-import { addLogin, openLoginEditor } from "./login_editor";
-import { loginRow } from "./login_list";
+import { openLoginEditor } from "./login_editor";
+import { loginRow, placeHead } from "./login_list";
 import { removeLogin } from "./login_remove";
 import { LoginView } from "./login_view";
-import { type LoginHit, readVault } from "./logins_read";
-import { fileStates, ToolSections } from "./overview_tools";
+import { type LoginHit, type VaultData, covered, readVault } from "./logins_read";
+import { ToolSections } from "./overview_tools";
 import { readMatches, readValue } from "./search_api";
 import { SearchFacets } from "./search_facets";
 import { brokenNotes, emptyNotice } from "./search_states";
-import { type SearchQuery, LOAD_PATH, PATH, ROTATE_PATH, blankQuery, bundlePreset, isNarrowed, nameHits, presetOf, termsOf } from "./search_words";
+import { type SearchQuery, ADD_PATH, LOAD_PATH, PATH, ROTATE_PATH, blankQuery, bundlePreset, isNarrowed, nameHits, presetOf, termsOf } from "./search_words";
 import { useLookup, useRead } from "../../use_read";
 import { listRequest, loadProblem } from "./tools_kit";
-import { REVEALS, keyOf, telling, valueCount } from "./words";
+import { REVEALS, keyOf, kindOf, valueCount } from "./words";
 
 const SEARCH_DELAY_MILLISECONDS = 150;
+const RANK: Record<Wire.VaultReveal, number> = { hidden: 0, partial: 1, full: 2 };
 const countSecrets = (entries: LoginHit[]) => entries.reduce((total, entry) => total + entry.hits.length, 0);
 
 export function VaultOverview({ context: { activity, tools } }: { context: AppContext }) {
@@ -33,11 +35,20 @@ export function VaultOverview({ context: { activity, tools } }: { context: AppCo
   const [place, setPlace] = useState("");
   const [selected, select] = useState<string | null>(null);
   const [reader, setReader] = useState(false);
+  const [kept, keep] = useState<{ reveal: Wire.VaultReveal; vault: VaultData }>();
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const focus = useRef(false);
-  const { data: vault, error, loading, refresh } = useRead(useCallback(signal => readVault(reveal, signal, true), [reveal]));
+  const { data, error, loading, refresh } = useRead(
+    useCallback(async (signal: AbortSignal) => ({ reveal, vault: await readVault(reveal, signal, true) }), [reveal]),
+  );
   useStale(refresh);
+  // While a change of how much is shown is being read, the list stays where it is: as it was when more was asked for, and with every value
+  // covered at once when less was.
+  if (data && data !== kept) keep(data);
+  const held = error ? undefined : (data ?? kept);
+  const vault = useMemo(() => held && (RANK[held.reveal] <= RANK[reveal] ? held.vault : covered(held.vault)), [held, reveal]);
+  const drawn = data ? reveal : "hidden";
 
   useLayoutEffect(() => {
     const arrive = () => {
@@ -100,9 +111,13 @@ export function VaultOverview({ context: { activity, tools } }: { context: AppCo
   const shown = query.place ? found.filter(({ login }) => login.source === query.place) : found;
   const chosen = shown.find(({ login }) => keyOf(login) === selected) ?? shown[0];
   const secrets = countSecrets(shown);
+  // The logins stand under a head for each place while they are in the files' own order; a search by words puts the best match first.
+  const grouped = places.length > 1 && !query.place && terms.length === 0;
+  const holds = Boolean(vault && vault.bundles.length > 0);
   const ask = () => agentButton(activity, LOGIN_PLACE, { small: true });
   const pick = (saved: { source: string; index: number }) => select(keyOf(saved));
-  const add = telling(() => addLogin({ place: query.place || "user", reveal, ask: ask(), onSaved: pick }));
+  const adding = state.nodes.get(ADD_PATH);
+  const add = () => tools.open(ADD_PATH, { preset: { secrets_source: kindOf(query.place || "user") } });
   const everySecret = () => ({ preset: presetOf(query, secrets > 1, vault!.files) });
   const oneSecret = (bundle: Wire.VaultSearchBundle) => ({ preset: bundlePreset(bundle, vault!.bundles, vault!.files) });
   const change = (given: Partial<SearchQuery>) => {
@@ -118,7 +133,7 @@ export function VaultOverview({ context: { activity, tools } }: { context: AppCo
     const index = Math.max(0, Math.min(shown.length - 1, shown.indexOf(chosen) + move));
     if (!shown[index]) return;
     select(keyOf(shown[index].login));
-    const row = list.current?.children[index]?.querySelector<HTMLButtonElement>(".prompt-row");
+    const row = list.current?.querySelectorAll<HTMLButtonElement>(".prompt-row")[index];
     row?.scrollIntoView({ block: "nearest" });
     if (giveFocus) row?.focus();
   }
@@ -140,9 +155,11 @@ export function VaultOverview({ context: { activity, tools } }: { context: AppCo
         </div>
         <div className="view-actions">
           {agentButton(activity, PLACES.vault)}
-          <Button primary glyph="plus" onClick={add}>
-            Add a login
-          </Button>
+          {adding && (
+            <Button primary glyph="plus" onClick={add}>
+              {titleOf(adding)}
+            </Button>
+          )}
         </div>
       </header>
       <section className={`panel prompts-panel${loading ? " loading" : ""}`}>
@@ -157,10 +174,15 @@ export function VaultOverview({ context: { activity, tools } }: { context: AppCo
               )}`}
           </span>
           <span className="spacer" />
-          <div className="panel-quick vault-reveal" title="How much of every secret value this page shows">
-            <span className="dim">Values</span>
-            <Segments options={REVEALS} chosen={reveal} onPick={setReveal} />
-          </div>
+          {holds && (
+            <div className="panel-quick vault-reveal" data-reveal={reveal} title="How much of every value this page shows">
+              <span className="vault-reveal-label">
+                {reveal !== "hidden" && icon("eye", 14)}
+                {reveal === "hidden" ? "Values" : "Values on screen"}
+              </span>
+              <Segments options={REVEALS} chosen={reveal} onPick={setReveal} />
+            </div>
+          )}
           {iconButton("refresh", "Refresh logins", refresh)}
         </header>
         <div className="panel-body">
@@ -171,25 +193,28 @@ export function VaultOverview({ context: { activity, tools } }: { context: AppCo
           ) : (
             <div className="prompts vault">
               {brokenNotes([...vault.files.values()], { activity, tools })}
-              <SearchBar
-                input={input}
-                text={query.text}
-                change={text => change({ text })}
-                clear={clear}
-                options={() => tools.open(PATH, { plain: true, ...everySecret() })}
-                step={move => step(move, false)}
-                open={() => chosen && setReader(true)}
-              />
-              <SearchFacets
-                query={query}
-                onChange={change}
-                placeCounts={places.map(name => [name, found.filter(({ login }) => login.source === name).length])}
-                shown={shown.map(({ login, hits }) => ({
-                  login_tags: login.tags ?? [],
-                  tags: hits.flatMap(bundle => bundle.tags),
-                  scopes: hits.flatMap(bundle => bundle.scopes),
-                }))}
-              />
+              {holds && (
+                <SearchBar
+                  input={input}
+                  text={query.text}
+                  change={text => change({ text })}
+                  clear={clear}
+                  step={move => step(move, false)}
+                  open={() => chosen && setReader(true)}
+                />
+              )}
+              {holds && (
+                <SearchFacets
+                  query={query}
+                  onChange={change}
+                  placeCounts={places.map(name => [name, found.filter(({ login }) => login.source === name).length])}
+                  shown={shown.map(({ login, hits }) => ({
+                    login_tags: login.tags ?? [],
+                    tags: hits.flatMap(bundle => bundle.tags),
+                    scopes: hits.flatMap(bundle => bundle.scopes),
+                  }))}
+                />
+              )}
               {(narrowed || query.place) && (
                 <SearchSummary
                   narrowed={narrowed}
@@ -217,28 +242,31 @@ export function VaultOverview({ context: { activity, tools } }: { context: AppCo
                       step(event.key === "ArrowDown" ? 1 : -1, true);
                     }}
                   >
-                    {shown.map(entry =>
+                    {shown.flatMap((entry, index) => [
+                      grouped &&
+                        entry.login.source !== shown[index - 1]?.login.source &&
+                        placeHead(entry.login.source, shown.filter(other => other.login.source === entry.login.source).length),
                       loginRow(entry.login, {
                         hits: entry.hits,
                         terms,
                         query,
                         narrowed,
                         chosen: entry === chosen,
-                        several: places.length > 1,
+                        several: places.length > 1 && !grouped && !query.place,
                         read,
                         onPick: () => {
                           select(keyOf(entry.login));
                           setReader(true);
                         },
                       }),
-                    )}
+                    ])}
                   </div>
                   {chosen ? (
                     <LoginView
                       key={keyOf(chosen.login) + chosen.login.version}
                       activity={activity}
                       login={chosen.login}
-                      reveal={reveal}
+                      reveal={drawn}
                       search={{ terms, query }}
                       hits={narrowed ? chosen.hits.map(bundle => bundle.id) : null}
                       actions={{
@@ -261,7 +289,7 @@ export function VaultOverview({ context: { activity, tools } }: { context: AppCo
           )}
         </div>
       </section>
-      <ToolSections tools={tools} files={vault ? fileStates(vault.sources) : {}} />
+      {(vault || error) && <ToolSections tools={tools} sources={vault?.sources ?? null} />}
     </div>
   );
 }
