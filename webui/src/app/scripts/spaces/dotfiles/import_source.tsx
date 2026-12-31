@@ -47,6 +47,7 @@ export function SourceCard({
   onLook,
   onCopy,
   onReceived,
+  looked,
 }: {
   machine: W.ImportState;
   choice: ImportChoice;
@@ -55,6 +56,7 @@ export function SourceCard({
   onLook(): void;
   onCopy(): void;
   onReceived(): void;
+  looked: boolean;
 }) {
   const [shown, toggle] = useState(false);
   const [over, drag] = useState(false);
@@ -109,10 +111,10 @@ export function SourceCard({
             )}
           </div>
           <PathField
-            value={choice.source}
+            value={machine.archives.some(archive => archive.path === choice.source) ? "" : choice.source}
             label="Where the archive is"
             purpose="dotfiles-archive"
-            placeholder="Or type where the archive is"
+            placeholder={machine.archives.length ? "Or type where another archive is" : "Type where the archive is"}
             emptyText="Nothing to suggest"
             start="~/"
             onInput={source => update({ source })}
@@ -206,8 +208,8 @@ export function SourceCard({
       )}
       <div className="dotfiles-go">
         {button({
-          label: ssh ? "Copy from that machine" : "Look inside",
-          tone: "primary",
+          label: ssh ? "Copy from that machine" : looked ? "Look again" : "Look inside",
+          tone: looked && !ssh ? "plain" : "primary",
           glyph: ssh ? "download" : "eye",
           onclick: ssh ? onCopy : onLook,
           disabled: blocked,

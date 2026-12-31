@@ -14,8 +14,8 @@ const SHOWN: { at: string; groups?: string[]; does?: string[]; opens?: string[] 
   { at: "#/apps", groups: ["devops software"], does: ["devops software install", "devops software uninstall", "devops software explore", "devops software check", "devops software list"] },
   { at: "#/apps/activity", opens: ["devops software report", "devops software update-attrs"] },
   {
-    at: "#/data", groups: ["devops data"], does: ["devops data list"],
-    opens: ["devops data sync", "devops data register", "devops data subset", "devops data validate", "devops data encrypt", "devops data decrypt"],
+    at: "#/data", groups: ["devops data"], does: ["devops data list", "devops data validate"],
+    opens: ["devops data sync", "devops data register", "devops data subset", "devops data encrypt", "devops data decrypt"],
   },
   { at: "#/projects", groups: ["devops repos"], does: ["devops repos list"], opens: ["devops repos sync", "devops repos register", "devops repos action"] },
   {

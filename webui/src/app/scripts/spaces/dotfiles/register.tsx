@@ -50,7 +50,7 @@ function Setup(props: Options) {
   );
 }
 
-function Register({ context: { activity, tools }, preset, close, systems }: Options & { systems: Systems }) {
+function Register({ context: { activity }, preset, close, systems }: Options & { systems: Systems }) {
   const task = useTask(activity);
   const [expanded, toggle] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -339,24 +339,6 @@ function Register({ context: { activity, tools }, preset, close, systems }: Opti
       </div>
       <div className="sheet-foot">
         {agentButton(activity, { commands: [REGISTER_PATH], settings: "dotfiles", ideas: ["Start managing my settings for …"] })}
-        {button({
-          label: "Every option",
-          glyph: "sliders",
-          tone: "ghost",
-          title: "The command's own form, with everything it can do",
-          onclick: () => {
-            close();
-            tools.open(REGISTER_PATH, {
-              plain: true,
-              preset: {
-                ...(file.trim() && { file: file.trim() }),
-                method,
-                ...(group.trim() && { group: group.trim() }),
-                ...(name.trim() && { name: name.trim() }),
-              },
-            });
-          },
-        })}
         <span className="spacer" />
         <span className="dotfiles-problem">{busy ? "Adding it…" : problem}</span>
         {button({ label: "Add this file", glyph: "plus", tone: "primary", onclick: run, disabled: busy || !!problem })}

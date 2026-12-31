@@ -12,6 +12,7 @@ import { STACKOPS_MAINTAIN_FEATURES } from "./feature_lists/stackops_maintain";
 import { STACKOPS_CHECK_FEATURES } from "./feature_lists/stackops_check";
 import { AGENTS_FLEET_FEATURES } from "./feature_lists/agents_fleet";
 import { SETTINGS_FEATURES } from "./feature_lists/settings";
+import { DATA_FEATURES } from "./feature_lists/data";
 import { DOTFILES_FEATURES } from "./feature_lists/dotfiles";
 import { NETWORK_FEATURES } from "./feature_lists/network";
 import { SECURITY_FEATURES } from "./feature_lists/security";
@@ -38,6 +39,7 @@ const FEATURES: Feature[] = [
   { path: "devops routines new", load: () => import("./spaces/machine/routines_new") },
   // One list per page, each kept by itself in feature_lists/.
   ...SETTINGS_FEATURES,
+  ...DATA_FEATURES,
   ...DOTFILES_FEATURES,
   ...NETWORK_FEATURES,
   ...SECURITY_FEATURES,

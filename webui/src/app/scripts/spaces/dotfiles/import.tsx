@@ -1,19 +1,17 @@
-import type { Preset } from "../../context";
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useResource, useStale } from "../../hooks";
 import type { PageProps } from "../../Panel";
 import { useLifetime } from "../../use_read";
 import type * as W from "../../../../api/contracts";
-import { formatClock, tildify } from "../../../../scripts/dom";
+import { tildify } from "../../../../scripts/dom";
 import { asError, state } from "../../../../scripts/state";
-import { agentButton } from "../../agent_ask";
 import { confirmAction } from "../../overlays";
 import { button, notice, skeleton } from "../../widgets";
 import { lookInside, readImportState } from "./api";
 import { idleCard, ListingCard } from "./import_listing";
 import { importBanner, runImport, type ImportRun } from "./import_run";
 import { SourceCard, sourceOf, problems, type ImportChoice } from "./import_source";
-import { everyOption, partHead, route, useTask } from "./kit";
+import { partHead, route, useTask } from "./kit";
 import { IMPORT_HASH, IMPORT_PATH, count, lossOf } from "./words";
 
 const { open, usePreset } = route(IMPORT_HASH);
@@ -24,7 +22,6 @@ export function Page({ context: { activity, tools } }: PageProps) {
   const signal = useLifetime();
   const task = useTask(activity);
   const { value: machine, error, loading, reload } = useResource(readImportState);
-  const readAt = useMemo(() => machine && formatClock(Date.now() / 1000), [machine]);
   const [values, setValues] = useState<ImportChoice>({ from: "file", source: "", address: "", remote: "", password: "", busy: false });
   const [selected, select] = useState(false);
   const choice = !selected && machine?.archives.length ? { ...values, source: machine.archives[0].path } : values;
@@ -57,7 +54,6 @@ export function Page({ context: { activity, tools } }: PageProps) {
       remote: asked.remote ?? "",
     });
   }, [asked]);
-  const preset = (): Preset => (choice.from === "ssh" ? { ssh: "on", remote: choice.remote.trim() } : lookedAt ? { url: lookedAt } : {});
 
   async function look() {
     if (!machine || choice.busy || problems(machine, choice).length) return;
@@ -136,12 +132,10 @@ export function Page({ context: { activity, tools } }: PageProps) {
       {partHead({
         title: "Bring settings from another machine",
         lede: "Open an archive made on the other machine, see what it would change here, then put it in place.",
-        actions: [
-          <span className="dotfiles-stamp">{readAt && "Read at " + readAt}</span>,
-          agentButton(activity, { commands: [IMPORT_PATH] }),
-          everyOption(tools, IMPORT_PATH, preset),
-          button({ label: "Refresh", glyph: "refresh", onclick: reload, disabled: loading || choice.busy }),
-        ],
+        activity,
+        path: IMPORT_PATH,
+        onRefresh: reload,
+        busy: loading || choice.busy,
       })}
       {run && importBanner({ run, tools, onReveal: () => activity.reveal(run.id), onDismiss: () => setRun(undefined) })}
       {error ? (
@@ -163,7 +157,7 @@ export function Page({ context: { activity, tools } }: PageProps) {
               idleCard({ machine, looking, problem: lookProblem })
             )}
           </div>
-          <SourceCard machine={machine} choice={choice} tools={tools} update={update} onLook={look} onCopy={copyOver} onReceived={reload} />
+          <SourceCard machine={machine} choice={choice} tools={tools} update={update} onLook={look} onCopy={copyOver} onReceived={reload} looked={!!listing} />
         </div>
       )}
     </div>
