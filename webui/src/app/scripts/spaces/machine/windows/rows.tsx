@@ -1,12 +1,18 @@
 import type { WindowModel, WindowEntry, WindowControls, Action } from "./model";
 import type * as Wire from "../../../../../api/contracts";
 import { icon } from "../../../../../scripts/dom";
-import { highlight } from "../../../widgets";
+import { avatar, highlight } from "../../../widgets";
 import { hueOf } from "../../../words";
 import { ACTIONS, sizeText, titleOf } from "./words";
 
 const MINI_WIDTH = 46;
 const MINI_HEIGHT = 30;
+// The bar a window's own minimize button shows. The shared set has no such mark, and an arrow pointing down reads as "open this row".
+const MINIMIZE_MARK = (
+  <svg viewBox="0 0 24 24" width={15} height={15} aria-hidden="true" className="icon">
+    <path d="M6 17h12" />
+  </svg>
+);
 const share = (value: number) => `${(Math.min(Math.max(value, 0), 1) * 100).toFixed(2)}%`;
 
 // A window's place on its screen, small enough for a row: the screen to scale, and the window on it. A window that is put away keeps its place
@@ -48,22 +54,26 @@ function statePills(entry: WindowEntry) {
   ];
 }
 
-// One of the command's actions as a button on a window's row. An action that cannot work is greyed out and says why when pointed at.
+// One of the command's actions as a button on a window's row: bringing it forward by name, the rest as the small marks a window has
+// in its own corner, each named when pointed at. An action that cannot work is greyed out and says why.
 function actionButton(entry: WindowEntry, name: Action, { model, view }: { model: WindowModel; view: WindowControls }) {
   const action = ACTIONS[name];
   const blocked = model.blocked[name] ?? (name === "maximize" && entry.full_screen ? "Leave full screen first. Then it can be maximized." : "");
+  // Bringing a window forward and bringing a minimized one back are said in words; the three marks are the ones a window has itself.
+  const named = name === "focus" || name === "unminimize";
   return (
     <button
       key={name === "unminimize" ? "minimize" : name}
-      className={`btn small ghost windows-act windows-act-${name}`}
+      className={`btn small ghost windows-act windows-act-${name}${named ? " named" : ""}`}
       type="button"
       data-part={name}
       disabled={Boolean(blocked) || view.busy.has(entry.id)}
-      title={blocked || action.hint}
+      title={blocked || (named ? action.hint : `${action.label}: ${action.hint.charAt(0).toLowerCase()}${action.hint.slice(1)}`)}
+      aria-label={action.label}
       onClick={() => view.act(name, [entry])}
     >
-      {icon(action.glyph, 14)}
-      <span>{action.label}</span>
+      {name === "minimize" ? MINIMIZE_MARK : icon(action.glyph, named ? 14 : 15)}
+      {named && <span>{action.label}</span>}
     </button>
   );
 }
@@ -96,6 +106,7 @@ export function windowRow(entry: WindowEntry, { model, view, flat }: { model: Wi
       }}
     >
       {box}
+      {flat && avatar(entry.app, 30)}
       {model.located && miniature(entry, screen)}
       <div className="windows-text">
         <strong className={entry.title.trim() ? "" : "untitled"}>{highlight(titleOf(entry), view.term)}</strong>

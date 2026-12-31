@@ -92,7 +92,7 @@ export function Plan({ options, state, effects, onChange }: Props) {
                   options.settings ? "alert" : "info",
                   `It covers ${plural(found.programs, "program")}. ${found.present.length === 0 ? "None of them has settings on this machine yet, so nothing of yours is lost." : `${found.present.length} of them ${found.present.length === 1 ? "has" : "have"} settings on this machine now, which is what goes.`}`,
                 )}
-                {names.length > 0 && (
+                {options.settings && names.length > 0 && (
                   <div className="machine-update-names">
                     {names.map(name => (
                       <span key={name}>{name}</span>
@@ -125,10 +125,11 @@ export function Plan({ options, state, effects, onChange }: Props) {
               stopped ? (
                 remark("", "info", stopped)
               ) : (
-                <div className={"machine-update-consequence " + (options.developer ? "on" : "")}>
+                options.developer && (
+                <div className="machine-update-consequence on">
                   <strong>
                     {icon("alert", 15)}
-                    {options.developer ? "This will happen first" : "Switched on, this would happen first"}
+                    This will happen first
                   </strong>
                   <ol>
                     {developerEffects(state).map(text => (
@@ -136,6 +137,7 @@ export function Plan({ options, state, effects, onChange }: Props) {
                     ))}
                   </ol>
                 </div>
+                )
               ),
             )}
         </div>

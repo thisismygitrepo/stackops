@@ -11,6 +11,9 @@ export const NEW_ARGUMENTS = ["devops", "routines", "new"];
 export const COLLECT_ARGUMENTS = ["devops", "config", "dotfiles", "collect", "--which", "dagu"];
 export const LINK_ARGUMENTS = ["devops", "config", "dotfiles", "sync", "down", "--source", "user", "--which", "dagu"];
 export const START_COMMAND = "dagu start-all";
+// What makes Dagu start at every sign-in, as the routines guide has it. The page has no button for it: the dialog that adds to startup
+// offers scripts and layouts, not a command line.
+export const AUTOSTART_COMMAND = 'utils machine autostart-add "dagu start-all" --kind command';
 // What Dagu takes as a workflow's name, which is also the name of its file.
 export const NAME_PATTERN = /^[A-Za-z0-9_.][A-Za-z0-9_.-]{0,39}$/;
 
@@ -69,4 +72,23 @@ export function reachable(address: string) {
   if (page.hostname === "0.0.0.0") page.hostname = location.hostname;
   else if (local(page.hostname) && !local(location.hostname)) return null;
   return page.href.replace(/\/$/, "");
+}
+
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const clock = (hour: string, minute: string) => `${hour.padStart(2, "0")}:${minute.padStart(2, "0")}`;
+
+// A routine's schedule as a person says it, for the ones this page writes and the other common ones: every day, weekdays, one day of
+// the week, every hour, every so many minutes. Anything else is shown the way its file has it.
+export function scheduleWords(schedule: string) {
+  const [minute, hour, day, month, weekday, ...rest] = schedule.trim().split(/\s+/);
+  const number = /^\d+$/;
+  if (rest.length > 0 || weekday === undefined || day !== "*" || month !== "*") return schedule;
+  const step = /^\*\/(\d+)$/.exec(minute);
+  if (step && hour === "*" && weekday === "*") return `Every ${step[1]} minutes`;
+  if (!number.test(minute)) return schedule;
+  if (hour === "*" && weekday === "*") return minute === "0" ? "Every hour" : `Every hour at ${minute} past`;
+  if (!number.test(hour)) return schedule;
+  if (weekday === "*") return `Every day at ${clock(hour, minute)}`;
+  if (weekday === "1-5") return `Weekdays at ${clock(hour, minute)}`;
+  return number.test(weekday) && DAYS[Number(weekday)] ? `${DAYS[Number(weekday)]}s at ${clock(hour, minute)}` : schedule;
 }

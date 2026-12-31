@@ -26,7 +26,7 @@ import { Lanes } from "./lanes";
 // This part's stylesheet comes with it, the first time the page is opened: the app's start does not grow with it. The page waits for it, so
 // the card is never drawn bare.
 
-type Props = Pick<AppContext, "activity" | "tools"> &
+type Props = Pick<AppContext, "activity"> &
   InstallationView & {
     effects: Wire.UpdateEffects | null;
     attempt: { fresh: boolean };
@@ -35,7 +35,7 @@ type Props = Pick<AppContext, "activity" | "tools"> &
     target: Preset | undefined;
     openSource(preset: Preset): void;
   };
-export function Install({ activity, tools, state, busy, effects, attempt, follow, onState, target, openSource }: Props) {
+export function Install({ activity, state, busy, effects, attempt, follow, onState, target, openSource }: Props) {
   const [plan, setPlan] = useState<Wire.MachineInstallPlan | null>(null);
   const [failure, setFailure] = useState("");
   const [release, setRelease] = useState<Release | null>(null);
@@ -138,7 +138,6 @@ export function Install({ activity, tools, state, busy, effects, attempt, follow
     <Lanes
       host={host}
       state={state}
-      tools={tools}
       plan={plan}
       failure={failure}
       release={release}

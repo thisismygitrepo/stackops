@@ -58,9 +58,12 @@
 .machine-update-restart .copy-chip svg { opacity: 0.5; }
 
 /* The cards under the top: what is new, how it is installed, the source folder, and what the update does. */
+/* What is new, what the update does and where StackOps comes from, each across the page, then the facts about this machine side by side. */
 .machine-update-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; }
-.machine-update-grid[data-route="checkout"] { grid-template-areas: "news folder" "plan plan" "lanes lanes" "install install"; }
-.machine-update-grid[data-route="index"] { grid-template-areas: "news install" "plan plan" "lanes lanes"; }
+.machine-update-grid[data-route="checkout"] { grid-template-areas: "news news" "plan plan" "lanes lanes" "folder install"; }
+.machine-update-grid[data-route="index"] { grid-template-areas: "news news" "plan plan" "lanes lanes" "install install"; }
+.machine-update-grid[data-news="none"][data-route="checkout"] { grid-template-areas: "plan plan" "lanes lanes" "folder install"; }
+.machine-update-grid[data-news="none"][data-route="index"] { grid-template-areas: "plan plan" "lanes lanes" "install install"; }
 .machine-update-news { grid-area: news; }
 .machine-update-folder { grid-area: folder; }
 .machine-update-plan { grid-area: plan; }
@@ -68,7 +71,7 @@
 /* Where StackOps comes from, and the switch between the two ways (scripts/spaces/machine/install/, styled in machine_install.css). */
 .machine-install-lanes { grid-area: lanes; }
 /* Under everything else the install's facts have the full width, so they run in two columns of pairs. */
-.machine-update-grid[data-route="checkout"] .machine-update-install .facts { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); }
+.machine-update-grid[data-route="index"] .machine-update-install .facts { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); }
 .machine-update-card { padding: 18px 22px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); }
 .machine-update-card-head { display: flex; align-items: center; gap: 10px; min-height: 34px; margin-bottom: 12px; }
 .machine-update-card-head h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
@@ -159,9 +162,11 @@
 
 @media (max-width: 1060px) {
   .machine-update-grid, .machine-update-plan-body { grid-template-columns: minmax(0, 1fr); }
-  .machine-update-grid[data-route="checkout"] { grid-template-areas: "news" "folder" "plan" "lanes" "install"; }
-  .machine-update-grid[data-route="index"] { grid-template-areas: "news" "install" "plan" "lanes"; }
-  .machine-update-grid[data-route="checkout"] .machine-update-install .facts { grid-template-columns: max-content minmax(0, 1fr); }
+  .machine-update-grid[data-route="checkout"] { grid-template-areas: "news" "plan" "lanes" "folder" "install"; }
+  .machine-update-grid[data-route="index"] { grid-template-areas: "news" "plan" "lanes" "install"; }
+  .machine-update-grid[data-news="none"][data-route="checkout"] { grid-template-areas: "plan" "lanes" "folder" "install"; }
+  .machine-update-grid[data-news="none"][data-route="index"] { grid-template-areas: "plan" "lanes" "install"; }
+  .machine-update-grid[data-route="index"] .machine-update-install .facts { grid-template-columns: max-content minmax(0, 1fr); }
   .machine-update-figure { font-size: 44px; }
 }
 @media (max-width: 760px) {

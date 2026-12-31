@@ -16,16 +16,10 @@ export const KINDS = {
   other: { label: "Other", long: "Other", glyph: "cube", hue: 320, option: "other" },
 };
 
+// What starts for the person comes first: it is what they are most likely to have added, and to want to turn off.
 export const SCOPES = {
-  boot: { label: "When the computer starts", moment: "when the computer starts", glyph: "power" },
   login: { label: "When you sign in", moment: "when you sign in", glyph: "key" },
-};
-
-// `slot` picks the colour in the picture of when things start (machine_autostart.css). The order is fixed, so a colour always means the same thing.
-export const MANNERS = {
-  always: { label: "Right away", lower: "right away", hint: "They start by themselves, with nothing asking for them.", slot: 1 },
-  timer: { label: "On a timer", lower: "on a timer", hint: "They run at set times or every so often.", slot: 2 },
-  demand: { label: "When needed", lower: "when needed", hint: "They wait until something asks for them or something they watch happens.", slot: 3 },
+  boot: { label: "When the computer starts", moment: "when the computer starts", glyph: "power" },
 };
 
 export const STATES = {
@@ -43,8 +37,7 @@ export const whoseWords = (platform: string) => ({
   system: { label: `Part of ${systemName(platform)}`, hint: "Comes with the operating system." },
 });
 
-export const ORDERS = [["name", "Name"], ["owner", "Belongs to"], ["running", "Running first"]] as const;
-export const GROUPINGS = [["when", "When"], ["whose", "Whose"], ["kind", "Kind"], ["none", "One list"]] as const;
+export const GROUPINGS = [["when", "When it starts"], ["whose", "Whose it is"], ["kind", "Kind"], ["none", "One list"]] as const;
 
 const UNITS = [[86400, "day"], [3600, "hour"], [60, "minute"], [1, "second"]] as const;
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -110,9 +103,9 @@ export function stateWords(entry: StartupItem) {
   if (!entry.enabled) return { ...STATES.off, text: "It is turned off, so it does not start on its own." };
   if (entry.live === "running") return { ...STATES.running, text: `Running now, as process ${entry.pid}.` };
   if (entry.state === "trouble") return { ...STATES.trouble, text: `It stopped with an error the last time it ran (code ${entry.last_exit}). It is loaded and will be started again when it is due.` };
-  if (entry.live === "waiting") return { ...STATES.resting, short: "Ready", text: "Loaded and ready, not running right now." };
+  if (entry.live === "waiting") return { ...STATES.resting, text: "Not running right now. The system starts it when it is due or needed." };
   if (entry.live === "idle" && entry.kind === "login_item") return { ...STATES.resting, label: "Not open", short: "Not open", text: "The app is not open right now." };
-  if (entry.live === "idle") return { ...STATES.resting, short: "Not loaded", text: `The system has not loaded it yet. It starts ${later}.` };
+  if (entry.live === "idle") return { ...STATES.resting, text: `Not running. The system has not picked it up yet, and starts it ${later}.` };
   return null;
 }
 
@@ -133,7 +126,7 @@ const LOCKS: Record<Exclude<Wire.LockReason, "">, (entry: Wire.StartupEntry, pla
       : `It starts for every account on this computer${entry.scope === "boot" ? ", when the computer starts" : ""}. Changing that takes administrator rights, and StackOps has no switch for this kind of entry.`,
   managed: (_entry, platform) => `It belongs to the software that guards or manages this ${platform === "macOS" ? "Mac" : "computer"}, so StackOps leaves it alone.`,
   unlocated: () => "macOS does not say where this item is, which usually means the app was removed or moved. StackOps needs the location to take an item off the list, so it cannot do that here. System Settings lists it under General, Login Items & Extensions.",
-  no_switch: (entry) => `StackOps has no switch for this kind of entry (${entry.source}). Use the system's own tools for it.`,
+  no_switch: (entry) => `StackOps has no switch for this kind of entry (${entry.source}). The system's own settings turn it off.`,
 };
 
 // The same reasons in a few words, for the head of the card that opens over a padlock.

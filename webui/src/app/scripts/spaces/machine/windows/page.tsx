@@ -6,7 +6,6 @@ import { formatClock, icon, toast } from "../../../../../scripts/dom";
 import { agentButton } from "../../../agent_ask";
 import { recall } from "../../../memory";
 import { backLink } from "../../../space_kit";
-import { Button } from "../../../controls";
 import { olderServer } from "../../../server_restart";
 import { createActions } from "./actions";
 import { windowsApi } from "./api";
@@ -18,7 +17,7 @@ import { WindowsTray } from "./tray";
 import { useWindowWatch } from "./watch";
 import { MEMORY_ID, WINDOWS_PATH } from "./words";
 
-export function WindowsPage({ context: { activity, tools }, title }: { context: AppContext; title: string }) {
+export function WindowsPage({ context: { activity }, title }: { context: AppContext; title: string }) {
   const [model, setModel] = useState<WindowModel>();
   const signature = useRef("");
   const [state, setState] = useState<WindowState>({ kind: "loading" });
@@ -33,7 +32,6 @@ export function WindowsPage({ context: { activity, tools }, title }: { context: 
     term: title.trim(),
     order: recall(MEMORY_ID).get("order") === "size" ? "size" : "app",
   }));
-  const [refreshing, setRefreshing] = useState(false);
 
   const answer = useCallback((payload: WindowResult | Error) => {
     if (payload instanceof Error) {
@@ -70,11 +68,7 @@ export function WindowsPage({ context: { activity, tools }, title }: { context: 
   }, []);
   const settled = (state.kind === "unavailable" && state.reason !== "permission") || (state.kind === "failed" && state.missing);
   const watcher = useWindowWatch(answer, settled);
-  const refresh = async () => {
-    setRefreshing(true);
-    await watcher.resume();
-    setRefreshing(false);
-  };
+  const refresh = () => void watcher.resume();
   const content = useMemo(() => {
     if (!model) return null;
     const change = (delta: Partial<WindowFilters>) => setFilters(previous => ({ ...previous, ...delta }));
@@ -115,7 +109,6 @@ export function WindowsPage({ context: { activity, tools }, title }: { context: 
       </>
     );
   }, [activity, watcher, filters, model, busy, picked, hovered]);
-  const openPlain = () => tools.open(WINDOWS_PATH, { plain: true });
   const openSettings = () => windowsApi.openPermissionSettings().catch((error: unknown) => toast(error instanceof Error ? error.message : String(error)));
   return (
     <div className="windows">
@@ -127,18 +120,12 @@ export function WindowsPage({ context: { activity, tools }, title }: { context: 
         </div>
         <div className="view-actions">
           {(model || (state.kind === "unavailable" && !settled)) && (
-            <span className="windows-stamp" title="The list is read again every few seconds while this page is open.">
+            <span className="windows-stamp" title="The list keeps itself up to date while this page is open.">
               <i className={trouble ? "windows-dot stale" : "windows-dot"} />
               <span>{trouble ? "Not updating" : "Checked at " + formatClock(checkedAt / 1000)}</span>
             </span>
           )}
           {agentButton(activity, { commands: [WINDOWS_PATH] })}
-          <Button glyph="sliders" title="Open this tool's plain form, which has every option of the command" onClick={openPlain}>
-            All options
-          </Button>
-          <Button glyph="refresh" className={refreshing ? "windows-refresh spinning" : "windows-refresh"} onClick={refresh}>
-            Refresh
-          </Button>
         </div>
       </header>
       {model ? (
@@ -146,13 +133,16 @@ export function WindowsPage({ context: { activity, tools }, title }: { context: 
           {trouble && (
             <p className="windows-trouble">
               {icon("alert", 15)}
-              <span>This list has stopped updating. {trouble}</span>
+              <span>This list has stopped updating.</span>
+              <button className="link" type="button" title={trouble} onClick={refresh}>
+                Try again
+              </button>
             </p>
           )}
           {content}
         </>
       ) : (
-        stateView(state, { onOpenSettings: openSettings, onCheck: refresh, onPlain: openPlain })
+        stateView(state, { onOpenSettings: openSettings, onCheck: refresh })
       )}
     </div>
   );
