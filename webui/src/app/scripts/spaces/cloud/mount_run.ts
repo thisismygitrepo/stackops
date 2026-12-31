@@ -143,7 +143,7 @@ export function useRunner(activity: Activity, read: () => Promise<Wire.MountStat
             ? `${programs.slice(0, HOLDERS_NAMED).join(", ")} and ${programs.length - HOLDERS_NAMED} more`
             : listed(programs);
         const sure = await confirmAction({
-          title: `Unmount ${remote.name} while it is in use?`,
+          title: `Unmount “${remote.name}” while it is in use?`,
           confirm: "Unmount anyway",
           tone: "danger",
           body: `${named} ${programs.length === 1 ? "has" : "have"} a file or a folder open in ${shown(mounted.place)}. Unmounting cuts ${programs.length === 1 ? "it" : "them"} off, and work that is not saved yet can be lost.${mounted.read_only ? "" : " A file saved in the last few seconds may not have reached the cloud; it is sent the next time this account is mounted."}`,

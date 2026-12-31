@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { asError } from "../../../../../scripts/state";
+import { asError, state } from "../../../../../scripts/state";
 import type * as W from "../../../../../api/contracts";
 import type { AppContext } from "../../../context";
 import { icon, toast } from "../../../../../scripts/dom";
 import { agentButton } from "../../../agent_ask";
 import { consoleText } from "../../../console_session";
 import { showSheet, type Close } from "../../../overlays";
-import { button, notice, skeleton } from "../../../widgets";
+import { button, emojiTile, notice, skeleton } from "../../../widgets";
 import { useLock, LockFields, removeSecret } from "../lock";
 import { PATHS, countRepositories, failureWords, shownPath, standingWords } from "../words";
 import { readGuardState } from "../guard/api";
@@ -111,6 +111,7 @@ function GoBack({ context: { activity }, directory, version, onDone, close }: Pr
     <>
       <div className="sheet-body">
         <header className="tool-head">
+          {emojiTile(state.nodes.get(PATHS.checkout)?.icon || "🏷️", PATHS.checkout, 56)}
           <div>
             <span className="overline">Versions of {shownPath(directory)}</span>
             <h1>Go back to “{version.version}”</h1>
@@ -155,18 +156,13 @@ function GoBack({ context: { activity }, directory, version, onDone, close }: Pr
         </div>
       </div>
       <div className="sheet-foot">
-        {agentButton(
-          activity,
-          {
-            title: "Go back to a version",
-            commands: [PATHS.checkout],
-            notes: [`The version is “${version.version}” in ${directory}.`],
-            ideas: ["What exactly will this change, and how do I undo it?"],
-          },
-          { small: true },
-        )}
+        {agentButton(activity, {
+          title: "Go back to a version",
+          commands: [PATHS.checkout],
+          notes: [`The version is “${version.version}” in ${directory}.`],
+          ideas: ["What exactly will this change, and how do I undo it?"],
+        })}
         <span className="tool-problem">{!busy && problem}</span>
-        {button({ label: "Cancel", disabled: busy, onclick: () => close() })}
         {button({
           label: !view || view.blocked ? "Go back" : moving.length ? `Move ${countRepositories(moving.length)}` : "Nothing to move",
           glyph: "back",

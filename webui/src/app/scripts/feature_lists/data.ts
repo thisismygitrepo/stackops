@@ -5,4 +5,5 @@ import type { Feature } from "../context";
 export const DATA_FEATURES: Feature[] = [
   { path: "devops data sync", load: () => import("../spaces/data/sync") },
   { path: "devops data register", load: () => import("../spaces/data/register") },
+  { path: "devops data subset", load: () => import("../spaces/data/subset") },
 ];

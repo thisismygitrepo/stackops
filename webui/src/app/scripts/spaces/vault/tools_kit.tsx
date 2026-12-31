@@ -40,14 +40,17 @@ export function partHead({ title, lede, actions }: { title: string; lede: string
   );
 }
 
-// A view that could not read what it shows. A route that is not there at all means the page files are newer than the server that is running:
-// the server only learns new routes when it starts.
-export function loadProblem(error: unknown, { retry }: { retry(): void; tools: AppContext["tools"]; path: string }) {
+// A view that could not read what it shows, which for every view but Bitwarden's is the vault files. A route that is not there at all means
+// the page files are newer than the server that is running: the server only learns new routes when it starts.
+export function loadProblem(
+  error: unknown,
+  { retry, title = "Your vault could not be read" }: { retry(): void; tools: AppContext["tools"]; path: string; title?: string },
+) {
   const stale = error instanceof HttpError && error.status === 404 && !error.payload;
   return notice({
     glyph: "alert",
     tone: "bad",
-    title: stale ? "Restart the web UI to see this" : "This didn't load",
+    title: stale ? "Restart the web UI to see this" : title,
     body: stale ? olderServer() : error instanceof Error ? error.message : String(error),
     action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: retry })),
   });

@@ -176,7 +176,6 @@ function Init({ activity, tools, close, preset }: Context & { close(): void; pre
           {problem}
         </span>
         <span className="spacer" />
-        {button({ label: "Cancel", onclick: close })}
         {button({
           label: ready ? createLabel(place.id) : "Create",
           glyph: "plus",

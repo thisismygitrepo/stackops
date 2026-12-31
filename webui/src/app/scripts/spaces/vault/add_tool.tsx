@@ -139,8 +139,6 @@ function Add(props: Options & DialogActions) {
       </div>
       <footer className="sheet-foot">
         {ask}
-        <span className="spacer" />
-        {button({ label: "Close", onclick: () => leave() })}
       </footer>
     </>
   );
@@ -217,7 +215,6 @@ function Editor({
         <span className="tool-problem" role="alert">
           {problem}
         </span>
-        {button({ label: "Cancel", onclick: () => leave() })}
         {button({
           label: GO_LABELS[plan.who.how],
           tone: plan.who.how === "replace" ? "danger" : "primary",

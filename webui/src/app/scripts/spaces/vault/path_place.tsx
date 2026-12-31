@@ -7,6 +7,8 @@ import { editButton } from "../../space_kit";
 import { button, copyText, glyphTile, pill } from "../../widgets";
 import { type PathFacts, factRows, targetOf } from "./path_facts";
 import { CUSTOM, VALIDATE_PATH, kindOf, placeWords, shown, standingOf } from "./path_words";
+import { STATS_PATH } from "./stats_words";
+import { placeGlyph } from "./words";
 
 const editTarget = (place: Wire.VaultPathPlace) => ({ title: "the vault file", kind: "secrets", path: place.path });
 
@@ -68,7 +70,7 @@ export function placeCard({ place, view, order, activity, tools, actions, asked 
   const there = place.file.standing === "file";
   const readable = there && place.file.reading === "vault";
   const tile =
-    place.name === CUSTOM ? glyphTile("report", 28, 42) : kindOf(place.name) === "user" ? glyphTile("key", 252, 42) : glyphTile("folder", 200, 42);
+    place.name === CUSTOM ? glyphTile("report", 28, 42) : glyphTile(placeGlyph(place.name), kindOf(place.name) === "user" ? 252 : 200, 42);
   const head = (
     <header>
       {tile}
@@ -97,6 +99,15 @@ export function placeCard({ place, view, order, activity, tools, actions, asked 
         title: "Runs the full check on this vault file, which also puts its schema file in place",
         onclick: () => tools.open(VALIDATE_PATH, { preset: targetOf(place) }),
       })}
+      {readable &&
+        (place.name === "user" || place.name === "workspace") &&
+        button({
+          label: "What it holds",
+          glyph: "report",
+          small: true,
+          title: "How many logins and secrets this file holds, and which are due for replacement",
+          onclick: () => tools.open(STATS_PATH, { preset: { secrets_source: place.name } }),
+        })}
     </footer>
   );
   return (

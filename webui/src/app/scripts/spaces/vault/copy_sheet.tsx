@@ -240,7 +240,6 @@ function Copy({ context: { activity, tools }, preset, close }: { context: AppCon
             <span className="tool-problem" role="alert">
               {problem}
             </span>
-            {button({ label: "Cancel", onclick: close })}
             {button({
               label,
               glyph: "copy",

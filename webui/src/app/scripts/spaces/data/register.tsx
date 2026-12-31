@@ -146,10 +146,11 @@ function Register({ context: { activity }, preset, close, facts: { systems, grou
   return (
     <>
       <div className="sheet-body data-sheet" inert={busy}>
-        <header className="data-sheet-head">
-          {emojiTile(state.nodes.get(REGISTER_PATH)?.icon || "📝", REGISTER_PATH, 46)}
+        <header className="tool-head">
+          {emojiTile(state.nodes.get(REGISTER_PATH)?.icon || "📝", REGISTER_PATH, 56)}
           <div>
-            <h2>{changing ? "Edit this backup" : "Add a backup"}</h2>
+            <span className="overline">Data</span>
+            <h1>{changing ? "Edit this backup" : "Add a backup"}</h1>
             <p>
               {changing
                 ? "Saving writes over this entry of your backup list. The copy in the cloud changes at the next backup."
@@ -263,8 +264,7 @@ function Register({ context: { activity }, preset, close, facts: { systems, grou
       </div>
       <div className="sheet-foot">
         {agentButton(activity, { ...PLACES.data, title: changing ? "Edit a backup" : "Add a backup", commands: [REGISTER_PATH] })}
-        <span className="spacer" />
-        <span className="data-problem">{busy ? "Saving…" : problem}</span>
+        <span className="tool-problem data-problem">{busy ? "Saving…" : problem}</span>
         {button({
           label: changing ? "Save changes" : "Add this backup",
           glyph: changing ? "check" : "plus",
