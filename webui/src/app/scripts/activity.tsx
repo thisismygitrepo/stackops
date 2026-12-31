@@ -235,7 +235,8 @@ export function ActivityPanel({ activity }: { activity: Activity }) {
       document.removeEventListener("click", activity.closeOnPageClick, true);
       // The panel is put away with the focus inside it, which would leave the keyboard nowhere: it goes back to the panel's button.
       const focused = document.activeElement;
-      if (focused === document.body || activity.panel.current?.contains(focused)) document.querySelector<HTMLElement>(".activity-pill")?.focus({ preventScroll: true });
+      if (activity.getSnapshot().mode === "closed" && (focused === document.body || activity.panel.current?.contains(focused)))
+        document.querySelector<HTMLElement>(".activity-pill")?.focus({ preventScroll: true });
     };
   }, [activity, open]);
 

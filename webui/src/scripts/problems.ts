@@ -3,7 +3,7 @@
 // fold, and is empty when the original was already written for people.
 export type Problem = { text: string; detail: string };
 
-const LONGEST_PLAIN = 220;
+const LONGEST_FIRST_LINE = 220;
 const programOf = (command: string) => /^\[?\s*['"]?([^'",\s\]]+)/.exec(command)?.[1].split(/[\\/]/).at(-1) ?? "A program";
 
 const RULES: [RegExp, (found: RegExpExecArray) => string][] = [
@@ -37,7 +37,8 @@ export function plainProblem(raw: string): Problem {
     const rest = said.slice(named[0].length);
     return { text: rest.charAt(0).toUpperCase() + rest.slice(1), detail: said };
   }
-  if (said.length <= LONGEST_PLAIN && !said.includes("\n")) return { text: said, detail: "" };
-  const first = said.split("\n", 1)[0];
-  return { text: first.length > LONGEST_PLAIN ? first.slice(0, LONGEST_PLAIN).trimEnd() + "…" : first, detail: said };
+  // One line is taken as written for people and shown whole. Several lines are what a program printed: the first says it, the rest is detail.
+  if (!said.includes("\n")) return { text: said, detail: "" };
+  const first = said.split("\n", 1)[0].trim();
+  return { text: first.length > LONGEST_FIRST_LINE ? first.slice(0, LONGEST_FIRST_LINE).trimEnd() + "…" : first, detail: said };
 }

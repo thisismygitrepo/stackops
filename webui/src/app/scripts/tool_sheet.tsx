@@ -138,7 +138,7 @@ function ToolControls({ node, title, options, activity, sheet, parameters }: Too
         {form.count > 0 ? (
           <div className="tool-form">
             <div className="form">
-              <FriendlyForm form={form} />
+              <FriendlyForm form={form} open={!live} />
             </div>
           </div>
         ) : (

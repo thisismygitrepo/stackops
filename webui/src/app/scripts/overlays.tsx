@@ -55,7 +55,7 @@ function Modal({ layer, covered }: { layer: Layer; covered: boolean }) {
     >
       {sheet ? (
         <aside {...props} className={"sheet" + (options.wide ? " wide" : "") + (options.className ? " " + options.className : "")}>
-          <button className="icon-btn sheet-close" type="button" aria-label="Close" onClick={dismiss}>
+          <button className="icon-btn sheet-close" type="button" title="Close" aria-label="Close" onClick={dismiss}>
             {icon("close")}
           </button>
           {content}

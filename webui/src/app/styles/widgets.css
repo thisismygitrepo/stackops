@@ -5,7 +5,8 @@
 }
 .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--violet); box-shadow: var(--shadow); }
 .btn:active:not(:disabled) { transform: scale(0.96); }
-.btn.primary { color: #fff; background: var(--brand); border-color: transparent; box-shadow: 0 10px 26px -12px var(--violet); }
+/* The shade under the words keeps white readable where the gradient runs to its light blue end. */
+.btn.primary { color: #fff; text-shadow: 0 1px 2px rgba(22, 24, 90, 0.3); background: var(--brand); border-color: transparent; box-shadow: 0 10px 26px -12px var(--violet); }
 .btn.primary::after {
   content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.38) 50%, transparent 70%); transform: translateX(-120%);
   transition: transform 0.7s var(--smooth);
