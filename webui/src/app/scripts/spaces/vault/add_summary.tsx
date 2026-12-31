@@ -8,7 +8,7 @@ import { loadable } from "./add_kinds";
 import { listed } from "./add_login";
 import { longDate } from "./add_when";
 import { mark } from "./tools_kit";
-import { MASK, placeLabel, valueCount } from "./words";
+import { placeLabel, valueCount } from "./words";
 
 const ORDINALS = ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth"];
 const ordinal = (count: number) => ORDINALS[count] ?? `${count}th`;
@@ -47,8 +47,7 @@ export function rowNotes({ rows, index, place, who }: Pick<AddPlan, "rows" | "pl
   return notes;
 }
 
-// What saving will do, in the order it happens, and the names a terminal gets when the secret is loaded into it. Shown beside the form and
-// kept up to date with it, so nothing about a save is a surprise.
+// What saving will do, in the order it happens. Shown beside the form and kept up to date with it, so nothing about a save is a surprise.
 export function Summary({ place, who, rows, secret, due }: AddPlan) {
   const step = (tone: string, text: string) => (
     <li key={text} className={tone}>
@@ -90,29 +89,11 @@ export function Summary({ place, who, rows, secret, due }: AddPlan) {
     due && step("good", `It is marked as due for replacement on ${longDate(due)}.`),
     place.exists && step("good", who.how === "new" ? "Every login the file holds stays as it is." : "Every other login in the file stays as it is."),
   ];
-  const gets =
-    filled.length > 0
-      ? filled.map((row, index) => (
-          <li key={index} className={row.name !== "" && loadable(row.name) ? "" : "bad"}>
-            <code>{row.name || "No name yet"}</code>
-            <span>{MASK}</span>
-          </li>
-        ))
-      : [
-          <li key="blank" className="blank">
-            <span>The names of its values, once there are some.</span>
-          </li>,
-        ];
   return (
     <div className="vault-add-summary">
       <section>
         <h3>What saving does</h3>
         <ul className="vault-add-steps">{steps}</ul>
-      </section>
-      <section>
-        <h3>What a terminal gets</h3>
-        <ul className="vault-add-gets">{gets}</ul>
-        <p className="vault-add-gets-note">These become variables in a terminal, or for one program, when the secret is loaded into it.</p>
       </section>
     </div>
   );

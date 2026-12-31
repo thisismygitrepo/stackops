@@ -130,13 +130,12 @@
 .dialog.vault-delete-confirm .dialog-actions { margin-top: 0; }
 
 /* Afterwards. */
-.vault-delete-done { display: grid; gap: 16px; }
-.vault-delete-done > header { display: flex; align-items: center; gap: 16px; }
-.vault-delete-done > header .vault-tools-mark { width: 56px; height: 56px; }
-.vault-delete-done h2 { font-size: 22px; font-weight: 750; letter-spacing: -0.02em; }
-.vault-delete-done > header p { color: var(--ink-soft); }
-.vault-delete-done-files { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 520px)); align-items: start; gap: 14px; }
-.vault-delete-done > .vault-delete-note { max-width: 1054px; }
+.vault-delete-done { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 8px; padding: 14px 4px 4px; }
+.vault-delete-done > .vault-tools-mark { width: 56px; height: 56px; margin-bottom: 6px; }
+.vault-delete-done > h2 { font-size: 22px; font-weight: 750; letter-spacing: -0.02em; text-align: center; overflow-wrap: anywhere; }
+.vault-delete-done > h2 + p { margin-bottom: 10px; color: var(--ink-soft); text-align: center; }
+.vault-delete-done > .vault-delete-note { justify-self: stretch; }
+.vault-delete-done-files { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; justify-self: stretch; gap: 14px; }
 .vault-delete-done-files .vault-delete-from { padding: 14px 16px; background: var(--well); border-radius: 16px; }
 .vault-delete-done .vault-delete-going li > svg { color: var(--ink-faint); }
 .vault-delete-done .vault-delete-going li:not(.value) strong, .vault-delete-done .vault-delete-keys code { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--bad) 75%, transparent); }

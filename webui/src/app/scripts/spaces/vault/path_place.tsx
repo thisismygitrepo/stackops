@@ -6,7 +6,7 @@ import { filePlace } from "../../agent_places";
 import { editButton } from "../../space_kit";
 import { button, copyText, glyphTile, pill } from "../../widgets";
 import { type PathFacts, factRows, targetOf } from "./path_facts";
-import { CUSTOM, STATS_PATH, VALIDATE_PATH, kindOf, placeWords, shown, standingOf } from "./path_words";
+import { CUSTOM, VALIDATE_PATH, kindOf, placeWords, shown, standingOf } from "./path_words";
 
 const editTarget = (place: Wire.VaultPathPlace) => ({ title: "the vault file", kind: "secrets", path: place.path });
 
@@ -94,17 +94,9 @@ export function placeCard({ place, view, order, activity, tools, actions, asked 
         label: "Check it",
         glyph: "check",
         small: true,
-        title: "Runs the full check on this vault file",
+        title: "Runs the full check on this vault file, which also puts its schema file in place",
         onclick: () => tools.open(VALIDATE_PATH, { preset: targetOf(place) }),
       })}
-      {readable &&
-        button({
-          label: "What it holds",
-          glyph: "chart",
-          small: true,
-          title: "Counts its logins, secrets and values, without showing a value",
-          onclick: () => tools.open(STATS_PATH, { preset: targetOf(place, "secrets_source") }),
-        })}
     </footer>
   );
   return (

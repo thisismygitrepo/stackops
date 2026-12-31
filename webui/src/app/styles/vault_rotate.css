@@ -70,11 +70,8 @@ button.vault-rotate-step:hover { color: var(--ink); background: var(--well); }
 .vault-rotate-who-standing .pill { background-color: var(--panel-solid); }
 
 /* The form's three stages, numbered down the side like the steps of a job. */
-.vault-rotate-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-left: 40px; }
-.vault-rotate-stage::before { content: ""; position: absolute; top: 32px; bottom: -18px; left: 12px; width: 2px; background: var(--line); border-radius: 2px; }
-.vault-rotate-stage:last-of-type::before { display: none; }
-.vault-rotate-stage > h3 { display: flex; align-items: center; gap: 14px; margin-left: -40px; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
-.vault-rotate-stage > h3 b { display: grid; flex: none; place-items: center; width: 26px; height: 26px; font-size: 12.5px; color: var(--violet); background: var(--violet-wash); border-radius: 50%; }
+.vault-rotate-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.vault-rotate-stage > h3 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
 .vault-rotate-stage > p { max-width: 72ch; font-size: 13.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
 .vault-rotate-stage > p.dim { font-size: 12.5px; color: var(--ink-faint); }
 .vault-rotate-provider { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-width: 0; }
@@ -154,8 +151,5 @@ button.vault-rotate-step:hover { color: var(--ink); background: var(--well); }
   .vault-rotate-who { flex-wrap: wrap; }
   .vault-rotate-who-standing { flex: 1 1 100%; justify-items: start; max-width: 100%; padding-left: 60px; text-align: left; }
   .vault-rotate-record { grid-template-columns: minmax(0, 1fr); }
-  .vault-rotate-stage { padding-left: 0; }
-  .vault-rotate-stage::before { display: none; }
-  .vault-rotate-stage > h3 { margin-left: 0; }
   .vault-rotate-under { padding: 0; }
 }

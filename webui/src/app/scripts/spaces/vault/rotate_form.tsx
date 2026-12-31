@@ -43,43 +43,30 @@ export function whoCard(secret: Wire.VaultRotateSecret) {
   );
 }
 
-const stage = (number: number, title: string, ...content: React.ReactNode[]) => (
+const stage = (title: string, ...content: React.ReactNode[]) => (
   <section className="vault-rotate-stage">
-    <h3>
-      <b>{String(number)}</b>
-      <span>{title}</span>
-    </h3>
+    <h3>{title}</h3>
     {Children.toArray(content)}
   </section>
 );
 
-// Where the new value comes from. A login that records a web address gets the way there; the address is opened in a tab of its own.
-function providerStage(secret: Wire.VaultRotateSecret) {
-  const wait = "Leave the old one working until the new one is saved here.";
-  if (!secret.url)
-    return stage(
-      1,
-      "Get the new value",
-      <p>{`Have a new key or password issued by whoever provides ${secret.login}, then come back with it. ${wait}`}</p>,
-      <p className="dim">This login records no web address. Give it one on the Vault page and the way there is offered here.</p>,
-    );
+// Where the new value comes from: the way to the provider, for a login that records a web address. The address is opened in a tab of its own.
+function providerLine(secret: Wire.VaultRotateSecret) {
+  if (!secret.url) return null;
   const web = /^https?:\/\//i.test(secret.url);
   const shown = secret.url.replace(/^https?:\/\//i, "").replace(/\/$/, "");
-  return stage(
-    1,
-    "Get the new value",
-    <p>{`Have a new key or password issued where ${secret.login} is managed, then come back with it. ${wait}`}</p>,
+  return (
     <div className="vault-rotate-provider">
       {web ? (
         <a className="btn" href={secret.url} target="_blank" rel="noreferrer" title="Opens in a new tab">
           {icon("external", 16)}
-          <span>{`Open ${shown.split("/")[0]}`}</span>
+          <span>{`Get a new one at ${shown.split("/")[0]}`}</span>
         </a>
       ) : (
-        <span className="dim">Its address</span>
+        <span className="dim">Where it is issued</span>
       )}
       {copyChip(secret.url, shown)}
-    </div>,
+    </div>
   );
 }
 
@@ -195,10 +182,9 @@ export function Form({
   return (
     <div className="vault-rotate-form">
       {whoCard(secret)}
-      {providerStage(secret)}
       {stage(
-        2,
-        secret.values.length === 1 ? "Enter it here" : "Enter it here, for the values that change",
+        secret.values.length === 1 ? "The new value" : "The new values, for the ones that change",
+        providerLine(secret),
         <div className="vault-rotate-values">
           {rows.map((value, i) => (
             <ValueRow
@@ -215,12 +201,11 @@ export function Form({
         </div>,
         <p className="vault-rotate-truth">
           {icon("info", 15)}
-          <span>{`The old value is not kept. Saving writes the new one over it, and the vault has no history to bring it back from. If you may still need it, copy it from its row first${secret.values.length > 1 ? "; a box left empty leaves its value as it is" : ""}.`}</span>
+          <span>{`Leave the old one working at the provider until the new one is saved here. The vault keeps no copy of the old value: copy it from its row first if you may still need it${secret.values.length > 1 ? ". A box left empty leaves its value as it is" : ""}.`}</span>
         </p>,
       )}
       {stage(
-        3,
-        "Record the replacement",
+        "The day it was replaced",
         <div className="vault-rotate-record">
           <label className="field">
             <span className="field-label">

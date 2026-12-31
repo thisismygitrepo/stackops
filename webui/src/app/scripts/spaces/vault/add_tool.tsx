@@ -25,6 +25,7 @@ const SOURCES: Record<string, string> = { workspace: "workspace", w: "workspace"
 // What the command can be asked for that this view does not do: take the login from a file, print the format of one, or only check one.
 const FORM_ONLY = ["input_path", "schema", "json_output", "non_interactive", "dry_run"];
 const GO_LABELS = { new: "Add to the vault", join: "Add to this login", replace: "Replace this login" };
+const LEDE = "Keep a key, a token or a password, named the way programs look for it.";
 const ABOUT =
   "A form that adds one secret to a login in a vault file, or replaces a login. It names the values the way programs look for them, fills its rows from pasted .env lines, and says what saving will change before it saves.";
 const IDEAS = ["What should I call this value so my program finds it?", "Keep this project's vault file out of Git"];
@@ -63,16 +64,19 @@ function Add(props: Options & DialogActions) {
   const wanted = choice?.name ?? SOURCES[preset.secrets_source] ?? "user";
   const first = usable?.find(source => source.name === wanted) ?? usable?.find(source => source.name === "user") ?? usable?.[0];
   const header = (
-    <header className="file-head">
-      {emojiTile(node.icon || "➕", node.path, 46)}
-      <div className="file-title">
-        <span className="overline">Vault</span>
-        <h2>{titleOf(node)}</h2>
-        <p className="vault-add-lede">Keep a key, a token or a password, named the way programs look for it.</p>
-      </div>
-      {iconButton("close", "Close", () => leave())}
-    </header>
+    <>
+      {iconButton("close", "Close", () => leave(), { className: "icon-btn sheet-close" })}
+      <header className="tool-head vault-add-head">
+        {emojiTile(node.icon || "➕", node.path, 56)}
+        <div>
+          <span className="overline">Vault</span>
+          <h1>{titleOf(node)}</h1>
+          {!success && <p>{LEDE}</p>}
+        </div>
+      </header>
+    </>
   );
+  const ask = agentButton(activity, { ...PLACES.vault, title: titleOf(node), commands: [PATH], about: ABOUT, ideas: IDEAS });
   if (success) {
     const { plan, saved } = success;
     const done = doneView({
@@ -96,28 +100,18 @@ function Add(props: Options & DialogActions) {
       <>
         {header}
         <div className="vault-add-main vault-add-short">{done.body}</div>
-        <footer className="vault-add-foot">{done.foot}</footer>
+        <footer className="sheet-foot">
+          {ask}
+          {done.foot}
+        </footer>
       </>
     );
   }
-  const actions = (
-    <>
-      {agentButton(activity, { ...PLACES.vault, title: titleOf(node), commands: [PATH], about: ABOUT, ideas: IDEAS })}
-      {button({
-        label: "All options",
-        glyph: "sliders",
-        tone: "ghost",
-        title: "The command's own form, with every option it has",
-        onclick: () => tools.open(PATH, { plain: true }),
-      })}
-      {button({ label: "Cancel", onclick: () => leave() })}
-    </>
-  );
   if (first && data)
     return (
       <>
         {header}
-        <Editor {...props} initial={first.name} sources={data.sources} done={setSuccess} actions={actions} />
+        <Editor {...props} initial={first.name} sources={data.sources} done={setSuccess} ask={ask} />
       </>
     );
   const repair = (
@@ -143,7 +137,11 @@ function Add(props: Options & DialogActions) {
           <div className="vault-add-form">{skeleton(5, "row")}</div>
         )}
       </div>
-      <footer className="vault-add-foot">{actions}</footer>
+      <footer className="sheet-foot">
+        {ask}
+        <span className="spacer" />
+        {button({ label: "Close", onclick: () => leave() })}
+      </footer>
     </>
   );
 }
@@ -153,7 +151,7 @@ function Editor({
   initial,
   sources,
   done,
-  actions,
+  ask,
   guard,
   leave,
 }: Options &
@@ -161,7 +159,7 @@ function Editor({
     initial: string;
     sources: Wire.VaultAddPlace[];
     done(result: Success): void;
-    actions: React.ReactNode;
+    ask: React.ReactNode;
   }) {
   const [current, setCurrent] = useState(sources);
   const [busy, setBusy] = useState(false);
@@ -214,12 +212,20 @@ function Editor({
       <div className="vault-add-main" inert={busy} onInput={() => say("")} onClick={() => say("")} onKeyDown={shortcut(store)}>
         {fields}
       </div>
-      <footer className="vault-add-foot" inert={busy}>
+      <footer className="sheet-foot" inert={busy}>
+        {ask}
         <span className="tool-problem" role="alert">
           {problem}
         </span>
-        {actions}
-        {button({ label: GO_LABELS[plan.who.how], tone: "primary", glyph: "check", onclick: store, className: busy ? "vault-tools-busy" : "" })}
+        {button({ label: "Cancel", onclick: () => leave() })}
+        {button({
+          label: GO_LABELS[plan.who.how],
+          tone: plan.who.how === "replace" ? "danger" : "primary",
+          glyph: "check",
+          title: "Ctrl or ⌘ with Enter does this too",
+          onclick: store,
+          className: busy ? "vault-tools-busy" : "",
+        })}
       </footer>
     </>
   );

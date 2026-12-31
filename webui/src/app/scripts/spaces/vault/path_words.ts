@@ -7,7 +7,6 @@ export const PATH = "devops vault path";
 export const WHERE_HASH = "#/vault/where";
 export const INIT_PATH = "devops vault init";
 export const VALIDATE_PATH = "devops vault validate";
-export const STATS_PATH = "devops vault stats";
 // The name the server gives a file of the person's own choosing, as the command does.
 export const CUSTOM = "custom-file";
 export const ABOUT = "Every place a vault file can live for the folder the web UI works in, in the order StackOps reads them, and how each is kept: who can read it, whether git would commit it, and where copies of it go. Nothing a vault file holds is shown.";

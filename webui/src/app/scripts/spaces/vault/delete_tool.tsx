@@ -217,16 +217,14 @@ function Delete({ activity, tools, close, preset }: Context & { close(): void; p
         {done ? (
           <>
             <span className="spacer" />
-            {button({ label: "Remove more", onclick: leave(() => open({ activity, tools }, { preset: {} })) })}
-            {button({ label: "Show the Vault list", onclick: leave(() => showInList({})) })}
-            {button({ label: "Done", tone: "primary", onclick: close })}
+            {button({ label: "Remove more", glyph: "trash", onclick: leave(() => open({ activity, tools }, { preset: {} })) })}
+            {button({ label: "Done", tone: "primary", autoFocus: true, onclick: close })}
           </>
         ) : (
           <>
             <span className="tool-problem" role="alert">
               {problem}
             </span>
-            {button({ label: "All options", glyph: "sliders", tone: "ghost", onclick: () => tools.open(PATH, { plain: true }) })}
             {button({ label: "Cancel", onclick: close })}
             {button({
               label: plan ? `Remove ${countsText(thingsOf(plan))}` : "Remove",

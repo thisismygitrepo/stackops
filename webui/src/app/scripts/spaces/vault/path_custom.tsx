@@ -13,9 +13,7 @@ export function Custom({ path, change, children }: { path: string; change(path: 
   return (
     <section className="block vault-path-custom">
       {sectionHead("A vault file somewhere else", <span className="spacer" />, clear)}
-      <p className="vault-path-lead">
-        A tool can be pointed at a vault file anywhere, such as a copy made for a teammate or for one machine. Pick one to see how it is kept.
-      </p>
+      <p className="vault-path-lead">Pick a vault file kept anywhere else, such as a copy made for a teammate, to see how it is kept.</p>
       <div
         onKeyDown={event => {
           if (event.key === "Enter" && !event.defaultPrevented) set(text.trim());

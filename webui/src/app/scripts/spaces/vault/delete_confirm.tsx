@@ -6,6 +6,11 @@ import { button, glyphTile } from "../../widgets";
 import { countsText, fileWords, linesOf, thingsOf } from "./delete_words";
 
 const LINES_SHOWN = 8;
+// A file inside the folder the page works in is shown from there; any other from the home folder.
+function shortPath(path: string) {
+  const folder = `${state.settings.workingDirectory}/`;
+  return path.startsWith(folder) ? `./${path.slice(folder.length)}` : tildify(path, state.boot.home);
+}
 
 // The last stop before anything is removed: every ticked thing by name, the file it goes from, what goes with it and what that leaves the
 // rest of StackOps without. It resolves to true only on an explicit yes; the dialog opens with no button in focus, so Enter alone says nothing.
@@ -21,7 +26,7 @@ export function confirmRemoval({ plan, carried, ask }: { plan: Wire.VaultRemoval
       <section key={file.source}>
         <h3>
           <span>{title}</span>
-          <code>{tildify(file.path, state.boot.home)}</code>
+          <code title={file.path}>{shortPath(file.path)}</code>
         </h3>
         <ul>
           {lines.slice(0, LINES_SHOWN).map((line, index) => (

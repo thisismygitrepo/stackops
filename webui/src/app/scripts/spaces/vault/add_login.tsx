@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Combo } from "../../combo";
 import { Segments } from "../../controls";
 import type * as Wire from "../../../../api/contracts";
@@ -53,7 +54,15 @@ export function LoginField({
   onList(name: string): void;
   input: React.Ref<HTMLInputElement>;
 }) {
-  function suggest(term: string) {
+  // The box takes the cursor on arrival, and a box that takes the cursor opens its list. The first, empty asking is left unanswered, so the
+  // form under it is not covered before anything was typed; a click, a letter or an arrow key opens the list as usual.
+  const arrived = useRef(false);
+  function suggest(term: string): ReturnType<typeof options> | Promise<never> {
+    const first = !arrived.current;
+    arrived.current = true;
+    return first && term === "" ? new Promise<never>(() => {}) : options(term);
+  }
+  function options(term: string) {
     const word = term.trim().toLowerCase();
     const held = new Map<string, Wire.VaultListedLogin[]>();
     for (const login of place.logins) if (login.name.toLowerCase().includes(word)) held.set(login.name, [...(held.get(login.name) ?? []), login]);
