@@ -13,7 +13,6 @@ export function fileTitle(name: string) {
   const member = name.split(":")[1];
   return member ? `Vault file of ${member}` : kindOf(name) === "user" ? "Your vault file" : "This project's vault file";
 }
-export const FILE_BLURBS: Record<string, string> = { user: "On hand in every project.", workspace: "Kept with this project, for everyone who works in it." };
 
 // Where a secret stands against its own replacement interval: a tone, a few words, and how much of the interval is used up (0 to 1).
 // The search view words its rows with this.
@@ -25,7 +24,7 @@ export function rotationWords(row: Wire.VaultSearchRotation) {
     return { tone: row.state === "soon" ? "warn" : "good", text: left === 0 ? "Due today" : `Due in ${plural(left, "day")}`, detail: `Replaced ${row.last}, ${every}`, share: row.age / row.every };
   }
   if (row.state === "unscheduled") return { tone: "", text: "No interval set", detail: `Replaced ${row.last}`, share: 0 };
-  return { tone: "", text: "No date recorded", detail: row.every ? `Meant to be replaced ${every}` : "Its rotation record is empty", share: 0 };
+  return { tone: "", text: "No date recorded", detail: row.every ? `Meant to be replaced ${every}` : "Its replacement record is empty", share: 0 };
 }
 
 // From here on: the words of the check of one file (file_page.ts).
@@ -53,7 +52,7 @@ const are = (count: number, word: string) => `${plural(count, word)} ${count ===
 export function verdictWords(file: Wire.VaultFileNamed, report: Wire.VaultFileReport) {
   const name = fileName(file);
   const count = (level: Wire.VaultFindingLevel) => report.findings.filter((finding) => finding.level === level).length;
-  if (report.verdict === "missing") return { tone: "idle", short: "Not created yet", title: `${name} is not created yet`, body: "Nothing is wrong: there is simply no file at this place." };
+  if (report.verdict === "missing") return { tone: "idle", short: "Not created yet", title: `${name} is not created yet`, body: "Nothing is wrong: there is no file at this place." };
   if (report.verdict === "checking") return { tone: "busy", short: "Running the full check", title: `${name} reads. The full check is running`, body: "Every field is being held against the vault's schema, which takes a second or two." };
   if (report.verdict === "broken") {
     // A file only the full check refuses is still read by the vault: what stops is saving it from a text editor.

@@ -32,7 +32,7 @@
 .vault-file-verdict > .vault-tools-mark { width: 48px; height: 48px; }
 .vault-file-verdict > div { display: grid; flex: 1; gap: 2px; min-width: 0; }
 .vault-file-verdict > .btn { flex: none; }
-.vault-file-verdict .overline { font-size: 10.5px; }
+.vault-file-verdict .overline { justify-self: start; font-size: 10.5px; }
 .vault-file-verdict h2 { font-size: 21px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.25; overflow-wrap: anywhere; }
 .vault-file-verdict p { max-width: 78ch; font-size: 13.5px; color: var(--ink-soft); }
 .vault-file-strip { display: grid; gap: 9px; }
@@ -93,9 +93,12 @@
 .vault-file-aside { font-size: 12.5px; color: var(--ink-faint); overflow-wrap: anywhere; }
 .vault-file-line { padding: 1px 7px; font: 11.5px var(--mono); color: var(--ink-soft); white-space: nowrap; background: var(--well); border-radius: 6px; }
 .vault-file-places { display: grid; width: 100%; margin-top: 2px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 14px; }
-.vault-file-place { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 44px; padding: 6px 8px 6px 14px; font-size: 13px; }
+/* What a place is stands on the left and wraps there; what can be done about it keeps to one line on the right. */
+.vault-file-place { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px 6px 14px; font-size: 13px; }
 .vault-file-place + .vault-file-place { border-top: 1px solid var(--line); }
-.vault-file-place .btn { flex: none; }
+.vault-file-place-words { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.vault-file-place-actions { display: flex; align-items: center; gap: 8px; }
+.vault-file-place-actions:empty { display: none; }
 .vault-file-more { font-size: 12.5px; }
 .vault-file-said { font-size: 12.5px; color: var(--ink-faint); }
 .vault-file-said summary { cursor: pointer; }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { type SearchQuery, type FacetTags, EXTRAS, countLabels, tagsOf } from "./search_words";
 import { icon } from "../../../../scripts/dom";
-import { placeLabel } from "./words";
+import { placeGlyph, placeLabel } from "./words";
 
 type Facets = { query: SearchQuery; placeCounts: [string, number][]; shown: FacetTags[] };
 type Extra = (typeof EXTRAS)[number][0];
@@ -34,6 +34,7 @@ export function SearchFacets({ query, placeCounts, shown, onChange }: Facets & {
         aria-pressed={query.place === name}
         onClick={() => onChange({ place: name })}
       >
+        {name !== EVERYWHERE && icon(placeGlyph(name), 13)}
         <span>{label}</span>
         <b>{count.toLocaleString()}</b>
       </button>

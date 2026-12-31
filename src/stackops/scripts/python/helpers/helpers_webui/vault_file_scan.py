@@ -13,7 +13,7 @@ from stackops.secrets.models import Login
 _TOP_FIELDS = ("$schema", "version", "entries")
 _UNKNOWN_FIELD = re.compile(r"unknown key\(s\): ([^,]+?)[,.]")
 # The groups of named fields inside a secret, with what a place in each is called.
-_SECRET_GROUPS = (("keyValues", "among its values"), ("rotation", "in its rotation record"), ("metadata", "among its other details"))
+_SECRET_GROUPS = (("keyValues", "among its values"), ("rotation", "in its replacement record"), ("metadata", "among its other details"))
 
 
 # The file's list of logins as written, or nothing where the file has none.

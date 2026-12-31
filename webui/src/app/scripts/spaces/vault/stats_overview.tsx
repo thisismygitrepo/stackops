@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useMemo, Fragment } from "react";
 import { Segments } from "../../controls";
-import { type StatsRow, type StatsSecret, type shape, within } from "./stats_model";
+import { type StatsFile, type StatsRow, type StatsSecret, type shape, within } from "./stats_model";
 import type { AppContext } from "../../context";
 import "../../../styles/vault_stats.css";
 import { button, callout, notice } from "../../widgets";
@@ -45,7 +45,11 @@ export function Overview({
     if (standing) reveal(ageing);
   }, [standing]);
   const show = (row: StatsRow) => showInList({ key: row.key });
-  const check = () => tools.open(VALIDATE_PATH);
+  // The check opens on the file that was asked about: by whose it is, or by its path for a file of a project's member.
+  const check = (file?: StatsFile) =>
+    tools.open(VALIDATE_PATH, {
+      preset: !file ? {} : file.name === "user" || file.name === "workspace" ? { source: file.name } : { custom_path: file.path },
+    });
   // The tool must find exactly one secret. Two logins can share a name, so the account goes along as a search word where it can be one.
   const replace = (row: StatsSecret) =>
     tools.open(ROTATE_PATH, {
@@ -80,7 +84,7 @@ export function Overview({
       tone: "bad",
       title: broken.length === 1 ? `${fileWords(broken[0].name)} cannot be read` : `${broken.length} vault files cannot be read`,
       body: `Nothing in a file that cannot be read is counted. ${broken.length === 1 ? broken[0].problem : "The check of the vault files says what is wrong with each, and where."}`,
-      action: button({ label: "See what is wrong", tone: "primary", onclick: check }),
+      action: button({ label: "See what is wrong", tone: "primary", onclick: () => check(broken.length === 1 ? broken[0] : undefined) }),
     });
   const choices: [string, string][] = [
     [EVERYWHERE, `All · ${plural(model.logins.length, "login")}`],
@@ -100,7 +104,7 @@ export function Overview({
               tone: "bad",
               title: `${fileWords(file.name)} cannot be read, so nothing in it is counted`,
               text: file.problem,
-              extra: button({ label: "See what is wrong", small: true, onclick: check }),
+              extra: button({ label: "See what is wrong", small: true, onclick: () => check(file) }),
             })}
           </Fragment>
         ))}

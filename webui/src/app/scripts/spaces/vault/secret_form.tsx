@@ -90,7 +90,7 @@ export function secretProblem(secret: Secret): FormProblem {
   }
   const every = Number(secret.every);
   if (secret.every && !(Number.isInteger(every) && every >= 1))
-    return ["Rotate every takes a whole number of days, 1 or more.", `every-${secret.id}`];
+    return ["Give the days between replacements as a whole number, 1 or more.", `every-${secret.id}`];
   return detailProblem(secret.details);
 }
 
@@ -196,19 +196,19 @@ export function SecretForm({
       </div>
       <InputField label="What it is for" {...bind("description")} />
       <Folded
-        label="Rotation and other details"
+        label="Replacement and other details"
         reveal={problem?.[1]}
         count={[secret.rotated, secret.every, secret.owner].filter(Boolean).length + secret.details.length}
       >
         <div className="vault-form-grid three">
           <InputField
-            label="Last rotated"
+            label="Last replaced"
             hint="Set to today when a value is replaced."
             type={!secret.original || /^\d{4}-\d{2}-\d{2}$/.test(secret.original) ? "date" : "text"}
             {...bind("rotated")}
           />
           <InputField
-            label="Rotate every (days)"
+            label="Replace it every (days)"
             id={`every-${secret.id}`}
             type="number"
             min={1}
@@ -216,7 +216,7 @@ export function SecretForm({
             placeholder="Such as 90"
             {...bind("every")}
           />
-          <InputField label="Who rotates it" {...bind("owner")} />
+          <InputField label="Who replaces it" {...bind("owner")} />
         </div>
         <div className="field">
           <span className="field-label">

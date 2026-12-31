@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import NotRequired, TypedDict
 
 from stackops.scripts.python.helpers.helpers_webui.constants import VAULT_MASK, VAULT_PARTIAL_EDGE_LIMIT, VAULT_PARTIAL_EDGE_SHARE, VaultReveal
+from stackops.scripts.python.helpers.helpers_webui.vault_file_problem import vault_problem_line
 from stackops.scripts.python.helpers.helpers_webui.vault_form import VaultProblem
 from stackops.secrets.loader import SecretsSchemaError, load_secrets_file
 from stackops.secrets.models import Login, SecretRotation, SecretScopes, SecretStringMap
@@ -83,7 +84,7 @@ def _source_view(name: str, path: Path, reveal: VaultReveal) -> VaultSourceView:
     try:
         entries = load_secrets_file(path)["entries"]
     except SecretsSchemaError as error:
-        return {"name": name, "path": str(path), "exists": True, "version": version, "problem": str(error), "logins": []}
+        return {"name": name, "path": str(path), "exists": True, "version": version, "problem": vault_problem_line(message=str(error), path=path), "logins": []}
     except UnicodeDecodeError:
         return {"name": name, "path": str(path), "exists": True, "version": version, "problem": "The file is not text, so it cannot be a vault file.", "logins": []}
     logins = listed_logins(entries, reveal)

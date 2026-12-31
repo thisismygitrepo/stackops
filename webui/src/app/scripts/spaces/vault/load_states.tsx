@@ -59,11 +59,11 @@ export function emptyNotice(sources: Wire.LoadSourceView[], { tools, chooseFile 
   return notice({
     glyph: "lock",
     title: "There is nothing to load yet",
-    body: "No vault file here holds a secret. Add a login with its keys or tokens, and its values can be handed to a terminal from here.",
+    body: "No vault file here holds a secret. Add one, and its values can be handed to a terminal from here.",
     action: (
       <div className="dialog-actions">
         {button({ label: "Load from another file", glyph: "folder", small: true, onclick: chooseFile })}
-        {button({ label: "Add a login", glyph: "plus", small: true, tone: "primary", onclick: () => tools.open(ADD_PATH) })}
+        {button({ label: "Add a secret", glyph: "plus", small: true, onclick: () => tools.open(ADD_PATH) })}
       </div>
     ),
   });

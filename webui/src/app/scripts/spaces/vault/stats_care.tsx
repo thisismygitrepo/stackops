@@ -76,7 +76,7 @@ export function Odd({ view, onRecords }: { view: Stats; onRecords(): void }) {
     partial > 0 &&
       line(
         "note",
-        `${plural(partial, "rotation record")} ${verb(partial, "is", "are")} incomplete`,
+        `${plural(partial, "replacement record")} ${verb(partial, "is", "are")} incomplete`,
         "A date or an interval is missing or cannot be used, so the page cannot tell when the secret is due.",
         verb(partial, "See it", "See them"),
         onRecords,
@@ -109,7 +109,7 @@ export function Notes({ view }: { view: Stats }) {
     <section className="vault-stats-card">
       <header className="vault-stats-card-head">
         <h3>How well it is described</h3>
-        <p>The notes a login or secret can carry, which make it easier to find and to tell apart. Press a line to see what goes without.</p>
+        <p>What makes a login or secret easier to find and to tell apart. Press a line to see what goes without.</p>
       </header>
       <div className="vault-stats-notes">
         {NOTES.map(([note, of, words, without]) => {

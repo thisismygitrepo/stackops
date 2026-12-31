@@ -8,7 +8,7 @@ import { PathField } from "../../path_picker/field";
 import { button, iconButton } from "../../widgets";
 import { CUSTOM, fileName, keyOfFile, verdictWords } from "./file_words";
 import { mark } from "./tools_kit";
-import { kindOf, placeLabel } from "./words";
+import { placeGlyph, placeLabel } from "./words";
 
 const STEP_KEYS: Record<string, number> = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 };
 
@@ -77,7 +77,7 @@ export function Rail({
             <span>{words.short}</span>
             {custom && <em>{`\u200e${tildify(file.path, state.boot.home)}`}</em>}
           </span>
-          {!custom && icon(kindOf(file.name) === "user" ? "key" : "folder", 15)}
+          {!custom && icon(placeGlyph(file.name), 15)}
         </button>
         {custom && iconButton("close", `Take ${fileName(file)} off this list. The file itself is left alone.`, () => onRemove(file))}
       </div>

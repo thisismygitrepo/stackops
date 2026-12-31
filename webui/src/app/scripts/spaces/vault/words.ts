@@ -13,6 +13,8 @@ export const PLACE_BLURBS: Record<string, string> = { user: "On hand in every pr
 const DAY_MILLISECONDS = 86400000;
 
 export const kindOf = (source: string) => source.split(":")[0];
+// The icon that goes with a place wherever it is named: a house for the person's own file, a folder for a project's.
+export const placeGlyph = (source: string) => (kindOf(source) === "user" ? "home" : "folder");
 export function placeLabel(source: string) {
   const [kind, member] = source.split(":");
   return member ? `${PLACES[kind]} · ${member}` : PLACES[kind];
@@ -41,12 +43,12 @@ export function rotationNote(rotation: Wire.SecretRotation = {}) {
   const { lastRotated, rotateEveryDays } = rotation;
   if (!lastRotated && !rotateEveryDays) return null;
   const every = rotateEveryDays ? `every ${plural(rotateEveryDays, "day")}` : "";
-  if (!lastRotated) return { text: `Rotate ${every} · no date recorded`, tone: "" };
+  if (!lastRotated) return { text: `Replace ${every} · no date recorded`, tone: "" };
   const age = Math.floor((Date.parse(today()) - Date.parse(lastRotated)) / DAY_MILLISECONDS);
-  if (Number.isNaN(age)) return { text: `Rotated ${lastRotated}`, tone: "" };
+  if (Number.isNaN(age)) return { text: `Replaced ${lastRotated}`, tone: "" };
   const when = age <= 0 ? "today" : age === 1 ? "yesterday" : relativeTime(lastRotated);
-  if (rotateEveryDays && age > rotateEveryDays) return { text: `Rotation due · last ${when}`, tone: "warn" };
-  return { text: [`Rotated ${when}`, every].filter(Boolean).join(" · "), tone: "" };
+  if (rotateEveryDays && age > rotateEveryDays) return { text: `Replacement due · last ${when}`, tone: "warn" };
+  return { text: [`Replaced ${when}`, every].filter(Boolean).join(" · "), tone: "" };
 }
 
 // A click handler that fetches something: a refusal is said once, as a message, and is nobody else's to catch.

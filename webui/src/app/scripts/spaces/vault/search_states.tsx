@@ -55,7 +55,7 @@ export function emptyNotice({
   lookEverywhere(): void;
 }) {
   const files = [...data.files.values()];
-  const adding = () => button({ label: "Add a login", glyph: "plus", tone: "primary", onclick: add });
+  const adding = () => button({ label: "Add a secret", glyph: "plus", onclick: add });
   if (data.bundles.length === 0) {
     if (files.some(file => file.problem))
       return notice({ glyph: "search", title: "Nothing can be listed yet", body: "Once the vault file is repaired, what it holds shows here." });
@@ -63,7 +63,7 @@ export function emptyNotice({
       return notice({
         glyph: "lock",
         title: "There is no vault file yet",
-        body: "Keep API keys, tokens and passwords in the vault, and any of them can be found here by a word written on it. Adding the first login creates the file.",
+        body: "Keep API keys, tokens and passwords in the vault, and any of them can be found here by a word written on it. Adding the first secret creates the file.",
         action: adding(),
       });
     }

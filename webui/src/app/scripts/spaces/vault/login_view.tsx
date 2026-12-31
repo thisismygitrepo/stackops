@@ -6,11 +6,12 @@ import { icon, shellQuote } from "../../../../scripts/dom";
 import { agentButton } from "../../agent_ask";
 import { filePlace } from "../../agent_places";
 import { editButton } from "../../space_kit";
-import { avatar, button, copyChip, keyValue, pathChip, pill } from "../../widgets";
+import { avatar, button, keyValue, pathChip, pill } from "../../widgets";
 import { rotationWords } from "./file_words";
+import { placeTag } from "./login_list";
 import { CopyButton, ValueRow } from "./login_values";
 import { meter } from "./tools_kit";
-import { kindOf, placeLabel } from "./words";
+import { kindOf } from "./words";
 
 interface LoginActions {
   read(bundle: Wire.VaultSearchBundle, key: string, signal: AbortSignal): Promise<string>;
@@ -102,7 +103,14 @@ function secretBlock(
       {secret.values.length > 0 ? (
         <ul className="vault-values">
           {secret.values.map(row => (
-            <ValueRow key={row.key} row={row} read={reader(row)} covered={reveal !== "full"} terms={terms} asked={query.keys.includes(row.key)} />
+            <ValueRow
+              key={`${reveal} ${row.key}`}
+              row={row}
+              read={reader(row)}
+              covered={reveal !== "full"}
+              terms={terms}
+              asked={query.keys.includes(row.key)}
+            />
           ))}
         </ul>
       ) : (
@@ -118,8 +126,7 @@ function secretBlock(
           title: "Opens the tool that makes this secret's values available to a terminal or a program",
           onclick: () => actions.load(bundle),
         })}
-        <span title="Defines these values as environment variables in the terminal the command is run in">or run</span>
-        {copyChip(command)}
+        <CopyButton name={command} label="Copy the command" hint="Copy the command that loads this secret in a terminal of your own" />
       </footer>
     </section>
   );
@@ -162,8 +169,16 @@ export function LoginView({
         </button>
         {avatar(login.name, 46)}
         <div className="prompt-title">
-          <span className="overline">{[placeLabel(login.source), login.accountName].filter(Boolean).join(" · ")}</span>
-          <h2>{marked(login.name, terms)}</h2>
+          <span className="overline">{placeTag(login.source)}</span>
+          <h2>
+            {marked(login.name, terms)}
+            {login.accountName && (
+              <span className="dim" title="The account this login is for">
+                {" · "}
+                {marked(login.accountName, terms)}
+              </span>
+            )}
+          </h2>
         </div>
         <div className="prompt-actions">
           {button({ label: "Edit", glyph: "pencil", title: "Change this login, its secrets or their values", onclick: () => actions.edit(login) })}
@@ -179,7 +194,6 @@ export function LoginView({
       <div className="prompt-scroll vault-scroll" tabIndex={0}>
         {login.description && <p className="vault-blurb">{marked(login.description, terms)}</p>}
         {keyValue([
-          ["Account", login.accountName && markedText(login.accountName, terms)],
           ["Username", login.username && markedChip(login.username, terms)],
           ["Email", login.email && markedChip(login.email, terms)],
           ["Address", address],

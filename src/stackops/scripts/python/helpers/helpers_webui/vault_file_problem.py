@@ -62,6 +62,12 @@ def explain_vault_problem(message: str, path: Path) -> VaultFileFinding:
     return {"what": said, "where": where, "line": 0, "column": 0, "said": said}
 
 
+# The same in one line, for a view that has room for no more: where the trouble is, then what it is.
+def vault_problem_line(message: str, path: Path) -> str:
+    finding = explain_vault_problem(message=message, path=path)
+    return f"""{finding["where"]}: {finding["what"]}""" if finding["where"] else finding["what"]
+
+
 # A checker's sentence taken apart for the check of one file (vault_file_report.py), which labels the place itself: the sentence to show, and
 # where it points. `login` and `secret` are places in the file's lists, -1 when the sentence names none, and `steps` leads on from there.
 @dataclass(frozen=True)

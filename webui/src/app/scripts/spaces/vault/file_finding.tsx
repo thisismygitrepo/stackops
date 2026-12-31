@@ -45,10 +45,11 @@ export function FindingCard({ file, report, finding, fixes, added }: Finding & {
   const only = finding.places.length === 1 ? finding.places[0] : null;
   const rows = finding.places.map((place, index) => (
     <li key={index} className="vault-file-place">
-      {Children.toArray(placeWords(place))}
-      {fresh(place) && pill("New", "accent")}
-      <span className="spacer" />
-      {Children.toArray(placeActions({ ...context, place }))}
+      <span className="vault-file-place-words">
+        {Children.toArray(placeWords(place))}
+        {fresh(place) && pill("New", "accent")}
+      </span>
+      <span className="vault-file-place-actions">{Children.toArray(placeActions({ ...context, place }))}</span>
     </li>
   ));
   const actions = [
@@ -77,13 +78,12 @@ export function FindingCard({ file, report, finding, fixes, added }: Finding & {
         )}
         {finding.said && (
           <details className="vault-file-said">
-            <summary>The check's own words</summary>
+            <summary>Details</summary>
             <code>{finding.said}</code>
           </details>
         )}
         {actions.length > 0 && <div className="vault-file-item-actions">{Children.toArray(actions)}</div>}
       </div>
-      {fixes.askButton(file, finding.rule)}
     </article>
   );
 }

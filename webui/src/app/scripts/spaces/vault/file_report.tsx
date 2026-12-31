@@ -6,42 +6,40 @@ import { button, notice, pathChip, skeleton } from "../../widgets";
 import { formatBytes, plural, relativeTime } from "../../words";
 import { Changes, clock } from "./file_changes";
 import { FindingCard } from "./file_finding";
-import { CUSTOM, FILE_BLURBS, LEVELS, STATE_WORDS, checkStates, verdictWords } from "./file_words";
+import { CUSTOM, LEVELS, STATE_WORDS, checkStates, verdictWords } from "./file_words";
+import { placeTag } from "./login_list";
 import { BusyButton, mark } from "./tools_kit";
-import { kindOf } from "./words";
 
 type Recheck = (file: Wire.VaultFileNamed) => Promise<void>;
 
-const LEGEND = [
-  ["bad", "to repair"],
-  ["warn", "to put right"],
-  ["note", "good to know"],
-  ["good", "passed"],
+// The checks that did not come to an answer, by what the legend calls them. What a check found is counted where it is listed, by finding:
+// one check can find several things, so counting checks by what they found would not agree with the lists below.
+const UNSETTLED = [
   ["pending", "running"],
   ["failed", "could not be run"],
   ["skipped", "not checked yet"],
 ];
-const whose = (file: Wire.VaultFileNamed) => (file.name === CUSTOM ? "A file you picked." : FILE_BLURBS[kindOf(file.name)]);
+const whose = (file: Wire.VaultFileNamed) => (file.name === CUSTOM ? "A file you picked" : placeTag(file.name));
 
 // Every check as one mark in a row, in the order the checks are made, so a file's standing reads before a word of it is read.
 function checkStrip(states: ReturnType<typeof checkStates>) {
   const count = (state: string) => states.filter(check => check.state === state).length;
+  const passed = `${count("good")} of ${plural(states.length, "check")} passed`;
+  const rest = UNSETTLED.filter(([state]) => count(state) > 0);
   return (
     <div className="vault-file-strip">
       <div
         className="vault-file-strip-bar"
         role="img"
-        aria-label={`${plural(states.length, "check")}: ${LEGEND.filter(([state]) => count(state) > 0)
-          .map(([state, words]) => `${count(state)} ${words}`)
-          .join(", ")}`}
+        aria-label={[passed, ...rest.map(([state, words]) => `${count(state)} ${words}`)].join(", ")}
       >
         {states.map((check, index) => (
           <i key={index} className={check.state} title={`${STATE_WORDS[check.state]}: ${check.title}`} />
         ))}
       </div>
       <p className="vault-file-legend">
-        <strong>{plural(states.length, "check")}</strong>
-        {LEGEND.filter(([state]) => count(state) > 0).map(([state, words], index) => (
+        <strong>{passed}</strong>
+        {rest.map(([state, words], index) => (
           <span key={index} className={state}>
             <i />
             {`${count(state)} ${words}`}
@@ -151,7 +149,7 @@ export function reportView({
           <h2>{words.title}</h2>
           <p>{words.body}</p>
         </div>
-        {opens && fixes.openButton(file)}
+        {opens && fixes.openButton(file, report.verdict === "broken" ? "Open the file to repair it" : "Open the file")}
       </div>
       {report.lines.length > 0 && checkStrip(states)}
       <div className="vault-file-facts">
@@ -175,7 +173,7 @@ export function reportView({
           <p>
             {file.name === CUSTOM
               ? "Creating it starts a vault file at this place, with example logins to replace with your own."
-              : "Creating it starts the file with example logins to replace with your own. Adding a login on the Vault page creates it too."}
+              : "Creating it starts the file with example logins to replace with your own. Adding a secret on the Vault page creates it too."}
           </p>
           {fixes.createButton(file)}
         </div>
@@ -197,7 +195,6 @@ export function reportView({
               <b className="num">{String(found.length)}</b>
             </h3>
             <p>{lead}</p>
-            {level === "bad" && opens && fixes.openButton(file, found.length === 1 ? "Open the file to repair it" : "Open the file to repair them")}
           </header>
           {found.map((finding, i) => (
             <FindingCard key={i} file={file} report={report} finding={finding} fixes={fixes} added={added} />
@@ -209,8 +206,9 @@ export function reportView({
         <footer className="vault-file-holds">
           {icon("chart", 18)}
           <p>
-            <strong>{"What it holds: "}</strong>
-            {`${plural(report.holds.logins, "login")}, ${plural(report.holds.secrets, "secret")} and ${plural(report.holds.values, "value")}. How they are labelled and described, and what is due, has a view of its own.`}
+            {"It holds "}
+            <strong>{`${plural(report.holds.logins, "login")}, ${plural(report.holds.secrets, "secret")} and ${plural(report.holds.values, "value")}`}</strong>
+            {"."}
           </p>
           {fixes.holdsButton(file)}
         </footer>

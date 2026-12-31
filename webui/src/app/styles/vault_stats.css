@@ -85,6 +85,7 @@
 .vault-stats-row + .vault-stats-row { border-top: 1px solid var(--line); }
 .vault-stats-row-name { display: grid; grid-area: name; min-width: 0; padding: 3px 8px; margin: 0 -8px; border-radius: 10px; transition: background 0.2s; }
 .vault-stats-row-name:hover { background: var(--well); }
+.vault-stats-row-name .vault-place { margin-left: 9px; font-size: 11.5px; vertical-align: -1px; }
 .vault-stats-row-name strong, .vault-stats-which-text strong { overflow: hidden; font-size: 13.5px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .vault-stats-row-name > span, .vault-stats-which-text > span { overflow: hidden; font-size: 12.5px; color: var(--ink-soft); text-overflow: ellipsis; white-space: nowrap; }
 .vault-stats-row-gauge { display: grid; grid-area: gauge; gap: 5px; min-width: 0; font-size: 12px; }
@@ -104,7 +105,7 @@
 .vault-stats-bar, .vault-stats-name { display: grid; align-items: center; gap: 12px; width: calc(100% + 16px); margin: 0 -8px; padding: 6px 8px; font-size: 13px; border-radius: 10px; transition: background 0.2s; }
 .vault-stats-bar { grid-template-columns: minmax(70px, 0.8fr) minmax(0, 1fr) 30px; }
 .vault-stats-largest .vault-stats-bar { grid-template-columns: minmax(0, 1.2fr) minmax(40px, 1fr) 138px; }
-.vault-stats-notes .vault-stats-bar { grid-template-columns: minmax(0, 1.7fr) minmax(40px, 1fr) 92px; }
+.vault-stats-notes .vault-stats-bar { grid-template-columns: minmax(0, 17.5em) minmax(40px, 1fr) 76px; }
 .vault-stats-bar:hover:not(:disabled), .vault-stats-bar.open, .vault-stats-name:hover, .vault-stats-name.open { background: var(--well); }
 .vault-stats-bar:disabled { cursor: default; opacity: 1; }
 .vault-stats-bar > span:first-child { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }

@@ -19,6 +19,7 @@ export type FacetTags = Pick<Wire.VaultSearchBundle, "login_tags" | "tags" | "sc
 type Files = Map<string, Wire.VaultSearchFile>;
 
 export const PATH = "devops vault search";
+export const ADD_PATH = "devops vault add";
 export const LOAD_PATH = "devops vault load";
 export const ROTATE_PATH = "devops vault rotate";
 export const CHECK_PATH = "devops vault validate";

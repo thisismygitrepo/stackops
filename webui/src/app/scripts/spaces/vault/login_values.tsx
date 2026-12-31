@@ -15,11 +15,13 @@ export function CopyButton({
   children,
   asked,
   label,
+  hint,
   onCopied,
 }: {
   onCopied?(): void;
   name: string;
   label?: string;
+  hint?: string;
   read?: Reader;
   children?: React.ReactNode;
   asked?: boolean;
@@ -31,7 +33,7 @@ export function CopyButton({
     const timer = window.setTimeout(() => setCopied(false), 1200);
     return () => clearTimeout(timer);
   }, [copied]);
-  const title = read ? `Copy the value of ${name}` : "Copy the name";
+  const title = hint ?? (read ? `Copy the value of ${name}` : "Copy the name");
   return (
     <button
       className={`${label ? "btn plain small" : read ? "icon-btn" : "copy-chip"}${copied ? " copied" : ""}${asked ? " vault-asked" : ""}`}
@@ -100,7 +102,7 @@ export function ValueRow({
   const { shown, waiting, toggle } = useConcealed(read);
   const text = shown ?? row.text;
   return (
-    <li className="vault-row">
+    <li className={`vault-row${text === null ? "" : " open"}`}>
       <span className="vault-key">
         <CopyButton name={row.key} asked={asked}>
           {marked(row.key, terms)}
