@@ -159,7 +159,7 @@ export function NewScript({ activity, places, place, base, onCreated }: NewScrip
     if (made) onCreated(made);
   }
   return (
-    <Button glyph="plus" primary disabled={!writable.length} onClick={open}>
+    <Button glyph="plus" disabled={!writable.length} onClick={open}>
       New script
     </Button>
   );

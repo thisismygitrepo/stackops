@@ -28,7 +28,7 @@ export const WORDS: Record<string, string> = {
   api: "API", ip: "IP", wifi: "Wi-Fi", tui: "TUI", pwsh: "PowerShell", warp: "WARP", url: "URL", json: "JSON", os: "OS", id: "ID", html: "HTML",
   gpg: "GPG", pyproject: "Python project", directory: "folder", utils: "utilities", attrs: "details", deps: "dependencies", repos: "repositories", config: "settings",
   env: "environment", cpu: "CPU", pid: "process ID", nw: "network", t3: "T3", uv: "uv", wezterm: "WezTerm", ghostty: "Ghostty", tmux: "tmux",
-  tuios: "TUIOS", aoe: "AoE", num: "number of", dir: "folder", tmp: "temporary", repo: "repository", dpi: "DPI", jit: "JIT", lsp: "LSP", pdfs: "PDFs", venv: "environment",
+  tuios: "TUIOS", aoe: "AoE", vllm: "vLLM", num: "number of", dir: "folder", tmp: "temporary", repo: "repository", dpi: "DPI", jit: "JIT", lsp: "LSP", pdfs: "PDFs", venv: "environment",
 };
 
 export const TOOL_TITLES: Record<string, string> = {
@@ -199,7 +199,7 @@ export const TOOL_BLURBS: Record<string, string> = {
   "devops repos version status": "See which repositories moved since a version was saved, and by how much.",
   "devops repos version checkout": "Put every repository back where a saved version had it. A preview comes first.",
   "devops repos guard": "Keep a repository as one encrypted file in your cloud storage, and sync the two.",
-  "devops self": "The tools that work on StackOps and not on this machine: its commands, its Python API, its docs, its installers and its releases.",
+  "devops self": "What works on StackOps itself: its commands, Python API, docs, installers and releases.",
   "devops self install": "Switch between the released package and a source folder you can edit.",
   "devops self clone": "Download the source into a folder, pick a branch, and install from it if you want.",
   "devops self explore-cli search": "Find a command by its name, what it does or one of its options.",

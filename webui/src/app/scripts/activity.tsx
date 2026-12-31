@@ -246,7 +246,8 @@ export function ActivityIndicator({ activity }: { activity: Activity }) {
       type="button"
       title={mode === "closed" ? "Show what is running" : "Hide activity"}
       aria-expanded={mode !== "closed"}
-      data-count={visible.length || ""}
+      // While something runs the words carry the number. The badge is for what is kept in the panel once nothing does.
+      data-count={running ? "" : visible.length || ""}
       onClick={() => activity.setMode(mode === "closed" ? "open" : "closed")}
     >
       <span className="activity-glyph">{running ? <i className="ring" /> : <Icon name="bolt" size={15} />}</span>

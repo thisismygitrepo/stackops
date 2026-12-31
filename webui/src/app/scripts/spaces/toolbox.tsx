@@ -1,12 +1,13 @@
 import "../../styles/toolbox.css";
-import { Fragment, lazy, useDeferredValue, useLayoutEffect, useMemo, useState } from "react";
+import { lazy, useDeferredValue, useLayoutEffect, useMemo, useState } from "react";
 import { Icon } from "../../../scripts/dom";
-import { lineage, state, type CommandNode } from "../../../scripts/state";
+import { state, type CommandNode } from "../../../scripts/state";
 import { agentButton } from "../agent_ask";
 import { Tile } from "../cards";
 import type { AppContext } from "../context";
 import { Button, Search } from "../controls";
 import { Panel, type PageProps } from "../Panel";
+import { backLink } from "../space_kit";
 import { homeOf, inToolbox, landing, listsFlat, movedTo, toolboxHash, toolboxTrail, toolsLeft } from "../tool_homes";
 import { blurbOf, hueOf, plural, titleOf } from "../words";
 import { AREAS, GROUP_VIEWS } from "./stackops/words";
@@ -35,7 +36,7 @@ function resolve(route: string[]) {
 }
 
 // A handful of cards is read at a glance: a search box over them would be a control nobody uses.
-const FEW_CARDS = 6;
+const FEW_CARDS = 8;
 
 function everyTool(node: CommandNode): CommandNode[] {
   return node.kind === "command" ? [node].filter(inToolbox) : node.children.flatMap(everyTool);
@@ -173,9 +174,12 @@ function Heading({ node, context }: { node: CommandNode; context: AppContext }) 
       ),
     [context, node, root],
   );
+  // The way back is the same button every view of a page has: to the collection this one is in, or to the Toolbox itself.
+  const above = toolboxTrail(node).at(-1);
   return (
     <header className="view-head">
       <div className="view-title">
+        {!root && backLink(above ? toolboxHash(above) : "#/tools", above ? titleOf(above) : "Toolbox")}
         <h1>{root ? "Toolbox" : titleOf(node)}</h1>
         <p>{root ? "The tools that have no page of their own, grouped by what they do." : blurbOf(node)}</p>
       </div>
@@ -209,20 +213,8 @@ export function Toolbox({ context, rest: route }: PageProps) {
       </section>
     );
   }
-  const crumbs = lineage(node).filter(item => landing(item) === item);
   return (
     <section className="view toolbox">
-      {crumbs.length > 0 && (
-        <nav className="crumbs" aria-label="Breadcrumb">
-          <a href="#/tools">Toolbox</a>
-          {crumbs.map(item => (
-            <Fragment key={item.path}>
-              <Icon name="chevron" size={12} />
-              {item === node ? <span className="here">{titleOf(item)}</span> : <a href={toolboxHash(item)}>{titleOf(item)}</a>}
-            </Fragment>
-          ))}
-        </nav>
-      )}
       {own ? (
         <>
           <Heading context={context} node={node} />

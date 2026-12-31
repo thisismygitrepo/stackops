@@ -161,6 +161,8 @@
 .view-head + .panel { margin-top: 0; }
 .panel-head { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 10px 14px 6px 22px; }
 .panel-head h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+/* The head's right edge is set for an icon button, whose glyph sits 8px inside it. A button with words ends where the panel's rows do. */
+.panel-head > .btn:last-child { margin-right: 8px; }
 /* A panel's own choices, shown in its head rather than behind Options. */
 .panel-head:has(.panel-quick:not([hidden])) { flex-wrap: wrap; row-gap: 6px; }
 .panel-quick { display: flex; align-items: center; gap: 12px; margin-right: 4px; }

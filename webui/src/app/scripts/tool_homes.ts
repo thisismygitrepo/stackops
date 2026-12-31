@@ -108,7 +108,7 @@ const SHOWN: { at: string; groups?: string[]; does?: string[]; opens?: string[] 
   // The Agents page: what runs now, health, and one workbench area for each kind of thing agents work with.
   { at: "#/agents", does: ["agents status"], opens: ["agents run-interactive", "agents ask"] },
   { at: "#/agents/prompts", opens: ["agents run-prompt"] },
-  { at: "#/agents/health", does: ["agents doctor"], opens: ["agents add-mcp", "agents add-skill", "agents config init", "agents config validate"] },
+  { at: "#/agents/health", groups: ["agents config"], does: ["agents doctor"], opens: ["agents add-mcp", "agents add-skill", "agents config init", "agents config validate"] },
   {
     at: "#/agents/browser", groups: ["agents browser"], does: ["agents browser status", "agents browser profiles"],
     opens: [

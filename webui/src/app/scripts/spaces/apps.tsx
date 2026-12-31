@@ -19,7 +19,7 @@ const Updates = lazy(() => import("./app_updates"));
 const LEDES = {
   browse: "Find an app, select it, install it. Pick as many as you like.",
   updates: "The version you have and the latest release, for the installed apps that come from GitHub.",
-  activity: "When each app's project last had a commit on GitHub. One that nobody has touched for years may be finished, or abandoned.",
+  activity: "When each app's project last had a commit on GitHub. One left untouched for years may be abandoned.",
 };
 const SECTIONS = [
   ["browse", "Browse"],

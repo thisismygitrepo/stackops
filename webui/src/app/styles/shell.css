@@ -103,7 +103,7 @@ button.machine-open:hover:not(:disabled) { color: var(--ink); background: var(--
 .machine-note, .machine-problem, .machine-offer { margin: 0 8px 8px 35px; font-size: 12.5px; overflow-wrap: anywhere; }
 .machine-problem { color: var(--bad); }
 .activity-pill {
-  position: relative; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; font-size: 13px; font-weight: 600; color: var(--ink-soft); background: var(--panel);
+  position: relative; display: flex; flex: none; align-items: center; gap: 8px; height: 38px; padding: 0 14px; font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--ink-soft); background: var(--panel);
   border: 1px solid var(--line); border-radius: 12px; transition: border-color 0.2s, color 0.2s, box-shadow 0.3s;
 }
 .activity-pill:hover, .activity-pill.open { color: var(--ink); border-color: var(--violet); }
