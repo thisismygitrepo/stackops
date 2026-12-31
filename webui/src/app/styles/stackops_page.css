@@ -11,10 +11,5 @@
 @media (max-width: 1180px) { .stackops-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) { .stackops-overview { grid-template-columns: minmax(0, 1fr); } }
 
-/* What a program or the server said, word for word, behind a small disclosure (Details in kit.tsx). */
-.stackops-details { min-width: 0; font-size: 12.5px; color: var(--ink-soft); text-align: left; }
-.stackops-details summary { display: inline-block; cursor: pointer; font-weight: 600; color: var(--ink-faint); }
-.stackops-details summary:hover, .stackops-details[open] summary { color: var(--ink); }
-.stackops-details pre { margin-top: 6px; padding: 9px 11px; max-height: 220px; overflow: auto; font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-soft); background: var(--well); border-radius: 10px; }
-.notice > .stackops-details { max-width: 100%; margin-top: 8px; text-align: center; }
-.notice > .stackops-details pre { text-align: left; }
+/* Details under a line that starts at the left edge starts there too, not inside its own padding. */
+.stackops-part :not(.notice) > .problem-details > summary { margin-left: -9px; }

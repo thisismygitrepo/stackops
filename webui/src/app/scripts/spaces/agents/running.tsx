@@ -7,7 +7,7 @@ import { query } from "../../data";
 import { usePanel } from "../../live_panel";
 import { recall, remember } from "../../memory";
 import { confirmAction } from "../../overlays";
-import { avatar, button, notice } from "../../widgets";
+import { avatar, button, notice, problemDetails } from "../../widgets";
 import { agentHash, agentName, findAgent, fold, renderAgent, taskText, type Agent } from "./running_detail";
 import { type PlaceRead, PLACES, ON_REQUEST, groupOf, lookedIn, pendingQuestion, sortByNeed, statusPill, summarize } from "./running_states";
 
@@ -221,13 +221,8 @@ export function Page({ context: { activity }, rest: route }: PageProps) {
               body: `${listOf(broken.map(read => read.name))} did not answer.`,
               action: (
                 <>
-                  <details className="agent-why">
-                    <summary>Details</summary>
-                    {broken.map(read => (
-                      <code key={read.id}>{`${read.name}: ${read.problem}`}</code>
-                    ))}
-                  </details>
                   {button({ label: "Try again", glyph: "refresh", small: true, onclick: () => panel.reload() })}
+                  {problemDetails(broken.map(read => `${read.name}: ${read.problem}`).join("\n"))}
                 </>
               ),
             })

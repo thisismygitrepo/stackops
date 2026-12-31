@@ -1,6 +1,15 @@
 /* The sheets of the Security page's tools: install from a scan, export a scan, upload, download, encrypt and decrypt. Every name starts with "sec-". */
 
 /* The cards on the page: one line about this machine under each description. */
+/* The tools in three rows that each hold one kind: what a scan does, moving a file to or from the cloud, locking and opening one. */
+.sec-tools { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.sec-tools > * { flex: 1 1 calc((100% - 12px) / 2); min-width: 0; }
+.sec-tools > :nth-child(-n + 3) { flex-basis: calc((100% - 24px) / 3); }
+@media (max-width: 900px) {
+  .sec-tools > :nth-child(-n + 3) { flex-basis: calc((100% - 12px) / 2); }
+  .sec-tools > :first-child { flex-basis: 100%; }
+}
+@media (max-width: 620px) { .sec-tools > :nth-child(n) { flex-basis: 100%; } }
 .sec-card-fact { display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: 5px; font-size: 12px; font-weight: 600; color: var(--ink-faint); }
 .sec-card-fact i { flex: none; width: 7px; height: 7px; background: var(--line-strong); border-radius: 50%; }
 .sec-card-fact span { display: block; overflow: hidden; font-size: 12px; color: inherit; text-overflow: ellipsis; white-space: nowrap; }

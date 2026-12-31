@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { HttpError } from "../../../../scripts/state";
-import "../../../styles/terminal_shared.css";
-import { button, notice } from "../../widgets";
+import { button, notice, problemDetails } from "../../widgets";
 
 // What the server or a command said went wrong, word for word: kept out of the sentence a person reads and offered behind Details.
 export const detailOf = (error: Error) => (error instanceof HttpError && typeof error.payload?.detail === "string" ? error.payload.detail : "");
@@ -24,16 +23,11 @@ export function failure({ title, body, detail, retry, actions }: { title: string
     body,
     action: (
       <>
-        {detail && (
-          <details className="terminal-details">
-            <summary>Details</summary>
-            <code>{detail}</code>
-          </details>
-        )}
         <div className="dialog-actions">
           {button({ label: "Try again", glyph: "refresh", small: true, onclick: retry })}
           {actions}
         </div>
+        {detail && problemDetails(detail)}
       </>
     ),
   });

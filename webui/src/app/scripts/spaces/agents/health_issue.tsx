@@ -1,6 +1,6 @@
 import type { Activity } from "../../activity";
 import { icon } from "../../../../scripts/dom";
-import { button, callout } from "../../widgets";
+import { button, callout, problemDetails } from "../../widgets";
 import { openResourceFile } from "./health_file";
 import type { HealthAgent, Issue } from "./health_model";
 
@@ -41,10 +41,7 @@ export function issueLine({ activity, agent, issue, lead }: { activity: Activity
     extra: (
       <div className="health-fix">
         {act}
-        <details>
-          <summary>Details</summary>
-          <code>{issue.detail}</code>
-        </details>
+        {problemDetails(issue.detail)}
       </div>
     ),
   });

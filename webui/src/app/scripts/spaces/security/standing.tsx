@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Icon } from "../../../../scripts/dom";
 import { Button } from "../../controls";
+import { problemDetails } from "../../widgets";
 import { PostureRing, type Standing } from "./posture_ring";
 import { failureWords } from "./words";
 
@@ -40,12 +41,7 @@ export function Failed({ title, plain, error, retry }: { title: string; plain: s
           Try again
         </Button>
       )}
-      {detail && (
-        <details className="scan-said">
-          <summary>Details</summary>
-          <code>{detail}</code>
-        </details>
-      )}
+      {detail && problemDetails(detail)}
     </div>
   );
 }

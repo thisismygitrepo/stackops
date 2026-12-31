@@ -73,7 +73,7 @@ export const TOOL_TITLES: Record<string, string> = {
   "agents second-brain alert add": "Record an alert", "agents second-brain alert close": "Close an alert", "agents second-brain alert list": "Open alerts", "agents iter": "Loops",
   "agents iter status": "Loops in progress", "agents iter close": "Close finished tabs", "agents iter clean": "Clear old loop records",
   "agents config": "Agent lists", "agents config path": "Where a list lives", "agents config init": "Create a list", "agents config validate": "Check a list",
-  "agents init": "Set up a project", "agents reset": "Reset agents", "agents ask": "Ask a question",
+  "agents init": "Set up a project", "agents reset": "Reset agents", "agents ask": "Get a quick answer",
   "devops security scan": "Scan apps or a file", "devops security status": "Security overview", "devops security list": "Installed apps",
   "devops security history": "Scan history", "devops security report": "Look at one scan", "devops security export": "Export a scan",
   "devops security install": "Install from a scan", "devops security upload": "Upload a file to cloud storage", "devops security download": "Download from Google Drive",

@@ -219,7 +219,8 @@ export function LocalArea({ context: { activity, tools }, setStatus, failStatus 
         actions: [toolButton(tools, DOCTOR, { label: "Check a server elsewhere", glyph: "search" })],
       })}
       {defaultBar}
-      <div className={`wb-pair${present.length === 1 ? " solo" : ""}`}>
+      {/* Side by side only once both servers are known to be here: while they are read, and with one or none, each has the full width, so nothing moves when the answers arrive. */}
+      <div className={`wb-pair${present.length === 2 ? "" : " solo"}`}>
         {ollama.view}
         {vllm.view}
       </div>

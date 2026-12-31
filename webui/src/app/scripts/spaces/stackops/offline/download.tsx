@@ -37,12 +37,14 @@ export function useDownload({ activity, state, active, preset, onBuild }: JobSet
     label: "Where to put it",
     purpose: "stackops-offline-download",
     defaultFolder: state.download_root,
-    name: `${state.folder_prefix}-${picked || "…"}`,
+    name: picked ? `${state.folder_prefix}-${picked}` : "",
     active,
     state,
     value: folder,
     onInput: setFolder,
   });
+  // With no published installer to pick, or no list of them, there is nothing to download: where it would go and the button are left out.
+  const unable = !!problem || (!!targets && !published.length);
   const busy = starting || run?.phase === "running";
   const label = run?.phase === "running" ? "Downloading" : picked ? `Download for ${describeTarget(picked).label}` : "Download";
   const disabled = busy || !!problem || !picked || !state.downloader || !place.ok;
@@ -158,9 +160,9 @@ export function useDownload({ activity, state, active, preset, onBuild }: JobSet
     <div className="stackops-offline-job">
       {outcomeBanner({ run, onReveal: activity.reveal, onDismiss: () => setRun(null) })}
       <section className="stackops-offline-step">
-        {sectionHead("The system it is for")}
+        {!unable && sectionHead("The system it is for")}
         <div
-          className={"stackops-offline-targets" + (problem || (targets && !published.length) ? " stackops-offline-wide" : "")}
+          className={"stackops-offline-targets" + (unable ? " stackops-offline-wide" : "")}
           role={published.length > 1 ? "radiogroup" : undefined}
           aria-label="The system the installer is for"
         >
@@ -173,15 +175,19 @@ export function useDownload({ activity, state, active, preset, onBuild }: JobSet
           </p>
         )}
       </section>
-      <section className="stackops-offline-step">{field}</section>
-      <div className="stackops-offline-remarks">
-        {!state.downloader &&
-          remark(
-            "warn",
-            "The download runs through uvx, which comes with uv, and tasks started from here cannot find it. Install uv, or add its folder to the search path, then come back.",
-          )}
-      </div>
-      <div className="stackops-offline-actions">{button({ label, glyph: "download", tone: "primary", disabled, onclick: download })}</div>
+      {!unable && (
+        <>
+          <section className="stackops-offline-step">{field}</section>
+          <div className="stackops-offline-remarks">
+            {!state.downloader &&
+              remark(
+                "warn",
+                "The download runs through uvx, which comes with uv, and tasks started from here cannot find it. Install uv, or add its folder to the search path, then come back.",
+              )}
+          </div>
+          <div className="stackops-offline-actions">{button({ label, glyph: "download", tone: "primary", disabled, onclick: download })}</div>
+        </>
+      )}
     </div>
   );
   return { body, found: place.found };
