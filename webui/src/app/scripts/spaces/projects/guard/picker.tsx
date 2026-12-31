@@ -5,7 +5,7 @@ import { icon } from "../../../../../scripts/dom";
 import { PathField } from "../../../path_picker/field";
 import { Search, Segments } from "../../../controls";
 import { toolButton } from "../../../space_kit";
-import { avatar, field, highlight, notice, pill } from "../../../widgets";
+import { avatar, field, highlight, notice } from "../../../widgets";
 import { shownPath } from "../words";
 
 const TYPING_PAUSE_MILLISECONDS = 450;
@@ -33,7 +33,7 @@ export function Picker({ tools, onPick, state, picked, surface }: Props) {
   );
   const body = trouble
     ? `The project list cannot be read: ${trouble}`
-    : "Register your repositories and they are listed here. Until then, pick any folder below.";
+    : "Add your projects and they are listed here. Until then, pick any folder below.";
 
   function select(next: string) {
     clearTimeout(timer.current);
@@ -81,9 +81,9 @@ export function Picker({ tools, onPick, state, picked, surface }: Props) {
             {notice({
               glyph: "branch",
               tone: trouble ? "bad" : "",
-              title: trouble ? "No projects to list" : "No registered projects yet",
+              title: trouble ? "No projects to list" : "No projects yet",
               body,
-              action: !trouble && toolButton(tools, "devops repos register", { label: "Register projects" }),
+              action: !trouble && toolButton(tools, "devops repos register", { label: "Add projects", glyph: "plus" }),
             })}
           </li>
         ) : !rows.length ? (
@@ -106,14 +106,18 @@ export function Picker({ tools, onPick, state, picked, surface }: Props) {
                   <strong>{highlight(item.name, term)}</strong>
                   <span title={item.path}>{shownPath(item.path)}</span>
                 </span>
-                {!item.present && pill("not on this machine", "warn")}
+                {!item.present && (
+                  <span className="pill" title="Nothing is at this path on this machine">
+                    not here
+                  </span>
+                )}
                 {item.guarded ? (
                   <span className="pill accent" title={`Its encrypted copy is kept in ${item.cloud}`}>
                     {icon("lock", 12)}
                     {item.cloud}
                   </span>
                 ) : (
-                  <span className="pill" title="Synced through its Git remotes. It can still be given an encrypted copy.">
+                  <span className="pill" title="Synced through its Git host. It can still be given an encrypted copy.">
                     {icon("branch", 12)}Git
                   </span>
                 )}
@@ -125,7 +129,7 @@ export function Picker({ tools, onPick, state, picked, surface }: Props) {
       {field(
         "Or any other folder",
         other,
-        "A repository that is not registered gets its copy at the same place under the cloud's folder for your home folder.",
+        "A repository that is not in your project list gets its copy at the same place under the cloud's folder for your home folder.",
       )}
     </section>
   );

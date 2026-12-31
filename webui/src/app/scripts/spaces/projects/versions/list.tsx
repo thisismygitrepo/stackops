@@ -12,13 +12,11 @@ import { countRepositories, shownPath } from "../words";
 import { compareVersion, readDates } from "./api";
 import { VersionCard, type Comparison, type Shown } from "./card";
 import { openGoBack } from "./go_back";
-import { KINDS, SORTS, matches, sorters } from "./words";
+import { KINDS, matches } from "./words";
 
 interface Props {
   context: AppContext;
   view: W.VersionsView;
-  sort: string;
-  onSort: (value: string) => void;
   refresh: () => void;
   initial: Preset;
 }
@@ -27,7 +25,7 @@ interface Details extends Shown {
 }
 const closed: Details = { open: false, only: "" };
 
-export function VersionList({ context, view, sort, onSort, refresh, initial }: Props) {
+export function VersionList({ context, view, refresh, initial }: Props) {
   const { workspace, versions } = view;
   const [term, setTerm] = useState("");
   const [kind, setKind] = useState("all");
@@ -138,25 +136,24 @@ export function VersionList({ context, view, sort, onSort, refresh, initial }: P
       glyph: "layers",
       title: "No version saved here yet",
       body: view.repositories_now
-        ? `Save one above to record where the ${countRepositories(view.repositories_now)} in this folder stand. After that you can see what moved, and go back.`
+        ? `Save one above to record where the ${countRepositories(view.repositories_now)} in this folder ${view.repositories_now === 1 ? "stands" : "stand"}. After that you can see what moved, and go back.`
         : "This folder holds no repository right inside it. Pick the folder your repositories sit in, or one repository.",
     });
 
   const terms = term.toLowerCase().split(/\s+/).filter(Boolean);
   const rows = versions
     .filter(item => (kind === "all" || (kind === "record") === item.dirty > 0) && (!terms.length || matches(item, terms)))
-    .sort(sorters[sort]);
+    .sort((left, right) => right.position - left.position);
   const restorable = versions.filter(item => !item.dirty).length;
   const counts = [versions.length, restorable, versions.length - restorable];
+  const mixed = restorable > 0 && restorable < versions.length;
 
   return (
     <>
       <div className="table-bar projects-versions-bar">
         <Search label="Search names, notes and repositories" text={term} change={setTerm} />
-        <Segments options={KINDS.map(([id, label], i) => [id, `${label} ${counts[i]}`] as const)} chosen={kind} onPick={setKind} />
+        {mixed && <Segments options={KINDS.map(([id, label], i) => [id, `${label} ${counts[i]}`] as const)} chosen={kind} onPick={setKind} />}
         <span className="spacer" />
-        <span className="dim">Sort</span>
-        <Segments options={SORTS} chosen={sort} onPick={onSort} />
         <span className="count">
           {rows.length !== versions.length && `${rows.length} of `}
           {plural(versions.length, "version")}

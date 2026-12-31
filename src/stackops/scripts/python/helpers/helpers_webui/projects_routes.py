@@ -3,14 +3,16 @@ from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
 from stackops.scripts.python.helpers.helpers_webui.network_share_overview import ShareProblem, remove_secret, write_secret
+from stackops.scripts.python.helpers.helpers_webui.projects_list import preview_register, read_projects
 from stackops.scripts.python.helpers.helpers_webui.projects_guard_state import GuardProblem, look_for_copy, read_guard_state, read_guard_target
 from stackops.scripts.python.helpers.helpers_webui.projects_versions_compare import VersionProblem, compare_version, preview_checkout
 from stackops.scripts.python.helpers.helpers_webui.projects_versions_read import read_version_dates, read_versions
 
 
-# What the Projects page's version and guard views read and change beyond what their commands print. Its routes sit under /api/projects.
-# The reads are made in-process with the helpers the commands use: the saved versions of a workspace, a version beside the repositories
-# now, the dry run of going back, and what the guard command would make of a folder. None of them changes anything. Every run is the CLI
+# What the Projects page and its version and guard views read and change beyond what their commands print. Its routes sit under /api/projects.
+# The reads are made in-process with the helpers the commands use: the project list with where each project stands, what adding a folder
+# would find, the saved versions of a workspace, a version beside the repositories now, the dry run of going back, and what the guard
+# command would make of a folder. None of them changes anything. Every run is the CLI
 # command as a task. The one thing written here is a password typed in the page: it is put in a private file for the command to read
 # (`--password-file`), so it is in no run's arguments, and the page has the file removed once the run is over.
 def projects_routes() -> list[Route]:
@@ -20,6 +22,12 @@ def projects_routes() -> list[Route]:
                 return JSONResponse({"error": result.message}, status_code=result.status)
             case _:
                 return JSONResponse(result)
+
+    def projects(_request: Request) -> Response:
+        return answer(read_projects())
+
+    def register_preview(request: Request) -> Response:
+        return answer(preview_register(directory=request.query_params.get("directory", ""), base_directory=request.query_params.get("base", "~")))
 
     def versions(request: Request) -> Response:
         return answer(read_versions(directory=request.query_params.get("directory", ""), base_directory=request.query_params.get("base", "~")))
@@ -54,6 +62,8 @@ def projects_routes() -> list[Route]:
         return answer(remove_secret(path=request.query_params.get("path", "")))
 
     return [
+        Route("/api/projects/list", projects),
+        Route("/api/projects/register/preview", register_preview),
         Route("/api/projects/versions", versions),
         Route("/api/projects/versions/dates", version_dates),
         Route("/api/projects/versions/compare", version_compare),

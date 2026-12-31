@@ -47,7 +47,7 @@ type Preview = { view: W.PreviewView; ownKey: boolean };
 export function openGoBack(props: Props) {
   return showSheet({ label: `Go back to ${props.version.version}`, wide: true }, close => <GoBack {...props} close={close} />);
 }
-function GoBack({ context: { activity, tools }, directory, version, onDone, close }: Props & { close: Close }) {
+function GoBack({ context: { activity }, directory, version, onDone, close }: Props & { close: Close }) {
   const [preview, setPreview] = useState<Preview>();
   const [error, setError] = useState("");
   const [attempt, retry] = useState(0);
@@ -123,7 +123,7 @@ function GoBack({ context: { activity, tools }, directory, version, onDone, clos
           ) : !view ? (
             skeleton(3, "row")
           ) : view.blocked ? (
-            notice({ glyph: "lock", tone: "bad", title: "Going back is not possible right now", body: blockedWords(view.blocked), action: again })
+            notice({ glyph: "alert", tone: "bad", title: "Going back is not possible right now", body: blockedWords(view.blocked), action: again })
           ) : (
             <>
               <p className="projects-versions-lead">
@@ -165,18 +165,6 @@ function GoBack({ context: { activity, tools }, directory, version, onDone, clos
           },
           { small: true },
         )}
-        {button({
-          label: "All options",
-          glyph: "sliders",
-          tone: "ghost",
-          small: true,
-          disabled: busy,
-          title: "The command's own form, with every option it has",
-          onclick: () => {
-            close();
-            void tools.open(PATHS.checkout, { plain: true, preset: { version: version.version, directory } });
-          },
-        })}
         <span className="tool-problem">{!busy && problem}</span>
         {button({ label: "Cancel", disabled: busy, onclick: () => close() })}
         {button({

@@ -27,13 +27,13 @@ export function SaveForm({ activity, view, preset, onSaved }: Props) {
   const typed = name.trim();
   const message = note.trim();
   const problem = [
-    (!view || !view.exists) && "Choose a workspace first.",
-    view?.problem && "The versions file of this workspace cannot be read, so nothing can be added to it.",
+    (!view || !view.exists) && "Choose a folder first.",
+    view?.problem && "The versions file of this folder cannot be read, so nothing can be added to it.",
     !typed && "Name the version.",
     typed.startsWith("-") && "A name cannot start with a dash.",
     view?.versions.some(version => version.version === typed) && `A version named “${typed}” is saved here already.`,
     !message && "Leave a note that says what this state is.",
-    view?.repositories_now === 0 && !deep && "No repository sits right inside this folder. Turn the switch on if they sit deeper.",
+    view?.repositories_now === 0 && !deep && "No repository sits right inside this folder. Turn on Subfolders too if they sit deeper.",
   ].find(Boolean);
   const covers = view?.exists
     ? `It records where ${view.repositories_now > 1 ? `the ${countRepositories(view.repositories_now)} in ${shownPath(view.workspace)} stand` : view.repositories_now === 1 ? `the repository in ${shownPath(view.workspace)} stands` : "each repository stands"} right now: the branch, the commit and, for one on a Git host, what the host has. Nothing in the repositories changes.`
@@ -111,14 +111,19 @@ export function SaveForm({ activity, view, preset, onSaved }: Props) {
         )}
       </div>
       <p className="field-hint">{covers}</p>
-      <button type="button" role="switch" className="toggle-row" aria-checked={deep} disabled={busy} onClick={() => setDeep(!deep)}>
-        <span className="projects-versions-switch">
-          <strong>Look inside subfolders too</strong>
-          <span className="field-hint">Default: off, so only the repositories right inside the workspace are recorded.</span>
-        </span>
-        <i className="switch" />
-      </button>
       <div className="projects-versions-save-go">
+        <button
+          type="button"
+          role="switch"
+          className="mini-toggle"
+          aria-checked={deep}
+          disabled={busy}
+          title="Off: only the repositories right inside the folder are recorded. On: the ones in its subfolders too."
+          onClick={() => setDeep(!deep)}
+        >
+          <i className="switch" />
+          <span>Subfolders too</span>
+        </button>
         <span className="tool-problem">{!busy && (typed || message) && problem}</span>
         {button({ label: "Save version", glyph: "check", tone: "primary", disabled: busy || !!problem, onclick: save })}
       </div>
