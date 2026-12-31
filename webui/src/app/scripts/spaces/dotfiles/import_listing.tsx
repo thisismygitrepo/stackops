@@ -16,9 +16,8 @@ const FATES: { id: W.FileFate; label: string; verb: string; tone: string }[] = [
   { id: "new", label: "New", verb: "will be added", tone: "good" },
   { id: "same", label: "The same", verb: "stays as it is", tone: "" },
 ];
-const STEPS = ["Say where the settings come from", "Type the archive's password", "Look inside. Nothing changes until you say so"];
 
-// What the main column shows before an archive was looked into: where this machine stands, and the three steps.
+// What the main column shows before an archive was looked into: where this machine stands, and what looking inside does.
 export function idleCard({ machine, looking, problem }: { machine: W.ImportState; looking: boolean; problem: string }) {
   const here = machine.exists && machine.files > 0;
   return (
@@ -43,16 +42,8 @@ export function idleCard({ machine, looking, problem }: { machine: W.ImportState
       ) : (
         <div className="dotfiles-idle">
           <span className="dotfiles-idle-glyph">{icon("eye", 26)}</span>
-          <h2>See what is inside first</h2>
-          <ol className="dotfiles-steps">
-            {STEPS.map((text: string, index) => (
-              <li key={index}>
-                <div>
-                  <p>{text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <h2>Nothing changes until you say so</h2>
+          <p>Looking inside opens the archive and lists the files it would add, replace and remove on this machine.</p>
         </div>
       )}
     </section>

@@ -1,6 +1,4 @@
 import { useState, useEffect, useMemo } from "react";
-import { formatClock } from "../../../../scripts/dom";
-import { agentButton } from "../../agent_ask";
 import { query } from "../../data";
 import { useResource, useStale } from "../../hooks";
 import type { PageProps } from "../../Panel";
@@ -11,7 +9,7 @@ import { contentsCard, type ExportStatus } from "./export_contents";
 import { PlanCard, blockOf, PLACE_CHECK_MILLISECONDS, type ExportChoice } from "./export_plan";
 import { runExport, type ExportRun } from "./export_run";
 import { exportBanner, stepsCard } from "./export_steps";
-import { everyOption, partHead, route, useTask } from "./kit";
+import { partHead, route, useTask } from "./kit";
 import { EXPORT_HASH, EXPORT_PATH } from "./words";
 
 const STATUS_ARGUMENTS = ["devops", "config", "dotfiles", "status", "--json"];
@@ -35,7 +33,6 @@ export function Page({ context: { activity, tools } }: PageProps) {
   });
   const update = (patch: Partial<ExportChoice>) => setValues(previous => ({ ...previous, ...patch }));
   const { value: plan, error, loading, reload } = useResource(readExportPlan);
-  const readAt = useMemo(() => plan && formatClock(Date.now() / 1000), [plan]);
   const [status, setStatus] = useState<ExportStatus | null>(null);
   const checked = useLookup(values.elsewhere ? values.output.trim() : "", checkExportPlace, PLACE_CHECK_MILLISECONDS);
   const choice: ExportChoice = {
@@ -71,11 +68,6 @@ export function Page({ context: { activity, tools } }: PageProps) {
     };
   }, [plan]);
   const contents = useMemo(() => plan && contentsCard({ plan, status, tools }), [plan, status, tools]);
-  const preset = () => ({
-    ...(choice.way === "share" && { serve: "on" }),
-    ...(choice.way === "ssh" && { ssh: "on", remote: choice.remote.trim() }),
-    ...(choice.elsewhere && choice.output.trim() && { output: choice.output.trim() }),
-  });
   async function make() {
     if (!plan || choice.busy) return;
     update({ busy: true });
@@ -102,12 +94,10 @@ export function Page({ context: { activity, tools } }: PageProps) {
       {partHead({
         title: "Move to a new machine",
         lede: "Pack your dotfiles folder into one protected archive and get it to the other machine.",
-        actions: [
-          <span className="dotfiles-stamp">{readAt && "Read at " + readAt}</span>,
-          agentButton(activity, { commands: [EXPORT_PATH] }),
-          everyOption(tools, EXPORT_PATH, preset),
-          button({ label: "Refresh", glyph: "refresh", onclick: reload, disabled: loading || choice.busy }),
-        ],
+        activity,
+        path: EXPORT_PATH,
+        onRefresh: reload,
+        busy: loading || choice.busy,
       })}
       {run && plan && exportBanner({ run, plan, onReveal: () => activity.reveal(run.id), onStop: run.stop, onDismiss: () => setRun(undefined) })}
       {error ? (

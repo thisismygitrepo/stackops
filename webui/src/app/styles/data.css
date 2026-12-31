@@ -1,0 +1,61 @@
+/* The Data page: its list of backups, the cards under it, and its two sheets (spaces/data/): back up or retrieve, and add or change a backup. */
+.data-head-actions { display: flex; flex: none; align-items: center; gap: 8px; }
+.data-panel > .panel-head { flex-wrap: wrap; row-gap: 6px; }
+.data-bar .mini-toggle span { display: inline; }
+.data-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* One backup: who it is, then, side by side, its facts and what can be done with it. The name and path give way first. When a row is
+   too narrow for both halves, the second moves under the first and stays at the right. */
+.data-row { flex-wrap: wrap; row-gap: 8px; }
+.data-row .session-text { flex: 1 1 260px; }
+.data-row .backup-title { flex-wrap: nowrap; }
+.data-row .backup-title strong, .data-row .backup-title .dim { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.data-row .backup-title .pill { flex: none; }
+.data-row .copy-chip { max-width: 100%; }
+.data-row .session-text > .dim { overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.data-side { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 13px; min-width: 0; max-width: 100%; margin-left: auto; }
+.data-row .backup-facts { flex: 0 1 auto; flex-wrap: nowrap; max-width: 100%; min-width: 0; }
+.data-row .backup-facts > * { flex: none; }
+.data-row .backup-facts > .fact { flex: 0 1 auto; min-width: 0; max-width: 220px; }
+.data-row .backup-facts > .fact span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.data-row .backup-actions { margin-left: 0; }
+.backup-fold > summary .backup-title { flex: 0 1 auto; }
+.backup-fold > summary .backup-title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.data-sheet { gap: 18px; }
+.data-sheet-head { display: flex; align-items: flex-start; gap: 14px; padding-right: 36px; }
+.data-sheet-head h2 { font-size: 22px; font-weight: 750; letter-spacing: -0.025em; }
+.data-sheet-head p { font-size: 13.5px; color: var(--ink-soft); }
+.data-way { display: flex; }
+.data-sheet .field-label .count { font-weight: 500; }
+.data-sheet .field-label .btn { height: 24px; margin: -2px 0; }
+.data-picks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.data-pick { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 9px 12px; text-align: left; background: var(--well); border: 1px solid transparent; border-radius: 13px; transition: border-color 0.2s, background 0.2s; }
+.data-pick:hover:not(:disabled) { border-color: var(--line-strong); }
+.data-pick[aria-checked="true"] { background: var(--brand-wash); border-color: color-mix(in srgb, var(--violet) 40%, transparent); }
+.data-pick:disabled { opacity: 0.55; }
+.data-pick .pill { flex: none; }
+.data-tick { display: grid; flex: none; place-items: center; width: 18px; height: 18px; color: transparent; border: 1.5px solid var(--line-strong); border-radius: 6px; transition: background 0.2s, border-color 0.2s; }
+.data-pick[aria-checked="true"] .data-tick { color: #fff; background: var(--violet); border-color: var(--violet); }
+.data-pick-text { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); gap: 1px; min-width: 0; }
+.data-pick-text strong { overflow: hidden; font-size: 13.5px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.data-pick-text span { overflow: hidden; font: 12px var(--mono); color: var(--ink-faint); text-overflow: ellipsis; white-space: nowrap; }
+.data-remarks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.data-remarks:empty { display: none; }
+.data-problem { max-width: 46ch; font-size: 12.5px; text-align: right; color: var(--warn); }
+.data-problem:empty { display: none; }
+.data-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: start; gap: 14px; }
+.data-status { font-size: 12.5px; color: var(--ink-faint); overflow-wrap: anywhere; }
+.data-status.good { color: var(--good); }
+.data-status.bad { color: var(--bad); }
+.data-sheet > .notice { padding: 22px 18px; }
+.data-details { max-width: 60ch; margin-top: 4px; font-size: 12.5px; text-align: left; color: var(--ink-faint); }
+.data-details summary { width: fit-content; margin: 0 auto; cursor: pointer; }
+.data-details p { margin-top: 6px; font: 12px var(--mono); }
+
+@media (max-width: 1250px) {
+  .data-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .data-tools { grid-template-columns: minmax(0, 1fr); }
+}

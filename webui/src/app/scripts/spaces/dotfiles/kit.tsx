@@ -4,6 +4,7 @@ import type { ActivityTask } from "../../activity_console";
 import { icon } from "../../../../scripts/dom";
 import type { AppContext, Preset } from "../../context";
 import { backLink } from "../../space_kit";
+import { agentButton } from "../../agent_ask";
 import { button } from "../../widgets";
 import { DOTFILES_HASH } from "./words";
 
@@ -11,8 +12,9 @@ const PROMPT_WAIT_MILLISECONDS = 20000;
 const PROMPT_POLL_MILLISECONDS = 120;
 const REASON_LIMIT = 320;
 
-// The head of a page of this space: the way back, the title, and "Every option" for the command's own form.
-export function partHead({ title, lede, actions }: { title: string; lede: string; actions: React.ReactNode[] }) {
+// The head of a page of this space: the way back, the title, then Ask an agent and the button that reads the page again. `busy` holds the
+// refresh back while the page is reading or a task of its own runs.
+export function partHead({ title, lede, activity, path, onRefresh, busy }: { title: string; lede: string; activity: Activity; path: string; onRefresh(): void; busy: boolean }) {
   return (
     <header className="view-head">
       <div className="view-title">
@@ -20,18 +22,14 @@ export function partHead({ title, lede, actions }: { title: string; lede: string
         <h1>{title}</h1>
         <p>{lede}</p>
       </div>
-      <div className="view-actions">{Children.toArray(actions)}</div>
+      <div className="view-actions">
+        {agentButton(activity, { title, commands: [path] })}
+        {button({ glyph: "refresh", title: "Read this again", "aria-label": "Refresh", onclick: onRefresh, disabled: busy })}
+      </div>
     </header>
   );
 }
 
-export const everyOption = (tools: AppContext["tools"], path: string, preset: () => Preset) =>
-  button({
-    label: "Every option",
-    glyph: "sliders",
-    title: "The command's own form, with everything it can do",
-    onclick: () => tools.open(path, { plain: true, preset: preset() }),
-  });
 export const stepTitle = (number: number, text: string) => (
   <h3 className="dotfiles-step-title">
     <b className="dotfiles-step">{String(number)}</b>
