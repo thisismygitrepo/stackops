@@ -16,7 +16,7 @@ export async function removeApp(app: SoftwareApp, activity: Activity): Promise<b
     const reason = app.removal_problem.replaceAll(home, "~");
     await showDialog({ label: app.name + " cannot be deleted from here", size: "small" }, close => (
       <>
-        <h2>StackOps cannot delete {app.name}</h2>
+        <h2>{app.name} cannot be deleted from here</h2>
         <p>{reason}</p>
         <div className="dialog-actions">{button({ label: "Close", onclick: () => close() })}</div>
       </>
@@ -37,9 +37,7 @@ export async function removeApp(app: SoftwareApp, activity: Activity): Promise<b
       },
       { small: true },
     ),
-    body: app.removal_command
-      ? `This runs “${app.removal_command}” on this machine. It shows in Activity, where you can answer what it asks${state.boot.platform === "Windows" ? ", such as your password" : ". If it needs your administrator password, a box on this page asks for it"}. Settings and data the app keeps elsewhere stay. You can install it again from here.`
-      : `${tildify(app.binary, home)} is deleted from this machine. Settings and data the app keeps elsewhere stay. You can install it again from here.`,
+    body: `${app.removal_command ? `This runs “${app.removal_command}”, which may ask for your password.` : `This deletes ${tildify(app.binary, home)}.`} The app's own settings and data stay. You can install it again from here.`,
   });
   if (!sure) return false;
   // An uninstall command runs as a task like an install does, because it may ask for a password or a yes. The task says how it went, and

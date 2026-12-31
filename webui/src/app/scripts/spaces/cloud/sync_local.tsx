@@ -49,13 +49,13 @@ export function LocalSide({ value, onInput, role, found, loading, trouble }: Loc
       <header className="cloud-sync-side-head">
         <span className="cloud-sync-side-glyph">{icon("monitor", 18)}</span>
         <div>
-          <span className="overline">This computer</span>
+          <span className="overline">This machine</span>
           <strong>{state.boot.host}</strong>
         </div>
         <span className={"cloud-sync-role " + role[0]}>{role[1]}</span>
       </header>
       <PathField
-        label="Folder on this computer"
+        label="Folder on this machine"
         kind="folder"
         value={value}
         purpose={PURPOSE}

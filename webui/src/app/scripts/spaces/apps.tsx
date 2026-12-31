@@ -1,24 +1,25 @@
-import { lazy, Suspense, useCallback, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { SoftwareApp, SoftwareCategory } from "../../../api/contracts";
 import { toast } from "../../../scripts/dom";
 import { agentButton } from "../agent_ask";
 import { PLACES } from "../agent_places";
 import type { AppContext } from "../context";
-import { Button, Segments } from "../controls";
+import { Segments } from "../controls";
 import { software } from "../data";
-import { editFile } from "../space_kit";
+import { confirmAction } from "../overlays";
+import { editButton, refreshButton, viewHead } from "../space_kit";
 import { plural } from "../words";
-import { Avatar } from "./apps/avatar";
 import { MY_CATALOG } from "./apps/activity_words";
 import { Browse } from "./apps/browse";
+import { actionOf, NOTHING_PICKED, Tray, type Picked } from "./apps/selection";
 import "../../styles/app_updates.css";
 
 const ProjectActivity = lazy(() => import("./apps/activity"));
 const Updates = lazy(() => import("./app_updates"));
 const LEDES = {
-  browse: "Find something, select it, install it. Pick as many as you like.",
-  updates: "The apps on this machine that come from a GitHub repository: the version you have, and the latest one released.",
-  activity: "When each app's project last had a commit on GitHub. One that nobody has touched for years may be finished, or abandoned.",
+  browse: "Find an app, select it, install it. Pick as many as you like.",
+  updates: "The version you have and the latest release, for the installed apps that come from GitHub.",
+  activity: "When each app's project last had a commit on GitHub. One left untouched for years may be abandoned.",
 };
 const SECTIONS = [
   ["browse", "Browse"],
@@ -27,15 +28,17 @@ const SECTIONS = [
 ] as const;
 const HASHES = { browse: "#/apps", updates: "#/apps/updates", activity: "#/apps/activity" };
 
-type Selection = { picked: Set<string>; update: boolean };
-const empty = (): Selection => ({ picked: new Set<string>(), update: false });
-type Tool = "Install" | "Update";
-
 export function Apps({ context, rest }: { context: AppContext; rest: string[] }) {
   const { activity } = context;
   const section = rest[0] === "updates" || rest[0] === "activity" ? rest[0] : "browse";
-  const [{ picked, update }, setSelection] = useState(empty);
+  const [picked, setPicked] = useState(NOTHING_PICKED);
+  const [busy, setBusy] = useState(false);
+  const [refresh, setRefresh] = useState(0);
   const ask = useMemo(() => agentButton(activity, PLACES.apps), [activity]);
+  const latest = useRef(picked);
+  useLayoutEffect(() => {
+    latest.current = picked;
+  }, [picked]);
 
   const start = useCallback(
     (title: string, args: string[]) => {
@@ -44,42 +47,48 @@ export function Apps({ context, rest }: { context: AppContext; rest: string[] })
     [activity],
   );
 
-  const install = useCallback(
-    async (names: string[], withUpdate: boolean, tool: Tool) => {
-      if (!names.length) return;
+  // One run for all of them: it installs what is not here and updates what is. Resolves to whether the run started.
+  const run = useCallback(
+    async (apps: Picked) => {
+      const { names, updates, title } = actionOf(apps);
+      if (!names.length) return false;
+      setBusy(true);
       try {
-        await start(`${tool} ${names.length === 1 ? names[0] : plural(names.length, "app")}`, [names.join(","), ...(withUpdate ? ["--update"] : [])]);
-        if (tool === "Install") setSelection(empty());
+        await start(title, [names.join(","), ...(updates ? ["--update"] : [])]);
+        return true;
       } catch (error) {
         toast(error instanceof Error ? error.message : String(error));
+        return false;
+      } finally {
+        setBusy(false);
       }
     },
     [start],
   );
 
-  const toggle = useCallback((name: string) => {
-    setSelection(previous => {
-      const names = new Set(previous.picked);
-      if (!names.delete(name)) names.add(name);
-      return { picked: names, update: names.size > 0 && previous.update };
+  const toggle = useCallback(({ name, installed }: Pick<SoftwareApp, "name" | "installed">) => {
+    setPicked(previous => {
+      const next = new Map(previous);
+      if (!next.delete(name)) next.set(name, installed);
+      return next;
     });
   }, []);
 
   const openDetail = useCallback(
-    async (app: SoftwareApp, categories: SoftwareCategory[], selected: boolean) => {
+    async (app: SoftwareApp, categories: SoftwareCategory[]) => {
       const address = location.hash;
       const { openAppDetail } = await import("./app_detail");
       if (location.hash !== address) return;
       openAppDetail({
         app,
         categories,
-        picked: selected,
+        picked: latest.current.has(app.name),
         activity,
-        onToggle: () => toggle(app.name),
-        onInstall: () => install([app.name], app.installed, "Install"),
+        onToggle: () => toggle(app),
+        onInstall: () => void run(new Map([[app.name, app.installed]])),
       });
     },
-    [activity, install, toggle],
+    [activity, run, toggle],
   );
 
   const openApp = useCallback(
@@ -88,80 +97,69 @@ export function Apps({ context, rest }: { context: AppContext; rest: string[] })
       const catalog = await software().catch(() => null);
       if (location.hash !== address) return;
       const app = catalog?.apps.find(candidate => candidate.name === name);
-      if (app && catalog) await openDetail(app, catalog.categories, picked.has(name));
+      if (app && catalog) await openDetail(app, catalog.categories);
       else toast(catalog ? `${name} cannot be installed on this system.` : "The app catalog didn't load. Browse says why.");
     },
-    [openDetail, picked],
+    [openDetail],
   );
 
-  const onUpdate = useCallback((names: string[]) => install(names, true, "Update"), [install]);
-  const names = [...picked];
+  const updateAll = useCallback(
+    async (names: string[]) => {
+      const sure =
+        names.length === 1 ||
+        (await confirmAction({
+        title: `Update ${plural(names.length, "app")}?`,
+        body: "Each one is replaced by its latest release. The update shows in Activity, where you can watch it or stop it.",
+        confirm: `Update ${plural(names.length, "app")}`,
+        }));
+      if (sure) void run(new Map(names.map(name => [name, true])));
+    },
+    [run],
+  );
+
   return (
     <section className="view apps enter">
-      <header className="store-hero">
-        <div className="store-top">
-          <h1>Apps</h1>
-          <div className="view-actions">
-            {ask}
-            <Button glyph="terminal" onClick={() => editFile(activity, MY_CATALOG)}>
-              Edit my catalog
-            </Button>
-          </div>
-        </div>
-        <p>{LEDES[section]}</p>
-        <div className="section-bar">
-          <Segments
-            options={SECTIONS}
-            chosen={section}
-            onPick={id => {
-              location.hash = HASHES[id];
-            }}
-          />
-        </div>
-      </header>
-      <Suspense fallback={<p className="boot-note">Loading apps…</p>}>
+      {viewHead({
+        title: "Apps",
+        lede: LEDES[section],
+        actions: [ask, refreshButton(() => setRefresh(count => count + 1)), editButton(activity, MY_CATALOG, { label: "Edit my catalog" })],
+      })}
+      <div className="section-bar">
+        <Segments
+          options={SECTIONS}
+          chosen={section}
+          onPick={id => {
+            location.hash = HASHES[id];
+          }}
+        />
+      </div>
+      <Suspense fallback={<div className="skeleton apps-section-wait" />}>
         {section === "activity" ? (
-          <ProjectActivity context={context} rest={rest} openApp={openApp} />
+          <ProjectActivity context={context} rest={rest} refresh={refresh} openApp={openApp} />
         ) : section === "updates" ? (
-          <Updates activity={activity} onUpdate={onUpdate} />
+          <Updates activity={activity} refresh={refresh} picked={picked} toggle={toggle} openApp={openApp} updateAll={updateAll} />
         ) : (
           <Browse
             activity={activity}
             rest={rest}
+            refresh={refresh}
             picked={picked}
             toggle={toggle}
             start={start}
             openDetail={openDetail}
-            selectAll={apps =>
-              setSelection({
-                picked: new Set([...picked, ...apps.map(app => app.name)]),
-                update: update || apps.every(app => app.installed),
-              })
-            }
+            selectAll={apps => setPicked(new Map([...picked, ...apps.map(app => [app.name, app.installed] as const)]))}
           />
         )}
       </Suspense>
-      {names.length > 0 && section !== "updates" && (
-        <div className="tray">
-          <div className="tray-faces">
-            {names.slice(0, 5).map(name => (
-              <Avatar key={name} name={name} size={30} />
-            ))}
-            {names.length > 5 && <span className="tray-more">+{names.length - 5}</span>}
-          </div>
-          <strong>{plural(names.length, "app")} selected</strong>
-          <button className="mini-toggle" type="button" role="switch" aria-checked={update} onClick={() => setSelection({ picked, update: !update })}>
-            <i className="switch" />
-            <span>Also update ones already installed</span>
-          </button>
-          <span className="spacer" />
-          <Button className="ghost" onClick={() => setSelection(empty())}>
-            Clear
-          </Button>
-          <Button glyph="download" primary onClick={() => install(names, update, "Install")}>
-            Install {plural(names.length, "app")}
-          </Button>
-        </div>
+      {picked.size > 0 && (
+        <Tray
+          picked={picked}
+          busy={busy}
+          clear={() => setPicked(NOTHING_PICKED)}
+          run={async () => {
+            if (await run(picked)) setPicked(NOTHING_PICKED);
+          }}
+        />
       )}
     </section>
   );

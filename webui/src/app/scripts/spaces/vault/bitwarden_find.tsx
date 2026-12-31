@@ -18,14 +18,12 @@ const SORTS: [string, string][] = [
 ];
 
 // Find a login: every item of the Bitwarden vault by its labels, narrowed as the person types. What is typed never leaves the page. A value is
-// fetched only when its copy button or its eye is pressed. `actions` are the page's: unlock() and install().
+// fetched only when its copy button or its eye is pressed.
 export function Finder({
-  actions,
   arrival,
   revision,
   updated,
 }: {
-  actions: { install(): void; unlock(): void };
   arrival?: { focus: string; term: string };
   revision: Wire.BitwardenPlace;
   updated(value: number): void;
@@ -101,28 +99,11 @@ export function Finder({
   };
   function explain(error: unknown) {
     const reason = error instanceof HttpError ? error.payload?.reason : undefined;
+    const waiting = (title: string, body: string) => notice({ glyph: "lock", title, body });
     const explanations = {
-      missing: () =>
-        notice({
-          glyph: "download",
-          title: "Bitwarden's command-line program is not installed",
-          body: "Install it, and your logins are listed here.",
-          action: button({ label: "Install it from Apps", glyph: "download", small: true, onclick: actions.install }),
-        }),
-      unauthenticated: () =>
-        notice({
-          glyph: "lock",
-          title: "Unlock Bitwarden to see your logins",
-          body: "Bitwarden is signed out, and no copy of the list is saved on this machine.",
-          action: button({ label: "Go to Unlock", glyph: "key", small: true, onclick: actions.unlock }),
-        }),
-      locked: () =>
-        notice({
-          glyph: "lock",
-          title: "Unlock Bitwarden to see your logins",
-          body: "Bitwarden is locked, and no copy of the list is saved on this machine.",
-          action: button({ label: "Go to Unlock", glyph: "key", small: true, onclick: actions.unlock }),
-        }),
+      missing: () => waiting("Your logins will be listed here", "Bitwarden's command-line program is not installed yet."),
+      unauthenticated: () => waiting("Unlock Bitwarden to see your logins", "No copy of the list is saved on this machine."),
+      locked: () => waiting("Unlock Bitwarden to see your logins", "No copy of the list is saved on this machine."),
     };
     const blocked = reason === "missing" || reason === "unauthenticated" || reason === "locked" ? explanations[reason] : undefined;
     return (

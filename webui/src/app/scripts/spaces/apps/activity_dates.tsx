@@ -9,10 +9,9 @@ import { Button } from "../../controls";
 import { replay } from "../../motion";
 import { confirmAction } from "../../overlays";
 import { editFile } from "../../space_kit";
-import { pathChip } from "../../widgets";
 import { relativeTime } from "../../words";
 import { readingOf, type Model } from "./activity_model";
-import { CATALOGS, MY_CATALOG, MY_CATALOG_HASH, REFRESH_PATH, UPDATE_HASH, appCount, catalogOf, dayText, type Scope } from "./activity_words";
+import { CATALOGS, MY_CATALOG, REFRESH_PATH, UPDATE_HASH, appCount, catalogOf, dayText, type Scope } from "./activity_words";
 
 const REFRESH_TOKENS = REFRESH_PATH.split(" ");
 const RUN_TITLES = { library: "Refresh the dates of the built-in catalog", user: "Refresh the dates of my catalog" };
@@ -51,35 +50,15 @@ function question(catalog: CatalogView, reportPath: string) {
 function Blocked({ catalog, activity }: { catalog: CatalogView; activity: AppContext["activity"] }) {
   switch (catalog.blocker) {
     case "packaged":
-      return (
-        <>
-          <span>These dates come with StackOps, and each release brings newer ones.</span>
-          <a className="link" href={UPDATE_HASH}>
-            Update StackOps
-          </a>
-        </>
-      );
-    case "missing":
-      return (
-        <>
-          <span>You have no catalog of your own yet. Apps you add to one are listed here with the built-in ones.</span>
-          <a className="link" href={MY_CATALOG_HASH}>
-            Set one up
-          </a>
-        </>
-      );
-    case "nothing":
-      return (
-        <span>
-          {catalog.entries === 0
-            ? "Add an app whose project is on GitHub, and its date is read from here."
-            : "Only an app whose project is on GitHub has a date to read."}
-        </span>
-      );
+      return <span>These dates come with StackOps. Each release brings newer ones.</span>;
     case "unreadable":
       return (
         <>
-          <span>Its dates cannot be refreshed until this is fixed. {catalog.problem}</span>
+          <span>Something in this file is not written the way StackOps reads it. Its dates cannot be refreshed until that is fixed.</span>
+          <details className="problem-details">
+            <summary>Details</summary>
+            <p>{catalog.problem}</p>
+          </details>
           {catalog.id === "user" && (
             <>
               <Button small glyph="terminal" onClick={() => editFile(activity, MY_CATALOG)}>
@@ -97,7 +76,7 @@ function Blocked({ catalog, activity }: { catalog: CatalogView; activity: AppCon
           )}
         </>
       );
-    case "":
+    default:
       return null;
   }
 }
@@ -130,7 +109,9 @@ type Props = {
   point: { catalog: Scope } | null;
 };
 
-export const Dates = memo(function Dates({ context: { activity, tools }, model, reload, point }: Props) {
+// One line for each catalog whose dates can be read again from here, or that has something to say about why not. A catalog that is not
+// set up, or that has no app on GitHub, has no line: the list says what to do about that when it is asked for that catalog alone.
+export const Dates = memo(function Dates({ context: { activity }, model, reload, point }: Props) {
   const [starting, setStarting] = useState(false);
   const section = useRef<HTMLElement>(null);
   const { visible } = useSyncExternalStore(activity.subscribe, activity.getSnapshot);
@@ -167,77 +148,53 @@ export const Dates = memo(function Dates({ context: { activity, tools }, model, 
     }
   }
 
+  const shown = [...model.catalogs.values()].filter(catalog => catalog.blocker !== "missing" && catalog.blocker !== "nothing");
+  if (!shown.length) return null;
   return (
     <section ref={section} className="apps-activity-dates">
-      <div className="section-head">
-        <h2>Saved dates</h2>
-        <span className="dim">StackOps saves each date when it asks GitHub, and shows the saved one until you refresh.</span>
-        <span className="spacer" />
-        <Button
-          glyph="sliders"
-          small
-          title="The refresh command's own form: another catalog file, or another place for the table of dates"
-          onClick={() => tools.open(REFRESH_PATH, { plain: true, preset: { source: "user" } })}
-        >
-          All options
-        </Button>
-      </div>
       <div className="apps-activity-catalogs">
-        {[...model.catalogs.values()].map(catalog => {
+        {shown.map(catalog => {
           const words = CATALOGS[catalog.id];
           const reading = readingOf(model.projects, catalog.id);
           const run = runs[catalog.id];
           const running = run?.exit_code === null;
-          const facts = !catalog.exists
-            ? "Not set up"
-            : catalog.entries === 0
-              ? catalog.blocker === "unreadable"
-                ? "Could not be read"
-                : "No apps in it yet"
-              : `${catalog.apps === 0 ? "None" : catalog.apps.toLocaleString()} of its ${appCount(catalog.entries)} ${catalog.apps <= 1 ? "is" : "are"} on GitHub`;
+          const read = reading.usual
+            ? `${reading.mixed ? "Most dates" : "Dates"} read ${relativeTime(reading.usual)}`
+            : catalog.apps > 0
+              ? "Dates never read"
+              : "";
+          const more = [
+            reading.usual && `Read ${dayText(reading.usual)}`,
+            `${catalog.apps.toLocaleString()} of its ${appCount(catalog.entries)} on GitHub`,
+            reading.unread > 0 && `${appCount(reading.unread)} with no date yet`,
+          ];
           return (
             <article key={catalog.id} className={`apps-activity-catalog${catalog.blocker ? " blocked" : ""}`} data-catalog={catalog.id}>
-              <span className="tile" style={{ "--hue": words.hue, "--size": "38px" } as CSSProperties}>
-                <Icon name={words.glyph} size={17} />
+              <span className="tile" style={{ "--hue": words.hue, "--size": "30px" } as CSSProperties}>
+                <Icon name={words.glyph} size={14} />
               </span>
               <div className="apps-activity-catalog-text">
                 <strong>{words.title}</strong>
-                <div>
-                  <span className="dim">{facts}</span>
-                  {!catalog.blocker && pathChip(catalog.path)}
-                </div>
+                {read && <span title={more.filter(Boolean).join(" · ")}>{read}.</span>}
+                <Blocked catalog={catalog} activity={activity} />
+                <Outcome run={run} waits={busy && !running && !catalog.blocker} />
               </div>
-              {catalog.apps > 0 && (
-                <div className="apps-activity-reading">
-                  <strong>
-                    {reading.usual ? `${reading.mixed ? "Most dates" : "Dates"} read ${relativeTime(reading.usual)}` : "Dates never read"}
-                  </strong>
-                  <span className="dim">
-                    {[reading.usual && dayText(reading.usual), reading.unread > 0 && `${appCount(reading.unread)} with no date yet`]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                </div>
-              )}
               <div className="apps-activity-act">
-                <Button
-                  small
-                  glyph="sync"
-                  primary={!catalog.blocker}
-                  disabled={Boolean(catalog.blocker) || busy || starting}
-                  onClick={() => refresh(catalog.id)}
-                >
-                  {running ? "Refreshing…" : "Refresh dates"}
-                </Button>
+                {catalog.blocker === "packaged" && (
+                  <a className="btn plain small" href={UPDATE_HASH}>
+                    Update StackOps
+                  </a>
+                )}
+                {!catalog.blocker && (
+                  <Button small glyph="sync" disabled={busy || starting} title="Asks GitHub when each project last changed" onClick={() => refresh(catalog.id)}>
+                    {running ? "Refreshing…" : "Refresh dates"}
+                  </Button>
+                )}
                 {run && (
                   <button className="link" type="button" onClick={() => activity.reveal(run.id)}>
                     Show the run
                   </button>
                 )}
-              </div>
-              <div className="apps-activity-note">
-                <Blocked catalog={catalog} activity={activity} />
-                <Outcome run={run} waits={busy && !running && !catalog.blocker} />
               </div>
             </article>
           );

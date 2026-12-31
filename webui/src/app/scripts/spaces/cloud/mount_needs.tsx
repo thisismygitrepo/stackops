@@ -96,16 +96,19 @@ function sessionNeed({ system, needs: { sessions } }: Wire.MountState) {
 }
 
 // What this machine needs before a mount can work, each checked on arrival: rclone, the layer that adds folders to the system, and a
-// terminal program for mounts kept in a session. Quiet when all is there, and loud about what is not.
+// terminal program for mounts kept in a session. Said in full when a mount cannot work, as one line when the first mount will ask for
+// something, and not at all when everything is there.
 export function needsStrip(found: Wire.MountState) {
-  const blocked = !found.needs.rclone.found || !found.needs.rclone.can_mount || !found.needs.layer.found;
+  const { rclone, layer } = found.needs;
+  const blocked = !rclone.found || !rclone.can_mount || !layer.found;
+  if (!blocked && layer.loaded !== false) return null;
   return (
     <section className={`cloud-mount-needs${blocked ? " blocked" : ""}`} aria-label="What a mount needs on this machine">
-      <h2>{blocked ? "Something a mount needs is missing" : "This machine can mount"}</h2>
+      {blocked && <h2>Something a mount needs is missing</h2>}
       <ul>
-        {rcloneNeed(found.needs)}
+        {blocked && rcloneNeed(found.needs)}
         {layerNeed(found)}
-        {sessionNeed(found)}
+        {blocked && sessionNeed(found)}
       </ul>
     </section>
   );

@@ -1,4 +1,4 @@
-import type { NetworkGlance } from "../../../../api/contracts";
+import type { NetworkGlance, SSHDebugCheck, SSHDebugSummary } from "../../../../api/contracts";
 // The Network page's own views: where each one lives, and the command paths they stand in for.
 export const API = "/api/network";
 export const HASHES = {
@@ -81,8 +81,9 @@ const WARP_WORDS = {
   unreadable: "Not answering",
 };
 
-// How things stand for each card, in a few words, from one reading of this machine (`network_glance.py`). `tone` colours the words.
-export const GLANCE_WORDS: Record<(typeof ACCESS_CARDS)[number]["id"], (data: NetworkGlance) => { text: string; tone: string }> = {
+// How things stand for each line of the overview, in a few words, from one reading of this machine (`network_glance.py`). `tone` colours the words.
+export type Glance = { text: string; tone: string };
+export const GLANCE_WORDS: Record<(typeof ACCESS_CARDS)[number]["id"], (data: NetworkGlance) => Glance> = {
   ssh: ({ keys }) => ({ text: keys === 0 ? "No key allowed yet" : `${keys} ${keys === 1 ? "key" : "keys"} allowed`, tone: "" }),
   forwards: ({ forwards }) => ({ text: forwards === 0 ? "None running" : `${forwards} running`, tone: forwards > 0 ? "accent" : "" }),
   wifi: ({ wifi, wifi_adapter: adapter, wifi_on: on }) => ({
@@ -95,6 +96,25 @@ export const GLANCE_WORDS: Record<(typeof ACCESS_CARDS)[number]["id"], (data: Ne
     tone: running > 0 ? "good" : "",
   }),
 };
+
+// SSH access says two things: whether a connection would get in, once the checks have been run, and how many keys may sign in. The
+// first is the SSH page's own headline in two or three words (`verdictOf` in ssh/checks.tsx), so the line never says more, or less, than
+// the page it leads to: checks that could not be read without administrator rights are settled by whether the SSH port answers.
+export function sshGlance(data: NetworkGlance, result: { summary: SSHDebugSummary; checks: SSHDebugCheck[] } | undefined): Glance {
+  const keys = GLANCE_WORDS.ssh(data).text;
+  if (!result) return { text: keys, tone: "" };
+  const { summary, checks } = result;
+  const and = ` · ${keys.toLowerCase()}`;
+  if (summary.ready) return { text: `Ready${and}`, tone: "good" };
+  if (summary.has_errors) return { text: `${summary.error_count} ${summary.error_count === 1 ? "problem" : "problems"}${and}`, tone: "bad" };
+  const service = checks.filter(check => check.group === "service");
+  if (service.length > 0 && service.every(check => check.status === "ok")) return { text: `Not confirmed${and}`, tone: "warn" };
+  return data.ssh_answers ? { text: `Looks switched on${and}`, tone: "good" } : { text: "Looks switched off", tone: "" };
+}
+
+// What the Network page and the WARP page both say where the address the internet sees could not be looked up. What the lookup itself
+// said goes behind Details.
+export const LOOKUP_FAILED = "The lookup of this address did not work.";
 
 export const SIGNAL_WORDS = [
   [75, "Excellent"],

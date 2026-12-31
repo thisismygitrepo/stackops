@@ -65,8 +65,9 @@ export function Seen({
 
   const newest = release.version;
   const connected = local.installed ? mergeTunnels(local, account).filter(isConnected) : [];
+  // A machine without cloudflared says so once, where it is left out of the list below.
   const none = !local.installed
-    ? "cloudflared is not installed on this machine, so Cloudflare cannot be asked from here which copies run. The machines below can still be updated over SSH."
+    ? ""
     : !local.signed_in
       ? "This machine is not signed in to Cloudflare, so it cannot ask which copies run. The machines below can still be updated."
       : accountProblem

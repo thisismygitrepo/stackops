@@ -48,6 +48,7 @@ export function doneView({
             <span>{`Load it into a terminal, and programs started there find ${names.length === 1 ? "it" : "them"} under ${listed(names)}.`}</span>
           </div>
           {button({ label: "Load it into a terminal", glyph: "terminal", small: true, onclick: onLoad })}
+          {button({ label: "See it in the list", glyph: "arrow", small: true, onclick: onList })}
         </div>
       </div>
     ),
@@ -55,8 +56,7 @@ export function doneView({
       <>
         <span className="spacer" />
         {button({ label: "Add another", glyph: "plus", onclick: onAgain })}
-        {button({ label: "Done", onclick: onClose })}
-        {button({ label: "See it in the Vault list", glyph: "arrow", tone: "primary", autoFocus: true, onclick: onList })}
+        {button({ label: "Done", tone: "primary", autoFocus: true, onclick: onClose })}
       </>
     ),
   };

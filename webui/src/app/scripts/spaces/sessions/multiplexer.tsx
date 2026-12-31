@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type * as W from "../../../../api/contracts";
 import { asError, HttpError, request, state } from "../../../../scripts/state";
 import "../../../styles/terminal_multiplexer.css";
@@ -8,23 +8,28 @@ import { filePlace } from "../../agent_places";
 import { markStale } from "../../data";
 import { replay, rise } from "../../motion";
 import type { PageProps } from "../../Panel";
-import { backLink, editButton } from "../../space_kit";
-import { button, notice, sectionHead, skeleton } from "../../widgets";
+import { backLink, editButton, refreshButton } from "../../space_kit";
+import { notice, sectionHead, skeleton } from "../../widgets";
 import { plural, titleOf } from "../../words";
 import { MultiplexerCard } from "./multiplexer/card";
 import { DefaultTile } from "./multiplexer/defaults";
 import { ADDRESS, API, LEDE, PATH, ROLES, ROLE_IDS, isReady, standingOf, wordsOf } from "./multiplexer/words";
 import { restartOffer } from "../../server_restart";
+import { useAbsent } from "./absent";
+import { failure, readFailure } from "./failure";
 import { toolArrival } from "../arrival";
 import { usePageRead } from "../read";
 
 const RANKS: Record<string, number> = { ready: 0, problem: 1, missing: 2, unsupported: 3 };
+const MEMORY = "sessions multiplexer";
+// How many cards share a row where there is room for three, so that no row is left with a hole beside it.
+const perRow = (count: number) => (count <= 2 || count === 4 ? 2 : 3);
 const SETTINGS = { title: "the StackOps settings", kind: "config" };
 const { open, useArrival } = toolArrival(ADDRESS);
 export { open };
 const read = (signal: AbortSignal) => request<W.MultiplexerOverview>("GET", API, undefined, signal);
 
-export function Page({ context: { activity, tools }, rest }: PageProps) {
+export function Page({ context: { activity }, rest }: PageProps) {
   const { platform } = state.boot;
   const arrival = useArrival();
   const [dismissed, setDismissed] = useState<typeof arrival>();
@@ -32,6 +37,7 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
   const { data: overview, loading, error, refresh } = usePageRead(read);
   const [running, setRunning] = useState<Record<string, W.RunningView>>({});
   const [saving, setSaving] = useState<string>();
+  const { all, control } = useAbsent(MEMORY);
   const defaults = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const spot = rest[0];
@@ -89,11 +95,14 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
   }
 
   const unreadable = error instanceof HttpError && error.status === 422;
-  const multiplexers = overview?.multiplexers ?? [];
+  // One that cannot run on this system is not shown at all, and one that is not installed only when asked for, or when none is installed.
+  const usable = (overview?.multiplexers ?? []).filter(item => item.supported);
+  const installed = usable.filter(item => item.installed);
+  const absent = usable.length - installed.length;
+  const shown = all || !installed.length ? usable : installed;
+  const usableNow = usable.filter(isReady).length;
   const rank = (item: W.MultiplexerView) => RANKS[standingOf(item, platform).id];
-  const first =
-    multiplexers.find(item => item.name === overview?.session.fallback && item.supported && item.in_catalog) ??
-    multiplexers.find(item => item.supported && item.in_catalog);
+  const first = usable.find(item => item.name === overview?.session.fallback && item.in_catalog) ?? usable.find(item => item.in_catalog);
   const install = first && (
     <a className="btn primary" href={standingOf(first, platform).href}>
       {icon("download", 16)}
@@ -109,48 +118,22 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
           <p>{LEDE}</p>
         </div>
         <div className="view-actions">
-          {agentButton(activity, { commands: [PATH] })}
-          {button({
-            label: "All options",
-            glyph: "sliders",
-            title: "The same two choices as a plain form, run as a task you can watch",
-            onclick: () => tools.open(PATH, { plain: true }),
-          })}
-          {button({
-            label: "Check again",
-            glyph: "refresh",
-            title: "Read the settings and what is running once more",
-            className: "mux-again",
-            onclick: refresh,
-          })}
+          {agentButton(
+            activity,
+            unreadable
+              ? filePlace(SETTINGS, { notes: [`The web UI could not read this file: ${error.message}`], ideas: ["Fix what is wrong with this file"] })
+              : { commands: [PATH] },
+          )}
+          {refreshButton(refresh)}
         </div>
       </header>
       {error ? (
-        notice({
-          glyph: "alert",
-          tone: "bad",
-          title: unreadable ? "The StackOps settings file cannot be read" : "This didn't load",
-          body: error.message,
-          action: (
-            <div className="dialog-actions">
-              {button({ label: "Try again", glyph: "refresh", small: true, onclick: refresh })}
-              {unreadable ? (
-                <>
-                  {agentButton(
-                    activity,
-                    filePlace(SETTINGS, {
-                      notes: [`The web UI could not read this file: ${error.message}`],
-                      ideas: ["Fix what is wrong with this file"],
-                    }),
-                    { small: true },
-                  )}
-                  {editButton(activity, SETTINGS, { label: "Edit the settings file", small: true })}
-                </>
-              ) : (
-                restartOffer()
-              )}
-            </div>
-          ),
+        failure({
+          title: unreadable ? "The StackOps settings file has a mistake" : "The multiplexers could not be read",
+          body: unreadable ? "The choices made here are kept in that file, and it does not pass its check. Put it right and this page reads again." : readFailure(error, "the multiplexers").body,
+          detail: unreadable ? error.message : readFailure(error, "the multiplexers").detail,
+          retry: refresh,
+          actions: unreadable ? editButton(activity, SETTINGS, { label: "Edit the settings file", small: true }) : restartOffer(),
         })
       ) : (
         <>
@@ -158,42 +141,31 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
             {overview
               ? ROLE_IDS.map(role => {
                   const chosen = overview[role];
-                  const item = multiplexers.find(candidate => candidate.name === chosen.name)!;
-                  return (
-                    <DefaultTile
-                      key={role}
-                      role={role}
-                      chosen={chosen}
-                      item={item}
-                      platform={platform}
-                      info={running[chosen.name]}
-                      onKeep={pick}
-                      saving={saving}
-                    />
-                  );
+                  const item = overview.multiplexers.find(candidate => candidate.name === chosen.name)!;
+                  return <DefaultTile key={role} role={role} chosen={chosen} item={item} platform={platform} onKeep={pick} saving={saving} offer={!shown.includes(item)} />;
                 })
               : skeleton(2, "card")}
           </div>
           <section className="block">
             {sectionHead(
               "On this machine",
-              overview && (
-                <span className="count">
-                  {multiplexers.filter(isReady).length} of {multiplexers.length} ready to use
-                </span>
+              overview && installed.length > 0 && (
+                <span className="count">{usableNow === installed.length ? `${usableNow} ready to use` : `${usableNow} of ${installed.length} ready to use`}</span>
               ),
+              <span className="spacer" />,
+              overview && installed.length > 0 && control(absent, "the multiplexers that are"),
             )}
             {overview &&
-              !multiplexers.some(item => item.installed) &&
+              !installed.length &&
               notice({
                 glyph: "layers",
                 title: "No multiplexer is installed",
                 body: "Nothing on this machine can hold a session yet. Install one of these and it can be picked here.",
                 action: install,
               })}
-            <div className="mux-grid" ref={grid}>
+            <div className="mux-grid" ref={grid} style={{ "--cols": perRow(shown.length) } as CSSProperties}>
               {overview
-                ? [...multiplexers]
+                ? [...shown]
                     .sort((a, b) => rank(a) - rank(b))
                     .map(item => (
                       <MultiplexerCard
@@ -208,7 +180,7 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
                         info={running[item.name]}
                       />
                     ))
-                : skeleton(5, "card")}
+                : skeleton(3, "card")}
             </div>
           </section>
         </>

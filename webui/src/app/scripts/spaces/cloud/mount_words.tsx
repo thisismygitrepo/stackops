@@ -93,7 +93,7 @@ export function keptWords(mount: Wire.LiveMount) {
 // tuios on macOS and Linux, and an mprocs window on Windows.
 const SESSION_WORDS = `Opens a dashboard in the Activity panel with the mount, the cloud's free space, a file browser and a shell. It stays mounted while that session, ${SESSION_NAME}, is open.`;
 export const KEEPERS: Record<"background" | "session" | "mprocs", [string, string]> = {
-  background: ["In the background", "No window to keep open. It stays mounted until you unmount it here or the computer restarts."],
+  background: ["In the background", "No window to keep open. It stays mounted until you unmount it here or the machine restarts."],
   session: ["In a terminal session", SESSION_WORDS],
   mprocs: [
     "In an mprocs window",

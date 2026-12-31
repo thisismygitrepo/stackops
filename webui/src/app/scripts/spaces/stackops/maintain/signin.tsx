@@ -5,6 +5,7 @@ import { icon } from "../../../../../scripts/dom";
 import { asError } from "../../../../../scripts/state";
 import { Combo } from "../../../combo";
 import { button, field } from "../../../widgets";
+import { Details } from "../kit";
 import { VAULT_ADD, VAULT_PAGE, checkSignIn } from "./words";
 
 type Suggestion = { value: string; label: string; account?: string; hint?: string };
@@ -148,7 +149,13 @@ export function SignIn({
       </a>
     );
     if (!check) return <p className="dim">Reading the names in your vault.</p>;
-    if (check.standing === "failed") return said("bad", "alert", `The vault could not be asked. ${check.problem}`);
+    if (check.standing === "failed")
+      return said(
+        "bad",
+        "alert",
+        "The vault could not be asked, so no sign-in can be picked. Pick the entry again to retry.",
+        <Details text={check.problem} />,
+      );
     const { entry: name, registry, account, token_key, secret, candidates } = check;
     const { token_keys } = listing;
     const lines = {

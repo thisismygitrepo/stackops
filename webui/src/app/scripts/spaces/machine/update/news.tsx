@@ -2,7 +2,7 @@ import { Children, Fragment } from "react";
 import { type CurrentState, type Latest, shortId } from "./words";
 import type * as Wire from "../../../../../api/contracts";
 import { icon } from "../../../../../scripts/dom";
-import { button, notice, skeleton } from "../../../widgets";
+import { button, notice } from "../../../widgets";
 import { plural, relativeTime } from "../../../words";
 
 const outside = (href: string, ...children: React.ReactNode[]) => (
@@ -16,8 +16,17 @@ const stamp = (value: string) => (
   </span>
 );
 
+// Whether there is anything for the card to say. While the network is still asked, and when nothing is new, the top of the page already
+// says so, and the card is left out.
+export function hasNews(state: CurrentState, latest: Latest | null) {
+  if (state.route === "checkout" && state.checkout.problem !== "") return false;
+  if (latest === null) return false;
+  if (latest.trouble || latest.source === "none") return true;
+  return (latest.source === "index" ? latest.releases : latest.commits).length > 0;
+}
+
 // What an update would bring: the commits the source folder does not have yet, or the releases newer than the installed one, newest first.
-// Having nothing to list, and having no answer, are states of their own.
+// Having no answer is a state of its own.
 export function News({ state, latest, onRetry }: { state: CurrentState; latest: Latest | null; onRetry(): void }) {
   const retry = () => button({ label: "Check again", glyph: "refresh", small: true, onclick: onRetry });
 
@@ -64,19 +73,7 @@ export function News({ state, latest, onRetry }: { state: CurrentState; latest: 
       </section>
     );
   }
-  if (state.route === "checkout" && state.checkout.problem !== "") {
-    return panel(
-      notice({
-        glyph: "folder",
-        title: "Nothing to compare",
-        body: "The source folder has to be readable before the page can say what is new for it.",
-      }),
-      "",
-    );
-  }
-  if (latest === null) {
-    return panel(skeleton(3, "row"), "");
-  }
+  if (!hasNews(state, latest) || latest === null) return null;
   if (latest.trouble || latest.source === "none") {
     const site = latest.source === "index" ? "PyPI" : "GitHub";
     const body =
@@ -96,25 +93,6 @@ export function News({ state, latest, onRetry }: { state: CurrentState; latest: 
     );
   }
   const items = latest.source === "index" ? latest.releases : latest.commits;
-  if (items.length === 0) {
-    const head = state.checkout?.head;
-    const body =
-      latest.source === "index"
-        ? `${latest.version} is the newest release and you have it.`
-        : head
-          ? `You are on the newest commit GitHub has, or past it. Yours is "${head.title}".`
-          : "You have every commit GitHub has.";
-    return panel(
-      notice({
-        glyph: "check",
-        tone: "good",
-        title: "Nothing new",
-        body,
-        action: outside(latest.page, icon("external", 13), <span>{latest.source === "index" ? "See it on PyPI" : "See the history on GitHub"}</span>),
-      }),
-      "",
-    );
-  }
   const count = `${plural(items.length, latest.source === "index" ? "release" : "commit")}${latest.more ? " or more" : ""}`;
   const page = latest.page.replace(/\/[^/]+\/$/, "");
   const rows = latest.source === "index" ? latest.releases.map(release => releaseRow(release, page)) : latest.commits.map(commitRow);

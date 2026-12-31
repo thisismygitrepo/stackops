@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { asError } from "../../../../../scripts/state";
 import { type BrowseModel, sizeAt } from "./model";
-import { type ExportAccess, allOptions, confirmReplace, ExportCard, useOutcome, ExportGrid, short } from "../commands/export_kit";
+import { type ExportAccess, confirmReplace, ExportCard, useOutcome, ExportGrid, short } from "../commands/export_kit";
 import type * as Wire from "../../../../../api/contracts";
-import type { AppContext, Preset } from "../../../context";
+import type { Preset } from "../../../context";
 import { capture } from "../../../data";
 import { confirmAction } from "../../../overlays";
 import { button, pathChip } from "../../../widgets";
 import { ChartFileCard, GraphvizCard } from "../commands/export_cards";
 import { useSaveTarget } from "../commands/save_target";
-import { TOOLS, countEntries, tabAddress } from "./words";
+import { Details } from "../kit";
+import { TOOLS, countEntries } from "./words";
 
 interface ApiAccess {
   view: Wire.ApiView;
@@ -18,7 +19,7 @@ interface ApiAccess {
 }
 
 // The list as a JSON file, written by the command: afresh from the code and the docs on a source folder, else a copy of the shipped list.
-function JsonCard({ tools, view, preset }: Pick<AppContext, "tools"> & { view: Wire.ApiView; preset: Preset }) {
+function JsonCard({ view, preset }: { view: Wire.ApiView; preset: Preset }) {
   const [busy, setBusy] = useState(false);
   const command = TOOLS.dump.split(" ");
   const { outcome, say } = useOutcome();
@@ -28,7 +29,6 @@ function JsonCard({ tools, view, preset }: Pick<AppContext, "tools"> & { view: W
     title: where.target ? "" : "Say where the file goes first",
     label: "Write the file",
     glyph: "download",
-    tone: "primary",
     onclick: () => save(),
   });
   async function save() {
@@ -42,7 +42,12 @@ function JsonCard({ tools, view, preset }: Pick<AppContext, "tools"> & { view: W
       where.written(target.path);
     } catch (cause) {
       const error = asError(cause);
-      say("bad", "The file was not written", <p>{error.message}</p>);
+      say(
+        "bad",
+        "The file was not written",
+        <p>Check that the folder is there and can be written to, then try again.</p>,
+        <Details text={error.message} />,
+      );
     }
     setBusy(false);
   }
@@ -57,7 +62,6 @@ function JsonCard({ tools, view, preset }: Pick<AppContext, "tools"> & { view: W
       outcome={outcome}
       actions={
         <>
-          {allOptions(tools, TOOLS.dump)}
           <span className="spacer" />
           {write}
         </>
@@ -87,12 +91,11 @@ function ShippedCard({ view, model, onWritten }: ApiAccess) {
     disabled: busy || !live || behind === 0,
     label: "Bring it up to date",
     glyph: "sync",
-    tone: "primary",
     onclick: () => run(),
   });
   async function run() {
     if (!live || !shipped) return;
-    const body = `This rewrites ${short(file)}, a file that git tracks in the source folder, with the list as the code and the docs give it now. That adds ${countEntries(fresh)} and removes ${shipped.gone.length.toLocaleString()} names. Nothing is committed.`;
+    const body = `This rewrites ${short(file)}, a file that git tracks in the source folder, with the list as the code and the docs give it now. That adds ${countEntries(fresh)} and removes ${shipped.gone.length.toLocaleString()} ${shipped.gone.length === 1 ? "name" : "names"}. Nothing is committed.`;
     if (!(await confirmAction({ title: "Rewrite the shipped list?", body, confirm: "Rewrite it" }))) return;
     setBusy(true);
     say("busy", "Writing the file");
@@ -102,7 +105,12 @@ function ShippedCard({ view, model, onWritten }: ApiAccess) {
       onWritten();
     } catch (cause) {
       const error = asError(cause);
-      say("bad", "The file was not written", <p>{error.message}</p>);
+      say(
+        "bad",
+        "The file was not written",
+        <p>Check that the folder is there and can be written to, then try again.</p>,
+        <Details text={error.message} />,
+      );
       setBusy(false);
     }
   }
@@ -131,7 +139,7 @@ function ShippedCard({ view, model, onWritten }: ApiAccess) {
             </p>
           )}
           {live && shipped !== null && behind > 0 && (
-            <p className="warn">{`It is behind the code. ${countEntries(fresh)} are not in it yet, and ${shipped.gone.length.toLocaleString()} names it lists are gone.`}</p>
+            <p className="warn">{`It is behind the code: ${[fresh > 0 && `${countEntries(fresh)} to add`, shipped.gone.length > 0 && `${shipped.gone.length.toLocaleString()} gone ${shipped.gone.length === 1 ? "name" : "names"} to remove`].filter(Boolean).join(" and ")}.`}</p>
           )}
           <p>{live && behind === 0 && "It holds what the code and the docs give now. There is nothing to write."}</p>
         </>
@@ -150,34 +158,10 @@ function ShippedCard({ view, model, onWritten }: ApiAccess) {
   );
 }
 
-// The tools this page does itself, as they are in a terminal.
-function TerminalCard({ tools }: { tools: AppContext["tools"] }) {
-  const offer = (label: string, path: string, title: string) =>
-    button({ label, glyph: "terminal", title, onclick: () => tools.open(path, { plain: true }) });
-
-  return (
-    <ExportCard
-      id="terminal"
-      glyph="code"
-      hue={20}
-      title="The same in a terminal"
-      lede="The Browse tab searches the list, shows it module by module and says how it is chosen. These are the terminal's versions."
-      actions={
-        <>
-          {offer("Search with a picker", TOOLS.search, "A fuzzy picker over every entry, with a summary of the one picked")}
-          {offer("Print the tree", TOOLS.tree, "The whole list drawn as a tree of text")}
-          {offer("Print the rules", TOOLS.explain, "The rules that decide what is in the list")}
-        </>
-      }
-    />
-  );
-}
-
-// The Export tab: the list as JSON, the shipped copy of it, the graph as a Graphviz file and as a chart file, and the terminal's versions.
+// The Export tab: the list as JSON, the shipped copy of it, and the graph as a Graphviz file and as a chart file.
 // `view`, `model` and `programs` are read when the cards are made, which is once the list has arrived.
 export function Exports({
   activity,
-  tools,
   programs,
   preset,
   part,
@@ -185,30 +169,21 @@ export function Exports({
   view,
   onWritten,
 }: ExportAccess & ApiAccess & { model: BrowseModel; preset: Preset; part: string }) {
-  const common = { tools, programs, preset, deepest: model.deepest, stem: "stackops-python-api" };
+  const common = { programs, preset, deepest: model.deepest, stem: "stackops-python-api" };
   const dot = <GraphvizCard {...common} command={TOOLS.dot.split(" ")} purpose="stackops-api-dot" count={depth => sizeAt(model, depth)} />;
   const chart = (
-    <ChartFileCard
-      {...common}
-      activity={activity}
-      command={TOOLS.view.split(" ")}
-      purpose="stackops-api-chart"
-      title="Save the Python API chart"
-      link={tabAddress("chart")}
-    />
+    <ChartFileCard {...common} activity={activity} command={TOOLS.view.split(" ")} purpose="stackops-api-chart" title="Save the Python API chart" />
   );
-  const terminal = <TerminalCard tools={tools} />;
   return (
     <div className="stackops-api-exports">
       <ExportGrid part={part}>
         <div className="stackops-explore-column">
-          <JsonCard tools={tools} view={view} preset={preset} />
+          <JsonCard view={view} preset={preset} />
           <ShippedCard view={view} model={model} onWritten={onWritten} />
-          {dot}
         </div>
         <div className="stackops-explore-column">
+          {dot}
           {chart}
-          {terminal}
         </div>
       </ExportGrid>
     </div>

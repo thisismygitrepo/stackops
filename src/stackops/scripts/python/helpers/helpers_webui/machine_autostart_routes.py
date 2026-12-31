@@ -10,15 +10,16 @@ from starlette.routing import Route
 
 from stackops.profile.dotfiles_constants import ALL_OS_VALUES
 from stackops.scripts.python.helpers.helpers_webui.machine_autostart_actions import starts_with_the_computer, switch_daemon, turn_off, turn_on
-from stackops.scripts.python.helpers.helpers_webui.machine_autostart_constants import GONE_MESSAGE, OWN_COMPUTER_ADDRESSES, PASSWORD_LIMIT, SYSTEM_UNIT_ID_START
+from stackops.scripts.python.helpers.helpers_webui.machine_autostart_constants import COMMAND_LIMIT, GONE_MESSAGE, OWN_COMPUTER_ADDRESSES, PASSWORD_LIMIT, SYSTEM_UNIT_ID_START
 from stackops.scripts.python.helpers.helpers_webui.machine_autostart_detail import read_startup_detail
 from stackops.scripts.python.helpers.helpers_webui.machine_autostart_linux_actions import switch_linux_entry, switch_system_unit
 from stackops.scripts.python.helpers.helpers_webui.machine_autostart_login_items import remove_login_item, restore_login_item
 from stackops.scripts.python.helpers.helpers_webui.machine_autostart_model import PasswordWanted, ProblemReason, RemovedLoginItem, StartupDone, StartupProblem
-from stackops.scripts.python.helpers.helpers_webui.machine_autostart_read import read_startup
+from stackops.scripts.python.helpers.helpers_webui.machine_autostart_read import count_startup, read_startup
 from stackops.scripts.python.helpers.helpers_webui.machine_autostart_scripts import (
     add_saved_layout,
     add_tracked_script,
+    add_typed_command,
     apply_remembered,
     read_remembered,
     read_saved_layouts,
@@ -51,7 +52,8 @@ def _refusal(problem: StartupProblem) -> JSONResponse:
 # this computer or reaches it through the machine switcher, never from another device over plain HTTP, and it is handed to sudo and kept
 # nowhere. Removing is for macOS alone. A login item taken off the list is
 # remembered until this server stops, so the page can put it back. The scripts StackOps starts are also kept in startup.yaml in the
-# dotfiles, for the person's other machines: the page is told how this machine differs from that file, and can make it match.
+# dotfiles, for the person's other machines: the page is told how this machine differs from that file, and can make it match. A command
+# line typed on the page is added the same way.
 def machine_autostart_routes() -> list[Route]:
     taken_off: dict[str, RemovedLoginItem] = {}
 
@@ -64,6 +66,15 @@ def machine_autostart_routes() -> list[Route]:
                 return JSONResponse({"unavailable": asdict(picture)})
             case _:
                 return JSONResponse(picture)
+
+    # How many things start on their own, for the Machine page. A list that cannot be read is answered as a refusal, and the page says nothing.
+    def count(_request: Request) -> JSONResponse:
+        result = count_startup()
+        match result:
+            case StartupProblem():
+                return _refusal(result)
+            case _:
+                return JSONResponse(result)
 
     def detail(request: Request) -> JSONResponse:
         result = read_startup_detail(request.query_params.get("id", ""))
@@ -171,6 +182,22 @@ def machine_autostart_routes() -> list[Route]:
         problem = await run_in_threadpool(add_saved_layout, name, when, tuple(system for system in ALL_OS_VALUES if system in systems))
         return _refusal(problem) if problem is not None else Response(status_code=204)
 
+    # A command line the person typed, added to what starts on its own. `when` and `systems` are as for a script.
+    async def add_command(request: Request) -> Response:
+        if request.headers.get("content-type") != "application/json":
+            return JSONResponse({"error": "Send the command as application/json."}, status_code=415)
+        body = await request.json()
+        fields = cast(dict[str, object], body) if isinstance(body, dict) else {}
+        command, systems = fields.get("command"), fields.get("systems")
+        when: StartupWhen | None = next((choice for choice in STARTUP_WHENS if choice == fields.get("when")), None)
+        if not isinstance(command, str) or when is None or not isinstance(systems, list) or any(system not in ALL_OS_VALUES for system in cast(list[object], systems)):
+            return JSONResponse({"error": "Type the command, say when it starts and which other systems it is listed for."}, status_code=400)
+        typed = command.strip()
+        if typed == "" or len(typed) > COMMAND_LIMIT or any(mark in typed for mark in "\n\r\0"):
+            return JSONResponse({"error": "Type the command as one line: the program, then what it is given."}, status_code=400)
+        problem = await run_in_threadpool(add_typed_command, typed, when, tuple(system for system in ALL_OS_VALUES if system in systems))
+        return _refusal(problem) if problem is not None else Response(status_code=204)
+
     def remembered(_request: Request) -> JSONResponse:
         result = read_remembered()
         match result:
@@ -196,10 +223,12 @@ def machine_autostart_routes() -> list[Route]:
 
     return [
         Route("/api/machine/autostart", read),
+        Route("/api/machine/autostart/count", count),
         Route("/api/machine/autostart/detail", detail),
         Route("/api/machine/autostart/scripts", add_script, methods=["POST"]),
         Route("/api/machine/autostart/layouts", layouts),
         Route("/api/machine/autostart/layouts", add_layout, methods=["POST"]),
+        Route("/api/machine/autostart/commands", add_command, methods=["POST"]),
         Route("/api/machine/autostart/remembered", remembered),
         Route("/api/machine/autostart/apply", apply, methods=["POST"]),
         Route("/api/machine/autostart/{action}", act, methods=["POST"]),

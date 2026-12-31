@@ -3,7 +3,7 @@ import type * as Wire from "../../../../../api/contracts";
 import { icon } from "../../../../../scripts/dom";
 import { button, copyChip, pill } from "../../../widgets";
 import { plural, relativeTime } from "../../../words";
-import { isConnected, placesOf, redundancyOf, titleOf, type Tunnel, type Health } from "./model";
+import { isConnected, placesOf, redundancyOf, type Tunnel, type Health } from "./model";
 
 const PER_COPY = 4;
 const ROUTES_SHOWN = 6;
@@ -156,7 +156,7 @@ export function TunnelCard({
     <article className="network-tun-card">
       <header>
         <div className="network-tun-title">
-          <h3>{titleOf(tunnel)}</h3>
+          <h3>{tunnel.name || "Unnamed tunnel"}</h3>
           {tunnel.id && copyChip(tunnel.id, `${tunnel.id.slice(0, 8)}…`)}
         </div>
         <div className="network-key-facts">
@@ -190,7 +190,6 @@ export function TunnelCard({
           label: tunnel.running.length > 0 ? "Run another copy" : "Run it here",
           glyph: "play",
           small: true,
-          tone: tunnel.hasCredentials && tunnel.running.length === 0 && !tunnel.asService ? "primary" : "plain",
           onclick: () => onRun(tunnel),
         })}
       </footer>

@@ -139,7 +139,7 @@ function Contents({ context, script, text }: { context: AppContext; script: Scri
         <span className="spacer" />
         {script.runnable && (
           <Button glyph="play" primary title="Asks first, then runs in the activity panel" onClick={() => run(script, facts)}>
-            Run it
+            Run this script
           </Button>
         )}
       </footer>
@@ -205,16 +205,8 @@ export default function Scripts({ context, rest }: PartProps) {
         context={context}
         title="Setup scripts"
         place={PLACE}
-        lede="Three scripts StackOps ships for a new terminal or a new machine. Read what each would do. Nothing runs until you say so."
-      >
-        <Button
-          glyph="sliders"
-          title="The command's own form"
-          onClick={() => context.tools.open(TOOL_PATH, { plain: true, preset: { which: script.id } })}
-        >
-          All options
-        </Button>
-      </Header>
+        lede="What StackOps ships for a new terminal and a new machine. Nothing runs until you say so."
+      />
       <div className="table-bar">
         <Segments options={OPTIONS} chosen={script.id} onPick={pick} />
       </div>

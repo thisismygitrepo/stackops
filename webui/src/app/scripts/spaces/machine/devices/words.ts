@@ -14,8 +14,8 @@ export const PLACES = {
 };
 export const PLACE_ORDER = Object.keys(PLACES) as (keyof typeof PLACES)[];
 export const STATES = [["all", "All"], ["mounted", "Mounted"], ["unmounted", "Not mounted"]] as const;
-export const ORDERS = [["disk", "By disk"], ["full", "Fullest first"], ["data", "Most data first"], ["name", "By name"]] as const;
-export const RANKED_TITLES = { full: "Every volume, fullest first", data: "Every volume, most data first", name: "Every volume, by name" };
+export const ORDERS = [["disk", "By disk"], ["full", "Fullest first"], ["data", "Most data first"]] as const;
+export const RANKED_TITLES = { full: "Every volume, fullest first", data: "Every volume, most data first" };
 
 // Formats by the name the system gives them: what to call each, and which systems open it.
 const FORMATS: Record<string, [string, string]> = {

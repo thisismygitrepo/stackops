@@ -50,7 +50,7 @@ function Setup(props: Options) {
   );
 }
 
-function Register({ context: { activity, tools }, preset, close, systems }: Options & { systems: Systems }) {
+function Register({ context: { activity }, preset, close, systems }: Options & { systems: Systems }) {
   const task = useTask(activity);
   const [expanded, toggle] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -185,10 +185,11 @@ function Register({ context: { activity, tools }, preset, close, systems }: Opti
   return (
     <>
       <div ref={task.element} className="sheet-body dotfiles-sheet" inert={busy}>
-        <header className="dotfiles-sheet-head">
-          {emojiTile(state.nodes.get(REGISTER_PATH)?.icon || "📇", REGISTER_PATH, 46)}
+        <header className="tool-head">
+          {emojiTile(state.nodes.get(REGISTER_PATH)?.icon || "📇", REGISTER_PATH, 56)}
           <div>
-            <h2>Add one file</h2>
+            <span className="overline">Dotfiles</span>
+            <h1>Add one file</h1>
             <p>Keep one more settings file in your dotfiles folder and on your list of managed files.</p>
           </div>
         </header>
@@ -339,26 +340,7 @@ function Register({ context: { activity, tools }, preset, close, systems }: Opti
       </div>
       <div className="sheet-foot">
         {agentButton(activity, { commands: [REGISTER_PATH], settings: "dotfiles", ideas: ["Start managing my settings for …"] })}
-        {button({
-          label: "Every option",
-          glyph: "sliders",
-          tone: "ghost",
-          title: "The command's own form, with everything it can do",
-          onclick: () => {
-            close();
-            tools.open(REGISTER_PATH, {
-              plain: true,
-              preset: {
-                ...(file.trim() && { file: file.trim() }),
-                method,
-                ...(group.trim() && { group: group.trim() }),
-                ...(name.trim() && { name: name.trim() }),
-              },
-            });
-          },
-        })}
-        <span className="spacer" />
-        <span className="dotfiles-problem">{busy ? "Adding it…" : problem}</span>
+        <span className="tool-problem dotfiles-problem">{busy ? "Adding it…" : problem}</span>
         {button({ label: "Add this file", glyph: "plus", tone: "primary", onclick: run, disabled: busy || !!problem })}
       </div>
     </>

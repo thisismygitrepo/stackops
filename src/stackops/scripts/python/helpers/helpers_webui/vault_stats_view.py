@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import TypedDict
 
 from stackops.scripts.python.helpers.helpers_devops.cli_config_secrets_validation import is_valid_env_name
+from stackops.scripts.python.helpers.helpers_webui.vault_file_problem import vault_problem_line
 from stackops.scripts.python.helpers.helpers_webui.vault_form import VaultProblem
 from stackops.scripts.python.helpers.helpers_webui.vault_stats_constants import (
     VAULT_STATS_DUE_SOON_DAYS,
@@ -107,10 +108,11 @@ def _read_entries(path: Path) -> list[Login] | str | None:
     try:
         return load_secrets_file(path)["entries"]
     except OSError as error:
-        return f"""{error.strerror or error}."""
-    except (SecretsSchemaError, UnicodeDecodeError) as error:
-        # The loader names the file by its path. The page names it by whose it is.
-        return str(error).replace(f""": {path}""", ".").replace(str(path), "the file")
+        return f"""This account could not open the file. The machine said: {error.strerror or error}."""
+    except SecretsSchemaError as error:
+        return vault_problem_line(message=str(error), path=path)
+    except UnicodeDecodeError:
+        return "The file is not text, so it cannot be a vault file."
 
 
 def _login_view(index: int, login: Login, today: date, variants: dict[str, dict[str, int]]) -> VaultStatsLogin:

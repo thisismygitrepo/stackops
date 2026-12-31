@@ -9,18 +9,19 @@ from stackops.scripts.python.helpers.helpers_webui.network_ssh_keys import KeyPr
 from stackops.scripts.python.helpers.helpers_webui.network_ssh_setup import read_setup_plan
 from stackops.scripts.python.helpers.helpers_webui.network_tunnels import read_tunnels_local
 from stackops.scripts.python.helpers.helpers_webui.network_tunnels_account import TunnelProblem, read_account_tunnels
-from stackops.scripts.python.helpers.helpers_webui.network_warp import read_warp_overview
+from stackops.scripts.python.helpers.helpers_webui.network_warp import WarpProblem, disconnect_warp, read_warp_overview
 from stackops.scripts.python.helpers.helpers_webui.network_wifi import connect_wifi, read_wifi_nearby, read_wifi_overview, read_wifi_signal
 from stackops.scripts.python.helpers.helpers_webui.network_wifi_model import WifiProblem
 
 
 # What the Network page's purpose-built views read and change, all under /api/network/. Each view reads this machine in-process, through
 # the helpers its CLI command uses, and asks apart for whatever takes seconds or needs the network. What changes something goes through the
-# CLI's own writers (a key, a Wi-Fi network) or ends a process the page listed (a forward); everything else the views start runs as a task.
+# CLI's own writers (a key, a Wi-Fi network), ends a process the page listed (a forward) or asks WARP to switch off, for which the CLI has
+# no command; everything else the views start runs as a task.
 def network_routes() -> list[Route]:
     def answer(result: object) -> Response:
         match result:
-            case KeyProblem() | ForwardProblem() | WifiProblem() | TunnelProblem():
+            case KeyProblem() | ForwardProblem() | WifiProblem() | TunnelProblem() | WarpProblem():
                 return JSONResponse({"error": result.message}, status_code=result.status)
             case _:
                 return JSONResponse(result)
@@ -78,6 +79,10 @@ def network_routes() -> list[Route]:
     def warp(_request: Request) -> Response:
         return answer(read_warp_overview())
 
+    async def warp_disconnect(_request: Request) -> Response:
+        # `warp-cli` takes a moment to answer, which must not hold up the server's other answers.
+        return answer(await run_in_threadpool(disconnect_warp))
+
     def tunnels(_request: Request) -> Response:
         return answer(read_tunnels_local())
 
@@ -100,6 +105,7 @@ def network_routes() -> list[Route]:
         Route("/api/network/wifi/nearby", wifi_nearby),
         Route("/api/network/wifi/connect", wifi_connect, methods=["POST"]),
         Route("/api/network/warp", warp),
+        Route("/api/network/warp/disconnect", warp_disconnect, methods=["POST"]),
         Route("/api/network/tunnels", tunnels),
         Route("/api/network/tunnels/account", tunnels_account),
     ]

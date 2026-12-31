@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { Button } from "../../controls";
+import { useEffect, useState } from "react";
 import { useStale } from "../../hooks";
 import type { PageProps } from "../../Panel";
 import type { AppContext, Preset } from "../../context";
@@ -10,14 +9,15 @@ import { LOGIN_PLACE, PLACES } from "../../agent_places";
 import { markStale } from "../../data";
 import { confirmAction } from "../../overlays";
 import { skeleton } from "../../widgets";
-import { formatBytes, plural } from "../../words";
+import { formatBytes } from "../../words";
 import { readPlace, readState, runCommand } from "./bitwarden_api";
 import { Finder } from "./bitwarden_find";
-import { Status } from "./bitwarden_status";
-import { APPS_ADDRESS, BITWARDEN_HASH, BITWARDEN_PATHS, KEY_NAMES, UNLOCK_PATH, failureOf } from "./bitwarden_words";
+import { Cache, Status } from "./bitwarden_status";
+import { APPS_ADDRESS, BITWARDEN_HASH, KEY_NAMES, UNLOCK_PATH, failureOf, searchCount } from "./bitwarden_words";
 import { addLogin } from "./login_editor";
 import { useRead, useLifetime } from "../../use_read";
-import { loadProblem, optionsButton, partHead, showInList, routeRequest } from "./tools_kit";
+import { refreshButton } from "../../space_kit";
+import { loadProblem, partHead, showInList, routeRequest } from "./tools_kit";
 
 export interface BitwardenActions {
   dismiss(): void;
@@ -42,18 +42,17 @@ async function read(signal: AbortSignal) {
 
 export function Page({ context: { activity, tools } }: PageProps) {
   const arrival = route.useRequest();
-  const { data, error, loading, refresh } = useRead(read);
+  const { data, error, refresh } = useRead(read);
   useStale(refresh);
   const [busy, setBusy] = useState("");
   const [failure, setFailure] = useState<{ title: string; text: string } | null>(null);
   const [cache, setCache] = useState<{ source: Wire.BitwardenPlace; place: Wire.BitwardenPlace; searches: number }>();
-  const status = useRef<HTMLDivElement>(null);
   const signal = useLifetime();
   const changed = data && cache?.source === data.place ? cache : undefined;
   const place = changed?.place ?? data?.place;
   const state = changed && data?.state ? { ...data.state, saved_searches: changed.searches } : (data?.state ?? null);
   useEffect(() => {
-    if (arrival?.focus === "cache") status.current?.querySelector(".vault-bw-cache")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (arrival?.focus === "cache") document.querySelector(".vault-bw-cache")?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [arrival, data]);
   const actions: BitwardenActions = {
     dismiss: () => setFailure(null),
@@ -74,7 +73,7 @@ export function Page({ context: { activity, tools } }: PageProps) {
       act("unlock", ["login-and-unlock", ...(account ? ["--account-name", account] : [])], "Bitwarden is unlocked.", "Unlock did not work"),
     sync: () => act("sync", ["sync"], "Bitwarden is in step with its server.", "The sync did not work"),
     async clear() {
-      const searches = state?.cache_opened ? ` and what ${plural(state.saved_searches, "search")} found` : "";
+      const searches = state?.cache_opened ? ` and what ${searchCount(state.saved_searches)} found` : "";
       const sure = await confirmAction({
         title: "Clear what Bitwarden saved here?",
         confirm: "Clear the cache",
@@ -113,7 +112,7 @@ export function Page({ context: { activity, tools } }: PageProps) {
     <div className="vault-bw">
       {partHead({
         title: "Bitwarden",
-        lede: "Open your Bitwarden vault, keep this machine's copy of it in step, and look a login up. All of it goes through Bitwarden's command-line program.",
+        lede: "Look a login up in your Bitwarden vault and copy its password or code.",
         actions: (
           <>
             {agentButton(activity, {
@@ -124,35 +123,23 @@ export function Page({ context: { activity, tools } }: PageProps) {
                 "StackOps' bridge to a Bitwarden vault through Bitwarden's command-line program: unlocking it, syncing this machine's copy, and looking a login up.",
               ideas: ["Why can't I unlock Bitwarden here?"],
             })}
-            <Button
-              glyph="refresh"
-              disabled={loading || Boolean(busy)}
-              onClick={() => {
-                setFailure(null);
-                refresh();
-              }}
-            >
-              Check again
-            </Button>
-            {optionsButton(tools, BITWARDEN_PATHS)}
+            {refreshButton(() => {
+              if (busy) return;
+              setFailure(null);
+              refresh();
+            })}
           </>
         ),
       })}
       {error ? (
-        loadProblem(error, { retry: refresh, tools, path: UNLOCK_PATH })
+        loadProblem(error, { retry: refresh, tools, path: UNLOCK_PATH, title: "Bitwarden could not be asked" })
       ) : !place || !data ? (
         skeleton(2, "card")
       ) : (
         <>
-          <div ref={status}>
-            <Status actions={actions} place={place} state={state} busy={busy} failure={failure} requested={arrival?.account} />
-          </div>
-          <Finder
-            arrival={arrival}
-            revision={data.place}
-            updated={updated}
-            actions={{ install: actions.install, unlock: () => status.current?.scrollIntoView({ behavior: "smooth", block: "start" }) }}
-          />
+          <Status actions={actions} place={place} state={state} busy={busy} failure={failure} requested={arrival?.account} />
+          <Finder arrival={arrival} revision={data.place} updated={updated} />
+          <Cache actions={actions} place={place} state={state} busy={busy} />
         </>
       )}
     </div>

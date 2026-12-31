@@ -9,13 +9,13 @@ import { titleOf, type Tunnel } from "./model";
 const WAYS = [
   [
     "task",
-    "In a task here (the default)",
-    "The tunnel runs in the Activity panel, where you can watch what it says. It is up for as long as that task runs: stopping the task or closing StackOps takes it down.",
+    "While StackOps is open",
+    "The tunnel runs as a task in the Activity panel, where you can watch what it says. Stopping the task or closing StackOps takes it down.",
   ],
   [
     "background",
     "As a background service",
-    "The system takes the tunnel over, keeps it running after StackOps is closed and starts it again if it fails. It asks for your password, and a restart of the machine ends it.",
+    "The system keeps it running after StackOps is closed and starts it again if it fails. It asks for your password, and a restart of the machine ends it.",
   ],
 ];
 

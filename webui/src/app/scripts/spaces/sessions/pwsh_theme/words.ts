@@ -6,7 +6,6 @@ export const TOOL_PATH = "devops config terminal pwsh-theme";
 export const TOOL_TOKENS = TOOL_PATH.split(" ");
 export const TOOL_COMMAND = `stackops ${TOOL_PATH}`;
 export const STATE_ADDRESS = "/api/terminal/pwsh-theme";
-export const PREFIX = "sessions-pwsh";
 export const THEMES_PAGE = "https://ohmyposh.dev/docs/themes";
 export const POWERSHELL_PAGE = "https://learn.microsoft.com/powershell/scripting/install/installing-powershell";
 // The names the app catalog knows the two programs by.

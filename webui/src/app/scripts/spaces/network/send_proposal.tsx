@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { explainButton } from "../../explainer/open";
 import { qrImage } from "../../qr";
 import { button, copyText, field, textBox } from "../../widgets";
 import { cardHead } from "./kit";
@@ -9,11 +8,7 @@ const ACCOUNT_KEY = "stackops-webui-send-github-account";
 // The whole request is a dense code, so it is drawn large enough for a phone to read off a screen.
 const QR_PIXELS = 320;
 const LOCKS = [
-  [
-    "key",
-    "My GitHub key",
-    "It is encrypted to the public GPG key on your GitHub account, so the QR code cannot open it. Your agent needs the private key.",
-  ],
+  ["key", "My GitHub key", "Encrypted to the public GPG key of your GitHub account, so the QR code cannot open it. Your agent needs the private key."],
   ["password", "A made-up password", "The QR code holds the password, so whoever sees it can take the file and open it."],
 ];
 
@@ -30,9 +25,8 @@ export function useProposal(installed: Record<string, boolean>, githubKey: strin
         field(
           "GitHub account",
           textBox(account, { placeholder: "octocat, or the address of one of its repos", onChange: e => setAccount(e.target.value) }),
-          "Its public GPG key is fetched from GitHub. Nothing is imported here.",
+          "Its public GPG key is fetched from GitHub.",
         )}
-      <div>{explainButton("send-propose", { label: "How this works", small: true })}</div>
     </div>
   );
   return {

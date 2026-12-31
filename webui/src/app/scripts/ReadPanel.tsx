@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Icon } from "../../scripts/dom";
 import { on } from "../../scripts/state";
 import { usePanelQuery } from "./spaces/query_panel";
+import { problemNotice } from "./widgets";
 
 export function useReading<T>(read: (signal: AbortSignal) => Promise<T>) {
   const [data, setData] = useState<T>();
@@ -52,9 +53,7 @@ export function ReadPanel<T>({ title, path, actions, count, children }: Props<T>
       </header>
       <div className="panel-body">
         {problem ? (
-          <p role="alert" className="notice bad">
-            {problem}
-          </p>
+          problemNotice({ error: problem, retry: refresh })
         ) : data ? (
           children(data)
         ) : (

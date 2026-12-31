@@ -6,13 +6,13 @@ import { request, state } from "../../../../../scripts/state";
 import { agentButton } from "../../../agent_ask";
 import { confirmAction, showSheet } from "../../../overlays";
 import { button, emojiTile, skeleton } from "../../../widgets";
-import { blurbOf, titleOf, trailOf } from "../../../words";
+import { blurbOf, titleOf } from "../../../words";
 import { failNotice } from "../kit";
 import { mergeTunnels } from "../tunnels/model";
 import { refresh, useTunnels } from "../tunnels/reading";
 import { PATHS } from "../words";
 import { serviceBody } from "./service_parts";
-import { DEFAULTS, TUNNELS_HASH, UPKEEP_API } from "./words";
+import { DEFAULTS, TUNNELS_HASH, TUNNELS_TITLE, UPKEEP_API } from "./words";
 
 // Reinstall the tunnel service is a sheet over the tunnels page, not a page: it is one decision about one machine, with nothing to
 // search or sort, and the page behind it shows how the service stands once the run has ended. So opening it from anywhere goes there first.
@@ -30,7 +30,7 @@ function show(context: AppContext) {
   return showSheet({ label: titleOf(node), wide: true }, close => <Service {...context} close={close} />);
 }
 
-function Service({ activity, tools, close }: AppContext & { close: () => void }) {
+function Service({ activity, close }: AppContext & { close: () => void }) {
   const node = state.nodes.get(PATHS.reinstallService)!;
   const title = titleOf(node);
   const reading = useTunnels();
@@ -61,34 +61,28 @@ function Service({ activity, tools, close }: AppContext & { close: () => void })
         <header className="tool-head">
           {emojiTile(node.icon || "🔄", node.path, 56)}
           <div>
-            <span className="overline">{trailOf(node) || "StackOps"}</span>
+            <span className="overline">{TUNNELS_TITLE}</span>
             <h1>{title}</h1>
             <p>{blurbOf(node)}</p>
           </div>
         </header>
         <div className="network-upkeep-service">
           {failed
-            ? failNotice(failed, () => {
-                reload();
-                refresh();
-              })
+            ? failNotice(
+                failed,
+                () => {
+                  reload();
+                  refresh();
+                },
+                "The tunnel service could not be read",
+              )
             : standing && local
               ? serviceBody({ standing, local, tunnel: mergeTunnels(local, reading.account).find(tunnel => tunnel.asService) })
               : skeleton(4, "row")}
         </div>
       </div>
       <div className="sheet-foot">
-        {agentButton(
-          activity,
-          { title, commands: [PATHS.reinstallService], ideas: ["What would reinstalling change on this machine?"] },
-          { small: true },
-        )}
-        {button({
-          label: "All options",
-          glyph: "sliders",
-          title: "The command's own form",
-          onclick: () => tools.open(PATHS.reinstallService, { plain: true }),
-        })}
+        {agentButton(activity, { title, commands: [PATHS.reinstallService], ideas: ["What would reinstalling change on this machine?"] })}
         <span className="spacer" />
         {button({ label: "Close", onclick: () => close() })}
         {button({

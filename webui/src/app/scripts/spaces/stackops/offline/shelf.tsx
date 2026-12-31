@@ -38,22 +38,16 @@ function Row({ installer }: { installer: Wire.InstallerView }) {
 }
 
 export function Shelf({ found }: { found: Wire.InstallersView | null }) {
-  if (!found || found.kind === "other") return null;
+  if (!found || found.kind === "other" || found.installers.length === 0) return null;
   const { installers } = found;
   return (
     <section className="stackops-offline-shelf">
-      {sectionHead("Already in that folder", <span className="count">{installers.length ? plural(installers.length, "installer") : ""}</span>)}
+      {sectionHead("Already in that folder", <span className="count">{plural(installers.length, "installer")}</span>)}
       <span className="stackops-offline-shelf-where">{tildify(found.folder, state.boot.home)}</span>
       <div className="stackops-offline-shelf-list">
-        {installers.length ? (
-          installers.map(installer => <Row key={installer.path} installer={installer} />)
-        ) : (
-          <p className="stackops-offline-shelf-empty">
-            {found.kind === "missing"
-              ? "The folder does not exist yet. The first download or build makes it."
-              : "No installer here yet. A download or a build puts one in."}
-          </p>
-        )}
+        {installers.map(installer => (
+          <Row key={installer.path} installer={installer} />
+        ))}
       </div>
     </section>
   );

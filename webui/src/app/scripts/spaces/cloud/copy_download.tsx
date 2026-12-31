@@ -6,7 +6,8 @@ import { formatBytes, plural, relativeTime } from "../../words";
 import { measureFolder } from "./copy_api";
 import { badName, Landing, useLanding } from "./copy_landing";
 import { LOCK_STEPS, useLock, lockTokens } from "./copy_lock";
-import { Stop, Treat, measureWords, remark, shownPath, ticket, waiting } from "./copy_parts";
+import { Stop, Treat, measureWords, remark, shownPath } from "./copy_parts";
+import { ticket, waiting } from "./family";
 import { RemoteBrowser, useRemote } from "./copy_remote";
 import { treatmentMarks } from "./copy_rows";
 import { downloadSourceName, joinLocal, joinRemote, kindWords, treatmentsOf, type CopyOptions } from "./copy_words";
@@ -85,7 +86,7 @@ export function useDownload(options: CopyOptions) {
             : land.kind === "file" || land.kind === "other"
               ? "The landing place is not a folder."
               : name === ""
-                ? "Give it a name for this computer."
+                ? "Give it a name for this machine."
                 : badName(name)
                   ? "The name cannot hold a slash."
                   : (lock?.problem ?? "");
@@ -111,7 +112,7 @@ export function useDownload(options: CopyOptions) {
             }}
             words={
               !locks.gpg
-                ? "Needs GPG, which is not installed on this computer. It is under Apps. Until then it arrives locked."
+                ? "Needs GPG, which is not installed on this machine. It is under Apps. Until then it arrives locked."
                 : unlocks && lock
                   ? `Its name ends in .gpg, so it was locked before it went up. It is opened here with ${LOCK_STEPS[lock.method]} once it has arrived.`
                   : `Left off, it arrives still locked, as ${item.name}.`
@@ -169,15 +170,16 @@ export function useDownload(options: CopyOptions) {
     return land.kind === "missing" && remark("", <code>{shownPath(land.path)}</code>, " is not there yet. The download makes it.");
   }
 
-  function ticketOf(item: Entry) {
+  function ticketOf(item: Entry, lit: boolean) {
     return ticket({
+      lit,
       from: {
         place: `${place.remote} · ${kindWords(place.kind)}`,
         glyph: "globe",
         name: item.name,
         detail: `${factsOf(item)} · ${place.folder ? `in ${place.folder}` : "at the top of the account"}`,
       },
-      to: { place: "This computer", glyph: "monitor", name, detail: `in ${shownPath(land!.path)}` },
+      to: { place: "This machine", glyph: "monitor", name, detail: `in ${shownPath(land!.path)}` },
       steps: [
         unlocks && lock && { glyph: "lock", text: `Unlocked with ${LOCK_STEPS[lock.method]}` },
         unpacks && { glyph: "cube", text: "Unpacked" },
@@ -192,13 +194,6 @@ export function useDownload(options: CopyOptions) {
     });
   }
 
-  const preset = {
-    ...(item && { source: `${place.remote}:${joinRemote(place.folder, downloadSourceName(item.name, { unlock: unlocks, unpack: unpacks }))}` }),
-    ...(target && { target }),
-    ...(unpacks && { zip_: "on" }),
-    ...(taken && replace && { overwrite: "on" }),
-    ...(lock?.method === "vault" ? { password_name: lock.vaultName } : lock && { encryption: lock.method === "key" ? "asymmetric" : "symmetric" }),
-  };
   function plan(): CopyPlan {
     if (problem || !item) return { ready: false, problem };
     const selected = item;
@@ -210,7 +205,7 @@ export function useDownload(options: CopyOptions) {
       verb: overwrite ? "Download and replace" : "Download",
       emoji: "📥",
       lock,
-      recap: ticketOf(selected),
+      recap: ticketOf(selected, false),
       title: `Download ${item.name} from ${place.remote}`,
       running: `Downloading ${item.name} from ${place.remote}`,
       arguments: passwordPath =>
@@ -223,13 +218,13 @@ export function useDownload(options: CopyOptions) {
         ].filter((argument): argument is string => Boolean(argument)),
       confirm: overwrite
         ? {
-            title: `Replace ${name} on this computer?`,
+            title: `Replace “${name}” on this machine?`,
             body: `${whole ? "The whole folder" : "The file"} at ${shownPath(target)} is deleted${whole ? ", with everything in it," : ""} and what arrives takes its place. That cannot be undone.`,
             confirm: "Download and replace",
             tone: "danger",
           }
         : null,
-      done: { title: `${name} is on this computer`, path: target },
+      done: { title: `${name} is on this machine`, path: target },
     };
   }
   const body = active && (
@@ -255,7 +250,7 @@ export function useDownload(options: CopyOptions) {
       <Stop number={2} title="On arrival" hint="undoing what was done before it went up" done={!!item && !lock?.problem}>
         <div className="cloud-copy-holder">{undo()}</div>
       </Stop>
-      <Stop number={3} title="Where it lands" hint="on this computer" done={!!item && whereOk}>
+      <Stop number={3} title="Where it lands" hint="on this machine" done={!!item && whereOk}>
         <Landing folder={folder} value={value} onFolder={setFolder} onName={setName} />
         <div className="cloud-copy-holder">{landingNote()}</div>
       </Stop>
@@ -264,7 +259,7 @@ export function useDownload(options: CopyOptions) {
           waiting(problem)
         ) : (
           <>
-            {ticketOf(item)}
+            {ticketOf(item, !problem)}
             {problem && remark("bad", problem)}
           </>
         )}
@@ -274,7 +269,6 @@ export function useDownload(options: CopyOptions) {
 
   return {
     body,
-    preset,
     plan: plan(),
     landed: () => refresh(n => n + 1),
     again: () => pick(null),

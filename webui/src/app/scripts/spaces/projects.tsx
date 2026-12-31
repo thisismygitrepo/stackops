@@ -1,154 +1,38 @@
-import { memo, useEffect, useMemo, useState } from "react";
-import type { RepositoryListing, VersionsView } from "../../../api/contracts";
-import { Icon, tildify, toast } from "../../../scripts/dom";
-import { on, request, state } from "../../../scripts/state";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import type * as W from "../../../api/contracts";
+import { tildify } from "../../../scripts/dom";
+import { HttpError, on, request, state } from "../../../scripts/state";
 import { agentButton } from "../agent_ask";
 import { PLACES } from "../agent_places";
 import type { AppContext } from "../context";
-import { Button } from "../controls";
+import { Search, Segments } from "../controls";
 import { pageLoaders } from "../features";
 import { recall } from "../memory";
-import { confirmAction } from "../overlays";
 import { Parts, type PageProps } from "../Panel";
-import { toneOf } from "../result_view";
-import { linkCard, toolButton, viewHead } from "../space_kit";
-import { pathChip } from "../widgets";
-import { plural, relativeTime } from "../words";
-import { Avatar } from "./apps/avatar";
-import { ProjectFilters, savedOptions } from "./projects/list_options";
-import { QueryPanel, usePanelQuery } from "./query_panel";
+import { orRestart } from "../server_restart";
+import { editButton, linkCard, refreshButton, viewHead } from "../space_kit";
+import { button, notice, skeleton } from "../widgets";
+import { forgetCopies, readProjects, useCopies } from "./projects/list/api";
+import { ProjectCard } from "./projects/list/card";
+import { FILTERS, fits, standingOf, type Filter } from "./projects/list/standing";
+import { GUARD_HASH, PATHS, VERSIONS_HASH } from "./projects/words";
+import { usePageRead } from "./read";
+import "../../styles/projects_list.css";
 
 const loaders = pageLoaders("projects");
-const CHANGE_WORDS: Record<string, string> = { m: "modified", n: "new", d: "deleted", r: "renamed", u: "conflicted" };
-const GUARD_TOOL = "devops repos guard";
+const REGISTER = "devops repos register";
+const SYNC = "devops repos sync";
+const LIST_FILE = { title: "the project list", kind: "repos" };
 const VERSIONS_BLURB = "Save where your repositories stand, and go back.";
 const GUARD_BLURB = "One encrypted file in your cloud, kept in sync.";
 type Page = { context: AppContext };
-
-function Action({ glyph, label, run }: { glyph: string; label: string; run: () => void }) {
-  return (
-    <button type="button" className="icon-btn" title={label} aria-label={label} onClick={run}>
-      <Icon name={glyph} />
-    </button>
-  );
-}
-
-const Project = memo(function Project({ context, repo }: Page & { repo: RepositoryListing }) {
-  const { name, destination, state, sync, branch, changes, committed_at } = repo;
-  const { activity, tools } = context;
-  const present = state === "Changed" || state === "Clean";
-  const guard = sync.mode === "guard" ? sync : null;
-  const path = useMemo(() => pathChip(destination), [destination]);
-  const run = (verb: string, emoji: string, args: string[]) =>
-    activity
-      .start({
-        title: `${verb} ${name}`,
-        emoji,
-        arguments: ["devops", "repos", ...args],
-        interactive: true,
-        reveal: true,
-      })
-      .catch(error => toast(error.message));
-
-  async function push() {
-    const target = guard ? `its encrypted copy in ${guard.cloud}` : "every remote of this repository";
-    const sure = await confirmAction({
-      title: `Push “${name}”?`,
-      body: `What is committed${branch ? ` on ${branch}` : ""} is sent to ${target}.`,
-      confirm: "Push",
-    });
-    if (sure) await run("Push", "📤", ["action", destination, "--push"]);
-  }
-
-  return (
-    <article className="project-card lit">
-      <header>
-        <Avatar name={name} size={44} />
-        <div>
-          <div className="project-title">
-            <h3>{name}</h3>
-            {guard ? (
-              <span className="pill accent" title={`Kept as an encrypted copy in ${guard.cloud}, not on Git remotes`}>
-                <Icon name="lock" size={12} />
-                Guarded
-              </span>
-            ) : (
-              <span className="pill" title="Synced through its Git remotes">
-                <Icon name="branch" size={12} />
-                Git
-              </span>
-            )}
-          </div>
-          {path}
-        </div>
-      </header>
-      <div className="project-facts">
-        {branch && (
-          <span className="fact">
-            <Icon name="branch" size={13} />
-            {branch}
-          </span>
-        )}
-        <span className={`pill ${toneOf(state)}`}>{state}</span>
-        {changes && (
-          <span className="fact" title="Uncommitted changes">
-            {changes
-              .split("/")
-              .map(part => `${part.slice(0, -1)} ${CHANGE_WORDS[part.slice(-1)]}`)
-              .join(" · ")}
-          </span>
-        )}
-        {guard && (
-          <span className="fact" title={`Encrypted copy kept in ${guard.cloud}`}>
-            <Icon name="sync" size={13} />
-            {guard.cloud}
-          </span>
-        )}
-        {committed_at && (
-          <span className="fact" title="Last commit">
-            <Icon name="clock" size={13} />
-            {relativeTime(committed_at)}
-          </span>
-        )}
-      </div>
-      <footer>
-        <div>
-          {present && (
-            <>
-              <Action glyph="download" label="Pull" run={() => run("Pull", "📥", ["action", destination, "--pull"])} />
-              <Action glyph="up" label="Push" run={push} />
-            </>
-          )}
-          {state === "Changed" && (
-            <Action
-              glyph="check"
-              label="Commit what is staged"
-              run={() => tools.open("devops repos action", { preset: { directory: destination, commit: "on" } })}
-            />
-          )}
-        </div>
-        {guard ? (
-          <div>
-            <Action
-              glyph="lock"
-              label="Its encrypted copy: see whether it is in the cloud, choose which side wins, or use a password"
-              run={() => tools.open(GUARD_TOOL, { preset: { repo: destination } })}
-            />
-            <Button glyph="sync" small onClick={() => run("Sync", "🔄", ["sync", "--which", destination])}>
-              Sync
-            </Button>
-          </div>
-        ) : (
-          state === "Missing" && (
-            <Button glyph="download" small onClick={() => run("Clone", "📥", ["sync", "--which", destination])}>
-              Clone
-            </Button>
-          )
-        )}
-      </footer>
-    </article>
-  );
-});
+// What a failure said in its own words, for whoever wants it, under the sentence that says what to do.
+const details = (said: string) => (
+  <details className="projects-details">
+    <summary>Details</summary>
+    <code>{said}</code>
+  </details>
+);
 
 const More = memo(function More({ copies }: { copies: number }) {
   const [blurb, setBlurb] = useState(VERSIONS_BLURB);
@@ -160,7 +44,7 @@ const More = memo(function More({ copies }: { copies: number }) {
       const { signal } = controller;
       const directory = recall("projects versions").get("directory") ?? "";
       const params = new URLSearchParams({ directory, base: state.settings.workingDirectory });
-      request<VersionsView>("GET", `/api/projects/versions?${params}`, undefined, signal).then(
+      request<W.VersionsView>("GET", `/api/projects/versions?${params}`, undefined, signal).then(
         ({ versions, workspace }) => {
           if (signal.aborted) return;
           const last = versions.at(-1);
@@ -178,16 +62,13 @@ const More = memo(function More({ copies }: { copies: number }) {
       unsubscribe();
     };
   }, []);
-  const versions = useMemo(
-    () => linkCard({ href: "#/projects/versions", emoji: "🔖", name: "devops repos version", title: "Versions", blurb }),
-    [blurb],
-  );
+  const versions = useMemo(() => linkCard({ href: VERSIONS_HASH, emoji: "🔖", name: "devops repos version", title: "Versions", blurb }), [blurb]);
   const guard = useMemo(
     () =>
       linkCard({
-        href: "#/projects/guard",
+        href: GUARD_HASH,
         emoji: "🔐",
-        name: GUARD_TOOL,
+        name: PATHS.guard,
         title: "Encrypted copies",
         blurb: copies ? `${copies} of your projects ${copies === 1 ? "has" : "have"} an encrypted copy.` : GUARD_BLURB,
       }),
@@ -196,7 +77,7 @@ const More = memo(function More({ copies }: { copies: number }) {
   return (
     <section className="block">
       <div className="section-head">
-        <h2>Versions and encrypted copies</h2>
+        <h2>Keep them safe</h2>
       </div>
       <div className="tool-grid">
         {versions}
@@ -208,65 +89,154 @@ const More = memo(function More({ copies }: { copies: number }) {
 
 function Overview({ context }: Page) {
   const { activity, tools } = context;
-  const [header] = useState(() =>
-    viewHead({
-      title: "Projects",
-      lede: "Every repository StackOps tracks on this machine, and where it stands.",
-      actions: [
-        agentButton(activity, PLACES.projects),
-        toolButton(tools, "devops repos action", { label: "Pull working folder", glyph: "download", preset: { pull: "on" } }),
-        toolButton(tools, "devops repos register", { label: "Register", glyph: "plus" }),
-        toolButton(tools, "devops repos sync", { label: "Sync all", glyph: "sync", tone: "primary" }),
-      ],
-    }),
+  const { data, error, loading, load } = usePageRead(readProjects);
+  const [term, setTerm] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
+  const projects = data?.projects;
+  const copies = useCopies(projects);
+  // Reading again asks the clouds again too. A run that ended goes through here as well: it may have uploaded a copy.
+  const refresh = useCallback(() => {
+    forgetCopies();
+    void load(false);
+  }, [load]);
+  useEffect(() => on("data-stale", forgetCopies), []);
+
+  const rows = useMemo(
+    () =>
+      (projects ?? [])
+        .map(project => ({ project, standing: standingOf(project, copies.get(project.path)) }))
+        .sort(
+          (left, right) =>
+            left.standing.rank - right.standing.rank || left.project.name.localeCompare(right.project.name, undefined, { sensitivity: "base" }),
+        ),
+    [projects, copies],
   );
-  const [options, setOptions] = useState(savedOptions);
-  const args = useMemo(
-    () => ["devops", "repos", "list", "--json", ...(options.guarded ? ["--guarded"] : []), ...(options.path ? ["--specs-path", options.path] : [])],
-    [options],
+  const counts = Object.fromEntries(FILTERS.map(([id]) => [id, rows.filter(row => fits(row.standing, id)).length])) as Record<Filter, number>;
+  const offered = FILTERS.filter(([id]) => id === "all" || counts[id] > 0);
+  const chosen = offered.some(([id]) => id === filter) ? filter : "all";
+  const words = term.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = rows.filter(
+    ({ project, standing }) =>
+      fits(standing, chosen) &&
+      words.every(word =>
+        `${project.name}\n${project.path}\n${project.branch ?? ""}\n${project.cloud}\n${project.guarded ? "encrypted copy" : "git"}`
+          .toLowerCase()
+          .includes(word),
+      ),
   );
-  const result = usePanelQuery<RepositoryListing[]>(args);
-  const repos = result.data;
-  const copies = repos?.filter(repo => repo.sync.mode === "guard").length ?? 0;
-  const changed = repos?.filter(repo => repo.state === "Changed").length ?? 0;
-  const count = repos?.length
-    ? `${plural(repos.length, "project")} · ${repos.length - copies} Git · ${copies} guarded · ${changed ? `${changed} with changes` : "no changes"}`
-    : "";
-  const empty = (
-    <div className="notice">
-      <span className="notice-glyph">
-        <Icon name="branch" size={22} />
-      </span>
-      <h3>No projects yet</h3>
-      <p>Register the repositories on this machine to track and sync them.</p>
-      <Button primary onClick={() => tools.open("devops repos register")}>
-        Register projects
-      </Button>
-    </div>
+  const guarded = rows.filter(row => row.project.guarded).length;
+  const add = (label: string, primary: boolean) =>
+    button({
+      label,
+      glyph: "plus",
+      small: !primary,
+      tone: primary ? "primary" : "plain",
+      title: "Pick a folder and put the repositories in it in your list",
+      onclick: () => tools.open(REGISTER),
+    });
+
+  const header = viewHead({
+    title: "Projects",
+    lede: "Your repositories on this machine: what is not committed, what is not pushed, and what is behind.",
+    actions: [
+      agentButton(activity, PLACES.projects),
+      refreshButton(refresh),
+      rows.length > 0 &&
+        button({
+          label: "Sync all",
+          glyph: "sync",
+          tone: "primary",
+          title: "Clones the projects that are not here and syncs the ones kept as encrypted copies. It says what it will do first.",
+          onclick: () => tools.open(SYNC),
+        }),
+    ],
+  });
+  const body = error ? (
+    notice({
+      glyph: "alert",
+      tone: "bad",
+      title: "Your projects could not be read",
+      body:
+        error instanceof HttpError && error.status === 404 ? (
+          "The web UI that is running is older than this page."
+        ) : error instanceof HttpError ? (
+          <>
+            The server ran into a problem while reading them.
+            {details(error.message)}
+          </>
+        ) : (
+          error.message
+        ),
+      action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: refresh })),
+    })
+  ) : !data ? (
+    <div className="card-grid">{skeleton(4, "card")}</div>
+  ) : data.problem ? (
+    notice({
+      glyph: "alert",
+      tone: "bad",
+      title: "The project list cannot be read",
+      body: (
+        <>
+          The file that holds your projects has a mistake in it. Open it and put it right; it is checked when you close the editor.
+          {details(data.problem)}
+        </>
+      ),
+      action: editButton(activity, LIST_FILE, { label: "Edit list", small: true }),
+    })
+  ) : !rows.length ? (
+    notice({
+      glyph: "branch",
+      title: "No projects yet",
+      body: "Add the folder your repositories are in. Each one then shows here with what is not committed, what is not pushed and what is behind.",
+      action: add("Add projects", true),
+    })
+  ) : (
+    <>
+      <div className="table-bar projects-bar">
+        <Search label="Search projects" text={term} change={setTerm} />
+        {offered.length > 1 ? (
+          <Segments options={offered.map(([id, label]) => [id, `${label} ${counts[id]}`] as const)} chosen={chosen} onPick={setFilter} />
+        ) : (
+          <span className="pill good" title="Nothing to commit, nothing to push, nothing to pull, as far as this machine knows">
+            Everything is committed and pushed
+          </span>
+        )}
+        <span className="spacer" />
+        <div className="projects-bar-tools">
+          {add("Add projects", false)}
+          {editButton(activity, LIST_FILE, { label: "Edit list", small: true })}
+        </div>
+      </div>
+      {shown.length ? (
+        <div className={loading ? "card-grid projects-grid loading" : "card-grid projects-grid"}>
+          {shown.map(({ project, standing }) => (
+            <ProjectCard key={project.path} context={context} project={project} standing={standing} term={words[0] ?? ""} />
+          ))}
+        </div>
+      ) : (
+        notice({
+          glyph: "search",
+          title: "Nothing matches",
+          body: "No project fits what is typed and the filter that is on.",
+          action: button({
+            label: "Show everything",
+            small: true,
+            onclick: () => {
+              setTerm("");
+              setFilter("all");
+            },
+          }),
+        })
+      )}
+    </>
   );
 
   return (
-    <div className="space-part">
+    <div className="space-part projects">
       {header}
-      <QueryPanel
-        context={context}
-        kind="projects"
-        result={result}
-        count={count}
-        explain={error => (/Repository specification file not found/.test(error) ? empty : null)}
-        controls={<ProjectFilters options={options} apply={setOptions} />}
-      >
-        {repos?.length ? (
-          <div className="card-grid">
-            {repos.map(repo => (
-              <Project key={repo.destination} context={context} repo={repo} />
-            ))}
-          </div>
-        ) : (
-          empty
-        )}
-      </QueryPanel>
-      <More copies={copies} />
+      {body}
+      <More copies={guarded} />
     </div>
   );
 }

@@ -10,6 +10,7 @@ import { humanize } from "./words";
 
 const SEGMENT_LIMIT = 4;
 const CHIP_LIMIT = 12;
+const FEW_OPTIONS = 3;
 type FieldProps = { field: FormField };
 type Form = ReturnType<typeof configureForm>;
 
@@ -155,7 +156,8 @@ function Field({ field }: FieldProps) {
   );
 }
 
-export function FriendlyForm({ form }: { form: Form }) {
+// `open` is for a form that is all a sheet holds: its options are then laid out however many there are.
+export function FriendlyForm({ form, open = false }: { form: Form; open?: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const fields = (group: FormField[]) => (
     <div className="fields">
@@ -164,6 +166,9 @@ export function FriendlyForm({ form }: { form: Form }) {
       ))}
     </div>
   );
+  // A fold is for the options that come after the main fields. With no main fields it would be the only thing in the form, so a few
+  // options are shown as they are. Many stay folded over a result, which is what the person came for.
+  if (form.primary.length === 0 && (open || form.more.length <= FEW_OPTIONS)) return form.more.length > 0 && fields(form.more);
   return (
     <>
       {form.primary.length > 0 && fields(form.primary)}

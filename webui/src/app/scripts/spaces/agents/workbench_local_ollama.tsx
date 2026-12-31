@@ -7,7 +7,7 @@ import { icon, toast } from "../../../../scripts/dom";
 import { capture, markStale } from "../../data";
 import { useLivePanel } from "../../live_panel";
 import { confirmAction, openPopover } from "../../overlays";
-import { button, callout, copyChip, iconButton, pill } from "../../widgets";
+import { button, copyChip, iconButton, pill } from "../../widgets";
 import { formatBytes, plural, relativeTime } from "../../words";
 import { installButton, previewList, stateCard, statusPill } from "./workbench_kit";
 
@@ -186,7 +186,7 @@ export function useOllamaPanel(
     glyph: "sync",
     small: true,
     tone: "ghost",
-    title: "Update Ollama via devops software install ollama --update",
+    title: "Update Ollama to the latest version and restart it",
     onclick: () => startOllamaUpdate(activity),
   });
   const [available, setAvailable] = useState(false);
@@ -195,7 +195,7 @@ export function useOllamaPanel(
     title: "Ollama",
     path: DOCTOR,
     extra: ["--backend", "ollama", "--json"],
-    locked: ["backend", "api_key"],
+    tunable: false,
     actions: available && updateButton,
     onFail: () => {
       setAvailable(false);
@@ -327,7 +327,7 @@ export function useOllamaPanel(
             {statusPill("Running", "good", "check")}
             {copyChip(data.host)}
             <span className="spacer" />
-            {button({ label: "Pull", glyph: "download", small: true, onclick: () => tools.open("agents local pull") })}
+            {button({ label: "Pull a model", glyph: "download", small: true, onclick: () => tools.open("agents local pull") })}
             {localModels.length > 0 &&
               button({
                 label: "Remove all",
@@ -338,22 +338,8 @@ export function useOllamaPanel(
                 onclick: event => removeAllModels(localModels, modelButton(event)),
               })}
           </div>
-          {defaultModel &&
-            !defaultOnServer &&
-            callout({
-              tone: "warn",
-              title: `Default model ${defaultModel} isn't downloaded`,
-              text: "Pull it now so local commands and agents can use it.",
-              extra: button({
-                label: `Pull ${defaultModel}`,
-                glyph: "download",
-                small: true,
-                tone: "primary",
-                onclick: () => startOllamaPull(activity, defaultModel),
-              }),
-            })}
           {models.length === 0 ? (
-            <p className="wb-note">No models are downloaded yet. Pull one above or pick one from the catalog below.</p>
+            <p className="wb-note">No models are downloaded yet. Pull one by name, or pick one from the list below.</p>
           ) : (
             <span className="stat-label">{summary}</span>
           )}

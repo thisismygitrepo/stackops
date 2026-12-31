@@ -19,7 +19,6 @@ export const LANDINGS: Record<string, Landing> = {
 export const WINDOW_RUNS = ["devops self explore-cli view", "devops self explore-python-api view"];
 export const WINDOW_SAVERS = ["--output", "-o"];
 export const ARRANGEMENTS = [["tree", "Tree"], ["name", "A to Z"], ["options", "Most options"]] as const;
-export const LEVELS: readonly (readonly [string, string])[] = [["1", "1"], ["2", "2"], ["3", "3"], ["all", "All"]] as const;
 
 // The view's addresses. Browse is the view's own address, and a collection or a command picked there follows it word by word.
 export const tabAddress = (tab: LandingTab, ...more: string[]) => (tab === "browse" && more.length === 0 ? addressOf("commands") : addressOf("commands", tab, ...more));

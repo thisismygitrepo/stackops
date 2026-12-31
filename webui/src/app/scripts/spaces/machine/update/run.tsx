@@ -199,7 +199,7 @@ export function runBanner({ run, state, onReveal, onDismiss }: { run: UpdateTask
   const title = run.stopped ? "The update was stopped" : "The update stopped with a problem";
   const body = run.stopped
     ? "Whatever had finished by then stays done. The page shows where things stand now."
-    : "The steps after the one that failed did not run. The console shows which step it was and what it said.";
+    : "The steps after the one that failed did not run. The Activity panel shows which step it was and what it said.";
   return banner(
     run.stopped ? "" : "bad",
     <span className={`task-mark ${run.stopped ? "stopped" : "failed"}`}>{icon(run.stopped ? "stop" : "alert", 22)}</span>,

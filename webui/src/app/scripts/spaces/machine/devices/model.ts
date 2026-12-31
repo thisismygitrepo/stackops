@@ -15,7 +15,7 @@ export interface DeviceView {
 }
 export type DeviceHandlers = ReturnType<typeof createDeviceActions> & {
   toggle(volume: Wire.StorageVolume): void;
-  showParts(): void;
+  toggleParts(): void;
   clearFilters(): void;
 };
 export type DeviceOptions = { view: DeviceView; handlers: DeviceHandlers; platform: string; ranked: boolean };
@@ -76,7 +76,6 @@ const freeShare = (volume: Wire.StorageVolume) => fullness(volume)?.free ?? 2;
 const RANKS: Record<Exclude<DeviceView["order"], "disk">, (left: VolumeRow, right: VolumeRow) => number> = {
   full: (left, right) => freeShare(left.volume) - freeShare(right.volume) || (right.volume.used ?? 0) - (left.volume.used ?? 0),
   data: (left, right) => (right.volume.used ?? -1) - (left.volume.used ?? -1),
-  name: (left, right) => volumeName(left.volume).localeCompare(volumeName(right.volume), undefined, { sensitivity: "base", numeric: true }),
 };
 export const ranked = (rows: VolumeRow[], order: keyof typeof RANKS) => [...rows].sort(RANKS[order]);
 

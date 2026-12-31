@@ -96,10 +96,16 @@ def read_installed_version(exe_name: str) -> str:
 def fetch_latest_release(repository: str) -> LatestRelease | VersionProblem:
     try:
         response = requests.get(f"""https://github.com/{repository}/releases/latest""", timeout=GITHUB_RELEASE_TIMEOUT_SECONDS)
-    except requests.RequestException as error:
-        return VersionProblem(message=f"""GitHub could not be reached for {repository}: {error}""", status=502)
+    except requests.Timeout:
+        return VersionProblem(message=f"""GitHub took longer than {GITHUB_RELEASE_TIMEOUT_SECONDS:.0f} seconds to answer. Try again in a moment.""", status=502)
+    except requests.RequestException:
+        return VersionProblem(message="GitHub could not be reached. Check the connection, then try again.", status=502)
+    if response.status_code == 404:
+        return VersionProblem(message=f"""GitHub has no project called {repository}. It may have been renamed or removed.""", status=502)
+    if response.status_code == 429:
+        return VersionProblem(message="GitHub is turning requests away for now because too many were made. Try again in a few minutes.", status=502)
     if response.status_code != 200:
-        return VersionProblem(message=f"""GitHub answered {response.status_code} for {repository}.""", status=502)
+        return VersionProblem(message=f"""GitHub did not give the latest release of {repository} (it answered {response.status_code}). Try again later.""", status=502)
     _, marker, tag = response.url.partition(RELEASE_TAG_MARKER)
     if marker == "":
         return LatestRelease(tag="", published_at="", url=f"""https://github.com/{repository}/releases""", fetched_at=time())

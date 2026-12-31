@@ -25,7 +25,7 @@ function headOf(row: BrowseEntry) {
         {row.trail && <span className="overline">{row.trail}</span>}
         <h3>{row.title}</h3>
         <div className="stackops-commands-pills">
-          {pill(row.isCommand ? "Command" : "Collection")}
+          {!row.isCommand && pill("Collection")}
           {row.isCommand && pill(row.page ? `On the ${row.page} page` : "In the Toolbox", row.page ? "accent" : "")}
           {row.absent && pill("Not on this install", "warn")}
         </div>

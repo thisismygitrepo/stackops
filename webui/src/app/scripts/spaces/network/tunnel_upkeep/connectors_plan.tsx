@@ -24,7 +24,8 @@ export function Plan({
   onCheck: () => void;
   onStart: () => void;
 }) {
-  const { picked, withLocal, checks, options, run } = view;
+  const { picked, withLocal, checks, options, run, typed } = view;
+  const asked = picked.filter(name => !typed.includes(name));
   const names = [...(withLocal ? [null] : []), ...picked];
   const wait = dropdown({
     label: "How long a restarted service gets",
@@ -48,7 +49,7 @@ export function Plan({
   });
   return (
     <section className="network-card network-upkeep-plan">
-      {cardHead("The order")}
+      {cardHead("Update order")}
       {!names.length ? (
         <p className="dim">Nothing is ticked yet. Tick the machines that carry a tunnel, and they line up here in the order they will be updated.</p>
       ) : (
@@ -92,14 +93,16 @@ export function Plan({
         </div>
       </details>
       <p className="network-upkeep-note">
-        {picked.length === 0 ? "" : `Reading what they run connects to ${listed(picked)} over SSH. It changes nothing there.`}
+        {asked.length === 0
+          ? ""
+          : `Reading what they run connects to ${listed(asked)} over SSH. It changes nothing there.${asked.length < picked.length ? " A machine added by name is not read." : ""}`}
       </p>
       <div className="network-card-actions">
         {button({
           label: "Read what they run",
           glyph: "eye",
           onclick: onCheck,
-          disabled: !picked.length || picked.some(name => checks.get(name) === null),
+          disabled: !asked.length || asked.some(name => checks.get(name) === null),
         })}
         {button({
           label: names.length ? `Update ${plural(names.length, "machine")}` : "Update",

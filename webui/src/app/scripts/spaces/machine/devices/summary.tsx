@@ -7,8 +7,8 @@ import { diskName, size, volumeName } from "./words";
 const NAMED = 2;
 const named = (names: string[]) => `${names.slice(0, NAMED).join(", ")}${names.length > NAMED ? ` and ${names.length - NAMED} more` : ""}`;
 
-// The four things to know before reading the list: the room left on this computer, what is plugged in, what waits to be mounted, and what
-// is mounted from other computers.
+// What to know before reading the list: the room left on this computer, what is plugged in, what waits to be mounted, and, when there
+// are any, the folders mounted from other computers.
 export function DeviceSummary({ picture }: { picture: Wire.StoragePicture }) {
   const counts = countsOf(picture);
   return (
@@ -34,13 +34,8 @@ export function DeviceSummary({ picture }: { picture: Wire.StoragePicture }) {
         value: counts.waiting,
         note: counts.waiting ? "Press Mount on one to use it" : counts.mounted ? "Everything is mounted" : "Nothing to mount",
       })}
-      {stat({
-        glyph: "globe",
-        hue: 150,
-        label: "Network shares",
-        value: counts.shares.length,
-        note: counts.shares.length ? named(counts.shares.map(volumeName)) : "None connected",
-      })}
+      {counts.shares.length > 0 &&
+        stat({ glyph: "globe", hue: 150, label: "Network shares", value: counts.shares.length, note: named(counts.shares.map(volumeName)) })}
     </section>
   );
 }

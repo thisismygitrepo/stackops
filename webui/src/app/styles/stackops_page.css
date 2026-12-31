@@ -1,0 +1,14 @@
+/* The StackOps itself page of the Toolbox (scripts/spaces/stackops/page.tsx). Loaded with the page.
+   One of its views starts with its own way back, title and buttons, like a view of any other page: the Toolbox leaves its trail and
+   heading for the collection out while a view is on show (spaces/toolbox.tsx). */
+
+/* The overview: six views, so three to a row and never a row with a hole in it. */
+.stackops-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.stackops-overview .tool-card { align-items: flex-start; min-height: 92px; }
+.stackops-overview .tool-card > svg { margin-top: 12px; }
+.stackops-overview .stackops-glance.wait { opacity: 0.55; }
+@media (max-width: 1180px) { .stackops-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .stackops-overview { grid-template-columns: minmax(0, 1fr); } }
+
+/* Details under a line that starts at the left edge starts there too, not inside its own padding. */
+.stackops-part :not(.notice) > .problem-details > summary { margin-left: -9px; }

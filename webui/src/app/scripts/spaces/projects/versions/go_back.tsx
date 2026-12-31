@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { asError } from "../../../../../scripts/state";
+import { asError, state } from "../../../../../scripts/state";
 import type * as W from "../../../../../api/contracts";
 import type { AppContext } from "../../../context";
 import { icon, toast } from "../../../../../scripts/dom";
 import { agentButton } from "../../../agent_ask";
 import { consoleText } from "../../../console_session";
 import { showSheet, type Close } from "../../../overlays";
-import { button, notice, skeleton } from "../../../widgets";
+import { button, emojiTile, notice, skeleton } from "../../../widgets";
 import { useLock, LockFields, removeSecret } from "../lock";
 import { PATHS, countRepositories, failureWords, shownPath, standingWords } from "../words";
 import { readGuardState } from "../guard/api";
@@ -47,7 +47,7 @@ type Preview = { view: W.PreviewView; ownKey: boolean };
 export function openGoBack(props: Props) {
   return showSheet({ label: `Go back to ${props.version.version}`, wide: true }, close => <GoBack {...props} close={close} />);
 }
-function GoBack({ context: { activity, tools }, directory, version, onDone, close }: Props & { close: Close }) {
+function GoBack({ context: { activity }, directory, version, onDone, close }: Props & { close: Close }) {
   const [preview, setPreview] = useState<Preview>();
   const [error, setError] = useState("");
   const [attempt, retry] = useState(0);
@@ -111,6 +111,7 @@ function GoBack({ context: { activity, tools }, directory, version, onDone, clos
     <>
       <div className="sheet-body">
         <header className="tool-head">
+          {emojiTile(state.nodes.get(PATHS.checkout)?.icon || "🏷️", PATHS.checkout, 56)}
           <div>
             <span className="overline">Versions of {shownPath(directory)}</span>
             <h1>Go back to “{version.version}”</h1>
@@ -123,7 +124,7 @@ function GoBack({ context: { activity, tools }, directory, version, onDone, clos
           ) : !view ? (
             skeleton(3, "row")
           ) : view.blocked ? (
-            notice({ glyph: "lock", tone: "bad", title: "Going back is not possible right now", body: blockedWords(view.blocked), action: again })
+            notice({ glyph: "alert", tone: "bad", title: "Going back is not possible right now", body: blockedWords(view.blocked), action: again })
           ) : (
             <>
               <p className="projects-versions-lead">
@@ -155,30 +156,13 @@ function GoBack({ context: { activity, tools }, directory, version, onDone, clos
         </div>
       </div>
       <div className="sheet-foot">
-        {agentButton(
-          activity,
-          {
-            title: "Go back to a version",
-            commands: [PATHS.checkout],
-            notes: [`The version is “${version.version}” in ${directory}.`],
-            ideas: ["What exactly will this change, and how do I undo it?"],
-          },
-          { small: true },
-        )}
-        {button({
-          label: "All options",
-          glyph: "sliders",
-          tone: "ghost",
-          small: true,
-          disabled: busy,
-          title: "The command's own form, with every option it has",
-          onclick: () => {
-            close();
-            void tools.open(PATHS.checkout, { plain: true, preset: { version: version.version, directory } });
-          },
+        {agentButton(activity, {
+          title: "Go back to a version",
+          commands: [PATHS.checkout],
+          notes: [`The version is “${version.version}” in ${directory}.`],
+          ideas: ["What exactly will this change, and how do I undo it?"],
         })}
         <span className="tool-problem">{!busy && problem}</span>
-        {button({ label: "Cancel", disabled: busy, onclick: () => close() })}
         {button({
           label: !view || view.blocked ? "Go back" : moving.length ? `Move ${countRepositories(moving.length)}` : "Nothing to move",
           glyph: "back",

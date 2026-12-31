@@ -5,8 +5,6 @@ import { state } from "../../../../scripts/state";
 import { formatBytes, plural, relativeTime } from "../../words";
 import type { CopyWay } from "./copy_words";
 
-type TicketEnd = { place: string; glyph: string; name: string; detail: string };
-
 export const shownPath = (path: string) => tildify(path, state.boot.home);
 
 // The app's icons have an arrow down onto a line for a download and none for the way up, so this draws its mirror.
@@ -73,60 +71,3 @@ export function remark(tone: string, ...content: ReactNode[]) {
     </p>
   );
 }
-
-// One end of the ticket: the place, the name the thing has there, and a line about it.
-const end = ({ place, glyph, name, detail }: TicketEnd) => (
-  <div className="cloud-copy-ticket-end">
-    <span className="cloud-copy-ticket-place">
-      {icon(glyph, 13)}
-      <span>{place}</span>
-    </span>
-    <strong title={name}>{name}</strong>
-    <span className="cloud-copy-ticket-detail" title={detail}>
-      {detail}
-    </span>
-  </div>
-);
-
-// What is about to happen, as a ticket: where the thing is now, where it will be and under what name, what is done to it on the way, and
-// what stays as it is. `steps` are `{ tone, glyph, text }`, in the order they happen.
-export function ticket({
-  from,
-  to,
-  steps,
-  words,
-}: {
-  from: TicketEnd;
-  to: TicketEnd;
-  steps: { tone?: string; glyph: string; text: string }[];
-  words: string;
-}) {
-  return (
-    <div className="cloud-copy-ticket" role="status">
-      <div className="cloud-copy-ticket-way">
-        {end(from)}
-        <span className="cloud-copy-ticket-arrow" aria-hidden="true">
-          {icon("arrow", 18)}
-        </span>
-        {end(to)}
-      </div>
-      <ul className="cloud-copy-ticket-steps">
-        {steps.map(step => (
-          <li key={step.text} className={step.tone ?? ""}>
-            {icon(step.glyph, 13)}
-            <span>{step.text}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="cloud-copy-ticket-words">{words}</p>
-    </div>
-  );
-}
-
-// What stands in the ticket's place while the plan is not whole: the one thing to do next.
-export const waiting = (text: string) => (
-  <p className="cloud-copy-waiting">
-    {icon("info", 15)}
-    <span>{text}</span>
-  </p>
-);

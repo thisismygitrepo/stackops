@@ -37,13 +37,15 @@ def collect_summary(backend: SessionMultiplexer, session: str | None, show_tabs:
     records: list[dict[str, object]] = []
     record: dict[str, object]
     include_details = show_tabs or session is not None
+    # Whether someone has a tmux session open, and when it last saw activity, by session name. tmux alone tells this in its session list.
+    tmux_use: dict[str, tuple[bool, int]] = {}
     match backend:
         case "tmux" | "zellij":
             if backend == "tmux":
                 from stackops.scripts.python.helpers.helpers_sessions._attach_common import run_command
                 from stackops.scripts.python.helpers.helpers_sessions.session_trace_tmux import load_trace_snapshot
 
-                result = run_command(["tmux", "list-sessions", "-F", "#S"])
+                result = run_command(["tmux", "list-sessions", "-F", "#{session_attached}\t#{session_activity}\t#S"])
                 if result.returncode != 0:
                     detail = result.stderr.strip() or result.stdout.strip()
                     missing_socket = "error connecting to" in detail and "No such file or directory" in detail
@@ -51,7 +53,10 @@ def collect_summary(backend: SessionMultiplexer, session: str | None, show_tabs:
                         raise ValueError(f"""Unable to list tmux sessions: {detail}""")
                     names: list[str] = []
                 else:
-                    names = [name for name in result.stdout.splitlines() if name]
+                    for line in result.stdout.splitlines():
+                        attached, activity, name = line.split("\t", 2)
+                        tmux_use[name] = (attached != "0", int(activity))
+                    names = list(tmux_use)
             else:
                 from stackops.scripts.python.helpers.helpers_sessions._zellij_backend_state import list_session_names
                 from stackops.scripts.python.helpers.helpers_sessions.session_trace_zellij import load_trace_snapshot
@@ -71,6 +76,8 @@ def collect_summary(backend: SessionMultiplexer, session: str | None, show_tabs:
                     "exited": snapshot.exited_panes,
                     "unknown": snapshot.unknown_panes,
                 }
+                if name in tmux_use:
+                    record["attached"], record["last_active"] = tmux_use[name]
                 if include_details:
                     record["panes"] = [
                         {key: value for key, value in asdict(pane).items() if key != "matched"}

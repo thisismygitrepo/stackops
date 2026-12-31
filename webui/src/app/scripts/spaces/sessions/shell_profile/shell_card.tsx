@@ -1,7 +1,7 @@
-import { Children, useState, useEffect } from "react";
+import { Children } from "react";
 import type * as W from "../../../../../api/contracts";
 import { icon } from "../../../../../scripts/dom";
-import { button, copyChip, copyText, glyphTile, pathChip, pill } from "../../../widgets";
+import { button, copyChip, glyphTile, pathChip, pill } from "../../../widgets";
 import { plural } from "../../../words";
 import { SHELLS, STANDINGS, fileName, loginLabel, manualText, shortPath, standingOf, standingText } from "./words";
 
@@ -28,20 +28,6 @@ function fileFact(file: W.ProfileFile) {
   if (file.line_present) return fact("good", "check", "Has StackOps' line");
   if (file.old_line_present) return fact("warn", "alert", "Has an old StackOps line");
   return file.exists ? fact("", "close", "No StackOps line") : fact("", "plus", "Not created yet");
-}
-
-function CopyLine({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 1400);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
-  return button({
-    label: copied ? "Copied" : "Copy the line",
-    glyph: "copy",
-    onclick: async () => setCopied(await copyText(text, "Select the line under the card and copy it by hand.")),
-  });
 }
 
 // A small drawing of the profile: the person's own lines, which are never read, and the one line StackOps adds at the end.
@@ -117,7 +103,7 @@ function chain(shell: W.ShellState) {
 }
 
 // One shell that can be set up on this machine: where it stands, the chain from its profile to what a terminal gets, and what can be done.
-// `actions` is `{ setUp(shell), copyFiles(shell), openFile(file), askAbout(file), busy }`; `loginName` is what the login shell is called, for a shell the
+// `actions` is `{ setUp(shell), copyFiles(shell), openFile(file), busy }`; `loginName` is what the login shell is called, for a shell the
 // command does not act on.
 export function shellCard(
   shell: W.ShellState,
@@ -128,7 +114,7 @@ export function shellCard(
   }: {
     featured: boolean;
     loginName: string;
-    actions: Pick<ReturnType<typeof import("./actions").useActions>, "setUp" | "copyFiles" | "openFile" | "askAbout"> & { busy: boolean };
+    actions: Pick<ReturnType<typeof import("./actions").useActions>, "setUp" | "copyFiles" | "openFile"> & { busy: boolean };
   },
 ) {
   const standing = standingOf(shell);
@@ -145,8 +131,6 @@ export function shellCard(
       disabled: actions.busy,
       onclick: () => actions.setUp(shell),
     });
-  // A shell the command does not act on gets its line by hand, so the line is one press away from the clipboard.
-  const copyLine = manual && !shell.files[0].line_present && <CopyLine text={shell.files[0].line} />;
   const copyFiles =
     manual &&
     (!shell.setup_in_place || !shell.setup_current || standing === "old") &&
@@ -157,15 +141,14 @@ export function shellCard(
       disabled: actions.busy,
       onclick: () => actions.copyFiles(shell),
     });
-  const openers = shell.files.flatMap((file: W.ProfileFile) => [
-    actions.askAbout(file),
+  const openers = shell.files.map((file: W.ProfileFile) =>
     button({
       label: shell.files.length > 1 ? `Open ${fileName(file.path)}` : "Open in editor",
       glyph: "pencil",
       title: `Opens ${shortPath(file.path)} in a text editor inside the activity panel`,
       onclick: () => actions.openFile(file),
     }),
-  ]);
+  );
   return (
     <article className={`shellprof-card ${tone}${featured ? " featured" : ""}`} data-shell={shell.id}>
       <header className="shellprof-head">
@@ -180,7 +163,6 @@ export function shellCard(
         </div>
         <div className="shellprof-actions">
           {setUp}
-          {copyLine}
           {copyFiles}
           {Children.toArray(openers)}
         </div>

@@ -3,7 +3,6 @@ import type { Preset } from "../../../context";
 import { api, machinePath, request } from "../../../../../scripts/state";
 import { addressOf, go } from "../words";
 
-export const README_PATH = "devops self readme";
 export const DOCS_PATH = "devops self docs";
 export const SOURCE_PATH = "devops self clone";
 const API = "/api/stackops/guide";

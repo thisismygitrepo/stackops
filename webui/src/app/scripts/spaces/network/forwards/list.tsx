@@ -92,7 +92,9 @@ export function ForwardList({ forwards, onStopped }: { forwards: Wire.RunningFor
           );
         })}
         <div className="network-fwd-meta">
-          <span>{`through ${forward.destination || "an unnamed machine"}`}</span>
+          {forward.mappings.some(mapping => !LOOPBACK.includes(mapping.remote_host)) && (
+            <span>{`through ${forward.destination || "an unnamed machine"}`}</span>
+          )}
           <span>{`started ${relativeTime(forward.started)}`}</span>
           {pill(ORIGINS[forward.origin].label, ORIGINS[forward.origin].tone)}
         </div>
@@ -114,7 +116,7 @@ export function ForwardList({ forwards, onStopped }: { forwards: Wire.RunningFor
   );
   return (
     <section className="network-card network-fwd-running">
-      {cardHead("Running now", <span className="count">{plural(forwards.length, "forward")}</span>)}
+      {cardHead("Running now", forwards.length > 0 && <span className="count">{plural(forwards.length, "forward")}</span>)}
       {show && (
         <div className="network-toolbar">
           <div className="chip-row">
@@ -135,7 +137,7 @@ export function ForwardList({ forwards, onStopped }: { forwards: Wire.RunningFor
             {notice({
               glyph: "plug",
               title: "Nothing is being forwarded",
-              body: "A forward started above, or with ssh -L in any terminal on this machine, shows up here.",
+              body: "A forward started here, or with ssh -L in any terminal on this machine, shows up in this list.",
             })}
           </li>
         ) : found.length ? (

@@ -12,7 +12,7 @@ from stackops.scripts.python.helpers.helpers_webui.machine_autostart_constants i
 )
 from stackops.scripts.python.helpers.helpers_webui.machine_autostart_linux import read_linux_own_entries, read_linux_system_units
 from stackops.scripts.python.helpers.helpers_webui.machine_autostart_macos import read_macos
-from stackops.scripts.python.helpers.helpers_webui.machine_autostart_model import StartupEntry, StartupPicture, StartupProblem
+from stackops.scripts.python.helpers.helpers_webui.machine_autostart_model import StartupCount, StartupEntry, StartupPicture, StartupProblem
 from stackops.scripts.python.helpers.helpers_webui.machine_autostart_windows import read_windows_own_entries
 
 
@@ -79,3 +79,14 @@ def read_startup() -> StartupPicture | StartupProblem:
                 return StartupProblem(reason="unsupported", message=f"""StackOps does not know where {system or "this system"} keeps what starts on its own.""")
     except RuntimeError as error:
         return StartupProblem(reason="failed", message=str(error))
+
+
+# The same list, counted, so the Machine page need not be sent a thousand entries to say one line about them.
+def count_startup() -> StartupCount | StartupProblem:
+    picture = read_startup()
+    match picture:
+        case StartupProblem():
+            return picture
+        case _:
+            own = [entry for entry in picture["entries"] if not entry["stock"]]
+            return StartupCount(starting=sum(1 for entry in own if entry["enabled"]), off=sum(1 for entry in own if not entry["enabled"]))

@@ -3,7 +3,7 @@ import type { StatsSecret } from "./stats_model";
 import { button, pill } from "../../widgets";
 import { plural } from "../../words";
 import { rotationWords } from "./stats_words";
-import { placeLabel } from "./words";
+import { placeTag } from "./login_list";
 
 type Shown = { rows: StatsSecret[]; heading: string; narrowed: boolean; several: boolean };
 
@@ -64,7 +64,10 @@ export function AgeingList({
             {row.login}
             {row.account && <span className="dim">{` · ${row.account}`}</span>}
           </strong>
-          <span>{shown.several ? `${row.secret} · ${placeLabel(row.source)}` : row.secret}</span>
+          <span>
+            {row.secret}
+            {shown.several && placeTag(row.source)}
+          </span>
         </button>
         <div className="vault-stats-row-gauge">
           {scheduled && gauge(row)}

@@ -1,12 +1,31 @@
 /* The Share pages of the Network page (app/scripts/spaces/network/share*). */
-.share-part.loading .view-actions .btn:nth-child(2) svg { animation: spin 0.9s linear infinite; }
-.share-part .network-grid { margin-top: 0; }
+/* The form: one card read from the top. Each part names itself on the left and holds its controls on the right; the button closes the card. */
+.share-form { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
+.share-form > * + * { border-top: 1px solid var(--line); }
+/* The card's text starts where the text of a tool view's card does (`.network-card`, 20px in), so the two kinds of page line up. */
+.share-step { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: start; gap: 10px 26px; padding: 17px 20px; }
+.share-step > h2, .share-more h2 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.share-step > h2 { padding-top: 7px; }
+.share-step-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.share-step-body > .text-input:not(.share-text), .share-step-body .field, .share-own, .share-port, .share-made { max-width: 420px; }
+.share-fields .field { max-width: none; }
+.share-more > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; padding: 13px 20px; cursor: pointer; list-style: none; }
+.share-more > summary::-webkit-details-marker { display: none; }
+.share-more > summary svg { color: var(--ink-faint); transition: transform 0.3s var(--spring); }
+.share-more[open] > summary svg { transform: rotate(90deg); }
+.share-more > summary span { font-size: 12.5px; color: var(--ink-faint); }
+.share-more > summary:hover h2 { color: var(--violet); }
+.share-more > .share-step-body { padding: 4px 20px 20px 236px; animation: fade-in 0.3s; }
+.share-go { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 16px; padding: 14px 20px; }
+.share-problem { font-size: 13px; color: var(--ink-soft); }
 .share-programs .network-choices { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 .share-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.share-pick .segmented button:disabled { opacity: 0.45; }
 .share-blocked { font-size: 12.5px; color: var(--warn); }
-.share-go { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 14px; }
-.share-problem { font-size: 13px; color: var(--ink-soft); }
+.share-install { justify-self: start; }
+.share-via { font-size: 13.5px; color: var(--ink-soft); }
+.share-read { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 12.5px; color: var(--ink-soft); }
+.share-read > span { min-width: 0; overflow-wrap: anywhere; }
+.share-read .link { font-size: 12.5px; font-weight: 600; }
 .share-outcome { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .share-outcome:empty { display: none; }
 .share-outcome .sec-outcome-text { gap: 12px; }
@@ -56,6 +75,10 @@
 .share-text { min-height: 120px; font: 13px/1.5 var(--mono); }
 .share-history { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .share-facts { display: flex; flex-wrap: wrap; gap: 12px 26px; }
+.share-row.over { opacity: 0.6; }
 @media (max-width: 900px) {
   .share-row { flex-wrap: wrap; }
+  .share-step { grid-template-columns: minmax(0, 1fr); }
+  .share-step > h2 { padding-top: 0; }
+  .share-more > .share-step-body { padding-left: 20px; }
 }

@@ -5,7 +5,7 @@ import { icon } from "../../../../../scripts/dom";
 import { request } from "../../../../../scripts/state";
 import { button, copyChip, field, textBox } from "../../../widgets";
 import { API } from "../words";
-import { SHARE_API } from "./kit";
+import { SHARE_API, installLink } from "./kit";
 
 const PASSWORD_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
 const PASSWORD_LENGTH = 14;
@@ -15,10 +15,13 @@ export function makePassword(length = PASSWORD_LENGTH) {
   return [...crypto.getRandomValues(new Uint32Array(length))].map(number => PASSWORD_LETTERS[number % PASSWORD_LETTERS.length]).join("");
 }
 
+// One choice between a few, with a line under it for what the chosen one means. `blocked` maps a choice to why it cannot be used here: it
+// can still be picked, and then says so in place of that line, so nothing sits there dimmed.
 export function pickOne(
   options: string[][],
   { value, blocked = {}, onPick }: { value: string; blocked?: Record<string, string | undefined>; onPick: (value: string) => void },
 ) {
+  const hint = options.find(([id]) => id === value)?.[2];
   return (
     <div className="share-pick">
       <div className="segmented" role="group">
@@ -27,8 +30,6 @@ export function pickOne(
             type="button"
             key={id}
             aria-pressed={id === value}
-            disabled={!!blocked[id]}
-            title={blocked[id]}
             style={id === value ? { background: "var(--panel-solid)", boxShadow: "var(--shadow)" } : undefined}
             onClick={() => onPick(id)}
           >
@@ -36,8 +37,7 @@ export function pickOne(
           </button>
         ))}
       </div>
-      <p className="field-hint">{options.find(([id]) => id === value)?.[2]}</p>
-      {Object.keys(blocked).length > 0 && <p className="share-blocked">{Object.values(blocked).join(" ")}</p>}
+      {blocked[value] ? <p className="share-blocked">{blocked[value]}</p> : hint && <p className="field-hint">{hint}</p>}
     </div>
   );
 }
@@ -45,31 +45,27 @@ export function pickOne(
 export function useAccess(overview: Wire.ShareOverview, subject: string) {
   const [selected, setMode] = useState(overview.quick_password ? "quick" : "made");
   const [made, setMade] = useState(() => makePassword());
-  const [user, setUser] = useState("");
+  const [user, setUser] = useState(overview.user);
   const [own, setOwn] = useState("");
   const [reveal, setReveal] = useState(false);
   const mode = selected === "quick" && !overview.quick_password ? "made" : selected;
-  const choices = pickOne(
-    [
-      ["quick", "Quick password", "The password saved on this machine as its quick password."],
-      ["made", "A new one", "A password made up here, for this share only."],
-      ["own", "My own", "Type the password to use."],
-      ["none", "No password", "Nobody is asked anything."],
-    ],
-    {
-      value: mode,
-      blocked: overview.quick_password ? {} : { quick: "No quick password is saved on this machine, so that choice is off." },
-      onPick: setMode,
-    },
-  );
+  const name = user.trim() || overview.user;
   const controls = (
     <div className="share-access">
-      {choices}
+      {pickOne(
+        [
+          ...(overview.quick_password ? [["quick", "Quick password", "The quick password saved on this machine."]] : []),
+          ["made", "New password"],
+          ["own", "My own password"],
+          ["none", "No password"],
+        ],
+        { value: mode, onPick: setMode },
+      )}
       {mode === "own" && (
         <div className="share-own">
           {textBox(own, {
             type: reveal ? "text" : "password",
-            placeholder: "At least a few characters",
+            placeholder: "Password",
             "aria-label": "Password",
             autoComplete: "new-password",
             onChange: event => setOwn(event.target.value),
@@ -81,7 +77,7 @@ export function useAccess(overview: Wire.ShareOverview, subject: string) {
         <div className="share-made">
           {copyChip(made)}
           {button({ label: "Another", glyph: "refresh", small: true, tone: "ghost", onclick: () => setMade(makePassword()) })}
-          <span className="dim">Hand this to whoever opens the link. It is shown again once sharing starts.</span>
+          <span className="dim">For this share only. It is shown again once sharing starts.</span>
         </div>
       )}
       {mode === "none" ? (
@@ -90,21 +86,17 @@ export function useAccess(overview: Wire.ShareOverview, subject: string) {
           <span>{`Anyone who can reach this machine's address gets ${subject} without being asked anything.`}</span>
         </p>
       ) : (
-        field(
-          "Username",
-          textBox(user, { placeholder: overview.user, onChange: event => setUser(event.target.value) }),
-          `Leave empty for ${overview.user}.`,
-        )
+        field("Username", textBox(user, { placeholder: overview.user, onChange: event => setUser(event.target.value) }))
       )}
     </div>
   );
   return {
     controls,
     problem: () => (mode === "own" && own === "" ? "Type the password to use." : ""),
-    describe: () => ({ mode, user: mode === "none" ? "" : user.trim() || overview.user, password: mode === "made" ? made : null }),
+    describe: () => ({ mode, user: mode === "none" ? "" : name, password: mode === "made" ? made : null }),
     async toArguments() {
       if (mode === "none") return { arguments: ["--no-auth"], secret: null };
-      const named = user.trim() === "" ? [] : ["--username", user.trim()];
+      const named = name === overview.user ? [] : ["--username", name];
       if (mode === "quick") return { arguments: named, secret: null };
       const { path } = await request<{ path: string }>("POST", `${SHARE_API}/secret`, { password: mode === "made" ? made : own });
       return { arguments: [...named, "--password-file", path], secret: path };
@@ -126,15 +118,20 @@ export function useReach(overview: Wire.ShareOverview, local: boolean) {
     ...(local ? [["local", "This machine only", "Nothing outside this machine can open it."]] : []),
     ["internet", "The internet", "A public address through an ngrok tunnel, for someone anywhere."],
   ];
-  const blocked = {
-    ...(overview.lan_address ? {} : { lan: "This machine has no address on a local network right now." }),
-    ...(overview.tools.ngrok ? {} : { internet: "The internet needs ngrok, which is not installed here." }),
+  const blocked: Record<string, string | undefined> = {
+    lan: overview.lan_address ? undefined : "This machine has no address on a local network right now.",
+    internet: overview.tools.ngrok ? undefined : "Reaching it from the internet needs ngrok, which is not installed on this machine.",
   };
   return {
-    controls: pickOne(options, { value: reach, blocked, onPick: setReach }),
+    controls: (
+      <>
+        {pickOne(options, { value: reach, blocked, onPick: setReach })}
+        {reach === "internet" && !overview.tools.ngrok && installLink("ngrok")}
+      </>
+    ),
     value: reach,
     args: reach === "internet" ? ["--over-internet"] : reach === "local" ? ["--host", "127.0.0.1"] : [],
-    problem: reach === "internet" ? blocked.internet : undefined,
+    problem: blocked[reach],
   };
 }
 

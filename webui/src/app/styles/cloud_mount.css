@@ -1,6 +1,5 @@
 /* Mount cloud storage (spaces/cloud/mount_tool.js): the page at #/machine/cloud-mount and its setup sheet. */
-.cloud-mount-stamp { align-self: center; margin-right: 4px; font-size: 12.5px; color: var(--ink-faint); }
-.cloud-mount.loading .view-actions > .btn:last-child svg, .cloud-mount-busy svg { animation: spin 0.9s linear infinite; }
+.cloud-mount-busy svg { animation: spin 0.9s linear infinite; }
 .cloud-mount-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .cloud-mount-body > .notice { background: var(--panel); }
 .cloud-mount-hint { font-size: 12.5px; color: var(--ink-faint); }
@@ -14,6 +13,7 @@
 /* What a mount needs here. One line of quiet checks when all is there; what is missing is spelled out with the way to get it. */
 .cloud-mount-needs { display: grid; gap: 12px; padding: 16px 20px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
 .cloud-mount-needs.blocked { border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+.cloud-mount-needs:not(.blocked) { padding: 12px 16px; box-shadow: none; }
 .cloud-mount-needs h2 { font-size: 12px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-faint); }
 .cloud-mount-needs.blocked h2 { color: var(--bad); }
 .cloud-mount-needs ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 26px; }
@@ -86,7 +86,7 @@
 .cloud-mount-empty > p { max-width: 56ch; font-size: 13.5px; color: var(--ink-soft); }
 .cloud-mount-empty ol { display: grid; gap: 10px; width: min(560px, 100%); margin: 14px 0 10px; padding: 16px 18px; text-align: left; background: var(--well); border-radius: 16px; }
 .cloud-mount-empty li { display: flex; align-items: flex-start; gap: 11px; font-size: 13.5px; color: var(--ink-soft); }
-.cloud-mount-empty li b { display: grid; flex: none; place-items: center; width: 22px; height: 22px; font-size: 12px; font-weight: 700; color: #fff; background: var(--brand); border-radius: 50%; }
+.cloud-mount-empty li b { display: grid; flex: none; place-items: center; width: 22px; height: 22px; font-size: 12px; font-weight: 700; color: #fff; background: var(--brand-ground); border-radius: 50%; }
 .cloud-mount-empty li .copy-chip { margin-left: 0; padding: 2px 8px; color: var(--ink); background: var(--panel-solid); vertical-align: middle; }
 .cloud-mount-empty li .copy-chip svg { opacity: 0.5; }
 .cloud-mount-empty .cloud-mount-actions { justify-content: center; margin-bottom: 6px; }
@@ -129,6 +129,6 @@
 .cloud-mount-part .toggle-row:disabled .field-label, .cloud-mount-part .toggle-row:disabled .switch { opacity: 0.45; }
 
 @media (max-width: 860px) {
-  .cloud-mount-stamp { display: none; }
   .cloud-mount-grid { grid-template-columns: minmax(0, 1fr); }
 }
+.cloud-mount-bar:not(:has(.pill, .btn, .search-input)) { display: none; }

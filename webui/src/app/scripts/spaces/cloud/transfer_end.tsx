@@ -103,7 +103,7 @@ export function End({ end, context, facts, leave, onChange, onMachine }: Props) 
       : [
           item.kind === "folder" ? "A folder" : "A file",
           sizeWords(item),
-          item.holds !== null && item.holds !== undefined && `${item.more ? "more than " : ""}${plural(item.holds, "name")} inside`,
+          item.holds !== null && item.holds !== undefined && `${item.more ? "more than " : ""}${plural(item.holds, "item")} inside`,
           item.modified && `changed ${relativeTime(item.modified)}`,
         ]
           .filter(Boolean)

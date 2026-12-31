@@ -45,11 +45,11 @@ async function loadClient(signal: AbortSignal, onPhase: VncOptions["onPhase"]) {
   if (client) return client;
   const info = await desktopApi.novncStatus(signal);
   if (!info.ready) {
-    onPhase("Downloading noVNC client (first use)…");
+    onPhase("Downloading the viewer. This happens once…");
     await desktopApi.prepareNovnc(signal);
   }
   signal.throwIfAborted();
-  onPhase("Loading noVNC client…");
+  onPhase("Loading the viewer…");
   const module: { default: RfbClass } = await import(/* @vite-ignore */ NOVNC_MODULE_PATH);
   client = module.default;
   return client;
@@ -59,7 +59,7 @@ export async function connectVnc(options: VncOptions) {
   const { screen, port, signal, settings, onPhase, onConnect, onDisconnect, onCredentials, onSecurityFailure, onDesktopName } = options;
   const RFB = await loadClient(signal, onPhase);
   signal.throwIfAborted();
-  onPhase(`Connecting to loopback port ${port}…`);
+  onPhase("Connecting to the desktop…");
   const rfb = new RFB(screen, desktopApi.vncSocketUrl(port), { wsProtocols: ["binary"] });
   const remove: (() => void)[] = [];
   signal.addEventListener("abort", () => {
@@ -82,7 +82,7 @@ export async function connectVnc(options: VncOptions) {
   listen("connect", onConnect);
   listen("disconnect", ({ clean }) => onDisconnect(clean));
   listen("credentialsrequired", ({ types }) => onCredentials(types));
-  listen("securityfailure", ({ reason }) => onSecurityFailure(reason || "Authentication failed."));
+  listen("securityfailure", ({ reason }) => onSecurityFailure(reason || "The desktop did not accept that sign-in."));
   listen("desktopname", ({ name }) => { if (name) onDesktopName(name); });
   listen("clipboard", ({ text }) => {
     if (text && navigator.clipboard?.writeText) void navigator.clipboard.writeText(text).catch(() => {});

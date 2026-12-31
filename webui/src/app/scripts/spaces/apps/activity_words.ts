@@ -22,8 +22,6 @@ export const BANDS = [
   { id: "older", label: "Over 2 years", upTo: Infinity },
   { id: "none", label: "No date saved", upTo: null },
 ] as const;
-// "Quiet for over a year" is these two steps together.
-export const QUIET_BANDS = ["two", "older"] as const;
 
 export const CATALOGS = {
   library: { title: "Built-in catalog", short: "Built in", glyph: "cube", hue: 252 },

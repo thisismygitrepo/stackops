@@ -5,8 +5,6 @@ import { toolButton } from "../../space_kit";
 import { button, copyChip, glyphTile, keyValue, pill } from "../../widgets";
 import {
   type WorkbenchArea,
-  type Action,
-  actionBlock,
   areaHead,
   isRunning,
   previewList,
@@ -29,22 +27,6 @@ const DOCTOR = "agents local doctor";
 const SERVE = "agents local serve";
 const SETUP_DEFAULT = "devops config setup local-model";
 const MODEL_PREVIEW = 6;
-const ACTIONS: Action[] = [
-  { path: SETUP_DEFAULT, blurb: "Choose the default local model and server (Ollama or vLLM) stored in your StackOps settings." },
-  { path: "agents local pull", blurb: "Download an Ollama model by tag, or pull your configured default model." },
-  { path: "agents local connect", blurb: "Configure Pi, Claude Code, Codex, OpenCode, or another agent to use Ollama, or restore its default." },
-  { path: "agents local rm", blurb: "Remove one or more downloaded Ollama models, or drop all of them.", caution: "Deletes models" },
-  {
-    path: "devops software install",
-    title: "Install or update Ollama",
-    blurb: "Install Ollama or upgrade it to the latest version and restart its service.",
-    preset: { which: "ollama", update: "on" },
-  },
-  { path: SERVE, blurb: "Serve one model fast enough for several agents at once. Needs vLLM." },
-  { path: "agents local install", blurb: "Set up vLLM, the fast model server, for this machine's graphics hardware." },
-  { path: DOCTOR, title: "Check a server elsewhere", blurb: "Look at a model server on another machine or at another address." },
-];
-
 const running = (data: Wire.VllmStatus) => (
   <div className="wb-server-head">
     {statusPill("Running", "good", "check")}
@@ -53,7 +35,7 @@ const running = (data: Wire.VllmStatus) => (
   </div>
 );
 
-export function LocalArea({ context: { activity, tools }, setStatus, failStatus, ask }: WorkbenchArea) {
+export function LocalArea({ context: { activity, tools }, setStatus, failStatus }: WorkbenchArea) {
   const seen = useRef<Partial<Record<Wire.LocalBackend, ServerState>>>({}).current;
   const [defaultBar, setDefaultBar] = useState<React.ReactNode>();
 
@@ -64,6 +46,10 @@ export function LocalArea({ context: { activity, tools }, setStatus, failStatus,
     }
     const owner = seen[backend];
     if (!owner || owner.up === null) {
+      return;
+    }
+    // With no model server on this machine there is nothing a default could point at.
+    if (!Object.values(seen).some(server => server.up || server.installed)) {
       return;
     }
     const model = owner.defaultModel;
@@ -130,7 +116,7 @@ export function LocalArea({ context: { activity, tools }, setStatus, failStatus,
     title: "vLLM",
     path: DOCTOR,
     extra: ["--backend", "vllm", "--json"],
-    locked: ["backend"],
+    tunable: false,
     onFail: () => report("vllm", { up: null, installed: false, defaultBackend: null, defaultModel: null, defaultReady: false }),
     render: (data, { setCount, reload }) => {
       if (typeof data === "string") throw new Error(data || "No vLLM status was returned.");
@@ -150,7 +136,7 @@ export function LocalArea({ context: { activity, tools }, setStatus, failStatus,
           glyph: "download",
           title: "vLLM isn't installed",
           body: "A faster server for when several agents share one model. It needs a capable graphics card or Apple Silicon.",
-          actions: [toolButton(tools, "agents local install", { label: "Install vLLM", glyph: "download", tone: "primary" })],
+          actions: [toolButton(tools, "agents local install", { label: "Install vLLM", glyph: "download" })],
         });
       }
       // A server takes minutes to load its model, far longer than the one look after its start waits, so a start from this page is said in words.
@@ -223,24 +209,22 @@ export function LocalArea({ context: { activity, tools }, setStatus, failStatus,
   useReloadAfterStart(activity, SERVE, vllm);
 
   const catalog = useCatalogPanel({ tools });
+  // The catalog lists models to download, which takes a server to download them with.
+  const present = Object.values(seen).filter(server => server.up || server.installed);
+  const anyServer = present.length > 0;
   const element = (
     <div className="wb-area">
       {areaHead({
-        ask,
-        title: "Local models",
-        lede: "Run AI models on this machine, manage downloaded Ollama models, pick your default, and connect your coding agents.",
-        actions: [
-          toolButton(tools, SETUP_DEFAULT, { label: "Default model", glyph: "sliders" }),
-          toolButton(tools, "agents local pull", { label: "Pull a model", glyph: "download", tone: "primary" }),
-        ],
+        lede: "Run open models on this machine and point your coding agents at them.",
+        actions: [toolButton(tools, DOCTOR, { label: "Check a server elsewhere", glyph: "search" })],
       })}
       {defaultBar}
-      <div className="wb-pair">
+      {/* Side by side only once both servers are known to be here: while they are read, and with one or none, each has the full width, so nothing moves when the answers arrive. */}
+      <div className={`wb-pair${present.length === 2 ? "" : " solo"}`}>
         {ollama.view}
         {vllm.view}
       </div>
-      {actionBlock(tools, "Manage, connect and serve", ACTIONS)}
-      {catalog.view}
+      {anyServer && catalog.view}
     </div>
   );
   return element;

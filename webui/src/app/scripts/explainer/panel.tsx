@@ -29,7 +29,6 @@ const overviewPart = (words: Explanation) => (
     {words.lead.map((text: string) => (
       <p key={text}>{prose(text)}</p>
     ))}
-    <p className="ex-hint">Pick a number for that step, or press Play to watch them in order.</p>
   </section>
 );
 

@@ -19,6 +19,8 @@ type ChoiceProps<K extends string, T extends { key: string }> = {
   leave(): void;
   submit?(): void;
   render(item: T, selected: boolean): ReactNode;
+  // What stands in for the search box and the list when the kind is typed, not picked.
+  typed?: ReactNode;
 };
 
 export function Choices<K extends string, T extends { key: string }>({
@@ -36,6 +38,7 @@ export function Choices<K extends string, T extends { key: string }>({
   leave,
   submit,
   render,
+  typed,
 }: ChoiceProps<K, T>) {
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -66,8 +69,10 @@ export function Choices<K extends string, T extends { key: string }>({
   return (
     <>
       <div className={prefix + "-tools"}>
-        <Segments options={(Object.keys(kinds) as K[]).map(id => [id, kinds[id].label] as const)} chosen={kind} onPick={changeKind} />
-        {(items.length > 0 || text) && (
+        {Object.keys(kinds).length > 1 && (
+          <Segments options={(Object.keys(kinds) as K[]).map(id => [id, kinds[id].label] as const)} chosen={kind} onPick={changeKind} />
+        )}
+        {!typed && (items.length > 0 || text) && (
           <label className="search-input">
             {icon("search", 15)}
             <input
@@ -84,7 +89,9 @@ export function Choices<K extends string, T extends { key: string }>({
           </label>
         )}
       </div>
-      {items.length ? (
+      {typed ? (
+        <div className={prefix + "-typed"}>{typed}</div>
+      ) : items.length ? (
         <div ref={list} className={"prompt-list " + prefix + "-list"} role="listbox" aria-label={words.list ?? words.label} onKeyDown={step}>
           {items.map(item => (
             <Fragment key={item.key}>{render(item, item.key === chosen?.key)}</Fragment>

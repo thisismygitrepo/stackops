@@ -51,3 +51,14 @@ export function blockersOf(found: W.TmuxStyleState) {
           : `tmux has no settings file at ${short(found.settings.path)} to read again.`,
   };
 }
+
+// The jobs that have nothing to act on yet, which the page leaves out until the step before them is done, and a line on what that step
+// brings. A job that is only held up for now (tmux is not running, the look cannot be read) stays, with its reason.
+export function waitingJobs(found: W.TmuxStyleState): { jobs: Job[]; next: string } {
+  // A framework kept where its own installer put it is neither installed nor updated from here, so that job has nothing to do.
+  const noReload: Job[] = [...(found.tmux.installed && found.settings.exists ? [] : ["reload" as const]), ...(found.framework.exists && found.framework.elsewhere ? ["install" as const] : [])];
+  if (!found.framework.exists) return { jobs: ["look", "colours", "option", ...noReload], next: "With Oh My Tmux in place you can put the StackOps look on it, pick its colours and set single options from here." };
+  if (!found.look.exists) return { jobs: ["colours", "option", ...noReload], next: "With a look in place you can pick its colours and set single options from here." };
+  // A look that is already the one StackOps ships leaves that job nothing to do; the row above says so.
+  return { jobs: found.look.stackops ? ["look", ...noReload] : noReload, next: "" };
+}

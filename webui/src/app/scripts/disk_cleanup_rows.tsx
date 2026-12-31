@@ -102,6 +102,14 @@ const Details = memo(function Details({ target, shown, restored }: { target: Tar
             <dd>{adminText(state.boot.platform)}</dd>
           </>
         )}
+        {target.phase === "error" && !target.slow && target.problem && (
+          <>
+            <dt>What went wrong</dt>
+            <dd>
+              <code className="path">{target.problem}</code>
+            </dd>
+          </>
+        )}
       </dl>
       {measured && paths.length > 0 && (
         <FoldedList
@@ -183,7 +191,7 @@ export const TargetRow = memo(function TargetRow({ target, locked, picked, ranke
   const risk = RISKS[target.risk];
   const pickable = canPick(target);
   const slowText = `${target.action_kind === "projects" ? "The search for projects took too long. Pick a project folder under Options. " : ""}It can still be removed. Its size shows up afterwards.`;
-  const summary = target.phase === "error" ? (target.slow ? slowText : target.problem) : codeNodes(firstSentence(target.note));
+  const summary = target.phase === "error" ? (target.slow ? slowText : "It could not be measured. Open it to see what went wrong.") : codeNodes(firstSentence(target.note));
   const toggle = () => {
     if (shown) expanded.delete(key);
     else expanded.set(key, new Set());

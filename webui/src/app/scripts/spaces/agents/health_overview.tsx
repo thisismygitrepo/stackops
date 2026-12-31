@@ -1,6 +1,8 @@
 import { icon } from "../../../../scripts/dom";
 import { Search } from "../../controls";
-import { avatar, callout, highlight, notice, pathChip, pill } from "../../widgets";
+import type { Activity } from "../../activity";
+import { avatar, button, highlight, notice, pathChip, pill } from "../../widgets";
+import { issueLine } from "./health_issue";
 import { plural } from "../../words";
 import { type HealthAgent, type HealthView, type Kind, type Resource, KINDS, matchesTerm, summarize } from "./health_model";
 
@@ -75,10 +77,22 @@ function matrixRow(agent: HealthAgent, term: string, found: Resource[]) {
   );
 }
 
-export function renderOverview({ agents, view, update }: { update: (patch: Partial<HealthView>) => void; agents: HealthAgent[]; view: HealthView }) {
+export function renderOverview({
+  agents,
+  view,
+  update,
+  activity,
+}: {
+  update: (patch: Partial<HealthView>) => void;
+  agents: HealthAgent[];
+  view: HealthView;
+  activity: Activity;
+}) {
   const { verdict, troubled, counts } = summarize(agents);
   const selected = view.filter ?? (counts.installed ? "installed" : "all");
   const term = view.term.trim().toLowerCase();
+  // With no agent installed the list would be every known agent as an empty row: it waits until it is asked for.
+  const unasked = counts.installed === 0 && view.filter === null && term === "";
   const filter = FILTERS.find(candidate => candidate.id === selected)!;
 
   const rows = agents
@@ -87,15 +101,7 @@ export function renderOverview({ agents, view, update }: { update: (patch: Parti
     .filter(({ agent, found }) => term === "" || found.length > 0 || agent.text.includes(term));
 
   const body = <tbody>{rows.map(({ agent, found }) => matrixRow(agent, term, found))}</tbody>;
-  const shown = (
-    <span className="count">
-      {rows.some(({ found }) => found.length > 0)
-        ? "Numbers count what was found"
-        : rows.length === agents.length
-          ? ""
-          : `Showing ${rows.length} of ${agents.length}`}
-    </span>
-  );
+  const shown = rows.some(({ found }) => found.length > 0) && <span className="count">Numbers count what was found</span>;
   const nothing =
     term !== ""
       ? { title: "Nothing matches that", body: `No agent in “${filter.label}” has “${view.term.trim()}” in its name or its setup.` }
@@ -147,26 +153,39 @@ export function renderOverview({ agents, view, update }: { update: (patch: Parti
           <h3>{verdict.title}</h3>
           <p>{verdict.body}</p>
         </div>
-        <div className="health-where">
-          <span className="overline">Checked from</span>
-          {pathChip(agents[0].directory)}
-        </div>
+        {counts.installed === 0 ? (
+          <a className="btn primary" href="#/apps">
+            {icon("download", 16)}
+            <span>Open Apps</span>
+          </a>
+        ) : (
+          <div className="health-where">
+            <span className="overline">Checked from</span>
+            {pathChip(agents[0].directory)}
+          </div>
+        )}
       </div>
       {troubled.length > 0 && (
-        <div className="health-issues">
-          {troubled.flatMap(agent => agent.issues.map(issue => callout({ ...issue, lead: agent.name, href: agentHash(agent) })))}
-        </div>
+        <div className="health-issues">{troubled.flatMap(agent => agent.issues.map(issue => issueLine({ activity, agent, issue, lead: agent.name })))}</div>
       )}
-      <div className="health-bar">
-        <div className="health-tabs" role="group" aria-label="Narrow the list">
-          {tabs}
+      {unasked ? (
+        <div className="health-known">
+          {button({ label: `See the ${counts.all} agents StackOps knows`, glyph: "bot", small: true, tone: "ghost", onclick: () => update({ filter: "all" }) })}
         </div>
-        <span className="spacer" />
-        {shown}
-        {search}
-      </div>
-      {rows.length > 0 && scroll}
-      {empty}
+      ) : (
+        <>
+          <div className="health-bar">
+            <div className="health-tabs" role="group" aria-label="Narrow the list">
+              {tabs}
+            </div>
+            <span className="spacer" />
+            {shown}
+            {search}
+          </div>
+          {rows.length > 0 && scroll}
+          {empty}
+        </>
+      )}
     </div>
   );
 }

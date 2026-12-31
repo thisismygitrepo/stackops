@@ -18,6 +18,9 @@ export const addScript = (base: string, path: string, when: Wire.StartupWhen, sy
 export const readLayouts = () => request<Wire.SavedLayouts>("GET", "/api/machine/autostart/layouts");
 export const addLayout = (name: string, when: Wire.StartupWhen, systems: string[]) =>
   request<{ note?: string }>("POST", "/api/machine/autostart/layouts", { name, when, systems });
+// A command line as it would be typed in a terminal: the program, then what it is given.
+export const addCommand = (command: string, when: Wire.StartupWhen, systems: string[]) =>
+  request<{ note?: string }>("POST", "/api/machine/autostart/commands", { command, when, systems });
 // How this machine differs from the startup list in the dotfiles: what the list names for this system and is not started here, and what
 // starts here out of the dotfiles without being on it.
 export const readRemembered = (signal: AbortSignal) => request<Wire.RememberedView>("GET", "/api/machine/autostart/remembered", undefined, signal);

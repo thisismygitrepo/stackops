@@ -1,0 +1,57 @@
+/* Projects: the list (`spaces/projects.tsx`, `spaces/projects/list/`), its Sync all dialog and its Add projects sheet. */
+.projects-bar { margin-bottom: 14px; }
+.projects-bar .search-input { flex: 1 1 150px; width: auto; max-width: 240px; }
+.projects-bar-tools { display: flex; flex: none; gap: 8px; }
+.projects-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); transition: opacity 0.2s; }
+.projects-grid.loading { opacity: 0.6; }
+.projects > .notice { margin-top: 4px; }
+.projects-details { display: block; margin-top: 8px; font-size: 12.5px; }
+.projects-details summary { color: var(--ink-faint); cursor: pointer; }
+.projects-details code { display: block; margin-top: 6px; padding: 8px 10px; font: 12px var(--mono); text-align: left; color: var(--ink-soft); background: var(--well); border-radius: 10px; overflow-wrap: anywhere; }
+
+.projects-item { display: grid; grid-template-rows: auto auto 1fr auto; gap: 12px; min-width: 0; padding: 16px 18px 14px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 20px; }
+.projects-item.away { border-style: dashed; }
+.projects-item > header { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.projects-item > header .avatar { flex: none; }
+.projects-item.away > header .avatar { opacity: 0.55; }
+.projects-item-kind { display: grid; flex: none; place-items: center; width: 26px; height: 26px; color: var(--violet); background: var(--violet-wash); border-radius: 9px; cursor: help; }
+.projects-item-name { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); gap: 1px; min-width: 0; }
+.projects-item-name h3 { overflow: hidden; font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
+.projects-item-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 24px; }
+.projects-item-marks .pill { gap: 5px; height: 24px; padding: 0 10px; font-size: 12px; cursor: help; }
+.projects-item-marks .ring { width: 11px; height: 11px; border-width: 2px; }
+.projects-item-meta { display: flex; flex-wrap: wrap; align-self: start; gap: 2px 14px; min-width: 0; font-size: 12.5px; color: var(--ink-faint); }
+.projects-item-meta span { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow-wrap: anywhere; }
+.projects-item > footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 30px; margin-left: -4px; }
+.projects-item > footer .btn.ghost { padding: 0 9px; }
+.projects-item-more svg { order: 1; }
+
+.projects-plan { display: grid; gap: 12px; padding: 26px; }
+.projects-plan h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+.projects-plan p { color: var(--ink-soft); overflow-wrap: anywhere; }
+.projects-plan ul { display: grid; gap: 8px; }
+.projects-plan li { display: flex; align-items: flex-start; gap: 11px; padding: 11px 13px; background: var(--well); border-radius: 14px; }
+.projects-plan li svg { flex: none; margin-top: 2px; color: var(--violet); }
+.projects-plan li div { display: grid; gap: 2px; min-width: 0; }
+.projects-plan li strong { font-size: 14px; font-weight: 650; }
+.projects-plan li span { font-size: 13px; color: var(--ink-soft); overflow-wrap: anywhere; }
+
+.projects-register { gap: 18px; }
+.projects-register-found { display: grid; gap: 10px; min-width: 0; }
+.projects-register-found:empty { display: none; }
+.projects-register-count { font-size: 13px; color: var(--ink-soft); }
+.projects-register-found ul { display: grid; max-height: 290px; overflow-y: auto; border: 1px solid var(--line); border-radius: 14px; }
+.projects-register-found li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 12px; }
+.projects-register-found li + li { border-top: 1px solid var(--line); }
+.projects-register-found li > span:not(.pill, .avatar) { display: grid; flex: 1; min-width: 0; }
+.projects-register-found li strong { overflow: hidden; font-size: 13.5px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.projects-register-found li strong + span { overflow: hidden; font: 11.5px var(--mono); color: var(--ink-faint); text-overflow: ellipsis; white-space: nowrap; }
+.projects-register-found li .pill { flex: none; }
+.projects-register-found li.dropped strong { text-decoration: line-through; color: var(--ink-soft); }
+.projects-register-note { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--ink-soft); }
+.projects-register-note svg { flex: none; margin-top: 2px; color: var(--ink-faint); }
+.projects-register-note.warn svg { color: var(--warn); }
+.projects-register-note.bad, .projects-register-note.bad svg { color: var(--bad); }
+.projects-register-guard { display: grid; gap: 12px; }
+.projects-register-switch { display: grid; gap: 1px; min-width: 0; text-align: left; }
+.projects-register-switch strong { font-size: 13px; font-weight: 650; }

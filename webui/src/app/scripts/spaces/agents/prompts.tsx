@@ -4,7 +4,6 @@ import { Search, Segments } from "../../controls";
 import { asError } from "../../../../scripts/state";
 import type * as Wire from "../../../../api/contracts";
 import { toast } from "../../../../scripts/dom";
-import { agentButton } from "../../agent_ask";
 import { markStale } from "../../data";
 import { useLivePanel } from "../../live_panel";
 import { editFile } from "../../space_kit";
@@ -96,7 +95,7 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
     glyph: "folder",
     small: true,
     tone: "ghost",
-    onclick: event => catalog && openPromptFiles(event.currentTarget, { activity, sources: catalog.sources, onCreate: create }),
+    onclick: event => catalog && openPromptFiles(event.currentTarget, { sources: catalog.sources, onCreate: create }),
   });
   // The CLI has no command that adds one prompt: a new one is typed into the file of the place being looked at, or into your own when that place is built in.
   const newButton = button({
@@ -140,11 +139,6 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
     actions: (
       <>
         <div className="prompt-places">{catalog && <Segments options={options} chosen={source} onPick={setSource} />}</div>
-        {agentButton(
-          activity,
-          { title: "Saved prompts", commands: ["agents run-prompt"], settings: "prompts", ideas: ["Save a prompt that …"] },
-          { small: true },
-        )}
         {newButton}
         {filesButton}
       </>

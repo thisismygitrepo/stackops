@@ -93,10 +93,11 @@ export function useRunner(activity: Activity) {
   };
 }
 
-// What the task that `key` started is doing, or how it went and what it changed. Nothing for a part with no task of its own.
-export function runStrip(runner: Runner, key: string) {
+// What the view's task is doing, or how it went and what it changed. It stands over whichever job is on show, since a task holds the
+// buttons of all three back.
+export function runStrip(runner: Runner) {
   const run = runner.current;
-  if (!run || run.key !== key) return null;
+  if (!run) return null;
   const strip = (tone: string, mark: ReactNode, title: string, body: string, ...tail: ReactNode[]) => (
     <div className={`stackops-maintain-strip ${tone}`}>
       {mark}
@@ -133,7 +134,7 @@ export function runStrip(runner: Runner, key: string) {
     "bad",
     icon("alert", 18),
     run.title,
-    said("It stopped with a problem, and the console shows what it said."),
+    said("It stopped with a problem. Show what happened to read what it said."),
     look("Show what happened"),
     dismiss,
   );

@@ -1,6 +1,7 @@
 import type { WindowState } from "./model";
 import { button, glyphTile, notice, skeleton } from "../../../widgets";
 import { orRestart } from "../../../server_restart";
+import { failureNotice } from "../failure";
 
 const UNSUPPORTED = {
   wayland: {
@@ -52,7 +53,7 @@ function permissionPanel({ launcher, onOpenSettings, onCheck }: { launcher: stri
 
 // What the page shows in place of the list while there is none: the first load, a machine that cannot list its windows, or a failure.
 // `missing` is a server from before this page existed, which only a restart cures.
-export function stateView(state: WindowState, { onOpenSettings, onCheck, onPlain }: { onOpenSettings(): void; onCheck(): void; onPlain(): void }) {
+export function stateView(state: WindowState, { onOpenSettings, onCheck }: { onOpenSettings(): void; onCheck(): void }) {
   if (state.kind === "loading" || state.kind === "ready")
     return (
       <div className="windows-loading">
@@ -69,14 +70,13 @@ export function stateView(state: WindowState, { onOpenSettings, onCheck, onPlain
       glyph: "refresh",
       title: "Restart StackOps to use this page",
       body: state.message,
-      action: orRestart(button({ label: "Use the plain form for now", small: true, onclick: onPlain })),
+      action: orRestart(),
     });
   }
-  return notice({
-    glyph: "alert",
-    tone: "bad",
+  return failureNotice({
     title: "The windows could not be listed",
-    body: state.message,
-    action: button({ label: "Try again", glyph: "refresh", small: true, onclick: onCheck }),
+    plain: "The system did not say which windows are open. Nothing was changed.",
+    error: state.message,
+    retry: onCheck,
   });
 }

@@ -8,7 +8,7 @@ import { Combo } from "../../../combo";
 import { PathField } from "../../../path_picker/field";
 import { copyChip } from "../../../widgets";
 import { plural } from "../../../words";
-import { home, remoteName } from "../update/words";
+import { home } from "../update/words";
 import { folderCard, folderTrouble } from "./folder_card";
 
 const TYPING_PAUSE_MILLISECONDS = 250;
@@ -96,7 +96,6 @@ export function SourceForm({ choice, plan, refs, change }: Props) {
     return `${refs.branches.length} ${refs.branches.length === 1 ? "branch" : "branches"} and ${plural(refs.tags.length + refs.more_tags, "tag")} on GitHub.${refs.more_tags > 0 ? ` The ${refs.tags.length} newest tags are listed. An older one works when typed.` : ""}`;
   }
 
-  const origin = choice.folder?.checkout?.origin;
   return (
     <div className="machine-install-form">
       <section className="machine-install-section">
@@ -125,9 +124,10 @@ export function SourceForm({ choice, plan, refs, change }: Props) {
           choice.typed.trim() && <span className="dim">Looking at the folder</span>
         )}
       </section>
-      <section className={reuses() ? "machine-install-section off" : "machine-install-section"}>
+      {!reuses() && (
+      <section className="machine-install-section">
         <h3>Where it comes from</h3>
-        <div className="machine-install-from" inert={reuses()}>
+        <div className="machine-install-from">
           <Segments
             options={
               [
@@ -159,16 +159,8 @@ export function SourceForm({ choice, plan, refs, change }: Props) {
             </div>
           )}
         </div>
-        {reuses() && (
-          <p className="machine-install-remark">
-            {icon("info", 15)}
-            <span>
-              The folder is already there{origin && " and follows " + remoteName(origin)}, so nothing is downloaded again and this choice does not
-              apply.
-            </span>
-          </p>
-        )}
       </section>
+      )}
       <section className="machine-install-section">
         <h3>Branch or tag</h3>
         <Combo

@@ -1,13 +1,12 @@
 import { Children, Fragment } from "react";
 import { Button } from "../../../controls";
 import { type CurrentState, home } from "../update/words";
-import { type Lane, type Release, type InstallationView, INSTALL_PATH, checkoutLine, installBlocker, laneOf, usualTrouble } from "./words";
+import { type Lane, type Release, type InstallationView, checkoutLine, installBlocker, laneOf, usualTrouble } from "./words";
 import type * as Wire from "../../../../../api/contracts";
-import type { AppContext } from "../../../context";
 import { icon } from "../../../../../scripts/dom";
-import { button, copyChip, glyphTile, notice, pathChip, pill } from "../../../widgets";
+import { button, copyChip, glyphTile, pathChip, pill } from "../../../widgets";
 import { relativeTime } from "../../../words";
-import { orRestart } from "../../../server_restart";
+import { failureNotice } from "../failure";
 
 const line = (...content: (React.ReactNode | React.ReactNode[])[]) => <p className="machine-install-line">{Children.toArray(content)}</p>;
 const trouble = (text: string) => (
@@ -56,7 +55,8 @@ function sourceFacts(state: CurrentState, plan: Wire.MachineInstallPlan, folder:
   if (used && state.installed) facts.push(pathChip(state.installed.origin));
   else if (usual.kind === "missing") facts.push(line("There is no source folder yet. The source is downloaded first, into"), pathChip(usual.path));
   else if (usual.project) facts.push(line("A folder is ready at"), pathChip(usual.path));
-  if (checkout)
+  // A folder the update follows has a card of its own on the page, with its branch and its last commit.
+  if (checkout && !(used && state.route === "checkout" && state.checkout.path === shown?.path))
     facts.push(
       line(`${checkoutLine(checkout)}.`),
       head && <p className="machine-install-line dim">{`Last commit "${head.title}", ${relativeTime(head.committed_at)}.`}</p>,
@@ -76,13 +76,12 @@ type LanesProps = InstallationView & {
   failure: string;
   release: Release | null;
   folder: Wire.FolderView | null;
-  tools: AppContext["tools"];
   onSwitch(target: Lane): void;
   onSource(): void;
   onRetry(): void;
   host: React.Ref<HTMLElement>;
 };
-export function Lanes({ tools, onSwitch, onSource, onRetry, host, ...props }: LanesProps) {
+export function Lanes({ onSwitch, onSource, onRetry, host, ...props }: LanesProps) {
   function lane({
     id,
     glyph,
@@ -128,12 +127,11 @@ export function Lanes({ tools, onSwitch, onSource, onRetry, host, ...props }: La
     busy,
   }: InstallationView & { plan: Wire.MachineInstallPlan | null; failure: string; release: Release | null; folder: Wire.FolderView | null }) {
     if (failure) {
-      return notice({
-        glyph: "alert",
-        tone: "bad",
+      return failureNotice({
         title: "How StackOps can be installed here could not be read",
-        body: failure,
-        action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: onRetry })),
+        plain: "StackOps could not look at uv, git and the source folder on this machine. Nothing was changed.",
+        error: failure,
+        retry: onRetry,
       });
     }
     if (plan === null) {
@@ -158,9 +156,9 @@ export function Lanes({ tools, onSwitch, onSource, onRetry, host, ...props }: La
       </Button>
     );
     const getSource = button({
-      label: "Get the source",
-      glyph: "download",
-      title: "Pick the folder, the branch, and HTTPS or SSH",
+      label: used === "source" ? "Change folder or branch" : "Get the source",
+      glyph: used === "source" ? "branch" : "download",
+      title: used === "source" ? "Move the folder to another branch, bring it up to date, or pick another folder" : "Pick the folder, the branch, and HTTPS or SSH",
       onclick: () => onSource(),
     });
     return (
@@ -215,15 +213,6 @@ export function Lanes({ tools, onSwitch, onSource, onRetry, host, ...props }: La
     <section className="machine-update-card machine-install-lanes" ref={host}>
       <header className="machine-update-card-head">
         <h2>Where StackOps comes from</h2>
-        <span className="spacer" />
-        {button({
-          label: "All options",
-          glyph: "sliders",
-          small: true,
-          tone: "ghost",
-          title: "The install command's own form",
-          onclick: () => tools.open(INSTALL_PATH, { plain: true }),
-        })}
       </header>
       <div className="machine-install-lanes-body">{paint(props)}</div>
     </section>

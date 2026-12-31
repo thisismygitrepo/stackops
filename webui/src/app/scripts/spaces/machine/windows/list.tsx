@@ -24,6 +24,12 @@ export function WindowList({ model, shown, view }: { model: WindowModel; shown: 
 
   function group(app: string, members: WindowEntry[]) {
     const flat = app === "";
+    if (!flat && members.length === 1)
+      return (
+        <section className="windows-group single" key={app} data-key={`group ${app}`}>
+          <ul className="windows-rows">{windowRow(members[0], { model, view, flat: true })}</ul>
+        </section>
+      );
     const open = members.filter(entry => !entry.minimized);
     const put = members.length - open.length;
     const ticked = members.filter(entry => view.picked.has(entry.id)).length;

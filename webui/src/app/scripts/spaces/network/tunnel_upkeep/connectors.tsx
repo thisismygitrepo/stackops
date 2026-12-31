@@ -7,6 +7,7 @@ import { toast } from "../../../../../scripts/dom";
 import { api, request } from "../../../../../scripts/state";
 import { agentButton } from "../../../agent_ask";
 import { confirmAction } from "../../../overlays";
+import { refreshButton } from "../../../space_kit";
 import { button } from "../../../widgets";
 import { plural } from "../../../words";
 import { failNotice } from "../kit";
@@ -18,13 +19,14 @@ import { Plan } from "./connectors_plan";
 import { Seen } from "./connectors_seen";
 import { readHosts } from "./hosts";
 import { phaseOf, runBanner, sayOf, upkeepHead, type UpkeepRun } from "./kit";
-import { DEFAULTS, PICKED_KEY, UPKEEP_API, UPKEEP_HASHES, listed, tuning, type Tuning } from "./words";
+import { DEFAULTS, PICKED_KEY, TYPED_KEY, UPKEEP_API, UPKEEP_HASHES, listed, tuning, type Tuning } from "./words";
 
 export type ConnectorView = {
   local: Wire.TunnelsLocal | null;
   localBlock: string;
   hosts: Wire.SshHost[] | null;
   hostsProblem: string;
+  typed: string[];
   picked: string[];
   lead: string[];
   withLocal: boolean | null;
@@ -63,13 +65,14 @@ export function open(_context: AppContext, { preset }: { preset: Preset }) {
   page.visit(preset);
 }
 
-export function Page({ context: { activity, tools } }: PageProps) {
+export function Page({ context: { activity } }: PageProps) {
   const reading = useTunnels();
   const { local, problem } = reading;
   const preset = page.usePreset();
   const hosts = useLoad(machines);
   const release = useLoad(latest);
   const [picked, setPicked] = useState<string[]>([]);
+  const [typed, setTyped] = useState<string[]>([]);
   const [lead, setLead] = useState<string[]>([]);
   const [include, setInclude] = useState<boolean>();
   const [options, setOptions] = useState<Tuning>({ cloudflared: "", service: "", wait: DEFAULTS.wait });
@@ -88,20 +91,24 @@ export function Page({ context: { activity, tools } }: PageProps) {
   const adopted = useRef<Preset>(undefined);
   useEffect(() => {
     if (!hosts.data) return;
-    const wanted: string[] =
-      adopted.current !== preset && preset.hosts !== undefined ? [preset.hosts].flat() : JSON.parse(localStorage.getItem(PICKED_KEY) ?? "[]");
+    const given = adopted.current !== preset && preset.hosts !== undefined;
+    const wanted: string[] = given ? [preset.hosts].flat() : JSON.parse(localStorage.getItem(PICKED_KEY) ?? "[]");
     adopted.current = preset;
-    const known = new Set(hosts.data.map(host => host.name));
-    const next = [...new Set(wanted)].filter(name => known.has(name));
+    const named = new Set(hosts.data.map(host => host.name));
+    // A machine the SSH settings do not hold was added by name: on this page before, or in the link that led here.
+    const byName: string[] = [...JSON.parse(localStorage.getItem(TYPED_KEY) ?? "[]"), ...(given ? wanted : [])];
+    const extra = [...new Set(byName)].filter(name => name !== "" && !named.has(name));
+    const next = [...new Set(wanted)].filter(name => named.has(name) || extra.includes(name));
+    keep(extra);
     setPicked(next);
     setLead(next);
   }, [hosts.data, preset]);
 
   const blockOf = (local: Wire.TunnelsLocal) =>
     !local.installed
-      ? "cloudflared is not installed on this machine, so there is nothing here to update. The machines below can still be updated over SSH."
+      ? "This machine is left out: cloudflared is not installed on it. The machines below can still be updated over SSH."
       : !local.service_known
-        ? `The update ends with a restart of the tunnel's systemd service, and ${local.system === "Linux" ? "this machine has no systemd" : `${local.system} has none`}. This machine is left out of the run.`
+        ? `This machine is left out: the update ends by restarting the tunnel's systemd service, and ${local.system === "Linux" ? "this machine has no systemd" : `${local.system} has none`}.`
         : "";
 
   const localBlock = local ? blockOf(local) : "";
@@ -113,6 +120,7 @@ export function Page({ context: { activity, tools } }: PageProps) {
     checks,
     options,
     run,
+    typed,
     hosts: hosts.data ?? null,
     hostsProblem: hosts.error?.message ?? "",
     withLocal: !localBlock && (include ?? !!local?.service_active),
@@ -121,6 +129,19 @@ export function Page({ context: { activity, tools } }: PageProps) {
   function select(names: string[]) {
     setPicked(names);
     localStorage.setItem(PICKED_KEY, JSON.stringify(names));
+  }
+  function keep(names: string[]) {
+    setTyped(names);
+    localStorage.setItem(TYPED_KEY, JSON.stringify(names));
+  }
+  // A machine given by name is ticked at once: it was named to be updated. One the SSH settings hold is only ticked.
+  function add(name: string) {
+    if (!hosts.data?.some(host => host.name === name) && !typed.includes(name)) keep([...typed, name]);
+    toggle(name, true);
+  }
+  function forget(name: string) {
+    keep(typed.filter(other => other !== name));
+    toggle(name, false);
   }
   function toggle(name: string, on: boolean) {
     select(on ? [...picked.filter(other => other !== name), name] : picked.filter(other => other !== name));
@@ -138,11 +159,13 @@ export function Page({ context: { activity, tools } }: PageProps) {
       if (!reading.health.has(handleOf(tunnel))) checkHealth(tunnel);
   }
 
+  // Only a machine the SSH settings hold is asked: the server reads no other, so that this page cannot be pointed at anything else.
   function check() {
     controller.current?.abort();
     const current = (controller.current = new AbortController());
-    setChecks(new Map(picked.map(name => [name, null])));
-    for (const name of picked) {
+    const asked = picked.filter(name => !typed.includes(name));
+    setChecks(new Map(asked.map(name => [name, null])));
+    for (const name of asked) {
       request<Wire.ConnectorCheck>(
         "POST",
         `${UPKEEP_API}/connector`,
@@ -196,19 +219,10 @@ export function Page({ context: { activity, tools } }: PageProps) {
     <div className="network-part network-upkeep">
       {upkeepHead({
         title: TITLE,
-        lede: "A connector is the cloudflared program that keeps a tunnel connected. This updates it on one machine after the other, so a tunnel that runs on two machines stays up the whole time.",
-        actions: [
-          agentButton(activity, { title: TITLE, commands: [PATHS.updateConnectors, PATHS.tunnelStatus] }),
-          button({ label: "Refresh", glyph: "refresh", onclick: reload }),
-          button({
-            label: "All options",
-            glyph: "sliders",
-            title: "The command's own form, with every option it has",
-            onclick: () => tools.open(PATHS.updateConnectors, { plain: true }),
-          }),
-        ],
+        lede: "A connector is the cloudflared program that keeps a tunnel connected. Machines are updated one at a time, so a tunnel on two of them stays up.",
+        actions: [agentButton(activity, { title: TITLE, commands: [PATHS.updateConnectors, PATHS.tunnelStatus] }), refreshButton(reload)],
       })}
-      {problem && failNotice(problem, reload)}
+      {problem && failNotice(problem, reload, "The connectors could not be read")}
       {runBanner({
         run: view.run,
         words: RUN_WORDS,
@@ -220,7 +234,7 @@ export function Page({ context: { activity, tools } }: PageProps) {
         <div className="network-upkeep-columns">
           <div className="network-stack">
             <Seen {...reading} local={local} release={view.release} onAsk={askVersions} />
-            <MachineList view={view} onToggle={toggle} onLocal={setInclude} onRetry={hosts.refresh} />
+            <MachineList view={view} onToggle={toggle} onLocal={setInclude} onRetry={hosts.refresh} onAdd={add} onForget={forget} />
           </div>
           <Plan
             view={view}

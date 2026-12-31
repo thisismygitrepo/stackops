@@ -5,10 +5,6 @@ import { relativeTime } from "../../words";
 
 export const BITWARDEN_HASH = "#/vault/bitwarden";
 export const UNLOCK_PATH = "devops vault bitwarden login-and-unlock";
-export const FIND_PATH = "devops vault bitwarden search";
-export const SYNC_PATH = "devops vault bitwarden sync";
-export const CLEAN_PATH = "devops vault bitwarden clean-cache";
-export const BITWARDEN_PATHS = [UNLOCK_PATH, FIND_PATH, "devops vault bitwarden load", SYNC_PATH, CLEAN_PATH, "devops vault bitwarden export-session"];
 export const APPS_ADDRESS = "#/apps/bw";
 // The values Unlock reads from the vault, under a login called `bitwarden`.
 export const KEY_NAMES = ["BW_CLIENTID", "BW_CLIENTSECRET", "BW_PASSWORD"];
@@ -16,6 +12,8 @@ export const KEY_NAMES = ["BW_CLIENTID", "BW_CLIENTSECRET", "BW_PASSWORD"];
 const STALE_DAYS = 7;
 const DAY_MILLISECONDS = 86400000;
 
+// "1 search", "2 searches": the shared plural only adds an s.
+export const searchCount = (count: number) => `${count} ${count === 1 ? "search" : "searches"}`;
 export const syncedLong = (state: Wire.BitwardenState) => Boolean(state.last_sync) && Date.now() - Date.parse(state.last_sync) > STALE_DAYS * DAY_MILLISECONDS;
 
 // The way from nothing to a vault that is open and in step, as four steps, each with how this machine stands on it. `state` is null while

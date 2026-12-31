@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useEffectEvent } from "react";
 import type { PageProps } from "../../Panel";
-import { Button } from "../../controls";
 import { toolArrival } from "../arrival";
 import { openSourceSheet } from "./install/source_sheet";
 import {
@@ -22,17 +21,17 @@ import "../../../styles/machine_update.css";
 import { toast } from "../../../../scripts/dom";
 import { agentButton } from "../../agent_ask";
 import { useStale } from "../../hooks";
-import { backLink } from "../../space_kit";
-import { button, notice, skeleton } from "../../widgets";
+import { backLink, refreshButton } from "../../space_kit";
+import { skeleton } from "../../widgets";
+import { failureNotice } from "./failure";
 import { facts } from "./update/facts";
 import { Hero } from "./update/hero";
-import { News } from "./update/news";
+import { News, hasNews } from "./update/news";
 import { Plan, publishBlock } from "./update/plan";
 import { installBanner } from "./install/outcome";
 import { Install } from "./install/part";
 import { PART_HASHES, readFolder } from "./install/words";
 import { blockerOf, cautionOf, verdictOf } from "./update/verdict";
-import { orRestart } from "../../server_restart";
 
 const arrival = toolArrival(UPDATE_HASH);
 export const open = arrival.open;
@@ -48,7 +47,7 @@ export function openPart(part: Opening["part"], preset: Preset) {
   }
 }
 
-export function Page({ context: { activity, tools }, rest }: PageProps) {
+export function Page({ context: { activity }, rest }: PageProps) {
   const incoming = arrival.useArrival();
   const [chosen, setChosen] = useState(() => optionsFrom(incoming?.preset ?? {}));
   const [state, setState] = useState<CurrentState>();
@@ -197,7 +196,6 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
     openSourceSheet({
       preset,
       activity,
-      tools,
       isBusy: () => busyRef.current,
       onStart: ({ title, folder, install, arguments: args }) =>
         follow(
@@ -226,7 +224,7 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
   }, [state, opening]);
   const onReveal = () => run && activity.reveal(run.id);
   const onDismiss = () => setRun(null);
-  const cards = state && facts({ state, latest, onChange: () => setOpening({ part: "install", preset: {} }) });
+  const cards = state && facts({ state, latest });
   const banner =
     state &&
     (run && run.kind !== "update"
@@ -238,32 +236,19 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
         <div className="view-title">
           {backLink("#/machine", "Machine")}
           <h1>{UPDATE_TITLE}</h1>
-          <p>
-            What is installed here, what is newer, and one button to bring this machine up to date. Further down, switch between the released package
-            and a source folder.
-          </p>
+          <p>The version installed on this machine, and what is newer. After an update the web UI needs a restart to show the new version.</p>
         </div>
         <div className="view-actions">
           {agentButton(activity, { commands: [UPDATE_PATH] })}
-          <Button glyph="refresh" title="Reads this machine again and asks the network afresh" onClick={check}>
-            Check again
-          </Button>
-          <Button
-            glyph="sliders"
-            title="The update command's own form, with every option it has"
-            onClick={() => tools.open(UPDATE_PATH, { plain: true })}
-          >
-            All options
-          </Button>
+          {refreshButton(check)}
         </div>
       </header>
       {failure ? (
-        notice({
-          glyph: "alert",
-          tone: "bad",
+        failureNotice({
           title: "This machine's install could not be read",
-          body: failure,
-          action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: check })),
+          plain: "StackOps could not find out which version is installed here. Nothing was changed.",
+          error: failure,
+          retry: check,
         })
       ) : !state ? (
         <div className="machine-update-waiting">
@@ -283,13 +268,11 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
             updating={busy && (run?.kind ?? "update") === "update"}
             onUpdate={update}
           />
-          <div className="machine-update-grid" data-route={state.route}>
+          <div className="machine-update-grid" data-route={state.route} data-news={hasNews(state, latest) ? "some" : "none"}>
             <News state={state} latest={latest} onRetry={check} />
-            {cards?.folder}
             <Plan state={state} effects={effects} options={options} onChange={setChosen} />
             <Install
               activity={activity}
-              tools={tools}
               state={state}
               busy={busy}
               attempt={attempt}
@@ -299,6 +282,7 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
               target={opening?.part === "install" ? opening.preset : undefined}
               openSource={openSource}
             />
+            {cards?.folder}
             {cards?.install}
           </div>
         </div>

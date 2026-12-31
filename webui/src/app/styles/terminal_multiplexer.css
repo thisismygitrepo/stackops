@@ -1,5 +1,5 @@
 /* Sessions › Multiplexer: the two defaults as they stand, then one card for each multiplexer StackOps can work with. */
-.mux.loading .mux-again svg { animation: spin 0.9s linear infinite; }
+.mux.loading .view-actions > .btn:last-child svg { animation: spin 0.9s linear infinite; }
 .mux .notice { margin-bottom: 14px; }
 /* Read by a screen reader, where the tick and the cross beside it are only pictures. */
 .mux-unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -22,9 +22,12 @@
 .mux-default > .mux-unpicked { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12.5px; color: var(--ink-faint); }
 .mux-default > .mux-issue { display: flex; align-items: flex-start; gap: 8px; font-weight: 600; color: var(--warn); }
 .mux-issue svg { margin-top: 3px; }
-.mux-default .mux-state { align-self: end; width: 100%; padding-top: 4px; }
+.mux-default > .btn { margin-top: 2px; }
 
-.mux-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+/* A row holds --cols cards where there is room, and the cards of the last row share its width, so no row ends in a hole. */
+.mux-grid { display: flex; flex-wrap: wrap; gap: 14px; }
+.mux-grid > * { flex: 1 1 calc((100% - (var(--cols) - 1) * 14px) / var(--cols)); min-width: min(330px, 100%); }
+.mux-grid > :only-child { flex-grow: 0; }
 .mux-grid .skeleton { height: 246px; border-radius: 22px; }
 .mux-card { display: grid; grid-template-rows: auto auto 1fr auto auto; align-content: start; gap: 12px; min-width: 0; padding: 18px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 22px; outline-offset: 3px; }
 .mux-card.current { background: var(--brand-wash), var(--panel-solid); border-color: color-mix(in srgb, var(--violet) 50%, transparent); }
@@ -37,14 +40,11 @@
 .mux-card-title span:empty { display: none; }
 /* Room for three lines, so what is running sits at the same height on every card of a row. */
 .mux-about { min-height: 4.5em; font-size: 13px; color: var(--ink-soft); }
-/* One that cannot be picked here: the card steps back, and what stays in full ink is the reason and the way forward. */
-.mux-card:is(.missing, .unsupported) { background: transparent; border-style: dashed; border-color: var(--line-strong); }
-.mux-card:is(.missing, .unsupported) :is(.avatar, .mux-works) { filter: grayscale(1); opacity: 0.5; }
-.mux-card:is(.missing, .unsupported) :is(h3, .mux-about) { color: var(--ink-faint); }
+/* One that is not installed is shown only when asked for: a dashed edge tells it from the ones that are here, and nothing is dimmed. */
+.mux-card.missing { background: transparent; border-style: dashed; border-color: var(--line-strong); }
 .mux-card.problem { border-color: color-mix(in srgb, var(--warn) 42%, transparent); }
-.mux-way { display: grid; align-self: start; justify-items: start; gap: 10px; padding: 12px 14px; font-size: 13px; color: var(--ink-soft); background: var(--well); border-radius: 14px; }
-.mux-way p { overflow-wrap: anywhere; }
-.mux-card.problem .mux-way { background: color-mix(in srgb, var(--warn) 11%, transparent); }
+.mux-way { align-self: start; min-height: 30px; font-size: 13px; overflow-wrap: anywhere; color: var(--ink-soft); }
+.mux-card.problem .mux-way { font-weight: 600; color: var(--warn); }
 
 .mux-state { align-self: start; min-width: 0; }
 .mux-running { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 30px; font-size: 13px; color: var(--ink-soft); animation: fade-in 0.3s; }
@@ -76,6 +76,6 @@
 @media (max-width: 860px) {
   .mux-default { padding: 18px; }
   .mux-default-name strong { font-size: 24px; }
-  .mux-grid { grid-template-columns: minmax(0, 1fr); }
+  .mux-grid > * { flex-basis: 100%; }
   .mux-about { min-height: 0; }
 }

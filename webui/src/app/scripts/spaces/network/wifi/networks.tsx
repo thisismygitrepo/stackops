@@ -37,6 +37,8 @@ function merge({ saved, remembered, current }: Wire.WifiOverview, nearby: Wire.N
   return [...rows.values()];
 }
 
+// What the card offers follows what this system allows. Where networks cannot be joined from here there is no Join button to press, and
+// where the ones in range are not listed there is no signal to sort by: the list is then the names this machine knows, and nothing more.
 export function NetworksCard({
   overview,
   nearby,
@@ -61,14 +63,11 @@ export function NetworksCard({
   }, [proposed]);
   const term = query.trim().toLowerCase();
   const rows = merge(overview, nearby);
-  const disabled = !!overview.connect_blocker || !!busy;
-  const look = button({
-    label: "Look again",
-    glyph: "refresh",
-    small: true,
-    title: "Asks the adapter to look for networks afresh, which takes a few seconds",
-    onclick: () => onLookAgain(),
-  });
+  const canJoin = overview.connect_blocker === "";
+  const ranged = overview.nearby_blocker === "";
+  const disabled = !!busy;
+  // A mark every row carries says nothing, so it is left off then.
+  const allRemembered = rows.length > 1 && rows.every(network => network.remembered);
 
   const wayOf = (network: Network): WifiChoice =>
     network.saved
@@ -79,7 +78,7 @@ export function NetworksCard({
 
   const rowOf = (network: Network) => (
     <li key={network.name} className={`network-wifi-row${network.inUse ? " current" : ""}`}>
-      {overview.nearby_blocker === "" && signalBars(network.nearby ? network.nearby.percent : null)}
+      {ranged && <span title={network.nearby ? `Signal ${network.nearby.percent}%` : "Not in range"}>{signalBars(network.nearby ? network.nearby.percent : null)}</span>}
       <div className="network-wifi-text">
         <strong>
           {network.name}
@@ -91,27 +90,19 @@ export function NetworksCard({
         </strong>
         <div className="network-key-facts">
           {network.inUse && pill("Connected", "good")}
-          {network.nearby ? pill(`In range, ${network.nearby.percent}%`, "") : overview.nearby_blocker === "" && pill("Out of range", "")}
+          {ranged && !network.nearby && pill("Out of range", "")}
           {network.nearby && !network.nearby.security && pill("Open, no password", "warn")}
           {network.saved && pill("Password in the vault", "accent")}
-          {network.remembered && pill("Known to this machine", "")}
+          {network.remembered && !allRemembered && pill("Known to this machine", "")}
         </div>
       </div>
-      {!network.inUse && (
+      {canJoin && !network.inUse && (
         <span
           className="network-wifi-join"
           data-open={String(isOpenStranger(network))}
-          title={
-            overview.connect_blocker ||
-            (isOpenStranger(network) ? OPEN_REASON : wayOf(network).kind === "new" ? "Asks for the password first" : "Joins at once")
-          }
+          title={isOpenStranger(network) ? OPEN_REASON : wayOf(network).kind === "new" ? "Asks for the password first" : "Joins at once"}
         >
-          <button
-            type="button"
-            disabled={disabled || isOpenStranger(network)}
-            className={network.nearby && !isOpenStranger(network) ? "btn small primary" : "btn small plain"}
-            onClick={() => onJoin(wayOf(network))}
-          >
+          <button type="button" disabled={disabled || isOpenStranger(network)} className="btn small plain" onClick={() => onJoin(wayOf(network))}>
             {busy === wayOf(network).name ? "Joining…" : "Join"}
           </button>
         </span>
@@ -119,45 +110,54 @@ export function NetworksCard({
     </li>
   );
 
+  // A filter that would show everything, or nothing, is not offered.
+  const filters = FILTERS.filter(([id, , accepts]) => id === "all" || id === filter || (rows.some(accepts) && !rows.every(accepts)));
   const accepts = FILTERS.find(([id]) => id === filter)![2];
   const found = rows.filter(network => accepts(network) && network.name.toLowerCase().includes(term));
   const strength = (network: Network) => (network.inUse ? 200 : (network.nearby?.percent ?? -1));
-  found.sort((left, right) => (sort === "signal" ? strength(right) - strength(left) : 0) || left.name.localeCompare(right.name));
-  const notes = [overview.connect_blocker, overview.nearby_blocker !== overview.connect_blocker && overview.nearby_blocker, overview.saved_problem]
-    .filter((note): note is string => Boolean(note))
-    .map(reason);
+  found.sort((left, right) => (ranged && sort === "signal" ? strength(right) - strength(left) : 0) || left.name.localeCompare(right.name));
+  // What this system does not allow is one note, however many things it is; a vault that could not be read is another.
+  const limits = [...new Set([overview.connect_blocker, overview.nearby_blocker])].filter(Boolean).join(" ");
+  const notes = [limits, overview.saved_problem].filter(Boolean).map(reason);
+  const searchable = rows.length >= FILTER_FROM || !!term;
+  const sortable = ranged && rows.length > 1;
   return (
-    <section className="network-card network-wifi-networks">
+    <section className={"network-card network-wifi-networks" + (canJoin || ranged ? "" : " names")}>
       {cardHead(
-        "Networks",
-        <span className="count">{plural(rows.length, "network")}</span>,
+        ranged ? "Networks" : "Networks this machine knows",
+        rows.length > 0 && <span className="count">{plural(rows.length, "network")}</span>,
         <span className="spacer" />,
-        !overview.nearby_blocker && look,
-        <button
-          className="btn small plain"
-          type="button"
-          title={overview.connect_blocker}
-          disabled={disabled}
-          onClick={() => onJoin({ kind: "new", name: "" })}
-        >
-          {icon("plus", 14)}
-          <span>Join another network</span>
-        </button>,
+        ranged &&
+          button({
+            label: "Look again",
+            glyph: "refresh",
+            small: true,
+            title: "Asks the adapter to look for networks afresh, which takes a few seconds",
+            onclick: () => onLookAgain(),
+          }),
+        canJoin && rows.length > 0 && (
+          <button className="btn small plain" type="button" disabled={disabled} onClick={() => onJoin({ kind: "new", name: "" })}>
+            {icon("plus", 14)}
+            <span>Join another network</span>
+          </button>
+        ),
       )}
       <div className="network-notes">{Children.toArray(notes)}</div>
-      {(rows.length >= FILTER_FROM || !!term || filter !== "all") && (
+      {(filters.length > 1 || searchable || sortable) && (
         <div className="network-toolbar">
-          <div className="chip-row">
-            {FILTERS.filter(([id]) => id !== "near" || !overview.nearby_blocker).map(([id, label, accepts]) => (
-              <button className="chip-button" type="button" key={id} aria-pressed={id === filter} onClick={() => setFilter(id)}>
-                <span>{label}</span>
-                <b>{rows.filter(accepts).length}</b>
-              </button>
-            ))}
-          </div>
+          {filters.length > 1 && (
+            <div className="chip-row">
+              {filters.map(([id, label, accepts]) => (
+                <button className="chip-button" type="button" key={id} aria-pressed={id === filter} onClick={() => setFilter(id)}>
+                  <span>{label}</span>
+                  <b>{rows.filter(accepts).length}</b>
+                </button>
+              ))}
+            </div>
+          )}
           <span className="spacer" />
-          <Segments options={SORTS} chosen={sort} onPick={setSort} />
-          <Search label="Filter networks" text={query} change={setQuery} />
+          {sortable && <Segments options={SORTS} chosen={sort} onPick={setSort} />}
+          {searchable && <Search label="Filter networks" text={query} change={setQuery} />}
         </div>
       )}
       <ul className="network-wifi-list">
@@ -165,14 +165,11 @@ export function NetworksCard({
           <li>
             {notice({
               glyph: "globe",
-              title: "No network to pick from yet",
-              body: "A network saved in the Vault shows up here and joins at one click: a login tagged wifi, with the keys ssid and password.",
-              action: (
-                <a className="btn small" href="#/vault">
-                  {icon("lock", 14)}
-                  <span>Open the Vault</span>
-                </a>
-              ),
+              title: canJoin ? "No network to pick from yet" : "This machine knows no network yet",
+              body: canJoin
+                ? "Join one with its password and keep it in the Vault. From then on it joins at one click."
+                : "A network joined from the system's own Wi-Fi menu shows up here.",
+              action: canJoin && button({ label: "Join a network", glyph: "plus", small: true, tone: "primary", disabled, onclick: () => onJoin({ kind: "new", name: "" }) }),
             })}
           </li>
         ) : found.length ? (

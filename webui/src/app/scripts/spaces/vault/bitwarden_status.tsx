@@ -4,10 +4,42 @@ import type { BitwardenActions } from "./bitwarden_page";
 import type * as Wire from "../../../../api/contracts";
 import { button, callout, pathChip } from "../../widgets";
 import { formatBytes, plural, relativeTime } from "../../words";
-import { KEY_NAMES, headlineOf, stepsOf } from "./bitwarden_words";
+import { KEY_NAMES, headlineOf, searchCount, stepsOf, syncedLong } from "./bitwarden_words";
 import { mark } from "./tools_kit";
 
-// How Bitwarden stands on this machine, and the three things to do about it. Each button is live only when its command can work, and says
+function actionButton({
+  label,
+  glyph,
+  tone,
+  busy,
+  working,
+  blocked,
+  onclick,
+}: {
+  label: string;
+  glyph: string;
+  tone?: string;
+  busy: string;
+  working: boolean;
+  blocked: string;
+  onclick(): void;
+}) {
+  return (
+    <Button
+      glyph={glyph}
+      primary={tone === "primary"}
+      className={working ? "vault-tools-busy" : undefined}
+      disabled={Boolean(blocked || busy)}
+      title={blocked}
+      onClick={onclick}
+    >
+      {working ? `${label}…` : label}
+    </Button>
+  );
+}
+
+// How Bitwarden stands on this machine, and what to do about it. Once it is unlocked and in step there is one line and Sync; the steps
+// are drawn only while one of them is still to be taken. Each button is live only when its command can work, and says
 // why when it cannot. `actions` are the page's: unlock(account), sync(), clear(), addKey(), showKey(), install().
 export function Status({
   actions,
@@ -29,37 +61,6 @@ export function Status({
     if (requested) setPicked(requested);
   }, [requested]);
   const account = state?.key_sets.find(set => set.account === picked)?.account ?? state?.key_sets.find(set => set.current)?.account ?? null;
-  function actionButton({
-    label,
-    glyph,
-    tone,
-    busy,
-    working,
-    blocked,
-    onclick,
-  }: {
-    label: string;
-    glyph: string;
-    tone?: string;
-    busy: string;
-    working: boolean;
-    blocked: string;
-    onclick(): void;
-  }) {
-    return (
-      <Button
-        glyph={glyph}
-        primary={tone === "primary"}
-        className={working ? "vault-tools-busy" : undefined}
-        disabled={Boolean(blocked || busy)}
-        title={blocked}
-        onClick={onclick}
-      >
-        {working ? `${label}…` : label}
-      </Button>
-    );
-  }
-
   // Which of the vault's API keys Unlock would use, and what stands in its way. A vault with several needs one named, as the command does.
   function keyOf(state: Wire.BitwardenState) {
     const sets = state.key_sets;
@@ -125,13 +126,6 @@ export function Status({
     return { blocked: chosen ? "" : "Choose which account's key to unlock with.", chosen, note: chooser || null };
   }
 
-  const holds = !place.cache_exists
-    ? "Nothing is saved yet. Unlocking saves the session here, and a search saves what it found."
-    : !state
-      ? "It holds the session that keeps Bitwarden unlocked for StackOps, and what earlier searches found."
-      : !state.cache_opened
-        ? "This machine's GPG key could not open it, so the session in it cannot be used. Clearing it and unlocking again starts afresh."
-        : `It holds ${state.session_saved ? "the session that keeps Bitwarden unlocked for StackOps" : "no session"} and ${state.saved_searches === 0 ? "no saved searches" : `what ${plural(state.saved_searches, "search")} found, the list below among them`}. It is encrypted with this machine's GPG key.`;
   const { tone, title, body } = headlineOf(place, state);
   const key = state && place.installed ? keyOf(state) : { blocked: "", note: null, chosen: null };
   const unlocked = state?.status === "unlocked";
@@ -147,25 +141,28 @@ export function Status({
         }),
       ]
     : [
-        actionButton({
-          label: switching ? "Switch account" : "Unlock",
-          glyph: "key",
-          tone: unlocked && !switching ? "plain" : "primary",
-          busy,
-          working: busy === "unlock",
-          blocked: !state ? "Still asking Bitwarden how it stands." : unlocked && !switching ? "Bitwarden is already unlocked." : key.blocked,
-          onclick: () => actions.unlock(state && state.key_sets.length > 1 ? account : null),
-        }),
-        actionButton({
-          label: "Sync",
-          glyph: "sync",
-          tone: unlocked && !switching ? "primary" : "plain",
-          busy,
-          working: busy === "sync",
-          blocked: !state ? "Still asking Bitwarden how it stands." : unlocked ? "" : "Unlock Bitwarden first. A sync needs the vault open.",
-          onclick: actions.sync,
-        }),
+        (!unlocked || switching) &&
+          actionButton({
+            label: switching ? "Switch account" : "Unlock",
+            glyph: "key",
+            tone: "primary",
+            busy,
+            working: busy === "unlock",
+            blocked: !state ? "Still asking Bitwarden how it stands." : key.blocked,
+            onclick: () => actions.unlock(state && state.key_sets.length > 1 ? account : null),
+          }),
+        unlocked &&
+          actionButton({
+            label: "Sync",
+            glyph: "sync",
+            tone: !switching && syncedLong(state) ? "primary" : "plain",
+            busy,
+            working: busy === "sync",
+            blocked: "",
+            onclick: actions.sync,
+          }),
       ];
+  const settled = unlocked && !switching;
   return (
     <div className="vault-bw-status">
       <section className="vault-bw-hero">
@@ -177,18 +174,20 @@ export function Status({
           </div>
           <div className="vault-bw-actions">{Children.toArray(controls)}</div>
         </div>
-        <ol className="vault-bw-steps">
-          {stepsOf(place, state).map((step, index) => (
-            <li key={index} className={step.tone}>
-              {mark(step.tone === "idle" ? "idle" : step.tone, 13)}
-              <div>
-                <span className="overline">{`Step ${index + 1}`}</span>
-                <strong>{step.title}</strong>
-                {step.detail && <span className="dim">{step.detail}</span>}
-              </div>
-            </li>
-          ))}
-        </ol>
+        {!settled && (
+          <ol className="vault-bw-steps">
+            {stepsOf(place, state).map((step, index) => (
+              <li key={index} className={step.tone}>
+                {mark(step.tone === "idle" ? "idle" : step.tone, 13)}
+                <div>
+                  <span className="overline">{`Step ${index + 1}`}</span>
+                  <strong>{step.title}</strong>
+                  {step.detail && <span className="dim">{step.detail}</span>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
         <div className="vault-bw-notes">
           {failure &&
             callout({
@@ -200,27 +199,47 @@ export function Status({
           {!unlocked || key.chosen?.gap || state.key_sets.length > 1 ? key.note : null}
         </div>
       </section>
-      <section className="vault-bw-cache">
-        <div className="vault-bw-cache-text">
-          <h3>Saved on this machine</h3>
-          <p>{holds}</p>
-          {place.cache_exists && (
-            <div className="vault-bw-cache-facts">
-              <strong>{formatBytes(place.cache_bytes)}</strong>
-              <span className="dim">{`changed ${relativeTime(place.cache_modified)}`}</span>
-              {pathChip(place.cache_path)}
-            </div>
-          )}
-        </div>
-        {actionButton({
-          label: place.cache_exists ? `Clear the cache · ${formatBytes(place.cache_bytes)}` : "Clear the cache",
-          glyph: "trash",
-          busy,
-          working: busy === "clear",
-          blocked: place.cache_exists ? "" : "There is nothing saved to clear.",
-          onclick: actions.clear,
-        })}
-      </section>
     </div>
+  );
+}
+
+// What the Bitwarden commands keep on this machine, and the way to clear it. Drawn only while something is saved.
+export function Cache({
+  actions,
+  place,
+  state,
+  busy,
+}: {
+  actions: Pick<BitwardenActions, "clear">;
+  place: Wire.BitwardenPlace;
+  state: Wire.BitwardenState | null;
+  busy: string;
+}) {
+  if (!place.cache_exists) return null;
+  const holds = !state
+    ? "It holds the session that keeps Bitwarden unlocked for StackOps, and what earlier searches found."
+    : !state.cache_opened
+      ? "This machine's GPG key could not open it, so the session in it cannot be used. Clearing it and unlocking again starts afresh."
+      : `It holds ${state.session_saved ? "the session that keeps Bitwarden unlocked for StackOps" : "no session"} and ${state.saved_searches === 0 ? "no saved searches" : `what ${searchCount(state.saved_searches)} found, the list above among them`}. It is encrypted with this machine's GPG key.`;
+  return (
+    <section className="block vault-bw-cache">
+      <div className="vault-bw-cache-text">
+        <h3>Saved on this machine</h3>
+        <p>{holds}</p>
+        <div className="vault-bw-cache-facts">
+          <strong>{formatBytes(place.cache_bytes)}</strong>
+          <span className="dim">{`changed ${relativeTime(place.cache_modified)}`}</span>
+          {pathChip(place.cache_path)}
+        </div>
+      </div>
+      {actionButton({
+        label: "Clear the cache",
+        glyph: "trash",
+        busy,
+        working: busy === "clear",
+        blocked: "",
+        onclick: actions.clear,
+      })}
+    </section>
   );
 }

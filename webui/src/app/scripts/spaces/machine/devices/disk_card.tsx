@@ -25,8 +25,8 @@ function rowList(rows: VolumeRow[], options: DeviceOptions, slots: Map<string, s
   return <ul className="devices-rows">{rows.map(row => volumeRow(row, { ...options, pointed, slot: slots?.get(row.volume.id) }))}</ul>;
 }
 
-// The system parts a disk keeps out of the list, as one line that brings them into it.
-function partsFold(group: VolumeGroup, { handlers }: DeviceOptions, pointed: string | null) {
+// The system parts of a disk as one line under its volumes. They stay out of the list until this line brings them in, and it takes them out again.
+function partsFold(group: VolumeGroup, { handlers, view }: DeviceOptions, pointed: string | null) {
   const parts = group.volumes.filter(volume => volume.helper);
   const bytes = parts.reduce((sum, volume) => sum + (volume.pool === "" ? volume.size : (volume.used ?? 0)), 0);
   return (
@@ -35,11 +35,15 @@ function partsFold(group: VolumeGroup, { handlers }: DeviceOptions, pointed: str
       type="button"
       data-key="parts"
       title="What the system keeps on this disk for itself: start-up files, recovery, extra memory"
-      onClick={handlers.showParts}
+      aria-expanded={view.parts}
+      onClick={handlers.toggleParts}
     >
       <i className="devices-dot" data-slot="quiet" />
       <span>{partsLine(parts.length, bytes)}</span>
-      <em>Show them{icon("down", 13)}</em>
+      <em>
+        {view.parts ? "Hide them" : "Show them"}
+        {icon("down", 13)}
+      </em>
     </button>
   );
 }
@@ -94,7 +98,7 @@ export function DiskCard({ group, rows, options }: { group: VolumeGroup; rows: V
       {eject}
     </header>
   );
-  const hiddenParts = !view.parts && view.term.trim() === "" && group.volumes.some(volume => volume.helper);
+  const foldParts = view.term.trim() === "" && view.state === "all" && group.volumes.some(volume => volume.helper);
   return (
     <section
       className="devices-disk"
@@ -108,7 +112,7 @@ export function DiskCard({ group, rows, options }: { group: VolumeGroup; rows: V
       {head}
       <SpaceMap disk={disk} pointed={pointed} onPoint={point} />
       {rowList(rows, options, slots, pointed)}
-      {hiddenParts && partsFold(group, options, pointed)}
+      {foldParts && partsFold(group, options, pointed)}
     </section>
   );
 }

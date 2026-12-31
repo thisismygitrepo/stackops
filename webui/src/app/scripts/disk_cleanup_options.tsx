@@ -1,6 +1,4 @@
 import { useState, useReducer } from "react";
-import { Segments } from "./controls";
-import type { Risk } from "../../api/contracts";
 import { icon, tildify } from "../../scripts/dom";
 import { state } from "../../scripts/state";
 import { CATEGORY_ORDER, categoryOf } from "./disk_cleanup_words";
@@ -8,25 +6,11 @@ import { openPopover } from "./overlays";
 import { PathField } from "./path_picker/field";
 import { button, field } from "./widgets";
 
-const LEVELS = [
-  ["safe", "Safe only"],
-  ["caution", "Also “check first”"],
-  ["danger", "Everything"],
-] as const;
-const LEVEL_HINTS = {
-  safe: "Only things that come back by themselves are ticked for you.",
-  caution: "Also ticks things you may have to reinstall, rebuild, or lose. Read them before cleaning.",
-  danger: "Ticks everything that was found, including data that cannot be recovered.",
-};
-
-type Options = { categories: Set<string>; level: Risk; admin: boolean; roots: string[] };
-export type OptionChange = "categories" | "picks" | "roots";
-export const defaultOptions = (): Options => ({ categories: new Set(CATEGORY_ORDER), level: "safe", admin: false, roots: [] });
-export const changedOptions = (options: Options) =>
-  Number(options.categories.size !== CATEGORY_ORDER.length) +
-  Number(options.level !== "safe") +
-  Number(options.admin) +
-  Number(options.roots.length > 0);
+// What the scan looks at. What gets removed is ticked on the page itself, never from here.
+type Options = { categories: Set<string>; roots: string[] };
+export type OptionChange = "categories" | "roots";
+export const defaultOptions = (): Options => ({ categories: new Set(CATEGORY_ORDER), roots: [] });
+export const changedOptions = (options: Options) => Number(options.categories.size !== CATEGORY_ORDER.length) + Number(options.roots.length > 0);
 
 function absolute(text: string) {
   const { home } = state.boot;
@@ -62,7 +46,7 @@ function CleanupOptions({ options, onChange }: Props) {
     Object.assign(options, defaultOptions());
     if (categories.size !== CATEGORY_ORDER.length) onChange("categories");
     if (roots.length) onChange("roots");
-    change("picks");
+    draw();
   }
   return (
     <div className="tune-panel cleanup-options">
@@ -89,36 +73,6 @@ function CleanupOptions({ options, onChange }: Props) {
           ))}
         </div>,
       )}
-      {field(
-        "Tick for me",
-        <Segments
-          options={LEVELS}
-          chosen={options.level}
-          onPick={value => {
-            options.level = value;
-            change("picks");
-          }}
-        />,
-        LEVEL_HINTS[options.level],
-      )}
-      <button
-        type="button"
-        className="field toggle-row"
-        role="switch"
-        aria-checked={options.admin}
-        onClick={() => {
-          options.admin = !options.admin;
-          change("picks");
-        }}
-      >
-        <div>
-          <div className="field-label">
-            <span>Places that need an administrator</span>
-          </div>
-          <p className="field-hint">Tick those for me too. You are asked for the password when cleaning.</p>
-        </div>
-        <i className="switch" />
-      </button>
       <div className="field">
         <div className="field-label">
           <span>Search for project folders in</span>

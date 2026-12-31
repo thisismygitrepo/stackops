@@ -92,8 +92,8 @@ def advise_on_logins(logins: list[Login], version: str, reading: VaultReading, t
         several=f"""{len(soon)} secrets are due for replacement within {VAULT_DUE_SOON_DAYS} days""", why="Nothing is wrong yet. They are listed so the replacement can be planned.",
     )
     add(
-        rule="undated", check="rotation", level="note", places=undated, one="1 secret keeps a rotation record that never comes due",
-        several=f"""{len(undated)} secrets keep a rotation record that never comes due""", why="To count the days, the vault needs the date a secret was last replaced, written as year-month-day and not in the future.",
+        rule="undated", check="rotation", level="note", places=undated, one="1 secret keeps a replacement record that never comes due",
+        several=f"""{len(undated)} secrets keep a replacement record that never comes due""", why="To count the days, the vault needs the date a secret was last replaced, written as year-month-day and not in the future.",
     )
     add(
         rule="empty", check="values", level="note", places=empty, one=f"""The value “{empty[0]["field"] if empty else ""}” is empty""", several=f"""{len(empty)} values are empty""",

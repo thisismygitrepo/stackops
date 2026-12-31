@@ -7,13 +7,14 @@ import { icon, tildify, toast } from "../../../../../scripts/dom";
 import { asError, state as app } from "../../../../../scripts/state";
 import { confirmAction } from "../../../overlays";
 import { button, emojiTile, notice, pill, sectionHead, skeleton } from "../../../widgets";
+import { readFailure } from "../kit";
 import { relativeTime } from "../../../words";
 import { sizePhrase } from "./facts";
 import { usePlace } from "./place";
 
 const shown = (path: string) => tildify(path, app.boot.home);
 
-export function useDownload({ activity, tools, state, active, preset, onBuild }: JobSetup & { onBuild: () => void }) {
+export function useDownload({ activity, state, active, preset, onBuild }: JobSetup & { onBuild: () => void }) {
   const [attempt, retry] = useState(0);
   const [folder, setFolder] = useState("");
   const [wanted, pick] = useState(preset.target);
@@ -27,6 +28,7 @@ export function useDownload({ activity, tools, state, active, preset, onBuild }:
   const targets = result?.data?.targets;
   const problem = result?.error?.message ?? result?.data?.problem;
   const published = targets?.filter(target => target.available) ?? [];
+  const unpublished = targets?.filter(target => !target.available) ?? [];
   const here = targets?.find(target => target.here);
   const picked =
     (published.find(target => target.key === wanted) ?? published.find(target => target.here) ?? (published.length === 1 ? published[0] : null))
@@ -35,18 +37,37 @@ export function useDownload({ activity, tools, state, active, preset, onBuild }:
     label: "Where to put it",
     purpose: "stackops-offline-download",
     defaultFolder: state.download_root,
-    name: `${state.folder_prefix}-${picked || "…"}`,
+    name: picked ? `${state.folder_prefix}-${picked}` : "",
     active,
     state,
     value: folder,
     onInput: setFolder,
   });
+  // With no published installer to pick, or no list of them, there is nothing to download: where it would go and the button are left out.
+  const unable = !!problem || (!!targets && !published.length);
   const busy = starting || run?.phase === "running";
-  const label = busy ? "Downloading" : picked ? `Download for ${describeTarget(picked).label}` : "Download";
+  const label = run?.phase === "running" ? "Downloading" : picked ? `Download for ${describeTarget(picked).label}` : "Download";
   const disabled = busy || !!problem || !picked || !state.downloader || !place.ok;
 
+  // One published system: it can be picked when there are several, and is a plain statement when it is the only one.
   function tile(target: Wire.TargetsView["targets"][number]) {
     const made = describeTarget(target.key);
+    const content = (
+      <>
+        {emojiTile(made.emoji, target.key, 42)}
+        <span className="stackops-offline-target-text">
+          <strong>{made.system}</strong>
+          <span>{made.processor}</span>
+        </span>
+        {target.here && <span className="stackops-offline-target-marks">{pill("This machine", "accent")}</span>}
+      </>
+    );
+    if (published.length === 1)
+      return (
+        <div key={target.key} className="stackops-offline-target only">
+          {content}
+        </div>
+      );
     return (
       <button
         key={target.key}
@@ -54,32 +75,22 @@ export function useDownload({ activity, tools, state, active, preset, onBuild }:
         type="button"
         role="radio"
         aria-checked={target.key === picked}
-        disabled={!target.available}
         onClick={() => pick(target.key)}
       >
-        {emojiTile(made.emoji, target.key, 42)}
-        <span className="stackops-offline-target-text">
-          <strong>{made.system}</strong>
-          <span>{made.processor}</span>
-        </span>
-        <span className="stackops-offline-target-marks">
-          {target.here && pill("This machine", "accent")}
-          {pill(target.available ? "Published" : "Not published yet", target.available ? "good" : "")}
-        </span>
+        {content}
       </button>
     );
   }
 
   function grid() {
     if (problem)
-      return notice({
-        glyph: "alert",
-        tone: "bad",
+      return readFailure({
         title: "The list of installers could not be read",
-        body: problem,
-        action: button({ label: "Try again", glyph: "refresh", small: true, onclick: () => retry(n => n + 1) }),
+        body: "The list of published installers comes with StackOps, or is asked for over the internet when it does not.",
+        raw: problem,
+        retry: () => retry(n => n + 1),
       });
-    if (!targets) return skeleton(6, "row");
+    if (!targets) return skeleton(2, "row");
     if (!published.length)
       return notice({
         glyph: "download",
@@ -87,7 +98,7 @@ export function useDownload({ activity, tools, state, active, preset, onBuild }:
         body: "An installer shows up here once someone has built one and uploaded it. You can build one for this machine's system right now.",
         action: button({ label: "Build one here", glyph: "cube", small: true, onclick: onBuild }),
       });
-    return targets.map(tile);
+    return published.map(tile);
   }
 
   async function download() {
@@ -149,41 +160,34 @@ export function useDownload({ activity, tools, state, active, preset, onBuild }:
     <div className="stackops-offline-job">
       {outcomeBanner({ run, onReveal: activity.reveal, onDismiss: () => setRun(null) })}
       <section className="stackops-offline-step">
-        {sectionHead("The system it is for", <span className="count">{targets && `${published.length} of ${targets.length} published`}</span>)}
+        {!unable && sectionHead("The system it is for")}
         <div
-          className={"stackops-offline-targets" + (problem || (targets && !published.length) ? " stackops-offline-wide" : "")}
-          role="radiogroup"
+          className={"stackops-offline-targets" + (unable ? " stackops-offline-wide" : "")}
+          role={published.length > 1 ? "radiogroup" : undefined}
           aria-label="The system the installer is for"
         >
           {grid()}
         </div>
+        {unpublished.length > 0 && published.length > 0 && (
+          <p className="stackops-offline-unpublished">
+            Not published yet: {unpublished.map(target => describeTarget(target.key).label).join(" · ")}.{" "}
+            {here && !here.available && "That includes this machine's own system, and an installer only works on the system it was made for."}
+          </p>
+        )}
       </section>
-      <section className="stackops-offline-step">{field}</section>
-      <div className="stackops-offline-remarks">
-        {!state.downloader &&
-          remark(
-            "warn",
-            "The download runs through uvx, which comes with uv, and tasks started from here cannot find it. Install uv, or add its folder to the search path, then come back.",
-          )}
-        {targets &&
-          here &&
-          !here.available &&
-          targets.some(target => target.available) &&
-          remark(
-            "",
-            `Nothing is published for ${describeTarget(here.key).label}, which is this machine's own system. An installer only works on the system it was made for.`,
-          )}
-      </div>
-      <div className="stackops-offline-actions">
-        {button({ label, glyph: "download", tone: "primary", disabled, onclick: download })}
-        {button({
-          label: "All options",
-          glyph: "sliders",
-          tone: "ghost",
-          title: "The command's own form, with every option it has",
-          onclick: () => tools.open(DOWNLOAD_PATH, { plain: true }),
-        })}
-      </div>
+      {!unable && (
+        <>
+          <section className="stackops-offline-step">{field}</section>
+          <div className="stackops-offline-remarks">
+            {!state.downloader &&
+              remark(
+                "warn",
+                "The download runs through uvx, which comes with uv, and tasks started from here cannot find it. Install uv, or add its folder to the search path, then come back.",
+              )}
+          </div>
+          <div className="stackops-offline-actions">{button({ label, glyph: "download", tone: "primary", disabled, onclick: download })}</div>
+        </>
+      )}
     </div>
   );
   return { body, found: place.found };

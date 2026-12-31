@@ -1,5 +1,6 @@
 import { Children, Fragment, useEffect, useState, type CSSProperties, type ComponentProps, type MouseEventHandler, type ReactNode } from "react";
 import { icon, tildify, toast } from "../../scripts/dom";
+import { plainProblem } from "../../scripts/problems";
 import { state } from "../../scripts/state";
 import { hueOf, initialsOf } from "./words";
 
@@ -48,16 +49,48 @@ export const emojiTile = (emoji: string, name: string, size = 44) => (
 export const skeleton = (count: number, shape: string) =>
   Array.from({ length: count }, (_, index) => <div key={index} className={"skeleton " + shape} style={{ "--i": index } as CSSProperties} />);
 
+// What stands in for a page, or one of its views, while its code is on the way: the shape of a page, so nothing jumps when it arrives.
+export const pageLoading = (
+  <div className="page-loading" role="status" aria-label="Loading">
+    <div className="skeleton title" />
+    <div className="skeleton lede" />
+    <div className="card-grid">{skeleton(6, "card")}</div>
+  </div>
+);
+
 type Notice = { glyph: string; title: string; body?: ReactNode; action?: ReactNode; tone?: string };
+// What a failure said in its own words (an exception, a command line), folded away under what it means.
+export const problemDetails = (detail: string) => (
+  <details className="problem-details">
+    <summary>Details</summary>
+    <pre>{detail}</pre>
+  </details>
+);
+
+// A notice that reports a failure (`tone: "bad"`) says it in plain words. The text it was given stays one click away.
 export function notice({ glyph, title, body, action, tone = "" }: Notice) {
+  const problem = tone === "bad" && typeof body === "string" ? plainProblem(body) : undefined;
   return (
-    <div className={"notice " + tone}>
+    <div className={"notice " + tone} role={tone === "bad" ? "alert" : undefined}>
       <span className="notice-glyph">{icon(glyph, 22)}</span>
       <h3>{title}</h3>
-      {body && <p>{body}</p>}
+      {body && <p>{problem ? problem.text : body}</p>}
       {action}
+      {problem?.detail && problemDetails(problem.detail)}
     </div>
   );
+}
+
+// The same for a view that could not be read: what failed, a way to try again, and whatever else the view offers.
+export function problemNotice({ title = "This didn't load", error, retry, action }: { title?: string; error: string | Error; retry?: () => void; action?: ReactNode }) {
+  const again = retry && button({ label: "Try again", glyph: "refresh", small: true, onclick: retry });
+  return notice({
+    glyph: "alert",
+    tone: "bad",
+    title,
+    body: typeof error === "string" ? error : error.message,
+    action: again && action ? <div className="dialog-actions">{again}{action}</div> : (again ?? action),
+  });
 }
 
 export function callout({

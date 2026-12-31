@@ -1,8 +1,13 @@
 import { Segments } from "../../controls";
 import type { Preset } from "../../context";
-import { icon } from "../../../../scripts/dom";
-import { HERE, argumentsOf, joinPath, lastName, nameOfMachine, summaryParts } from "./transfer_words";
+import { state } from "../../../../scripts/state";
+import { HERE, argumentsOf, fromHome, joinPath, lastName, nameOfMachine, parentOf, sizeWords } from "./transfer_words";
 import type { EndReading } from "./transfer_end";
+import { ticket, waiting } from "./family";
+
+// A machine and a folder on it, as the ticket names them.
+const placeOf = (machine: string) => ({ place: machine === HERE ? "This machine" : machine, glyph: machine === HERE ? "monitor" : "server" });
+const folderOn = (machine: string, folder: string) => (machine === HERE ? fromHome(folder, state.boot.home) : folder);
 
 const WAYS = {
   packed:
@@ -49,18 +54,38 @@ export function planOf(from: EndReading, to: EndReading, { packed, relay, replac
 
   const replaces = complete && !viaCloud && (toOther ? replace && replaceable : there.taken);
 
-  const summary = complete
-    ? summaryParts({
-        from: source,
-        to: destination,
-        item,
-        name: to.name,
-        folder: to.text,
-        replaced: replaces && there.taken && !(there.kind === "folder" && !toOther) ? there.kind : "",
-        way: kind !== "folder" ? "" : packed ? "packed" : "loose",
-        cloud: viaCloud ? cloud : "",
-      })
-    : [];
+  // What becomes of whatever already has that name where the copy lands.
+  const landing = !complete
+    ? null
+    : there.taken && (viaCloud || (toOther && !replace))
+      ? { tone: "bad", glyph: "alert", text: "The name is taken there" }
+      : there.taken && !toOther && there.kind === "folder"
+        ? { tone: "warn", glyph: "alert", text: "Added to the folder there, replacing files of the same name" }
+        : there.taken
+          ? { tone: "warn", glyph: "alert", text: `Replaces the ${there.kind} there` }
+          : !there.known
+            ? replaces
+              ? { tone: "warn", glyph: "alert", text: "Replaces whatever has that name there" }
+              : { glyph: "info", text: "Stops if that name is taken there" }
+            : { tone: "good", glyph: "check", text: "New there" };
+  const sentFrom = complete ? parentOf(item.path) : "";
+  const parts = complete
+    ? {
+        from: {
+          ...placeOf(source),
+          name: lastName(item.path),
+          detail: [sizeWords(item), sentFrom && `in ${folderOn(source, sentFrom)}`].filter(Boolean).join(" · "),
+        },
+        to: { ...placeOf(destination), name: to.name, detail: `in ${folderOn(destination, to.text)}` },
+        steps: [
+          viaCloud && { glyph: "globe", text: `Goes through ${cloud}, where a copy stays` },
+          !viaCloud && kind === "folder" && (packed ? { glyph: "cube", text: "Packed into one archive on the way" } : { glyph: "layers", text: "Sent file by file" }),
+          there.made && { glyph: "folder", text: "The folder is made" },
+          landing,
+        ].filter(step => step !== false && step !== null && step !== undefined),
+        words: "The original stays where it is.",
+      }
+    : null;
   const lost = !replaces
     ? ""
     : !toOther && there.kind === "folder"
@@ -69,7 +94,7 @@ export function planOf(from: EndReading, to: EndReading, { packed, relay, replac
         ? `The ${there.kind} that is there now is deleted and the copy takes its place. It cannot be brought back.`
         : `If something called ${to.name} is already in ${to.text} there, it is deleted and the copy takes its place. It cannot be brought back.`;
   return {
-    summary,
+    parts,
     replaceable,
     replaceHint,
     folder: kind === "folder" && !viaCloud,
@@ -83,7 +108,7 @@ export function planOf(from: EndReading, to: EndReading, { packed, relay, replac
     label: to.machine === null ? "Copy" : `Copy to ${nameOfMachine(to.machine)}`,
     title: complete ? `Copy ${lastName(item.path)} ${toOther ? `to ${to.machine}` : `from ${from.machine}`}` : "",
     confirm: replaces
-      ? { title: `Replace ${to.name} on ${nameOfMachine(destination)}?`, body: lost, confirm: "Replace and copy", tone: "danger" }
+      ? { title: `Replace “${to.name}” on ${nameOfMachine(destination)}?`, body: lost, confirm: "Replace and copy", tone: "danger" }
       : null,
     arguments: complete
       ? argumentsOf({
@@ -97,16 +122,6 @@ export function planOf(from: EndReading, to: EndReading, { packed, relay, replac
           relay: viaCloud,
         })
       : [],
-    // What the command's own form starts with, by the command's parameter names, when the person asks for every option.
-    preset: {
-      ...(from.machine !== null && from.text && { source: from.machine === HERE ? from.text : `${from.machine}:${from.text}` }),
-      ...(to.machine !== null &&
-        to.text &&
-        to.name && { target: to.machine === HERE ? joinPath(to.text, to.name) : `${to.machine}:${joinPath(to.text, to.name)}` }),
-      ...(kind === "folder" && !viaCloud && (packed ? { zip_first: "on" } : { recursive: "on" })),
-      ...(replace && replaceable && { overwrite_existing: "on" }),
-      ...(viaCloud && { cloud: "on" }),
-    },
   };
 }
 
@@ -153,12 +168,6 @@ export function Plan({ plan, choices, cloud, onChange }: Props) {
       {plan.replaceable && (
         <Switch label="Replace it" value={choices.replace} hint={plan.replaceHint} onChange={() => onChange({ replace: !choices.replace })} />
       )}
-      {plan.summary.length > 0 && (
-        <p className="cloud-transfer-sentence">
-          {icon("arrow", 16)}
-          <span>{plan.summary.map((part, index) => (typeof part === "string" ? part : <strong key={index}>{part.strong}</strong>))}</span>
-        </p>
-      )}
       {cloud && (
         <Switch
           label="Send it through your cloud storage instead"
@@ -168,6 +177,10 @@ export function Plan({ plan, choices, cloud, onChange }: Props) {
           hint={`Uploaded to ${cloud} from one machine and downloaded on the other, for when the line between the two is slow. Both need ${cloud} set up.`}
         />
       )}
+      <section className="cloud-transfer-what">
+        <h2>What will happen</h2>
+        {plan.parts ? ticket({ ...plan.parts, lit: plan.ready }) : waiting(plan.problems[0]?.text ?? "Choose what to send and where it goes.")}
+      </section>
     </div>
   );
 }

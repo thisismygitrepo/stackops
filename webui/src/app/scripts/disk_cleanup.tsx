@@ -1,10 +1,10 @@
 import "../styles/disk_cleanup.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Risk } from "../../api/contracts";
-import { Icon, formatClock } from "../../scripts/dom";
+import { Icon } from "../../scripts/dom";
 import type { Activity } from "./activity";
 import { agentButton } from "./agent_ask";
-import { Button, Search, Segments } from "./controls";
+import { Search, Segments } from "./controls";
 import { confirmCleanup } from "./disk_cleanup_confirm";
 import { CleanupList } from "./disk_cleanup_list";
 import { changedOptions, defaultOptions, openCleanupOptions, type OptionChange } from "./disk_cleanup_options";
@@ -14,8 +14,9 @@ import { createCleanupScanner, type Scanner, type Target } from "./disk_cleanup_
 import { CleanupBanner, CleanupSummary, CleanupTray } from "./disk_cleanup_summary";
 import { RISKS, RISK_ORDER } from "./disk_cleanup_words";
 import { recall, remember } from "./memory";
-import { orRestart } from "./server_restart";
-import { button, notice } from "./widgets";
+import { backLink } from "./space_kit";
+import { failureNotice } from "./spaces/machine/failure";
+import { button } from "./widgets";
 
 const MEMORY_ID = "machine cleanup";
 const ORDERS = [
@@ -47,13 +48,10 @@ export function DiskCleanup({ activity }: { activity: Activity }) {
   const ask = useMemo(() => agentButton(activity, { commands: ["utils machine clean-drive"] }), [activity]);
   const ready = targets.filter(isMeasured);
   const listed = targets.filter(target => !isQuiet(target));
-  const chosen = targets.filter(
-    target =>
-      canPick(target) &&
-      (decisions.get(target.key) ??
-        (isMeasured(target) && RISKS[target.risk].rank <= RISKS[options.level].rank && (options.admin || !target.requires_root))),
-  );
+  // Nothing is ticked on arrival: what goes is the person's to say. The safe places can be ticked in one press.
+  const chosen = targets.filter(target => canPick(target) && decisions.get(target.key) === true);
   const picked = new Set(chosen.map(target => target.key));
+  const safeLeft = ready.filter(target => target.risk === "safe" && !picked.has(target.key));
   const bytes = total(chosen);
   const changes = changedOptions(options);
 
@@ -67,8 +65,7 @@ export function DiskCleanup({ activity }: { activity: Activity }) {
 
   function optionsChanged(change: OptionChange) {
     if (change === "categories") scanner.setCategories(options.categories);
-    else if (change === "roots") scanner.setRoots(options.roots);
-    else setDecisions(new Map());
+    else scanner.setRoots(options.roots);
   }
 
   function dismiss() {
@@ -122,22 +119,17 @@ export function DiskCleanup({ activity }: { activity: Activity }) {
     <>
       <header className="view-head" ref={header}>
         <div className="view-title">
-          <a className="part-back" href="#/machine" title="Back to Machine">
-            <Icon name="back" size={18} />
-            <span>Machine</span>
-          </a>
+          {backLink("#/machine", "Machine")}
           <h1>Free up disk space</h1>
           <p>See what is taking up room, tick what you can live without, and remove it in one go. Nothing is deleted until you confirm.</p>
         </div>
         <div className="view-actions">
-          <span className="cleanup-stamp">
-            {!progress.busy && progress.measuredAt > 0 && !failure && `Measured at ${formatClock(progress.measuredAt / 1000)}`}
-          </span>
           {ask}
+          {button({ glyph: "refresh", title: "Measure everything again", "aria-label": "Scan again", disabled: progress.busy || locked, onclick: scan })}
           <button
             className="btn tune"
             type="button"
-            title="What to look at and what to tick for you"
+            title="Which kinds of places to look at, and where to search for project folders"
             disabled={locked || progress.loading}
             onClick={({ currentTarget }) => {
               if (!currentTarget.classList.contains("open")) openCleanupOptions(currentTarget, { options, onChange: optionsChanged });
@@ -147,20 +139,11 @@ export function DiskCleanup({ activity }: { activity: Activity }) {
             <span>Options</span>
             <b hidden={!changes}>{changes}</b>
           </button>
-          <Button glyph="refresh" disabled={progress.busy || locked} onClick={scan}>
-            Scan again
-          </Button>
         </div>
       </header>
       {run && <CleanupBanner run={run} onReveal={() => activity.reveal(run.id)} onDismiss={dismiss} />}
       {failure ? (
-        notice({
-          glyph: "alert",
-          tone: "bad",
-          title: "The scan could not start",
-          body: failure,
-          action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: scan })),
-        })
+        failureNotice({ title: "The scan could not start", plain: "The list of places to look at could not be read.", error: failure, retry: scan })
       ) : (
         <>
           <CleanupSummary
@@ -170,10 +153,11 @@ export function DiskCleanup({ activity }: { activity: Activity }) {
             safe={total(ready.filter(target => target.risk === "safe"))}
             places={ready.length}
             picked={bytes}
+            onTickSafe={safeLeft.length > 0 && !locked ? () => setMany(safeLeft.map(target => target.key), true) : undefined}
           />
           <div className="cleanup-tools">
             <div className="chip-row">
-              {FILTERS.map(id => (
+              {FILTERS.filter(id => id === "all" || id === risk || listed.some(target => target.risk === id)).map(id => (
                 <button
                   key={id}
                   type="button"
@@ -213,7 +197,7 @@ export function DiskCleanup({ activity }: { activity: Activity }) {
               setTerm("");
             }}
           />
-          {!progress.loading && targets.length > 0 && !locked && (
+          {chosen.length > 0 && !locked && (
             <CleanupTray
               count={chosen.length}
               bytes={bytes}

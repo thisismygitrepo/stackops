@@ -38,7 +38,6 @@ export function createCleanupScanner(onChange: () => void) {
   let listing = new AbortController();
   let startedAt = 0;
   let finishedAt = 0;
-  let measuredAt = 0;
   const current = (target: Target) => targets.get(target.key) === target;
   const isPending = (key: string) => {
     const phase = targets.get(key)?.phase;
@@ -60,10 +59,7 @@ export function createCleanupScanner(onChange: () => void) {
         if (waiter.keys.some(isPending)) waiters.push(waiter);
         else waiter.resolve();
       }
-      if (!pending() && startedAt && !finishedAt) {
-        finishedAt = performance.now();
-        measuredAt = Date.now();
-      }
+      if (!pending() && startedAt && !finishedAt) finishedAt = performance.now();
     }
     onChange();
   }
@@ -185,7 +181,7 @@ export function createCleanupScanner(onChange: () => void) {
       const all = [...targets.values()];
       return {
         loading, total: all.length, done: all.filter(target => target.phase === "done" || target.phase === "error").length, busy: loading || pending(),
-        measuring: all.filter(target => target.phase === "measuring"), seconds: ((finishedAt || performance.now()) - startedAt) / 1000, measuredAt,
+        measuring: all.filter(target => target.phase === "measuring"), seconds: ((finishedAt || performance.now()) - startedAt) / 1000,
       };
     },
   };

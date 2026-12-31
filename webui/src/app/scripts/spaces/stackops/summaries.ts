@@ -19,7 +19,7 @@ function commands() {
 async function pythonApi() {
   const summary = await request<ApiSummary>("GET", `${API}/summary`);
   const size = `${countEntries(summary.entries)} in ${summary.modules.toLocaleString()} modules`;
-  return summary.behind > 0 ? { text: `${size}. The shipped list is ${summary.behind.toLocaleString()} behind.`, tone: "warn" } : { text: size, tone: "" };
+  return summary.behind > 0 ? { text: `${size}, shipped list ${summary.behind.toLocaleString()} behind`, tone: "warn" } : { text: size, tone: "" };
 }
 
 async function guide() {

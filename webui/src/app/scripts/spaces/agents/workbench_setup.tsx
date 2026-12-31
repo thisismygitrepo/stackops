@@ -5,7 +5,7 @@ import { query } from "../../data";
 import { usePanel } from "../../live_panel";
 import { editButton, toolButton } from "../../space_kit";
 import { button } from "../../widgets";
-import { type WorkbenchArea, actionBlock, areaHead, pathText, statusPill } from "./workbench_kit";
+import { type WorkbenchArea, areaHead, pathText, statusPill } from "./workbench_kit";
 import { useResetPanel } from "./workbench_reset";
 
 const KINDS = [
@@ -27,17 +27,6 @@ const VERDICTS: Record<Verdict, Parameters<typeof statusPill>> = {
 type Kind = (typeof KINDS)[number];
 type Place = (typeof PLACES)[number];
 type Check = { kind: Kind["id"]; place: Place["id"]; verdict: Verdict; path: string };
-const ACTIONS = [
-  { path: "agents init", blurb: "Add the instructions and settings your agents look for to a project folder." },
-  { path: "agents config init", blurb: "Start a list of saved prompts or tool servers." },
-  { path: "agents config validate", blurb: "Make sure a list is written correctly before an agent relies on it." },
-  {
-    path: "agents reset",
-    blurb: "Remove what has been added to your agents. It only shows the plan, and removes nothing until you switch Apply on.",
-    caution: "Permanent, no backup",
-  },
-];
-
 async function inspect(kind: Kind["id"], place: Place["id"], fresh: boolean): Promise<Check> {
   const about = ["agents", "config"];
   try {
@@ -54,7 +43,7 @@ async function inspect(kind: Kind["id"], place: Place["id"], fresh: boolean): Pr
   }
 }
 
-export function SetupArea({ context: { activity, tools }, setStatus, failStatus, ask }: WorkbenchArea) {
+export function SetupArea({ context: { activity, tools }, setStatus, failStatus }: WorkbenchArea) {
   function cell(check: Check, kind: Kind, place: Place) {
     const preset = { kind: check.kind, source: check.place };
     const broken = check.verdict === "broken";
@@ -122,14 +111,11 @@ export function SetupArea({ context: { activity, tools }, setStatus, failStatus,
   const element = (
     <div className="wb-area">
       {areaHead({
-        ask,
-        title: "Setup and cleanup",
-        lede: "Get a project ready for agents, keep the lists they draw from in order, and see what a clean slate would remove.",
+        lede: "Get a project ready for agents, keep their lists in order, and see what a reset would remove.",
         actions: [toolButton(tools, "agents init", { label: "Set up a project", glyph: "plus", tone: "primary" })],
       })}
       {lists.view}
       {reset.view}
-      {actionBlock(tools, "Prepare and clean", ACTIONS)}
     </div>
   );
   return element;

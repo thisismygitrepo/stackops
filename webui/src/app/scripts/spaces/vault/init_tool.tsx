@@ -19,7 +19,7 @@ import { shortcut, loadProblem, showInList } from "./tools_kit";
 
 // The sheet's stylesheet comes with the sheet, the first time it is opened, and the sheet waits for it so it is never drawn bare.
 
-const LEDE = "A vault file keeps logins, keys and tokens on this machine. Choose where the new one goes, and see what is written before anything is.";
+const LEDE = "Choose where the new vault file goes, and see what is written before anything is.";
 const ABOUT =
   "Starts a new vault file at a place the person picks: their own, this project's, a project inside it, or a file of their choosing. A place that already has a file is never replaced.";
 
@@ -53,12 +53,31 @@ function Init({ activity, tools, close, preset }: Context & { close(): void; pre
   const words = view && standingWords(view.places, wanted);
   const free = view?.places.filter(canCreate).length ?? 0;
   const holding = view?.places.some(item => item.state === "vault");
+  const unread = view?.places.some(item => item.state === "unreadable");
   const leave = (action: () => void) => {
     close();
     action();
   };
   const addTo = (item: Wire.VaultInitPlace) => leave(() => tools.open(ADD_PATH, { preset: handOver(item).add }));
   const check = (item: Wire.VaultInitPlace) => leave(() => tools.open(CHECK_PATH, { preset: handOver(item).check }));
+  const head = (
+    <header className="tool-head">
+      {emojiTile(node.icon || "🆕", node.path, 56)}
+      <div>
+        <span className="overline">Vault</span>
+        <h1>{titleOf(node)}</h1>
+        {!created && <p>{LEDE}</p>}
+      </div>
+    </header>
+  );
+  const ask = agentButton(activity, {
+    ...PLACES.vault,
+    page: PLACES.vault.title,
+    title: titleOf(node),
+    commands: [PATH],
+    about: ABOUT,
+    ideas: ["Where should I keep the secrets of this project?"],
+  });
 
   async function create() {
     if (busy || !ready || loading || (lookup.loading && id === CUSTOM)) return;
@@ -82,6 +101,8 @@ function Init({ activity, tools, close, preset }: Context & { close(): void; pre
     const others = view.places.some(other => other.id !== created.place.id && canCreate(other));
     return (
       <Done
+        head={head}
+        ask={ask}
         close={close}
         created={created}
         view={view}
@@ -94,14 +115,7 @@ function Init({ activity, tools, close, preset }: Context & { close(): void; pre
   return (
     <>
       <div className="sheet-body" onKeyDown={shortcut(create)} inert={busy}>
-        <header className="tool-head">
-          {emojiTile(node.icon || "🆕", node.path, 56)}
-          <div>
-            <span className="overline">Vault</span>
-            <h1>{titleOf(node)}</h1>
-            <p>{LEDE}</p>
-          </div>
-        </header>
+        {head}
         <div className="vault-init-body" onInput={() => setProblem("")} onClick={() => setProblem("")}>
           {error ? (
             loadProblem(error, { retry: refresh, tools, path: PATH })
@@ -117,19 +131,11 @@ function Init({ activity, tools, close, preset }: Context & { close(): void; pre
                       tone: "",
                       title: words.title,
                       text: words.text,
-                      extra: (
+                      extra: (words.place || holding || unread) && (
                         <div className="view-actions">
-                          {words.place &&
-                            button({ label: addLabel(), glyph: "plus", small: true, tone: "primary", onclick: () => addTo(words.place!) })}
-                          {holding &&
-                            button({
-                              label: "Open the Vault",
-                              glyph: "key",
-                              small: true,
-                              tone: words.place ? "plain" : "primary",
-                              onclick: () => leave(() => showInList({})),
-                            })}
-                          {button({ label: "Check the files", glyph: "check", small: true, onclick: () => leave(() => tools.open(CHECK_PATH)) })}
+                          {words.place && button({ label: addLabel(), glyph: "plus", small: true, onclick: () => addTo(words.place!) })}
+                          {!words.place && holding && button({ label: "Open the Vault", glyph: "key", small: true, onclick: () => leave(() => showInList({})) })}
+                          {unread && button({ label: "See what is wrong", glyph: "check", small: true, onclick: () => leave(() => tools.open(CHECK_PATH)) })}
                         </div>
                       ),
                     })}
@@ -144,7 +150,6 @@ function Init({ activity, tools, close, preset }: Context & { close(): void; pre
                   found={lookup.data}
                   trouble={trouble}
                   wanted={wanted}
-                  onAdd={addTo}
                   onCheck={check}
                 />
                 {!view.project && (
@@ -166,20 +171,11 @@ function Init({ activity, tools, close, preset }: Context & { close(): void; pre
         </div>
       </div>
       <div className="sheet-foot" onKeyDown={shortcut(create)}>
-        {agentButton(activity, {
-          ...PLACES.vault,
-          page: PLACES.vault.title,
-          title: titleOf(node),
-          commands: [PATH],
-          about: ABOUT,
-          ideas: ["Where should I keep the secrets of this project?"],
-        })}
+        {ask}
         <span className="tool-problem vault-init-problem" role="alert">
           {problem}
         </span>
         <span className="spacer" />
-        {button({ label: "All options", glyph: "sliders", tone: "ghost", onclick: () => tools.open(PATH, { plain: true }) })}
-        {button({ label: "Cancel", onclick: close })}
         {button({
           label: ready ? createLabel(place.id) : "Create",
           glyph: "plus",

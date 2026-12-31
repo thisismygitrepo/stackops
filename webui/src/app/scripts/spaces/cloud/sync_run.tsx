@@ -5,6 +5,7 @@ import { failureIn } from "../security/tools_kit";
 import { button } from "../../widgets";
 import { plural } from "../../words";
 import { reasonIn } from "./sync_problems";
+import { details, plainReason } from "./family";
 import type { startWatched } from "../security/tools_run";
 
 const POLL_MILLISECONDS = 1500;
@@ -92,6 +93,7 @@ export function outcomeCard({
 }) {
   const progress = progressIn(end.text);
   const done = doneWords(progress);
+  const reason = plainReason(reasonIn(end.text) || failureIn(end.text));
   const words = end.ok
     ? {
         tone: "good",
@@ -107,7 +109,7 @@ export function outcomeCard({
       : {
           tone: "bad",
           title: "The sync did not finish",
-          body: reasonIn(end.text) || failureIn(end.text) || "It gave no reason. The console has everything it printed.",
+          body: reason.words || "It gave no reason. The console has everything it printed.",
         };
   return (
     <div className={`cloud-sync-outcome ${words.tone}`} role="status">
@@ -115,6 +117,7 @@ export function outcomeCard({
       <div className="cloud-sync-outcome-text">
         <h3>{words.title}</h3>
         <p>{words.body}</p>
+        {!end.ok && !end.stopped && details(reason.detail)}
       </div>
       <div className="cloud-sync-outcome-actions">{actions.filter(Boolean)}</div>
     </div>

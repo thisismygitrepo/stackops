@@ -1,11 +1,11 @@
 import { Children } from "react";
 import type * as W from "../../../../../api/contracts";
-import type { AppContext } from "../../../context";
 import { icon } from "../../../../../scripts/dom";
-import { button, emojiTile, notice, pathChip, pill, skeleton } from "../../../widgets";
+import { button, callout, emojiTile, pathChip, pill, skeleton } from "../../../widgets";
 import { formatBytes, plural } from "../../../words";
-import { runStrip, type Runner } from "./run";
-import { GRAPH_ADDRESS, GRAPH_TOOL, INSTALL_FROM, sectionTitle, since } from "./words";
+import { readFailure } from "../kit";
+import type { Runner } from "./run";
+import { GRAPH_ADDRESS, INSTALL_FROM, partLede, since } from "./words";
 import type { Bench } from "../maintain";
 
 // The four tools that write files into the source folder, in the words of someone who has not met their commands. `made` is what a
@@ -101,13 +101,24 @@ function tell(before: W.BuiltFile[], after: W.BuiltFile[]) {
 
 // Generated files: for each of the four tools, the files it writes, when they were written, whether what they are built from changed since
 // (a hint taken from the files' times, not a comparison), and git's view of them. One button each, as a task to watch.
-export function Files({ tools, runner, refresh, data }: { tools: AppContext["tools"]; runner: Runner; refresh: () => Promise<Bench>; data: Bench }) {
+export function Files({ runner, refresh, data }: { runner: Runner; refresh: () => Promise<Bench>; data: Bench }) {
+  const blocked = data.files?.tools.some(tool => tool.blocked) ?? false;
   return (
     <section className="stackops-maintain-section" id="stackops-maintain-files">
-      {sectionTitle(
-        "Generated files",
-        "Files in the folder that StackOps builds from its own code. Each says whether that code changed after it was written, which is a hint and not a comparison.",
+      {partLede(
+        "Files in the source folder that StackOps builds from its own code. Whether the code changed since goes by the files' times, so it is a hint and not a comparison.",
       )}
+      {blocked &&
+        callout({
+          tone: "warn",
+          title: "Some of these cannot be rebuilt from this web UI",
+          text: "Their tools only write into the folder they run from, and this web UI runs another copy of StackOps than the source folder.",
+          extra: (
+            <a className="link" href={INSTALL_FROM}>
+              Install StackOps from the source folder
+            </a>
+          ),
+        })}
       <div className="stackops-maintain-tools">{content()}</div>
     </section>
   );
@@ -138,27 +149,27 @@ export function Files({ tools, runner, refresh, data }: { tools: AppContext["too
 
   function card(state: W.BenchState, tool: W.BuildTool, snapshotMissing: boolean) {
     const words = WORDS[tool.id];
-    const reason = tool.blocked
-      ? [
-          "This tool only writes into the folder it runs from, and this web UI runs another copy of StackOps. ",
-          <a className="link" href={INSTALL_FROM}>
-            Install StackOps from the source folder
-          </a>,
-          ", restart the web UI, and it works.",
-        ]
-      : tool.id === "charts" && snapshotMissing && ["The chart is drawn from the command snapshot, and there is none yet. Build that first."];
+    const reason =
+      !tool.blocked &&
+      tool.id === "charts" &&
+      snapshotMissing &&
+      "The chart is drawn from the command snapshot, and there is none yet. Build that first.";
     const go = button({
       label: tool.standing === "missing" ? `Build the ${words.title.toLowerCase()}` : `${words.verb} it`,
       glyph: "refresh",
-      tone: tool.standing === "current" ? "plain" : "primary",
       small: true,
-      disabled: runner.busy || !!reason,
+      disabled: runner.busy || tool.blocked || !!reason,
+      title: tool.blocked ? "Not from this web UI: it runs another copy of StackOps than the source folder" : undefined,
       onclick: () => run(tool),
     });
 
     const built = tool.files.some((file: W.BuiltFile) => file.exists);
     return (
-      <article key={tool.id} className={`stackops-maintain-tool ${tool.standing}${reason ? " off" : ""}`} id={`stackops-maintain-${tool.id}`}>
+      <article
+        key={tool.id}
+        className={`stackops-maintain-tool ${tool.standing}${reason || tool.blocked ? " off" : ""}`}
+        id={`stackops-maintain-${tool.id}`}
+      >
         <header>
           {emojiTile(words.emoji, tool.id, 40)}
           <div>
@@ -172,10 +183,9 @@ export function Files({ tools, runner, refresh, data }: { tools: AppContext["too
         {reason && (
           <p className="stackops-maintain-off-reason">
             {icon("alert", 15)}
-            <span>{Children.toArray(reason)}</span>
+            <span>{reason}</span>
           </p>
         )}
-        {runStrip(runner, `files/${tool.id}`)}
         <footer>
           {go}
           {tool.id === "graph" && built && (
@@ -184,15 +194,6 @@ export function Files({ tools, runner, refresh, data }: { tools: AppContext["too
               <span>Open it</span>
             </a>
           )}
-          {tool.id === "graph" &&
-            button({
-              label: "All options",
-              glyph: "sliders",
-              small: true,
-              tone: "ghost",
-              title: "The command's own form, with its switch that opens the page on the machine that runs StackOps",
-              onclick: () => tools.open(GRAPH_TOOL.join(" "), { plain: true }),
-            })}
         </footer>
       </article>
     );
@@ -201,12 +202,11 @@ export function Files({ tools, runner, refresh, data }: { tools: AppContext["too
   function content() {
     const { state, files, failures } = data;
     if (failures.files)
-      return notice({
-        glyph: "alert",
-        tone: "bad",
+      return readFailure({
         title: "The generated files could not be read",
-        body: failures.files,
-        action: button({ label: "Try again", glyph: "refresh", small: true, onclick: refresh }),
+        body: "The server did not say which files StackOps builds from its code, or when they were last written.",
+        raw: failures.files,
+        retry: refresh,
       });
     if (!state || !files) return skeleton(4, "card");
     const snapshotMissing = files.tools.find((tool: W.BuildTool) => tool.id === "cli-graph")?.standing === "missing";

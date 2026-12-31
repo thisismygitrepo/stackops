@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button } from "../../controls";
 import { useStale } from "../../hooks";
 import type { PageProps } from "../../Panel";
 import type { AppContext, Preset } from "../../context";
@@ -8,13 +7,14 @@ import "../../../styles/vault_validate.css";
 import { toast } from "../../../../scripts/dom";
 import { agentButton } from "../../agent_ask";
 import { PLACES } from "../../agent_places";
-import { button, skeleton } from "../../widgets";
+import { refreshButton } from "../../space_kit";
+import { skeleton } from "../../widgets";
 import { readFiles, readReport } from "./file_api";
 import { changesBetween } from "./file_changes";
 import { createFixes } from "./file_fixes";
 import { Rail } from "./file_rail";
 import { reportView } from "./file_report";
-import { CUSTOM, FILE_HASH, SOURCE_NAMES, VALIDATE_PATH, keyOfFile, presetOf, worstFirst } from "./file_words";
+import { CUSTOM, FILE_HASH, RULE_QUESTIONS, SOURCE_NAMES, VALIDATE_PATH, keyOfFile, worstFirst } from "./file_words";
 import { useRead } from "../../use_read";
 import { loadProblem, partHead, routeRequest } from "./tools_kit";
 
@@ -129,11 +129,13 @@ export function Page({ context: { activity, tools } }: PageProps) {
   }, [busy, entries, files, selected]);
   const chosen = files.find(file => keyOfFile(file) === selected) ?? files[0];
   const key = chosen ? keyOfFile(chosen) : "";
+  // An agent is never handed what a vault file holds: it gets the Vault's own words, and the questions that fit what this file's check found.
+  const questions = [...new Set((entries.get(key)?.report?.findings ?? []).map(finding => RULE_QUESTIONS[finding.rule]).filter(Boolean))];
   return (
     <div className="vault-file">
       {partHead({
         title: "Check the vault file",
-        lede: "Whether each vault file can be used, and everything in it worth putting right, with the way to do it. Names and places only: no value is read into the page.",
+        lede: "Whether each vault file can be used, and what in it is worth putting right. No value is read into the page.",
         actions: (
           <>
             {agentButton(activity, {
@@ -142,23 +144,11 @@ export function Page({ context: { activity, tools } }: PageProps) {
               commands: [VALIDATE_PATH],
               about:
                 "Whether each vault file can be read, and what in it is worth putting right: logins that share a name, names written twice, secrets past their date, who else can open the file, whether git would take it.",
-              ideas: ["Why does my vault file not pass its check?"],
+              ideas: questions.length > 0 ? questions.slice(0, 3) : ["What does the check of a vault file look at?"],
             })}
-            <Button
-              glyph="refresh"
-              disabled={busy}
-              onClick={() => {
-                fresh.current = true;
-                refresh();
-              }}
-            >
-              Check again
-            </Button>
-            {button({
-              label: "All options",
-              glyph: "sliders",
-              title: "The command's own form, with every option it has",
-              onclick: () => tools.open(VALIDATE_PATH, { plain: true, preset: chosen ? presetOf(chosen, "source") : {} }),
+            {refreshButton(() => {
+              fresh.current = true;
+              refresh();
             })}
           </>
         ),

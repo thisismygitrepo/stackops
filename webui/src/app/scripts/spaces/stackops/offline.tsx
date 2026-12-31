@@ -4,8 +4,8 @@ import { useLoad } from "../load";
 import type { AppContext } from "../../context";
 import type { OfflineState } from "../../../../api/contracts";
 import "../../../styles/stackops_offline.css";
-import { button, notice, skeleton } from "../../widgets";
-import { partHead } from "./kit";
+import { skeleton } from "../../widgets";
+import { partHead, readFailure, useAsk } from "./kit";
 import { useBuild } from "./offline/build";
 import { useDownload } from "./offline/download";
 import { Shelf } from "./offline/shelf";
@@ -35,11 +35,13 @@ function Jobs({ context, shown, state }: { context: AppContext; shown: OfflineJo
 export function Page({ context, rest }: PageProps) {
   const { data, error, refresh } = useLoad(readState);
   const shown = JOBS.find(([id]) => id === rest[0])?.[0] ?? JOBS[0][0];
+  const ask = useAsk(context.activity, "offline");
   return (
     <div className="stackops-offline">
       {partHead({
         title: AREA.title,
         lede: "Get StackOps onto a machine that has no internet. Download an installer that is already published, or build one from this machine.",
+        actions: [ask],
       })}
       <div className="table-bar stackops-offline-bar-row">
         <Segments options={JOBS} chosen={shown} onPick={id => go(addressOf("offline", id))} />
@@ -49,12 +51,11 @@ export function Page({ context, rest }: PageProps) {
       ) : (
         <div className="stackops-offline-body">
           {error ? (
-            notice({
-              glyph: "alert",
-              tone: "bad",
+            readFailure({
               title: "This machine could not be read",
-              body: error.message,
-              action: button({ label: "Try again", glyph: "refresh", small: true, onclick: refresh }),
+              body: "The server did not say what an installer would be made of here, or where it would go.",
+              raw: error.message,
+              retry: refresh,
             })
           ) : (
             <>

@@ -8,13 +8,13 @@ import { asError, state } from "../../../../scripts/state";
 import { agentButton } from "../../agent_ask";
 import { confirmAction, showSheet } from "../../overlays";
 import { button, emojiTile, skeleton } from "../../widgets";
-import { titleOf, trailOf } from "../../words";
-import { loadProblem } from "../vault/tools_kit";
+import { titleOf } from "../../words";
 import { readMachines, type TransferFacts } from "./transfer_api";
 import { End, useEnd, type Draft, type EndReading, type EndRole } from "./transfer_end";
 import { noteUsedMachine, usedMachines } from "./transfer_machines";
 import { Plan, initialChoices, planOf } from "./transfer_plan";
 import { HERE, PATH, fromHome, joinPath, lastName, nameOfMachine, parentOf, readEndpoint } from "./transfer_words";
+import { loadFailure } from "./family";
 
 // This view's stylesheet comes with the view, the first time it is opened, the way its script does. The view waits for it, so it is never drawn bare.
 
@@ -33,7 +33,7 @@ function Header() {
     <header className="tool-head">
       {emojiTile(node.icon || "📦", node.path, 56)}
       <div>
-        <span className="overline">{trailOf(node)}</span>
+        <span className="overline">Files</span>
         <h1>{titleOf(node)}</h1>
         <p>{LEDE}</p>
       </div>
@@ -41,12 +41,12 @@ function Header() {
   );
 }
 
+const NO_MACHINE_IDEAS = ["Add my other machine to my SSH settings. Its address is …"];
+
 function Transfer(props: Props) {
   const [attempt, retry] = useState(0);
   const {
-    context: { activity, tools },
-    close,
-    preset,
+    context: { activity },
   } = props;
   const result = useProbe(attempt, 0, readMachines);
   if (result?.data) return <Editor {...props} facts={result.data} />;
@@ -54,22 +54,9 @@ function Transfer(props: Props) {
     <>
       <div className="sheet-body">
         <Header />
-        <div className="cloud-transfer">
-          {result?.error ? loadProblem(result.error, { retry: () => retry(n => n + 1), tools, path: PATH }) : skeleton(3, "row")}
-        </div>
+        <div className="cloud-transfer">{result?.error ? loadFailure(result.error, () => retry(n => n + 1)) : skeleton(3, "row")}</div>
       </div>
-      <div className="sheet-foot">
-        {agentButton(activity, { title: titleOf(state.nodes.get(PATH)!), commands: [PATH], about: ABOUT })}
-        {button({
-          label: "All options",
-          glyph: "sliders",
-          tone: "ghost",
-          onclick: () => {
-            close();
-            tools.open(PATH, { plain: true, preset });
-          },
-        })}
-      </div>
+      <div className="sheet-foot">{agentButton(activity, { title: titleOf(state.nodes.get(PATH)!), commands: [PATH], about: ABOUT })}</div>
     </>
   );
 }
@@ -99,7 +86,7 @@ function changeMachine(draft: Draft, machine: string | null): Draft {
 }
 
 function Editor({ context, preset, facts, close }: Props & { facts: TransferFacts }) {
-  const { activity, tools } = context;
+  const { activity } = context;
   const node = state.nodes.get(PATH)!;
   const [pair, setPair] = useState(() => startPair(facts, preset));
   const [choices, setChoices] = useState(() => initialChoices(preset));
@@ -224,18 +211,7 @@ function Editor({ context, preset, facts, close }: Props & { facts: TransferFact
           about: ABOUT,
           files: [{ label: "SSH settings", path: facts.settings_file }],
           notes: [problem?.text, check.checked?.verdict.text].filter((note): note is string => Boolean(note)),
-          ideas: ["Why can't this machine reach my other machine?"],
-        })}
-        {button({
-          label: "All options",
-          glyph: "sliders",
-          tone: "ghost",
-          disabled: launching,
-          title: "The command's own form, with every option it has, filled in with what is set here",
-          onclick: () => {
-            close();
-            tools.open(PATH, { plain: true, preset: { ...preset, ...plan.preset } });
-          },
+          ideas: facts.machines.length ? ["Why can't this machine reach my other machine?"] : NO_MACHINE_IDEAS,
         })}
         <span className={"tool-problem" + (problem?.calm ? " cloud-transfer-calm" : "")}>{problem?.text}</span>
         {button({

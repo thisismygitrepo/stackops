@@ -31,6 +31,7 @@ export type ApiRoutes = {
     | `/api/dotfiles/register/check`
     | `/api/file`
     | `/api/machine/autostart`
+    | `/api/machine/autostart/count`
     | `/api/machine/autostart/detail`
     | `/api/machine/autostart/layouts`
     | `/api/machine/autostart/remembered`
@@ -87,6 +88,8 @@ export type ApiRoutes = {
     | `/api/projects/guard`
     | `/api/projects/guard/copy`
     | `/api/projects/guard/repository`
+    | `/api/projects/list`
+    | `/api/projects/register/preview`
     | `/api/projects/versions`
     | `/api/projects/versions/compare`
     | `/api/projects/versions/dates`
@@ -137,10 +140,12 @@ export type ApiRoutes = {
     | `/api/stackops/maintain/state`
     | `/api/sudo-prompt/${string}`
     | `/api/terminal/ghostty/status`
+    | `/api/terminal/looks`
     | `/api/terminal/multiplexer`
     | `/api/terminal/multiplexer/sessions`
     | `/api/terminal/pwsh-theme`
     | `/api/terminal/shell-profile/state`
+    | `/api/terminal/starship/previews`
     | `/api/terminal/starship/state`
     | `/api/terminal/tmux-style`
     | `/api/terminal/wezterm/state`
@@ -183,6 +188,7 @@ export type ApiRoutes = {
     | `/api/dotfiles/import/receive`
     | `/api/machine/autostart/${string}`
     | `/api/machine/autostart/apply`
+    | `/api/machine/autostart/commands`
     | `/api/machine/autostart/layouts`
     | `/api/machine/autostart/scripts`
     | `/api/machine/desktop/novnc/prepare`
@@ -201,6 +207,7 @@ export type ApiRoutes = {
     | `/api/network/upkeep/connector`
     | `/api/network/upkeep/routes`
     | `/api/network/upkeep/routes/preview`
+    | `/api/network/warp/disconnect`
     | `/api/network/wifi/connect`
     | `/api/other-machines/adopt`
     | `/api/other-machines/connect`
@@ -1688,6 +1695,11 @@ export type RemovedLoginItem = {
 
 export type StartManner = "always" | "timer" | "demand";
 
+export type StartupCount = {
+  starting: number;
+  off: number;
+};
+
 export type StartupDetail = {
   arguments: Array<string>;
   working_directory: string;
@@ -2240,6 +2252,7 @@ export type NetworkForwardsStopAnswer = {
 
 export type NetworkGlance = {
   keys: number;
+  ssh_answers: boolean;
   forwards: number;
   wifi: WifiCurrent;
   wifi_adapter: boolean;
@@ -2573,6 +2586,8 @@ export type WarpStanding = WARP_STATE | "not_installed" | "unreadable";
 export type ConnectAnswer = {
   connected: boolean;
   name: string;
+  kept: boolean;
+  keep_problem: string;
 };
 
 export type SavedNetwork = {
@@ -2808,6 +2823,44 @@ export type GuardTarget = {
   remote_from: "saved" | "home" | "none";
   include_ignored: boolean;
   blocked: string;
+};
+
+export type FoundRepository = {
+  name: string;
+  path: string;
+  listed: boolean;
+};
+
+export type ProjectView = {
+  name: string;
+  path: string;
+  guarded: boolean;
+  cloud: string;
+  remote_path: string;
+  state: RepositoryState;
+  changes: string;
+  staged: number;
+  branch: string | null;
+  committed_at: string | null;
+  remotes: number;
+  upstream: string;
+  ahead: number | null;
+  behind: number | null;
+  fetched_at: number | null;
+};
+
+export type ProjectsList = {
+  listed: boolean;
+  problem: string;
+  projects: Array<ProjectView>;
+};
+
+export type RegisterPreview = {
+  folder: string;
+  exists: boolean;
+  found: Array<FoundRepository>;
+  gone: Array<FoundRepository>;
+  cut_short: boolean;
 };
 
 export type ComparedRepository = {
@@ -3704,6 +3757,15 @@ export type GhosttyTheme = {
   dark: string;
 };
 
+export type TerminalLooksPresent = {
+  starship: boolean;
+  wezterm: boolean;
+  ghostty: boolean;
+  tmux: boolean;
+  powershell: boolean;
+  windows_terminal: boolean;
+};
+
 export type MultiplexerCapability = "batch" | "save" | "browsers" | "mounts" | "agents";
 
 export type MultiplexerRole = "session" | "agent";
@@ -3819,6 +3881,17 @@ export type ShellState = {
   extras: Array<ShellExtra>;
 };
 
+export type StarshipPreviews = {
+  previews: Record<string, Array<Array<StarshipSpan>>>;
+};
+
+export type StarshipSpan = {
+  text: string;
+  fg: string;
+  bg: string;
+  bold: boolean;
+};
+
 export type StarshipSettingsKind = "standard" | "preset" | "own" | "unreadable";
 
 export type StarshipState = {
@@ -3836,6 +3909,7 @@ export type StarshipState = {
 export type TmuxFramework = {
   path: string;
   exists: boolean;
+  elsewhere: boolean;
 };
 
 export type TmuxLook = {
@@ -3857,6 +3931,7 @@ export type TmuxOption = {
 export type TmuxPlace = {
   location: TmuxInstallLocation;
   path: string;
+  in_use: boolean;
 };
 
 export type TmuxPreset = {

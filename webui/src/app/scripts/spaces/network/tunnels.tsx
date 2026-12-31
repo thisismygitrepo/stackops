@@ -5,7 +5,9 @@ import { route } from "../load";
 import type { AppContext, Preset } from "../../context";
 import { icon, toast } from "../../../../scripts/dom";
 import { agentButton } from "../../agent_ask";
-import { button, copyChip, notice, pill, sectionHead, skeleton } from "../../widgets";
+import { refreshButton } from "../../space_kit";
+import { copyChip, notice, pill, sectionHead, skeleton } from "../../widgets";
+import "../../../styles/network_tools.css";
 import { plural } from "../../words";
 import { failNotice, partHead, reason } from "./kit";
 import { TunnelCard } from "./tunnels/card";
@@ -96,32 +98,20 @@ export function Page({ context: { activity, tools } }: PageProps) {
     <div className={"network-part network-tun" + (accountPending ? " loading" : "")}>
       {partHead({
         title: "Cloudflare tunnels",
-        lede: "A tunnel publishes something that runs on this machine under a public address, without opening a port. Here is which tunnels exist, where each is connected, what it publishes, and a way to run one.",
+        lede: "Puts something that runs here on a public address, without opening a port.",
         actions: [
           agentButton(activity, { title: "Cloudflare tunnels", commands: [PATHS.tunnelStatus, PATHS.runTunnel, ...UPKEEP_TOOLS] }),
-          button({ label: "Refresh", glyph: "refresh", onclick: refresh }),
-          button({
-            label: "Status options",
-            glyph: "sliders",
-            title: "The status command's own form, which can also check other machines over SSH",
-            onclick: () => tools.open(PATHS.tunnelStatus, { plain: true }),
-          }),
-          button({
-            label: "Run options",
-            glyph: "sliders",
-            title: "The run command's own form",
-            onclick: () => tools.open(PATHS.runTunnel, { plain: true }),
-          }),
+          refreshButton(refresh),
         ],
       })}
-      {problem && failNotice(problem, refresh)}
+      {problem && failNotice(problem, refresh, "The tunnels could not be read")}
       {!local ? (
         !problem && skeleton(2, "card")
       ) : !local.installed ? (
         notice({
           glyph: "share",
           title: "cloudflared is not installed",
-          body: "Cloudflare tunnels are run by a small program called cloudflared. Install it and this page shows the tunnels on your account, where each one is connected, and a way to run one here.",
+          body: "Tunnels are run by a small program called cloudflared. With it, this page shows the tunnels on your account, where each is connected, and a way to run one here.",
           action: (
             <a className="btn primary" href="#/apps/cloudflared">
               {icon("download", 16)}

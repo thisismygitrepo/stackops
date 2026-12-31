@@ -8,7 +8,8 @@ import { markStale } from "../../data";
 import { confirmAction, showDialog } from "../../overlays";
 import { glyphTile, iconButton } from "../../widgets";
 import { type Kept, Details, InputField, detailsOf, metadata } from "./pair_rows";
-import { type FormProblem, type SecretDraft, Folded, SecretForm, detailProblem, readSecret, secretProblem, secretState } from "./secret_form";
+import { placeTag } from "./login_list";
+import { type FormProblem, type SecretDraft, SecretForm, detailProblem, readSecret, secretProblem, secretState } from "./secret_form";
 import { useLifetime } from "../../use_read";
 import { PLACE_BLURBS, kindOf, listOf, placeLabel } from "./words";
 
@@ -177,7 +178,7 @@ function Editor({
       <header className="file-head">
         {glyphTile("key", 252, 46)}
         <div className="file-title">
-          <span className="overline">{login ? placeLabel(login.source) : "New login"}</span>
+          <span className="overline">{login ? placeTag(login.source) : "New login"}</span>
           <h2>{title}</h2>
         </div>
         {iconButton("close", "Close", guard.dismiss)}
@@ -214,20 +215,22 @@ function Editor({
           <InputField label="Tags" placeholder="Separated by commas" {...bind("tags")} />
         </div>
         <InputField label="What it is for" {...bind("description")} />
-        <Folded label="Other details" count={details.length} reveal={problem?.[1]}>
-          <div className="field">
-            <Details
-              rows={details}
-              change={items => {
-                dirty();
-                setDetails(items);
-              }}
-            />
-          </div>
-        </Folded>
+        <div className="field">
+          {details.length > 0 && (
+            <span className="field-label">
+              <span>Other details</span>
+            </span>
+          )}
+          <Details
+            rows={details}
+            change={items => {
+              dirty();
+              setDetails(items);
+            }}
+          />
+        </div>
         <div className="section-head vault-form-head">
           <h2>Secrets</h2>
-          {reveal !== "full" && <span className="dim">What you type is covered. The eye on a row shows it.</span>}
         </div>
         <div className="vault-secret-forms">
           {secrets.map(secret => (

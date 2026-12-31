@@ -16,6 +16,7 @@ export type Resource = ReturnType<typeof toItem>;
 type Hook = Resource & { command: true; moments: string[]; states: Set<Wire.DoctorResourceState> };
 export type ResourceRow = (Resource & { command?: false }) | Hook;
 export type HealthAgent = ReturnType<typeof prepare>[number];
+export type Issue = { kind: "unread" | "silent"; tone: string; title: string; text: string; detail: string; where: string | undefined };
 export type HealthView = { filter: keyof ReturnType<typeof summarize>["counts"] | null; term: string; origins: Set<Wire.DoctorOrigin>; showEmpty: boolean };
 export const KIND_BY_ID = Object.fromEntries(KINDS.map((kind) => [kind.id, kind]));
 export const ORIGINS = {
@@ -78,10 +79,17 @@ export function prepare(reports: Wire.DoctorReportPayload[]) {
     .map((report, position) => {
       const program = report.executable;
       const items = [...report.resources.map((resource) => toItem(resource.kind, resource)), ...report.mcp_servers.map((server) => toItem("server", server))];
-      const issues = [
-        ...report.errors.map((error) => ({ tone: "bad", title: "Part of this setup could not be read", ...splitRemark(error) })),
+      // Each problem in two lines: what is wrong, and what to do about it. What the check itself said stays behind "Details".
+      const issues: Issue[] = [
+        ...report.errors.map((error): Issue => {
+          const { where, text } = splitRemark(error);
+          const name = where?.slice(where.lastIndexOf("/") + 1);
+          return where
+            ? { kind: "unread", tone: "bad", title: `${name} could not be read`, text: "Open the file and fix what it says, then check again.", detail: text, where }
+            : { kind: "unread", tone: "bad", title: "Part of this setup could not be read", text: "Check again. If it stays, ask an agent to look into it.", detail: text, where };
+        }),
         ...(program.installed && program.error
-          ? [{ tone: "warn", title: "It is installed, but it did not respond", text: `Asking it for its version failed: ${softenPaths(program.error)}`, where: program.path ?? undefined }]
+          ? [{ kind: "silent" as const, tone: "warn", title: "It is installed, but it does not start", text: "Update or reinstall it, then check again.", detail: softenPaths(program.error), where: program.path ?? undefined }]
           : []),
       ];
       const status = report.errors.length > 0 ? "incomplete" : !program.installed ? "absent" : program.error ? "attention" : "ready";
@@ -107,9 +115,9 @@ export function summarize(agents: HealthAgent[]) {
   if (troubled.length > 0) {
     const worst = troubled.some((agent) => agent.status.tone === "bad") ? "bad" : "warn";
     const rest = ready > 0 ? `The other ${plural(ready, "installed agent")} ${ready === 1 ? "is" : "are"} ready.` : "";
-    verdict = { tone: worst, glyph: "alert", title: `${plural(troubled.length, "agent")} ${troubled.length === 1 ? "needs" : "need"} attention`, body: `${rest}${others}`.trim() };
+    verdict = { tone: worst, glyph: "alert", title: `${plural(troubled.length, "agent")} ${troubled.length === 1 ? "needs" : "need"} attention`, body: `${rest}${others}`.trim() || "What is wrong, and what to do about it, is listed below." };
   } else if (installed.length === 0) {
-    verdict = { tone: "", glyph: "info", title: "No agents are installed yet", body: `None of the ${agents.length} known agents were found on this machine.` };
+    verdict = { tone: "", glyph: "info", title: "No agents are installed yet", body: `None of the ${agents.length} known agents were found on this machine. Install one from Apps, then check again.` };
   } else {
     const title = installed.length === 1 ? "The one installed agent is ready" : `All ${installed.length} installed agents are ready`;
     verdict = { tone: "good", glyph: "check", title, body: `${installed.length === 1 ? "It" : "Each one"} responded when asked, and its setup could be read in full.${others}` };

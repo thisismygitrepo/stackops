@@ -61,8 +61,8 @@ function ScriptForm({ activity, places, place, base, dialog }: Omit<NewScriptPro
       <header className="file-head">
         {tile}
         <div className="file-title">
-          <span className="overline">New script</span>
-          <h2>Add a script</h2>
+          <span className="overline">Scripts</span>
+          <h2>New script</h2>
         </div>
         <button type="button" className="icon-btn" title="Close" aria-label="Close" onClick={dialog.dismiss}>
           <Icon name="close" />
@@ -159,7 +159,7 @@ export function NewScript({ activity, places, place, base, onCreated }: NewScrip
     if (made) onCreated(made);
   }
   return (
-    <Button glyph="plus" primary disabled={!writable.length} onClick={open}>
+    <Button glyph="plus" disabled={!writable.length} onClick={open}>
       New script
     </Button>
   );

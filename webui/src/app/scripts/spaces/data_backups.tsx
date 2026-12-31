@@ -13,6 +13,7 @@ interface Group {
   items: Backup[];
   source: Source;
   mine: boolean | undefined;
+  every: boolean;
   opened: Set<string>;
 }
 
@@ -28,10 +29,12 @@ function edit(tools: AppContext["tools"], { group, name, entry }: Backup) {
   if (entry.note) preset.note = entry.note;
   if (!entry.zip) preset.no_zip = "on";
   if (!entry.rel2home) preset.absolute_path = "on";
-  void tools.open("devops data register", { preset, title: "Edit this backup" });
+  void tools.open("devops data register", { preset });
 }
 
-export function BackupGroup({ context, items, source, mine, opened }: Group) {
+// One group of the list. `mine` says the group is in the person's own list, once that is known; it is said on the row only where the list
+// mixes both kinds. `every` says the list also shows what is for other systems, which is when a row has to say which systems it is for.
+export function BackupGroup({ context, items, source, mine, every, opened }: Group) {
   const { activity, tools } = context;
   const [first] = items;
   const name = first.group;
@@ -45,99 +48,113 @@ export function BackupGroup({ context, items, source, mine, opened }: Group) {
     void activity.start({ title, emoji, arguments: args, interactive: true, reveal: true }).catch((error: Error) => toast(error.message));
   }
 
-  async function retrieve(item: Backup, byLink: boolean) {
+  async function retrieve(item: Backup, called: string, byLink: boolean) {
     const from = byLink ? "behind its share link" : "in the cloud";
     const sure = await confirmAction({
-      title: `Retrieve “${item.name}”?`,
-      body: `The copy ${from} is brought back to ${item.entry.path_local} on this machine. What is already there may be replaced.`,
+      title: `Retrieve “${called}”?`,
+      body: `The copy ${from} is brought back to ${item.entry.path_local} on this machine. ${
+        item.local_exists ? "What is there now is replaced." : "Nothing is there yet."
+      }`,
       confirm: "Retrieve",
     });
-    if (sure) sync(`Retrieve ${item.name}`, "📥", "down", item.selector, byLink);
+    if (sure) sync(`Retrieve ${called}`, "📥", "down", item.selector, byLink);
   }
 
-  function row(item: Backup, title: ReactNode) {
+  function row(item: Backup, called: string, title: ReactNode) {
     const { entry } = item;
     const applies = appliesHere(item);
     const missing = applies && !item.local_exists;
     const editable = mine && KEPT_NAME.test(name) && KEPT_NAME.test(item.name);
+    const custom = entry.path_cloud !== null && entry.path_cloud !== "^";
     const Tag = several ? "li" : "div";
     return (
-      <Tag key={item.selector} className={`session-row backup-row${applies ? "" : " muted"}`}>
-        {avatar(several ? item.name : name, 40)}
+      <Tag key={item.selector} className={`session-row backup-row data-row${applies ? "" : " muted"}`}>
+        {avatar(called, 40)}
         <div className="session-text">
           {title}
           {copyChip(entry.path_local)}
-          {entry.note && <span className="dim">{entry.note}</span>}
-        </div>
-        <div className="backup-facts">
-          {missing && <span className="pill warn">Missing on this machine</span>}
-          <span className="fact" title="Where it is kept in the cloud">
-            <Icon name="sync" size={13} />
-            {entry.path_cloud === null || entry.path_cloud === "^" ? "Automatic" : entry.path_cloud}
-          </span>
-          {entry.encryption ? (
-            <span className="pill good">Encrypted · {entry.encryption === "symmetric" ? "password" : "key"}</span>
-          ) : (
-            <span className="pill warn">Not encrypted</span>
-          )}
-          {entry.zip && <span className="pill">Zipped</span>}
-          {entry.share_url && copyChip(entry.share_url, "Share link")}
-          {entry.os.length < Object.keys(SYSTEM_NAMES).length && (
-            <span className="pill">{entry.os.map(system => SYSTEM_NAMES[system]).join(" · ")}</span>
+          {entry.note && (
+            <span className="dim" title={entry.note}>
+              {entry.note}
+            </span>
           )}
         </div>
-        {applies && (
-          <div className="backup-actions">
-            {editable && (
-              <button
-                type="button"
-                className="btn plain small"
-                title="Change where it is kept, its protection, or its note"
-                onClick={() => edit(tools, item)}
-              >
-                <Icon name="sliders" size={14} />
-                <span>Edit</span>
-              </button>
+        <div className="data-side">
+          <div className="backup-facts">
+            {missing && (
+              <span className="pill warn" title="This path does not exist on this machine. Retrieve brings it here.">
+                Not on this machine
+              </span>
             )}
-            {entry.share_url && (
-              <button
-                type="button"
-                className="btn plain small"
-                title="Retrieve it from its share link, without signing in to cloud storage"
-                onClick={() => retrieve(item, true)}
-              >
-                <Icon name="share" size={14} />
-                <span>By link</span>
-              </button>
+            {custom && (
+              <span className="fact" title={`Where it is kept in the cloud: ${entry.path_cloud}`}>
+                <Icon name="sync" size={13} />
+                <span>{entry.path_cloud}</span>
+              </span>
             )}
-            <button type="button" className="btn plain small" onClick={() => retrieve(item, false)}>
-              <Icon name="download" size={14} />
-              <span>Retrieve</span>
-            </button>
-            <button
-              type="button"
-              className="btn primary small"
-              disabled={missing}
-              title={missing ? "Nothing to back up. This path does not exist on this machine." : undefined}
-              onClick={() => sync(`Back up ${item.name}`, "📤", "up", item.selector, false)}
-            >
-              <Icon name="up" size={14} />
-              <span>Back up</span>
-            </button>
+            {entry.encryption ? (
+              <span className="pill good">Encrypted · {entry.encryption === "symmetric" ? "password" : "key"}</span>
+            ) : (
+              <span className="pill warn">Not encrypted</span>
+            )}
+            {entry.share_url && copyChip(entry.share_url, "Share link")}
+            {(every || !applies) && entry.os.length < Object.keys(SYSTEM_NAMES).length && (
+              <span className="pill">{entry.os.map(system => SYSTEM_NAMES[system]).join(" · ")}</span>
+            )}
           </div>
-        )}
+          {applies && (
+            <div className="backup-actions">
+              {editable && (
+                <button
+                  type="button"
+                  className="btn plain small"
+                  title="Change where it is kept, its protection, or its note"
+                  onClick={() => edit(tools, item)}
+                >
+                  <Icon name="sliders" size={14} />
+                  <span>Edit</span>
+                </button>
+              )}
+              {entry.share_url && (
+                <button
+                  type="button"
+                  className="btn plain small"
+                  title="Retrieve it from its share link, without signing in to cloud storage"
+                  onClick={() => retrieve(item, called, true)}
+                >
+                  <Icon name="share" size={14} />
+                  <span>By link</span>
+                </button>
+              )}
+              <button type="button" className="btn plain small" onClick={() => retrieve(item, called, false)}>
+                <Icon name="download" size={14} />
+                <span>Retrieve</span>
+              </button>
+              <button
+                type="button"
+                className="btn plain small"
+                disabled={missing}
+                title={missing ? "Nothing to back up. This path does not exist on this machine." : undefined}
+                onClick={() => sync(`Back up ${called}`, "📤", "up", item.selector, false)}
+              >
+                <Icon name="up" size={14} />
+                <span>Back up</span>
+              </button>
+            </div>
+          )}
+        </div>
       </Tag>
     );
   }
 
   const names = (
     <span className="backup-title">
-      <strong>{name}</strong>
+      <strong title={name}>{name}</strong>
       {several ? <b>{items.length}</b> : first.name !== name && <span className="dim">{first.name}</span>}
-      {mine !== undefined && <span className={mine ? "pill accent" : "pill"}>{mine ? "Yours" : "Built in"}</span>}
+      {mine !== undefined && source === "all" && <span className={mine ? "pill accent" : "pill"}>{mine ? "Yours" : "Built in"}</span>}
     </span>
   );
-  if (!several) return row(first, names);
+  if (!several) return row(first, name, names);
 
   const selection = present.length === here.length ? name : present.map(item => item.selector).join(",");
   return (
@@ -152,7 +169,7 @@ export function BackupGroup({ context, items, source, mine, opened }: Group) {
       <summary>
         {avatar(name, 40)}
         {names}
-        {here.length > present.length && <span className="pill warn">{here.length - present.length} missing on this machine</span>}
+        {here.length > present.length && <span className="pill warn">{here.length - present.length} not on this machine</span>}
         <span className="spacer" />
         {present.length > 1 && (
           <button
@@ -162,12 +179,22 @@ export function BackupGroup({ context, items, source, mine, opened }: Group) {
             onClick={() => sync(`Back up ${name}`, "📤", "up", selection, false)}
           >
             <Icon name="up" size={14} />
-            <span>Back up group</span>
+            <span>Back up all {present.length}</span>
           </button>
         )}
         <Icon name="chevron" size={14} />
       </summary>
-      <ul className="session-list">{items.map(item => row(item, <strong>{item.name}</strong>))}</ul>
+      <ul className="session-list">
+        {items.map(item =>
+          row(
+            item,
+            item.name,
+            <span className="backup-title">
+              <strong title={item.name}>{item.name}</strong>
+            </span>,
+          ),
+        )}
+      </ul>
     </details>
   );
 }

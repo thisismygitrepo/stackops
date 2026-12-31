@@ -8,7 +8,7 @@ import { showSheet } from "../../../overlays";
 import { button, copyChip, glyphTile, keyValue, pathChip, pill } from "../../../widgets";
 import { plural } from "../../../words";
 import { readDetail } from "./api";
-import { COMMAND, KINDS, MANNERS, PROCESSES_COMMAND, SCOPES, lastEndText, lockText, stateWords, triggerLines, whenText, whoseWords } from "./words";
+import { COMMAND, KINDS, PROCESSES_COMMAND, lastEndText, lockText, stateWords, triggerLines, whenText, whoseWords } from "./words";
 
 const chips = (paths: string[]) => (
   <div className="autostart-chips">
@@ -102,7 +102,8 @@ function Detail({ item: { activity, entry, platform, tools, handlers }, close }:
       ["Starts in", detail?.working_directory && pathChip(detail.working_directory)],
       ["Writes to", detail && detail.output_files.length > 0 && chips(detail.output_files)],
       ["Watches", detail && detail.watched.length > 0 && chips(detail.watched)],
-      ["Listed as", `${entry.source}, ${kind.long.toLowerCase()}`],
+      // Where the system keeps an entry that has no file of its own to point at.
+      ["Kept in", !entry.file && entry.kind !== "login_item" && entry.source],
     ]);
   }
 
@@ -117,9 +118,8 @@ function Detail({ item: { activity, entry, platform, tools, handlers }, close }:
       </header>
       <div className="autostart-sheet-pills">
         {status && pill(status.label, status.tone)}
-        {pill(SCOPES[entry.scope].label)}
-        {pill(MANNERS[entry.manner].label)}
         {pill(whoseWords(platform)[entry.whose].label, entry.whose === "yours" ? "accent" : "")}
+        {pill(kind.long)}
       </div>
       <p className="autostart-sheet-lede">
         {(entry.kind === "listed" || entry.kind === "systemd") && entry.description ? entry.description : `${whenText(entry)}.`}

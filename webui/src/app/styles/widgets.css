@@ -5,7 +5,8 @@
 }
 .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--violet); box-shadow: var(--shadow); }
 .btn:active:not(:disabled) { transform: scale(0.96); }
-.btn.primary { color: #fff; background: var(--brand); border-color: transparent; box-shadow: 0 10px 26px -12px var(--violet); }
+/* The shade under the words keeps white readable where the gradient runs to its light blue end. */
+.btn.primary { color: #fff; background: var(--brand-ground); border-color: transparent; box-shadow: 0 10px 26px -12px var(--violet); }
 .btn.primary::after {
   content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.38) 50%, transparent 70%); transform: translateX(-120%);
   transition: transform 0.7s var(--smooth);
@@ -23,7 +24,7 @@
 .btn b, .more-toggle b, .chip-button b, .fold summary b {
   min-width: 18px; padding: 0 5px; font-size: 11px; font-weight: 650; line-height: 18px; text-align: center; color: var(--ink-soft); background: var(--well); border-radius: 999px;
 }
-.btn.tune b { color: #fff; background: var(--brand); }
+.btn.tune b { color: #fff; background: var(--brand-ground); }
 .icon-btn { display: inline-grid; flex: none; place-items: center; width: 32px; height: 32px; color: var(--ink-faint); border-radius: 10px; transition: background 0.2s, color 0.2s, transform 0.25s var(--spring); }
 .icon-btn:hover { color: var(--ink); background: var(--well); transform: scale(1.08); }
 .icon-btn.danger:hover { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
@@ -54,6 +55,17 @@
 .notice h3 { font-size: 16px; font-weight: 700; color: var(--ink); }
 .notice p { max-width: 52ch; font-size: 13.5px; overflow-wrap: anywhere; }
 .notice .btn, .notice .dialog-actions { margin-top: 10px; }
+/* What a failure said in its own words, under the notice that says it plainly (`problemDetails` in widgets.tsx). */
+.problem-details { width: 100%; max-width: 68ch; margin-top: 6px; font-size: 12.5px; }
+.problem-details summary { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; color: var(--ink-faint); cursor: pointer; list-style: none; border-radius: 8px; transition: color 0.2s, background 0.2s; }
+.problem-details summary::-webkit-details-marker { display: none; }
+.problem-details summary::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform 0.2s; }
+.problem-details[open] summary::after { margin-top: 3px; transform: rotate(-135deg); }
+.problem-details summary:hover { color: var(--ink); background: var(--well); }
+.problem-details pre { max-height: 190px; margin-top: 6px; padding: 10px 12px; overflow: auto; font: 12px/1.5 var(--mono); color: var(--ink-soft); text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--well); border-radius: 10px; }
+/* A page whose code is still on the way (`pageLoading`): a title, a line under it and a grid, in the places a page has them. */
+.skeleton.title { width: 220px; height: 38px; margin: 2px 0 10px; border-radius: 12px; }
+.skeleton.lede { width: min(460px, 70%); height: 18px; margin-bottom: 26px; border-radius: 8px; }
 .section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .section-head h2 { font-size: 12px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-faint); }
 .update-group, .scan-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -63,7 +75,7 @@
 .search-input { display: flex; align-items: center; gap: 8px; width: 260px; height: 38px; padding: 0 12px; color: var(--ink-faint); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; transition: border-color 0.2s, box-shadow 0.2s; }
 .search-input:focus-within { border-color: var(--violet); box-shadow: var(--ring); }
 .search-input input { flex: 1; min-width: 0; color: var(--ink); background: none; border: 0; outline: none; }
-.segmented { position: relative; display: inline-flex; justify-self: start; max-width: 100%; padding: 3px; overflow-x: auto; background: var(--well); border-radius: 12px; scrollbar-width: none; }
+.segmented { position: relative; display: inline-flex; justify-self: start; max-width: 100%; min-height: max-content; padding: 3px; overflow-x: auto; background: var(--well); border-radius: 12px; scrollbar-width: none; }
 .segmented button { position: relative; z-index: 1; height: 30px; padding: 0 13px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); border-radius: 9px; transition: color 0.2s; }
 .segmented button:hover { color: var(--ink); }
 .segmented button[aria-pressed="true"] { color: var(--ink); }
@@ -75,7 +87,7 @@
   color: var(--ink-soft); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; transition: transform 0.25s var(--spring), color 0.2s, border-color 0.2s, background 0.2s;
 }
 .chip-button:hover { color: var(--ink); border-color: var(--violet); transform: translateY(-1px); }
-.chip-button[aria-pressed="true"] { color: #fff; background: var(--brand); border-color: transparent; box-shadow: 0 8px 20px -10px var(--violet); }
+.chip-button[aria-pressed="true"] { color: #fff; background: var(--brand-ground); border-color: transparent; box-shadow: 0 8px 20px -10px var(--violet); }
 .chip-button[aria-pressed="true"] b { color: #fff; background: rgba(255, 255, 255, 0.22); }
 .copy-chip { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 2px 8px; margin-left: -8px; font: 12px var(--mono); color: var(--ink-soft); border-radius: 8px; transition: background 0.2s, color 0.2s; }
 .copy-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -149,6 +161,8 @@
 .view-head + .panel { margin-top: 0; }
 .panel-head { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 10px 14px 6px 22px; }
 .panel-head h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+/* The head's right edge is set for an icon button, whose glyph sits 8px inside it. A button with words ends where the panel's rows do. */
+.panel-head > .btn:last-child { margin-right: 8px; }
 /* A panel's own choices, shown in its head rather than behind Options. */
 .panel-head:has(.panel-quick:not([hidden])) { flex-wrap: wrap; row-gap: 6px; }
 .panel-quick { display: flex; align-items: center; gap: 12px; margin-right: 4px; }

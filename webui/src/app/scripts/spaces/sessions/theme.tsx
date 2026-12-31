@@ -4,11 +4,13 @@ import { asError, HttpError, request, state } from "../../../../scripts/state";
 import { icon, toast } from "../../../../scripts/dom";
 import { agentButton } from "../../agent_ask";
 import type { AppContext, Preset } from "../../context";
-import { type Capture, query, software } from "../../data";
-import { type Close, showSheet } from "../../overlays";
+import { type Capture, capture, query, software } from "../../data";
+import { type Close, confirmAction, showSheet } from "../../overlays";
 import { olderServer } from "../../server_restart";
-import { button, copyChip, emojiTile, notice, sectionHead, skeleton } from "../../widgets";
-import { friendlyText, titleOf, trailOf } from "../../words";
+import { button, copyChip, emojiTile, sectionHead, skeleton } from "../../widgets";
+import { friendlyText, titleOf } from "../../words";
+import "../../../styles/terminal_theme.css";
+import { failure, readFailure } from "./failure";
 
 export interface ThemeProps {
   context: AppContext;
@@ -17,23 +19,17 @@ export interface ThemeProps {
   close: Close;
 }
 
-export function openTheme(
-  context: AppContext,
-  preset: Preset,
-  path: string,
-  View: React.ComponentType<ThemeProps>,
-  options?: { label: string; className: string },
-) {
-  return showSheet(options ?? { label: titleOf(state.nodes.get(path)!) }, close => (
+export function openTheme(context: AppContext, preset: Preset, path: string, View: React.ComponentType<ThemeProps>, label?: string) {
+  return showSheet({ label: label ?? titleOf(state.nodes.get(path)!), className: "theme-sheet" }, close => (
     <View context={context} close={close} path={path} preset={preset} />
   ));
 }
 
+// The frame every look's sheet stands in: what the tool is, the sheet's own content, and a foot that holds Ask an agent and what the
+// sheet itself puts there, which is the one button that applies the theme in hand.
 export function ThemeSheet({
-  context: { activity, tools },
+  context: { activity },
   path,
-  close,
-  preset,
   lead,
   glyph,
   title,
@@ -47,29 +43,80 @@ export function ThemeSheet({
         <header className="tool-head">
           {emojiTile(node.icon || glyph, path, 56)}
           <div>
-            <span className="overline">{trailOf(node) || "StackOps"}</span>
+            <span className="overline">Sessions</span>
             <h1>{title ?? titleOf(node)}</h1>
             <p>{lead}</p>
           </div>
         </header>
         {children}
       </div>
-      <div className="sheet-foot">
+      <div className="sheet-foot theme-foot">
         {agentButton(activity, { commands: [path] })}
-        {button({
-          label: "All options",
-          glyph: "sliders",
-          tone: "ghost",
-          title: "This tool's own form, with every option the command has",
-          onclick() {
-            close();
-            void tools.open(path, { preset, plain: true });
-          },
-        })}
+        <span className="spacer" />
         {actions}
       </div>
     </>
   );
+}
+
+// The button in a sheet's foot that applies the theme in hand. `blocked` is why it cannot be applied here, when it cannot.
+export function applyButton({ picked, inUse, blocked, working, onclick }: { picked: string; inUse: string[]; blocked?: string; working: boolean; onclick: () => void }) {
+  const used = inUse.includes(picked);
+  return button({
+    label: picked ? (used ? `${picked} is in use` : `Apply ${picked}`) : "Apply",
+    glyph: "check",
+    tone: "primary",
+    className: "theme-apply",
+    title: blocked || (used ? "This one is in use already" : undefined),
+    disabled: !picked || used || !!blocked || working,
+    onclick,
+  });
+}
+
+// What applying said, under the list it was picked from.
+export function outcomeLine(outcome?: { tone: string; message: ReactNode }) {
+  return (
+    outcome && (
+      <p className={`theme-outcome ${outcome.tone}`} role="status">
+        {icon(outcome.tone === "good" ? "check" : "alert", 15)}
+        <span>{outcome.message}</span>
+      </p>
+    )
+  );
+}
+
+// Applies a theme by its name through the tool's own command. `question` is what to ask first where applying loses something, and
+// `applied` reads the state again and gives the words to say once it is in place.
+export function useApply({
+  tokens,
+  noun,
+  question,
+  applied,
+}: {
+  tokens: string[];
+  noun: string;
+  question: (name: string) => Parameters<typeof confirmAction>[0] | null;
+  applied: (name: string) => Promise<ReactNode>;
+}) {
+  const [working, setWorking] = useState(false);
+  const [outcome, setOutcome] = useState<{ tone: string; message: ReactNode }>();
+  async function apply(name: string) {
+    if (working || !name) return;
+    setWorking(true);
+    try {
+      const ask = question(name);
+      if (ask && !(await confirmAction(ask))) return;
+      setOutcome(undefined);
+      const answer = await capture<{ applied: boolean }>([...tokens, `--theme=${name}`, "--json"]);
+      if (!answer.json?.applied) throw new Error(lastLine(answer) || `The command ended without saying that the ${noun} is in place.`);
+      setOutcome({ tone: "good", message: await applied(name) });
+    } catch (cause) {
+      setOutcome({ tone: "bad", message: `${name} was not set. ${friendlyText(asError(cause).message)}` });
+    } finally {
+      setWorking(false);
+    }
+  }
+  return { apply, working, outcome };
 }
 
 export function runPicker({ context, close, path }: ThemeProps, task: { title: string; emoji?: string; arguments: string[]; wide?: boolean }) {
@@ -113,25 +160,22 @@ export function useThemeState<T>(address: ApiPath<"GET">) {
     };
   }, [load]);
   const placeholder = error
-    ? notice({
-        glyph: "alert",
-        tone: "bad",
-        title: "This didn't load",
-        body: error instanceof HttpError && error.status === 404 ? olderServer() : error.message,
-        action: button({ label: "Try again", glyph: "refresh", small: true, onclick: () => load() }),
+    ? failure({
+        title: "This could not be read",
+        body: error instanceof HttpError && error.status === 404 ? olderServer() : readFailure(error, "how this stands on this machine").body,
+        detail: error instanceof HttpError && error.status === 404 ? "" : readFailure(error, "how this stands on this machine").detail,
+        retry: () => void load(),
       })
     : !found && skeleton(3, "row");
   return { found, setFound, error, load, placeholder };
 }
 
 export function GetIt({
-  prefix,
   app,
   label,
   address,
   externalLabel,
 }: {
-  prefix: string;
   app: string;
   label: string;
   address: string;
@@ -154,7 +198,7 @@ export function GetIt({
     };
   }, [app]);
   return (
-    <div className={prefix}>
+    <div className="theme-get">
       {app && available === undefined ? (
         <div className="skeleton" />
       ) : available ? (
@@ -178,11 +222,13 @@ export const lastLine = (answer: Capture) =>
     .filter(line => line.trim() !== "")
     .at(-1) ?? "";
 
-export function useThemeNames(tokens: string[], noun: string) {
+// The names the tool's own command lists. `wanted` is false while there is nothing to ask the command yet, such as a program that is not installed.
+export function useThemeNames(tokens: string[], noun: string, wanted: boolean) {
   const [names, setNames] = useState<string[]>();
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    if (!wanted) return;
     let active = true;
     setError("");
     void query<{ themes: string[] }>([...tokens, "--list", "--json"], attempt > 0)
@@ -197,66 +243,48 @@ export function useThemeNames(tokens: string[], noun: string) {
     return () => {
       active = false;
     };
-  }, [tokens, noun, attempt]);
+  }, [tokens, noun, attempt, wanted]);
   const placeholder = error
-    ? notice({
-        glyph: "alert",
-        tone: "bad",
-        title: `The ${noun}s could not be listed`,
-        body: error,
-        action: button({ label: "Try again", glyph: "refresh", small: true, onclick: () => setAttempt(n => n + 1) }),
-      })
+    ? failure({ title: `The ${noun}s could not be listed`, body: "The command that lists them did not give a list.", detail: error, retry: () => setAttempt(n => n + 1) })
     : !names && skeleton(1, "row");
   return { names, placeholder };
 }
 
-export function PickerSection({
-  prefix,
+// The other way to choose: the tool's own picker, which shows each theme in a real terminal. It is offered second, under the list, with
+// the command to run it anywhere and a button that runs it in the activity panel. `blocked` is why it cannot start, when it cannot.
+export function TerminalWay({
   lead,
   command,
-  label,
+  label = "Open the picker here",
   blocked,
   hint,
   extra,
   onStart,
 }: {
-  prefix: string;
-  lead: string;
+  lead: ReactNode;
   command: string;
-  label: string;
+  label?: string;
   blocked: string;
-  hint: string;
+  hint?: ReactNode;
   extra?: ReactNode;
   onStart: () => void;
 }) {
   return (
-    <section className={`${prefix}-section`}>
-      {sectionHead("Choose in a terminal")}
+    <section className="theme-section theme-way">
+      {sectionHead("Or choose in your own terminal")}
       <p>{lead}</p>
-      {!blocked && (
-        <div className={`${prefix}-command`}>
-          <span>Run this in a terminal</span>
-          {copyChip(command)}
-        </div>
-      )}
-      <div className={`${prefix}-run`}>
-        {button({
-          label,
-          glyph: "terminal",
-          tone: "primary",
-          disabled: !!blocked,
-          title: blocked || "Runs the picker in the activity panel of this app",
-          onclick: onStart,
-        })}
+      {!blocked && <div className="theme-way-command">{copyChip(command)}</div>}
+      <div className="theme-way-run">
+        {button({ label, glyph: "terminal", disabled: !!blocked, title: blocked || "Runs the picker in the activity panel of this app", onclick: onStart })}
         {extra}
       </div>
       {blocked ? (
-        <p className={`${prefix}-reason`}>
+        <p className="theme-reason">
           {icon("alert", 15)}
           <span>{blocked}</span>
         </p>
       ) : (
-        <p className={`${prefix}-hint`}>{hint}</p>
+        hint && <p className="theme-hint">{hint}</p>
       )}
     </section>
   );

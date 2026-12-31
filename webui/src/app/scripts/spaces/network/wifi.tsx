@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { PageProps } from "../../Panel";
-import { skeleton, button } from "../../widgets";
+import { skeleton } from "../../widgets";
+import { refreshButton } from "../../space_kit";
+import "../../../styles/network_tools.css";
 import { route, useLoad, useProbe } from "../load";
 import type { AppContext, Preset } from "../../context";
 import type * as Wire from "../../../../api/contracts";
@@ -27,7 +29,7 @@ async function read(signal: AbortSignal, fresh: boolean) {
   return { overview, fresh };
 }
 
-export function Page({ context: { activity, tools } }: PageProps) {
+export function Page({ context: { activity } }: PageProps) {
   const preset = page.usePreset();
   const [busy, setBusy] = useState("");
   const { data, refresh, loading, error } = useLoad(read);
@@ -50,7 +52,7 @@ export function Page({ context: { activity, tools } }: PageProps) {
   })?.data;
   async function join({ kind, name }: WifiChoice) {
     if (!overview || overview.connect_blocker !== "") return;
-    let body = { kind, name };
+    let body: { kind: string; name: string; password?: string; keep?: boolean } = { kind, name };
     if (kind === "new") {
       const ask = agentButton(
         activity,
@@ -68,8 +70,9 @@ export function Page({ context: { activity, tools } }: PageProps) {
     }
     setBusy(body.name);
     try {
-      await request<Wire.ConnectAnswer>("POST", `${API}/wifi/connect`, body);
-      toast(`Joined ${body.name}.`, "info");
+      const answer = await request<Wire.ConnectAnswer>("POST", `${API}/wifi/connect`, body);
+      toast(`Joined ${body.name}.${answer.kept ? " Its password is in the Vault now." : ""}`, "info");
+      if (answer.keep_problem) toast(answer.keep_problem);
       // The address panel and anything else that shows the connection read it again; the adapter needs a moment to get its address.
       setTimeout(markStale, SETTLE_MILLISECONDS);
     } catch (error) {
@@ -84,27 +87,20 @@ export function Page({ context: { activity, tools } }: PageProps) {
     <div className={"network-part network-wifi" + (loading ? " loading" : "")}>
       {partHead({
         title: "Wi-Fi",
-        lede: "The network this machine is on, how strong it is, and the ones it can join.",
-        actions: [
-          agentButton(activity, { title: "Wi-Fi", commands: [PATHS.wifi] }),
-          button({ label: "Refresh", glyph: "refresh", onclick: refresh }),
-          button({
-            label: "All options",
-            glyph: "sliders",
-            title: "The command's own form, with every option it has",
-            onclick: () => tools.open(PATHS.wifi, { plain: true }),
-          }),
-        ],
+        lede: "The network this machine is on, how strong it is, and the others it knows.",
+        actions: [agentButton(activity, { title: "Wi-Fi", commands: [PATHS.wifi] }), refreshButton(refresh)],
       })}
-      {error && failNotice(error, refresh)}
+      {error && failNotice(error, refresh, "Wi-Fi could not be read")}
       <div className="network-stack">
-        <section className="network-hero network-wifi-hero">
-          {overview ? (
-            <WifiHero overview={overview} signal={signal} signalPending={overview.signal_later && !strength} address={address ?? ""} />
-          ) : (
-            loading && skeleton(1, "card")
-          )}
-        </section>
+        {(overview || loading) && (
+          <section className="network-hero network-wifi-hero">
+            {overview ? (
+              <WifiHero overview={overview} signal={signal} signalPending={overview.signal_later && !strength} address={address ?? ""} />
+            ) : (
+              skeleton(1, "card")
+            )}
+          </section>
+        )}
         {overview && (
           <NetworksCard
             overview={overview}

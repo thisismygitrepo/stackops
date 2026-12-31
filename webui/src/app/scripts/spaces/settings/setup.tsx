@@ -4,14 +4,14 @@ import { Icon } from "../../../../scripts/dom";
 import { agentButton } from "../../agent_ask";
 import { filePlace } from "../../agent_places";
 import type { AppContext } from "../../context";
-import { editButton } from "../../space_kit";
-import { callout } from "../../widgets";
+import { editButton, toolGrid } from "../../space_kit";
+import { callout, sectionHead } from "../../widgets";
 import type { PartProps } from "../home";
 import { Button } from "../../controls";
 import { Header, Retry, focusCard, navigate } from "./controls";
 import { setup, useReading } from "./model";
 import { Emoji } from "./overview";
-import { AgentPicker, describeStep } from "./setup/steps";
+import { AgentPicker, CloudPicker, describeStep } from "./setup/steps";
 import { SETUP_HASH, STEPS, WIZARD_PATH, WIZARD_TITLE, stepsDone } from "./words";
 
 const DEFAULTS = { title: "the StackOps defaults", kind: "config" };
@@ -21,6 +21,9 @@ const PLACE = {
   about: "The things StackOps asks about once: the default cloud, coding agent and multiplexer, and a first backup, dotfile, layout and vault.",
   ideas: ["Set up what is still missing here"],
 };
+
+// Defaults that are not steps, because each has a usual value: the tools that change them.
+const MORE_DEFAULTS = ["devops config setup editor", "devops config setup browser", "devops config setup local-model"];
 
 let proposedAgent: string | undefined;
 
@@ -66,7 +69,10 @@ function Checklist({ context, rest, value }: PartProps & { value: SetupState }) 
   const done = stepsDone(value);
   const finished = STEPS.filter(step => done[step.id]).length;
   const next = STEPS.find(step => done[step.id] === false);
-  const agentPicker = <AgentPicker activity={context.activity} value={value} picked={picked} pick={pick} />;
+  const pickers = {
+    agent: <AgentPicker activity={context.activity} value={value} picked={picked} pick={pick} />,
+    cloud: <CloudPicker activity={context.activity} value={value} />,
+  };
 
   useLayoutEffect(() => {
     const target = STEPS.find(step => step.id === rest[1]);
@@ -92,7 +98,7 @@ function Checklist({ context, rest, value }: PartProps & { value: SetupState }) 
           </div>
           <p>
             {next
-              ? `Next: ${next.title.toLowerCase()}. Each step is set here or on the page that owns it.`
+              ? `Next: ${next.title.toLowerCase()}.`
               : finished === STEPS.length
                 ? "Everything is set up. Any step can be changed again."
                 : "Some steps cannot be read until the problems below are fixed."}
@@ -102,7 +108,7 @@ function Checklist({ context, rest, value }: PartProps & { value: SetupState }) 
       <SetupNotes value={value} activity={context.activity} />
       <ol className="settings-setup-list" ref={list}>
         {STEPS.map((step, index) => {
-          const words = describeStep(step, value, done, context, agentPicker);
+          const words = describeStep(step, value, done, context, pickers, step === next);
           const complete = done[step.id];
           const mark = complete ? "Set up" : complete === null ? "Cannot be read" : "Not set up";
           return (
@@ -128,6 +134,10 @@ function Checklist({ context, rest, value }: PartProps & { value: SetupState }) 
           );
         })}
       </ol>
+      <section className="block">
+        {sectionHead("More defaults")}
+        {toolGrid(context.tools, MORE_DEFAULTS)}
+      </section>
     </>
   );
 }
@@ -140,8 +150,8 @@ export default function Setup({ context, rest }: PartProps) {
         context={context}
         title="Guided setup"
         place={PLACE}
-        lede="The things StackOps asks about once. See which are set, and set the rest one at a time."
-        refresh={{ title: "Read the settings on this machine again", reload: setup.reload }}
+        lede="What StackOps asks about once. Set what is missing, one step at a time."
+        refresh={setup.reload}
       >
         <Button glyph="sparkle" title="One guided run for a new machine, in the activity panel" onClick={() => context.tools.open(WIZARD_PATH)}>
           {WIZARD_TITLE}
@@ -152,7 +162,7 @@ export default function Setup({ context, rest }: PartProps) {
       ) : failure ? (
         <Retry title="The setup could not be read" error={failure} retry={setup.reload} />
       ) : (
-        <p>Reading this machine…</p>
+        STEPS.map(({ id }, i) => <div key={id} className="skeleton settings-step-wait" style={{ "--i": i } as CSSProperties} />)
       )}
     </div>
   );

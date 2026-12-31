@@ -7,16 +7,16 @@ import type { AppContext, Preset } from "../../../context";
 import { toast } from "../../../../../scripts/dom";
 import { agentButton } from "../../../agent_ask";
 import { showSheet } from "../../../overlays";
-import { button, emojiTile, notice, skeleton } from "../../../widgets";
+import { emojiTile, notice, skeleton } from "../../../widgets";
 import { confirmInstallFrom } from "./confirm";
 import { choiceFrom, choiceTrouble, SourceForm } from "./source_form";
 import { Switches, limits } from "./source_switches";
 import { type SourceChoice, CLONE_PATH, cloneArguments, readFolder, readPlan, readRefs } from "./words";
-import { orRestart } from "../../../server_restart";
+import { failureNotice } from "../failure";
 
 const DRY_RUN_PAUSE_MILLISECONDS = 200;
 const NO_REFS: Omit<Wire.RefsView, "checked_at"> = { trouble: "no_answer", default_branch: "", branches: [], tags: [], more_tags: 0 };
-type Props = Pick<AppContext, "activity" | "tools"> & {
+type Props = Pick<AppContext, "activity"> & {
   preset: Preset;
   isBusy(): boolean;
   onStart(action: { title: string; folder: Wire.FolderView; install: boolean; arguments: string[] }): void;
@@ -73,12 +73,11 @@ function SourceSheet({ close, ...props }: Props & { close(): void }) {
         {header}
         <div className="machine-install-content">
           {problem
-            ? notice({
-                glyph: "alert",
-                tone: "bad",
+            ? failureNotice({
                 title: "This machine could not be read",
-                body: problem,
-                action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: () => retry(attempt + 1) })),
+                plain: "StackOps could not find out how it is installed here. Nothing was changed.",
+                error: problem,
+                retry: () => retry(attempt + 1),
               })
             : skeleton(4, "row")}
         </div>
@@ -90,7 +89,6 @@ function SourceSheet({ close, ...props }: Props & { close(): void }) {
 function Source({
   preset,
   activity,
-  tools,
   isBusy,
   onStart,
   state,
@@ -212,12 +210,10 @@ function Source({
         </div>
       </div>
       <div className="sheet-foot">
-        {button({
-          label: "All options",
-          glyph: "sliders",
-          tone: "ghost",
-          title: "The clone command's own form, with every option it has",
-          onclick: () => tools.open(CLONE_PATH, { plain: true }),
+        {agentButton(activity, {
+          title: "Get the StackOps source",
+          commands: [CLONE_PATH],
+          about: "Where the StackOps repository is downloaded into a folder, or a folder that already holds it is moved to another branch, brought up to date, or installed from.",
         })}
         <span className="spacer" />
         <span className="machine-install-foot-note">{isBusy() && "A task from this page is still running."}</span>

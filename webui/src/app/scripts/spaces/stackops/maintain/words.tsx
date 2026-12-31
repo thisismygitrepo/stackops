@@ -12,8 +12,13 @@ export const GRAPH_TOOL = ["devops", "self", "build-graph"];
 const ASSET_TOOLS = ["cli-graph", "charts", "skill-refs"].map((name: string) => ["devops", "self", "build-assets", name]);
 export const TOOL_PATHS = [RELEASE_TOOL, DOCKER_TOOL, GRAPH_TOOL, ...ASSET_TOOLS].map(tool => tool.join(" "));
 
-// The view's three parts by the word in their address, and the places on Machine › Update StackOps it sends people to.
-export const PARTS = ["release", "files", "images"];
+// The view's three jobs by the word in their address, one on show at a time, and the places on Machine › Update StackOps it sends people to.
+export const PARTS = [
+  ["release", "Release"],
+  ["files", "Generated files"],
+  ["images", "Docker images"],
+] as const;
+export type Part = (typeof PARTS)[number][0];
 export const partAddress = (...more: string[]) => addressOf("maintain", ...more);
 export const GET_SOURCE = "#/machine/update/source";
 export const INSTALL_FROM = "#/machine/update/install";
@@ -44,12 +49,10 @@ export const since = (moment: number | string) => (
 );
 export const small = (text: string) => <small className="dim">{text}</small>;
 export const lines = (...parts: ReactNode[]) => <div className="stackops-maintain-lines">{Children.toArray(parts)}</div>;
-export const sectionTitle = (title: string, lede: string, ...tail: ReactNode[]) => (
-  <header className="stackops-maintain-section-head">
-    <div>
-      <h3>{title}</h3>
-      <p>{lede}</p>
-    </div>
+// What a job is for, in a line over its content, with what belongs beside it.
+export const partLede = (lede: string, ...tail: ReactNode[]) => (
+  <header className="stackops-maintain-part-head">
+    <p>{lede}</p>
     {Children.toArray(tail)}
   </header>
 );

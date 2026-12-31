@@ -35,10 +35,12 @@ export interface PathOptions {
   emptyText?: string;
   fresh?: boolean;
   places?: boolean;
+  omitPlaces?: readonly string[];
   dropZone?: boolean;
   start?: string;
   base?: string;
   remembers?: boolean;
+  opensOnArrival?: boolean;
   onInput?: (text: string) => void;
   onPick?: (path: string, how: PathPick) => void | Promise<void>;
 }
@@ -73,10 +75,12 @@ export function PathField({
   emptyText = "Nothing here by that name",
   fresh = false,
   places = false,
+  omitPlaces = [],
   dropZone = false,
   start = "",
   base,
   remembers = true,
+  opensOnArrival,
   onInput,
   onPick,
 }: PathOptions) {
@@ -108,6 +112,8 @@ export function PathField({
     <Combo
       ref={input}
       autoFocus={autoFocus}
+      opensOnArrival={opensOnArrival}
+      showsEnd
       onKeyDown={onKeyDown}
       {...{
         value: current,
@@ -252,7 +258,7 @@ export function PathField({
       {places && quick && (
         <div className="pick-quick">
           {quick.places
-            .filter(place => QUICK_PLACES.includes(place.id))
+            .filter(place => QUICK_PLACES.includes(place.id) && !omitPlaces.includes(place.id))
             .map(place => chip(place.label, "folder", place.path, () => usePlace(place.path)))}
           {recent.map(path => chip(lastName(path), "clock", "Picked before: " + path, () => set(path, { by: "recent" })))}
           {quick.frequent

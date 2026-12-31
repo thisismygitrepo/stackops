@@ -36,6 +36,16 @@ export const KINDS: Record<W.FindingKind, string> = {
   empty: "Stayed empty", slow: "Still loading",
 };
 
+// What to do about each, in a line.
+export const REMEDIES: Record<W.FindingKind, string> = {
+  tool: "Install the program, then check again.", syntax: "Fix the file, build the web UI again and check again.",
+  "missing-file": "Fix the name, or build the web UI again so that the file is there.", "missing-export": "Fix the import or export the name, then build the web UI again.",
+  start: "Look at what the check printed: Show what happened, in the Activity panel.", console: "Open the page and read the browser's console.",
+  exception: "Open the page and read the browser's console.", request: "Open the page, then look at what the server printed for that request.",
+  notice: "Open the page to read what it says did not load.", placeholder: "Open the page and see which part stays grey.",
+  empty: "Open the page: it came up with nothing in it.", slow: "Open the page and see whether it finishes. A busy machine can cause this.",
+};
+
 // Where the addresses the check opened come from, in the order they are counted.
 export const SOURCES: [W.AddressKind, string][] = [["page", "page"], ["view", "view"], ["collection", "Toolbox collection"], ["tool", "tool"], ["link", "linked view"]];
 

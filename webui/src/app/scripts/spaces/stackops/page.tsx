@@ -1,10 +1,10 @@
-import { lazy, useState } from "react";
-import { toast } from "../../../../scripts/dom";
+import { lazy, useEffect, useState } from "react";
 import { LinkCard } from "../../cards";
+import { useStale } from "../../hooks";
 import type { Summary } from "./summaries";
-import { Button } from "../../controls";
 import { Panel, type PageProps, type PanelLoader } from "../../Panel";
 import { AREAS, GROUP_VIEWS, addressOf, type Area } from "./words";
+import "../../../styles/stackops_page.css";
 
 const Check = lazy(() => import("./check"));
 const loaders: Record<string, PanelLoader> = {
@@ -15,52 +15,44 @@ const loaders: Record<string, PanelLoader> = {
   maintain: async () => (await import("./maintain")).Page,
 } satisfies Record<Exclude<Area, "check">, PanelLoader>;
 
+// The six views as cards, each with a line on how its subject stands. The lines are read on arrival, each on its own, so a slow one does
+// not hold the others back.
 function Overview() {
   const [summaries, setSummaries] = useState<Partial<Record<Area, Summary>>>({});
-  const [checking, setChecking] = useState(false);
-  async function check() {
-    setChecking(true);
-    try {
-      const { summaries: readers } = await import("./summaries");
-      const statuses = await Promise.all(
-        AREAS.map(async ({ id }) => {
-          const summary = await readers[id]().catch(() => ({ tone: "warn", text: "Unavailable" }));
-          return [id, summary] as const;
-        }),
-      );
-      setSummaries(Object.fromEntries(statuses));
-    } catch (cause) {
-      toast(cause instanceof Error ? cause.message : String(cause));
-    } finally {
-      setChecking(false);
-    }
-  }
+  const [revision, setRevision] = useState(0);
+  useStale(() => setRevision(value => value + 1));
+  useEffect(() => {
+    let current = true;
+    void import("./summaries").then(({ summaries: readers }) => {
+      for (const { id } of AREAS) {
+        readers[id]()
+          .catch((): Summary => ({ tone: "warn", text: "Could not be read" }))
+          .then(summary => {
+            if (current) setSummaries(before => ({ ...before, [id]: summary }));
+          });
+      }
+    });
+    return () => {
+      current = false;
+    };
+  }, [revision]);
   return (
-    <div className="stack">
-      <div className="section-head">
-        <h2>StackOps</h2>
-        <span className="spacer" />
-        <Button glyph="refresh" small disabled={checking} onClick={check}>
-          {checking ? "Checking…" : "Check status"}
-        </Button>
-      </div>
-      <div className="tool-grid">
-        {AREAS.map(area => {
-          const status = summaries[area.id];
-          return (
-            <LinkCard key={area.id} href={addressOf(area.id)} name={area.commands[0]} {...area}>
-              {status && <em className={"stackops-glance " + status.tone}>{status.text}</em>}
-            </LinkCard>
-          );
-        })}
-      </div>
+    <div className="stackops-overview">
+      {AREAS.map(area => {
+        const status = summaries[area.id];
+        return (
+          <LinkCard key={area.id} href={addressOf(area.id)} name={area.commands[0]} {...area}>
+            <em className={"stackops-glance " + (status ? status.tone : "wait")}>{status ? status.text : "Reading"}</em>
+          </LinkCard>
+        );
+      })}
     </div>
   );
 }
 
 export default function StackOps({ context, rest }: PageProps) {
   const id = GROUP_VIEWS[rest[0]] ?? rest[0];
-  if (id === "check") return <Check context={context} />;
   const load = Object.hasOwn(loaders, id) && loaders[id];
-  return load ? <Panel context={context} rest={rest.slice(1)} load={load} /> : <Overview />;
+  if (id !== "check" && !load) return <Overview />;
+  return <div className="stackops-part">{load ? <Panel context={context} rest={rest.slice(1)} load={load} /> : <Check context={context} />}</div>;
 }

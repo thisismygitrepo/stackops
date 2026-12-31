@@ -3,12 +3,12 @@ import type * as Wire from "../../../../api/contracts";
 import { tildify, toast } from "../../../../scripts/dom";
 import { api, state } from "../../../../scripts/state";
 import { agentButton } from "../../agent_ask";
-import { LOGIN_PLACE, filePlace } from "../../agent_places";
+import { LOGIN_PLACE } from "../../agent_places";
 import { markStale } from "../../data";
 import { editButton } from "../../space_kit";
 import { button } from "../../widgets";
 import { repairFile } from "./file_api";
-import { INIT_PATH, ROTATE_PATH, RULE_QUESTIONS, STATS_PATH, presetOf } from "./file_words";
+import { INIT_PATH, ROTATE_PATH, STATS_PATH, presetOf } from "./file_words";
 import { openLoginEditor } from "./login_editor";
 import { BusyButton, showInList } from "./tools_kit";
 import { kindOf } from "./words";
@@ -109,9 +109,6 @@ export function createFixes({ activity, tools }: Pick<AppContext, "activity" | "
           }),
       }),
     openButton: (file: Wire.VaultFileNamed, label = "Open the file") => editButton(activity, editTarget(file), { label, small: true }),
-    // An agent is never handed what a vault file holds: it gets the Vault's own words, and a question that fits what was found.
-    askButton: (file: Wire.VaultFileNamed, rule = "") =>
-      agentButton(activity, { ...filePlace(editTarget(file)), ...(RULE_QUESTIONS[rule] && { ideas: [RULE_QUESTIONS[rule]] }) }, { small: true }),
     loginsButton: () => button({ label: "Go to the logins", small: true, onclick: () => showInList({}) }),
     createButton: (file: Wire.VaultFileNamed) =>
       button({

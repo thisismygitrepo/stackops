@@ -16,8 +16,8 @@ export const DOWNLOAD_PATH = "devops self download-installer";
 export const CLOUD_SETUP_PATH = "devops config setup cloud";
 export const SOURCE_PATH = "devops self clone";
 export const JOBS = [
-  ["download", "Download one"],
-  ["build", "Build one here"],
+  ["download", "Download"],
+  ["build", "Build here"],
 ] as const;
 const API = "/api/stackops/guide/offline";
 // A folder typed without its root is read from the working folder, as everywhere in the app.

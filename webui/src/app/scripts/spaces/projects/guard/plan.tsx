@@ -65,57 +65,64 @@ export function usePlan(
       : { id: "", text: "Choose a cloud", hint: "StackOps has no default cloud yet." },
     ...state.clouds.filter(item => item.name !== usual).map(item => ({ id: item.name, text: item.name, hint: item.kind })),
   ];
-  const form = (
+  // The card of the plan. `foot` is its main button and what stands in its way; `off` greys the choices out, and they cannot be changed
+  // while they are `locked`.
+  const form = (foot: React.ReactNode, off: boolean, locked: boolean) => (
     <section className="projects-guard-card projects-guard-plan">
       <header>
         <h2>What to do</h2>
       </header>
-      {missing && (
-        <p className="projects-guard-reason">
-          {icon("info", 14)}
-          <span>Nothing is at this path on this machine. A sync brings the repository back from its encrypted copy.</span>
-        </p>
-      )}
-      <div className="projects-guard-choices" role="group">
-        {MODES.map(choice => (
-          <button
-            key={choice.id}
-            className="projects-guard-choice"
-            type="button"
-            disabled={!!blocked[choice.id]}
-            aria-pressed={mode === choice.id}
-            onClick={() => setChosen(choice.id)}
-          >
-            <i className="projects-guard-radio" />
-            <span>
-              <strong>{choice.title}</strong>
-              <span>{choice.text}</span>
-              {blocked[choice.id] && <em>{blocked[choice.id]}</em>}
-            </span>
-          </button>
-        ))}
+      <div className={off ? "projects-guard-fields off" : "projects-guard-fields"} inert={off || locked}>
+        {missing && (
+          <p className="projects-guard-reason">
+            {icon("info", 14)}
+            <span>Nothing is at this path on this machine. A sync brings the repository back from its encrypted copy.</span>
+          </p>
+        )}
+        {!missing && (
+          <div className="projects-guard-choices" role="group">
+            {MODES.map(choice => (
+              <button
+                key={choice.id}
+                className="projects-guard-choice"
+                type="button"
+                disabled={!!blocked[choice.id]}
+                aria-pressed={mode === choice.id}
+                onClick={() => setChosen(choice.id)}
+              >
+                <i className="projects-guard-radio" />
+                <span>
+                  <strong>{choice.title}</strong>
+                  <span>{choice.text}</span>
+                  {blocked[choice.id] && <em>{blocked[choice.id]}</em>}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+        {!missing && !create && mode === "merge" && dropdown("If both changed the same lines", "lanes", CONFLICTS, onConflict, setConflict)}
+        {dropdown("Cloud", "globe", clouds, cloud, account => {
+          setChosen("merge");
+          chooseCloud(account);
+        })}
+        <LockFields lock={lock} />
+        <details className="fold projects-guard-more">
+          <summary>{icon("chevron", 14)}More</summary>
+          <div className="fields">
+            {field(
+              "Note on the commit",
+              textBox(message, {
+                placeholder: "sync",
+                "aria-label": "Note on the commit of uncommitted work",
+                onChange: event => setMessage(event.target.value),
+              }),
+              "Work that is not committed yet is committed before a sync, under this note. Left empty, the note is “sync”.",
+            )}
+            {dropdown("Files Git ignores", "eyeOff", IGNORED, gitignore, setIgnored)}
+          </div>
+        </details>
       </div>
-      {!missing && !create && mode === "merge" && dropdown("If both changed the same lines", "lanes", CONFLICTS, onConflict, setConflict)}
-      {dropdown("Cloud", "globe", clouds, cloud, account => {
-        setChosen("merge");
-        chooseCloud(account);
-      })}
-      <LockFields lock={lock} />
-      <details className="fold projects-guard-more">
-        <summary>{icon("chevron", 14)}More</summary>
-        <div className="fields">
-          {field(
-            "Note on the commit",
-            textBox(message, {
-              placeholder: "Default: sync",
-              "aria-label": "Note on the commit of uncommitted work",
-              onChange: event => setMessage(event.target.value),
-            }),
-            "Work that is not committed yet is committed before a sync, under this note.",
-          )}
-          {dropdown("Files Git ignores", "eyeOff", IGNORED, gitignore, setIgnored)}
-        </div>
-      </details>
+      {foot}
     </section>
   );
   return { choices, lock, form, noCopy };

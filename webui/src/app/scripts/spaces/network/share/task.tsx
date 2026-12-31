@@ -39,7 +39,7 @@ export function useShareTask(activity: Activity, reload: () => void) {
       await job(controller.signal);
     } catch (error) {
       current.current?.show();
-      finish({ tone: "bad", title: "Sharing could not continue", body: asError(error).message, actions: [close] });
+      finish({ tone: "bad", title: "It did not start", body: asError(error).message, actions: [close] });
     } finally {
       current.current = undefined;
       pending.current = undefined;

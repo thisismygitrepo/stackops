@@ -6,7 +6,7 @@ import "../../../../styles/network_tools.css";
 import { icon, toast } from "../../../../../scripts/dom";
 import { button, copyChip, pill } from "../../../widgets";
 import { cardHead } from "../kit";
-export type WslCard = Pick<AppContext, "activity" | "tools"> & { overview: Wire.WslOverview; ref: Ref<HTMLElement> };
+export type WslCard = Pick<AppContext, "activity"> & { overview: Wire.WslOverview; ref: Ref<HTMLElement> };
 
 // What the three cards of the Windows and WSL page share: where their routes and commands are, their stylesheet, and the parts each card
 // is built from.
@@ -50,8 +50,6 @@ type FrameProps = {
   title: string;
   needs: keyof typeof RUNS_ON;
   about: string;
-  tools: AppContext["tools"];
-  path: string;
   side: Wire.Side;
   children: ReactNode;
   notes: ReactNode;
@@ -60,24 +58,30 @@ type FrameProps = {
   label: string;
   disabled: boolean;
   glyph: string;
+  quiet?: boolean;
+  settled?: boolean;
   ref: Ref<HTMLElement>;
 };
 
-export function ToolFrame({ title, needs, about, tools, path, side, children, notes, outcome, onRun, label, disabled, glyph, ref }: FrameProps) {
+// A tool that runs on the other side has no button here: its note holds the line to run there. Nor has one whose job is already done
+// (`settled`). `quiet` is for the small job among the three, whose button never takes the lead.
+export function ToolFrame({ title, needs, about, side, children, notes, outcome, onRun, label, disabled, glyph, quiet, settled, ref }: FrameProps) {
+  const elsewhere = blockedHere(needs, side) !== "";
   return (
     <section className="network-card network-wsl-tool" ref={ref}>
-      {cardHead(title, <span className="spacer" />, pill(RUNS_ON[needs], blockedHere(needs, side) ? "" : "accent"))}
+      {cardHead(title, <span className="spacer" />, pill(RUNS_ON[needs], elsewhere ? "" : "accent"))}
       <p className="network-setup-lede">{about}</p>
       <div className="network-wsl-body">{children}</div>
       {outcome}
       <div className="network-notes">{notes}</div>
-      <div className="network-card-actions">
-        {button({ label: "All options", glyph: "sliders", title: "The command's own form", onclick: () => tools.open(path, { plain: true }) })}
-        <button className="btn primary" type="button" onClick={onRun} disabled={disabled}>
-          {icon(glyph, 16)}
-          <span>{label}</span>
-        </button>
-      </div>
+      {!elsewhere && !settled && (
+        <div className="network-card-actions">
+          <button className={disabled || quiet ? "btn plain" : "btn primary"} type="button" onClick={onRun} disabled={disabled}>
+            {icon(glyph, 16)}
+            <span>{label}</span>
+          </button>
+        </div>
+      )}
     </section>
   );
 }

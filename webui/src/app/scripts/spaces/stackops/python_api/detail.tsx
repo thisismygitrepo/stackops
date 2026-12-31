@@ -108,14 +108,16 @@ function entryCard(entry: BrowseEntry, view: Wire.ApiView) {
     </section>,
     entry.signature && (
       <section>
-        {sectionHead("How it is called")}
+        {sectionHead("Signature")}
         <pre className="stackops-api-signature">{entry.signature}</pre>
       </section>
     ),
-    <section>
-      {sectionHead("What it says of itself")}
-      <p className={`stackops-api-story${story ? "" : " dim"}`}>{story || "Its code has no description."}</p>
-    </section>,
+    story && (
+      <section>
+        {sectionHead("Description")}
+        <p className="stackops-api-story">{story}</p>
+      </section>
+    ),
     insideOf(entry.isModule ? "What it holds" : "Its methods", entry.children),
     placeOf(entry, view.source_folder),
     <Reason entry={entry} view={view} />,

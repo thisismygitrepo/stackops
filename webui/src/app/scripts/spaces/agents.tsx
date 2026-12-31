@@ -6,7 +6,6 @@ import { agentButton } from "../agent_ask";
 import { Panel, type PageProps, type PanelLoader } from "../Panel";
 import { Tile } from "../cards";
 import { Button, Segments } from "../controls";
-import type { Preset } from "../context";
 import { blurbOf } from "../words";
 
 const SECTIONS = [
@@ -26,7 +25,7 @@ const PLACES = {
     title: "Running agents",
     commands: ["agents status", "agents"],
     about:
-      "The coding agents running in this machine's terminal sessions and what each is doing, with ways to start a chat, hand one a prompt, or ask one a side question. The list also holds the agents of the other machines the person switched on under Other machines, each read over SSH with `stackops agents status --json` and marked with its machine.",
+      "The coding agents running in this machine's terminal sessions and what each is doing, the ones that wait for the person first. Every place they run in (TUIOS, Herdr, AoE) is read at once; T3 Code is added with the switch under the list. The list also holds the agents of the other machines the person switched on under Other machines, each read over SSH with `stackops agents status --json` and marked with its machine.",
     ideas: ["Which of my agents are waiting for me?"],
   },
   prompts: {
@@ -41,7 +40,7 @@ const PLACES = {
     title: "Agent health",
     commands: ["agents doctor", "agents add-skill", "agents add-mcp", "agents reset"],
     about:
-      "How each coding agent's setup stands on this machine and in this project: its program, settings, skills, MCP servers, hooks, plugins and instruction files, and where each of those comes from.",
+      "How each coding agent's setup stands on this machine and in this project: its program, settings, skills, MCP servers, hooks, plugins and instruction files, and where each of those comes from. Under the check, a skill or an MCP server can be added to an agent.",
     ideas: ["Add an MCP server for …", "What is slowing my agents down at start?"],
   },
   browser: { commands: ["agents browser"] },
@@ -92,7 +91,7 @@ const areas = [
   {
     id: "loops",
     label: "Loops",
-    caption: "Agents working in rounds",
+    caption: "Work in rounds",
     glyph: "lanes",
     hue: 32,
     load: async () => (await import("./agents/workbench_loops")).LoopsArea,
@@ -126,14 +125,7 @@ const workbench = areas.map(({ load, ...area }) => ({
       listeners.forEach(notify => notify());
     };
     return function WorkbenchArea({ context }: PageProps) {
-      return (
-        <Area
-          context={context}
-          setStatus={setStatus}
-          failStatus={() => setStatus("Couldn't check", "warn")}
-          ask={agentButton(context.activity, PLACES[area.id], { small: true })}
-        />
-      );
+      return <Area context={context} setStatus={setStatus} failStatus={() => setStatus("Couldn't check", "warn")} />;
     };
   },
 }));
@@ -182,11 +174,12 @@ export function Agents({ context, rest }: PageProps) {
     location.hash = (section !== current && left[section]) || starts[section] || `#/agents/${section}`;
   }
 
-  function tool(path: string, label: string, glyph: string, options?: { preset?: Preset; primary?: boolean }) {
+  // The page's main action is the primary button only where starting a chat is what the view is for; elsewhere the view's own action is.
+  function tool(path: string, label: string, glyph: string, primary: boolean) {
     const node = state.nodes.get(path);
     return (
       node && (
-        <Button glyph={glyph} primary={options?.primary} title={blurbOf(node)} onClick={() => context.tools.open(path, { preset: options?.preset })}>
+        <Button glyph={glyph} primary={primary} title={blurbOf(node)} onClick={() => context.tools.open(path)}>
           {label}
         </Button>
       )
@@ -198,14 +191,12 @@ export function Agents({ context, rest }: PageProps) {
       <header className="view-head">
         <div className="view-title">
           <h1>Agents</h1>
-          <p>See what your coding agents are doing, and give them more to work with.</p>
+          <p>What your coding agents are doing, and what they work with.</p>
         </div>
         <div className="view-actions">
           {ask}
-          {tool("agents ask", "Ask a question", "chat")}
-          {tool("agents run-prompt", "Run a prompt", "sparkle")}
-          {tool("agents run-interactive", "Continue a session", "clock", { preset: { followup: "on" } })}
-          {tool("agents run-interactive", "Start a chat", "play", { primary: true })}
+          {tool("agents ask", "Get a quick answer", "chat", false)}
+          {tool("agents run-interactive", "Start a chat", "play", current === "running")}
         </div>
       </header>
       <div className="section-bar">

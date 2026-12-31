@@ -1,18 +1,21 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Icon, toast } from "../../scripts/dom";
+import { plainProblem } from "../../scripts/problems";
 import { state, type CommandNode } from "../../scripts/state";
 import type { Activity } from "./activity";
 import { agentButton } from "./agent_ask";
 import { ARRIVAL_VALUES, ESSENTIAL_FLAGS, HOME_PATH_FIELDS, LIVE_PATHS, OMITTED_FIELDS, PASSTHROUGH_TOOLS } from "./catalog";
 import type { AppContext, Guides, Preset, ToolOptions } from "./context";
 import { formDetail, query, type Capture, type FormSpec } from "./data";
+import { FIELD_WORDS, START_WORDS } from "./field_words";
 import { configureForm } from "./form_model";
 import { FriendlyForm } from "./friendly_form";
 import { noteOpened, recall, remember } from "./memory";
 import { showSheet } from "./overlays";
 import { renderResult } from "./result_view";
-import { emojiTile, notice, outputActions, skeleton } from "./widgets";
-import { friendlyText, fullTitleOf, titleOf, trailOf } from "./words";
+import { emojiTile, notice, outputActions, problemNotice, skeleton } from "./widgets";
+import { placeOf } from "./tool_homes";
+import { blurbOf, fullTitleOf, titleOf } from "./words";
 
 const RELOAD_DELAY_MILLISECONDS = 400;
 const EXTRA_ARGUMENTS: FormSpec = {
@@ -50,7 +53,7 @@ function prepare(path: string, parameters: FormSpec[] | null, preset: Preset, on
     }
   }
   const essentials = [...(ESSENTIAL_FLAGS[path] ?? []), ...specs.filter(spec => values.has(spec.name)).flatMap(spec => spec.flags)];
-  const form = configureForm({ parameters: specs, values, essentials, homePaths: HOME_PATH_FIELDS[path], onChange });
+  const form = configureForm({ parameters: specs, values, essentials, homePaths: HOME_PATH_FIELDS[path], words: FIELD_WORDS[path], onChange });
   const words = path.split(" ");
   const prefix = specs.some(spec => spec.flags.includes("--json")) ? [...words, "--json"] : words;
   return { form, live, words, prefix, starting };
@@ -88,7 +91,8 @@ function ToolControls({ node, title, options, activity, sheet, parameters }: Too
         const result = await query([...prefix, ...collected.tokens], load.cause === "refresh");
         if (active) setOutput({ result });
       } catch (error) {
-        if (active) setOutput({ error: error instanceof Error ? error.message : String(error), waiting: !load.touched && form.count > 0 });
+        // On arrival a form that is not filled in yet is the likely reason, so the sheet waits. After a change or a press on Refresh it failed.
+        if (active) setOutput({ error: error instanceof Error ? error.message : String(error), waiting: load.cause === "arrival" && form.count > 0 });
       } finally {
         if (active) setLoading(false);
       }
@@ -136,7 +140,7 @@ function ToolControls({ node, title, options, activity, sheet, parameters }: Too
         {form.count > 0 ? (
           <div className="tool-form">
             <div className="form">
-              <FriendlyForm form={form} />
+              <FriendlyForm form={form} open={!live} />
             </div>
           </div>
         ) : (
@@ -145,26 +149,18 @@ function ToolControls({ node, title, options, activity, sheet, parameters }: Too
               <p className="tool-note">
                 {parameters === null
                   ? "This tool's options can't be listed here, so it starts with its usual settings."
-                  : "Nothing to fill in — it is ready to go."}
+                  : "Nothing to fill in."}
               </p>
             </div>
           )
         )}
         <div className={loading ? "tool-result loading" : "tool-result"}>
           {display && display}
-          {output && "error" in output && (
-            <div className={output.waiting ? "notice" : "notice bad"}>
-              <span className="notice-glyph">
-                <Icon name={output.waiting ? "sliders" : "alert"} size={22} />
-              </span>
-              <h3>{output.waiting ? "Nothing to show yet" : "This didn't work"}</h3>
-              <p>{output.error}</p>
-              <button className="btn plain small" type="button" onClick={refresh}>
-                <Icon name="refresh" size={14} />
-                <span>Try again</span>
-              </button>
-            </div>
-          )}
+          {output &&
+            "error" in output &&
+            (output.waiting
+              ? notice({ glyph: "sliders", title: "Nothing to show yet", body: plainProblem(output.error).text })
+              : problemNotice({ title: "This didn't work", error: output.error, retry: refresh }))}
           {!output && loading && skeleton(4, "row").map((item, index) => <Fragment key={index}>{item}</Fragment>)}
         </div>
       </div>
@@ -181,7 +177,7 @@ function ToolControls({ node, title, options, activity, sheet, parameters }: Too
         )}
         <button className="btn primary" type="button" ref={primary} disabled={problems.length > 0} onClick={live ? refresh : run}>
           <Icon name={live ? "refresh" : "play"} />
-          <span>{live ? "Refresh" : title.length <= 24 ? title : "Start"}</span>
+          <span>{live ? "Refresh" : (START_WORDS[path] ?? (title.length <= 24 ? title : "Start"))}</span>
         </button>
       </div>
     </>
@@ -193,9 +189,9 @@ function ToolHeader({ node, title }: Pick<Tool, "node" | "title">) {
     <header className="tool-head">
       {emojiTile(node.icon || "✨", node.path, 56)}
       <div>
-        <span className="overline">{trailOf(node) || "StackOps"}</span>
+        <span className="overline">{placeOf(node)}</span>
         <h1>{title}</h1>
-        <p>{friendlyText(node.summary)}</p>
+        <p>{blurbOf(node)}</p>
       </div>
     </header>
   );
@@ -223,7 +219,7 @@ function ToolSheet(tool: Tool) {
     <div className="sheet-body">
       <ToolHeader node={node} title={title} />
       {detail ? (
-        notice({ glyph: "alert", tone: "bad", title: "This tool's options could not be read", body: detail.error })
+        problemNotice({ title: "This tool's options could not be read", error: detail.error })
       ) : (
         <div className="tool-form">{skeleton(2, "row")}</div>
       )}

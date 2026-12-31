@@ -8,8 +8,9 @@ import { query } from "../../data";
 import { copyChip, pathChip } from "../../widgets";
 import { plural, relativeTime } from "../../words";
 import type { ScanStarter } from "./scan_start";
-import { Avatar, Verdict } from "./verdict";
-import { SCANS_HASH, VIRUSTOTAL_FILE_ADDRESS, type Target } from "./words";
+import { Failed } from "./standing";
+import { Avatar, engineParts, Verdict } from "./verdict";
+import { SCANS_HASH, VERDICTS, VIRUSTOTAL_FILE_ADDRESS, type Target } from "./words";
 
 const SOURCES = { existing_report: "VirusTotal already knew this file", submitted_file: "Uploaded for analysis" };
 const FLAG_TONES: Readonly<Record<string, string>> = { malicious: "bad", suspicious: "warn" };
@@ -50,13 +51,7 @@ function EngineResults({ target, engines }: Engines) {
     };
   }, [engines, target]);
   if (problem)
-    return (
-      <div className="notice bad">
-        <Icon name="alert" size={22} />
-        <h3>The engine results didn't load</h3>
-        <p>{problem}</p>
-      </div>
-    );
+    return <Failed title="The engines' answers didn't load" plain="StackOps could not read what each engine said about this file." error={problem} />;
   const found = (engines ?? loaded)?.filter(engine => engine.target_id === target.target_id);
   if (!found) return [0, 1, 2].map(index => <div key={index} className="skeleton row" />);
   const flags = found.filter(engine => FLAG_TONES[engine.engine_category]);
@@ -64,6 +59,11 @@ function EngineResults({ target, engines }: Engines) {
   const silent = found.filter(engine => !FLAG_TONES[engine.engine_category] && !QUIET.includes(engine.engine_category));
   return (
     <>
+      {flags.length > 0 && (
+        <h3 className="engine-title">
+          Flagged by<b>{flags.length}</b>
+        </h3>
+      )}
       {flags.length > 0 && (
         <ul className="engine-flags">
           {flags.map(engine => (
@@ -132,11 +132,24 @@ export function TargetSheet({ activity, target, close, engines, starter }: Targe
             <p>{path}</p>
           </div>
         </header>
-        <div className="verdict-card">
+        <div className={`verdict-card ${VERDICTS[target.verdict][1]}`}>
           <div className="project-facts">
-            <Verdict target={target} />
+            <Verdict target={target} meter />
           </div>
           <p>{EXPLAIN[target.verdict](target)}</p>
+          {target.total_engines > 0 && (
+            <p className="engine-legend">
+              {engineParts(target).map(
+                ([tone, count, label]) =>
+                  count > 0 && (
+                    <span key={tone}>
+                      <i className={tone} />
+                      {count} {label}
+                    </span>
+                  ),
+              )}
+            </p>
+          )}
           {target.changed_since && (
             <p className="verdict-caution">The file was written after this check, so the answer is about an earlier version of it. Scan it again.</p>
           )}

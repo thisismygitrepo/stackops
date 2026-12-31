@@ -21,10 +21,9 @@ const remark = (tone: string, text: string) => (
     <span>{text}</span>
   </p>
 );
+// Why the upload cannot be switched on, where this machine could change that. An upload saves its link into the StackOps source, so a copy
+// that does not run from a source folder is not offered it at all.
 const UPLOAD_GAPS = {
-  no_source: "Only from a source folder. The link to the upload is saved into the StackOps source, and this StackOps is the installed package.",
-  not_from_source:
-    "Not from here. This web UI runs a StackOps that is not installed from the source folder, so the link would be saved in a copy nobody downloads from.",
   no_cloud: "No default cloud is set, so there is nowhere to upload to.",
   no_rclone: "rclone, the program that talks to the cloud, was not found where tasks look for programs.",
 };
@@ -66,6 +65,7 @@ export function useBuild({ activity, tools, state, active, preset }: JobSetup) {
   const possible = partPossible(state);
   const { gap } = state.upload;
   const canUpload = gap === "";
+  const uploadOffered = gap !== "no_source" && gap !== "not_from_source";
   const uploading = options.upload && canUpload;
   const spot = useProbe(uploading && place.ok ? place.folder : null, 0, readUploadPlace);
   const outside = uploading && spot?.data?.inside_home === false;
@@ -75,9 +75,12 @@ export function useBuild({ activity, tools, state, active, preset }: JobSetup) {
   const uploadTitle = state.upload.cloud ? `Upload it to ${state.upload.cloud} and share it` : "Upload it and share it";
   const uploadHint = canUpload
     ? `Copies the archive to ${state.upload.cloud}, makes a link to it that anyone can open, and saves the link in the source folder so that Download offers it. It asks first.`
-    : UPLOAD_GAPS[gap];
+    : gap === "no_cloud" || gap === "no_rclone"
+      ? UPLOAD_GAPS[gap]
+      : "";
   const disabled = busy || !place.ok || outside || (uploading && !spot);
-  const label = busy ? "Building" : uploading ? "Build, upload and share" : "Build the installer";
+  // "Building" only once a task runs: while a question is still open nothing has started.
+  const label = run?.phase === "running" ? "Building" : uploading ? "Build, upload and share" : "Build the installer";
   const toggle = (id: keyof Omit<Options, "folder">) => setOptions({ ...options, [id]: !options[id] });
 
   async function build() {
@@ -181,22 +184,24 @@ export function useBuild({ activity, tools, state, active, preset }: JobSetup) {
           </div>
           <i className="switch" />
         </button>
-        <button
-          className={"field toggle-row" + (canUpload ? "" : " stackops-offline-off")}
-          type="button"
-          role="switch"
-          aria-checked={uploading}
-          disabled={!canUpload}
-          onClick={() => toggle("upload")}
-        >
-          <div>
-            <div className="field-label">
-              <span>{uploadTitle}</span>
+        {uploadOffered && (
+          <button
+            className={"field toggle-row" + (canUpload ? "" : " stackops-offline-off")}
+            type="button"
+            role="switch"
+            aria-checked={uploading}
+            disabled={!canUpload}
+            onClick={() => toggle("upload")}
+          >
+            <div>
+              <div className="field-label">
+                <span>{uploadTitle}</span>
+              </div>
+              <p className="field-hint">{uploadHint}</p>
             </div>
-            <p className="field-hint">{uploadHint}</p>
-          </div>
-          <i className="switch" />
-        </button>
+            <i className="switch" />
+          </button>
+        )}
         {gap === "no_cloud" &&
           app.nodes.has(CLOUD_SETUP_PATH) &&
           button({ label: "Set a default cloud", glyph: "plug", small: true, onclick: () => tools.open(CLOUD_SETUP_PATH) })}
@@ -216,16 +221,7 @@ export function useBuild({ activity, tools, state, active, preset }: JobSetup) {
           )}
         {spot?.error && remark("bad", spot.error.message)}
       </div>
-      <div className="stackops-offline-actions">
-        {button({ label, glyph: "cube", tone: "primary", disabled, onclick: build })}
-        {button({
-          label: "All options",
-          glyph: "sliders",
-          tone: "ghost",
-          title: "The command's own form, with every option it has",
-          onclick: () => tools.open(BUILD_PATH, { plain: true }),
-        })}
-      </div>
+      <div className="stackops-offline-actions">{button({ label, glyph: "cube", tone: "primary", disabled, onclick: build })}</div>
     </div>
   );
   return { body, found: place.found };

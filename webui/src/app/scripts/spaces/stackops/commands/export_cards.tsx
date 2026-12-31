@@ -1,14 +1,13 @@
 import { useState } from "react";
-import { Segments } from "../../../controls";
 import { asError } from "../../../../../scripts/state";
 import {
   type ExportAccess,
-  allOptions,
   choiceBox,
   commandChip,
   confirmReplace,
   depthBox,
   ExportCard,
+  segmentField,
   useOutcome,
   switchRow,
   uvMissing,
@@ -17,6 +16,7 @@ import type { AppContext, Preset } from "../../../context";
 import { capture } from "../../../data";
 import { button, copyText, pathChip } from "../../../widgets";
 import { plural } from "../../../words";
+import { Details } from "../kit";
 import { useSaveTarget } from "./save_target";
 
 interface CardOptions extends Omit<ExportAccess, "activity"> {
@@ -28,26 +28,37 @@ interface CardOptions extends Omit<ExportAccess, "activity"> {
 }
 
 const CHART_KINDS = [
-  ["", "Sunburst"],
+  ["sunburst", "Sunburst"],
   ["treemap", "Treemap"],
   ["icicle", "Icicle"],
 ] as const;
-const DEFAULT_KIND = "sunburst";
+type ChartKind = (typeof CHART_KINDS)[number][0];
 // What the chart can be written as. The command reads it from the file's ending: a web page unless the ending is a picture's.
 const CHART_FILES = [
-  ["", "A web page (.html)"],
-  ["png", "A picture (.png)"],
-  ["svg", "A picture that scales (.svg)"],
-  ["pdf", "A PDF (.pdf)"],
+  ["html", "Web page"],
+  ["png", "PNG"],
+  ["svg", "SVG"],
+  ["pdf", "PDF"],
+] as const;
+type ChartFile = (typeof CHART_FILES)[number][0];
+// How large a picture is drawn, as width and height. The first is the command's own.
+const PICTURE_SIZES = [
+  ["", "1200 × 900"],
+  ["1800x1350", "1800 × 1350"],
+  ["2400x1800", "2400 × 1800"],
+  ["3600x2700", "3600 × 2700"],
 ] as const;
 const LIGHT_TEMPLATE = "plotly_white";
+const COLOURS = [
+  ["dark", "Dark"],
+  ["light", "Light"],
+] as const;
 // Graphviz as the Apps page lists it.
 const GRAPHVIZ_APP = "#/apps/graphviz";
 
 // The graph as Graphviz text, written to a file by the command itself. `command` is its path as a list, `count(depth)` says how many boxes
 // and arrows the file holds at a depth, for the line that says so before anything is written, and `programs` says what this machine has.
 export function GraphvizCard({
-  tools,
   command,
   purpose,
   stem,
@@ -71,7 +82,6 @@ export function GraphvizCard({
     title: where.target ? "" : "Say where the file goes first",
     label: "Write the file",
     glyph: "download",
-    tone: "primary",
     onclick: () => save(),
   });
   const [copying, setCopying] = useState(false);
@@ -87,7 +97,7 @@ export function GraphvizCard({
         ({ text } = await capture([...command, ...flags()]));
       } catch (cause) {
         const error = asError(cause);
-        say("bad", "The text could not be made", <p>{error.message}</p>);
+        say("bad", "The text could not be made", <p>The command that makes it stopped with a problem.</p>, <Details text={error.message} />);
       }
       // The browser can still refuse the copy, which it does when the page has lost the focus by the time the text is there.
       const copied = text !== null && (await copyText(text, "Write the file instead.").catch(() => null));
@@ -127,7 +137,12 @@ export function GraphvizCard({
       where.written(target.path);
     } catch (cause) {
       const error = asError(cause);
-      say("bad", "The file was not written", <p>{error.message}</p>);
+      say(
+        "bad",
+        "The file was not written",
+        <p>Check that the folder is there and can be written to, then try again.</p>,
+        <Details text={error.message} />,
+      );
     }
     setBusy(false);
   }
@@ -142,7 +157,6 @@ export function GraphvizCard({
       outcome={outcome}
       actions={
         <>
-          {allOptions(tools, command.join(" "))}
           <span className="spacer" />
           {copy}
           {write}
@@ -166,7 +180,6 @@ export function GraphvizCard({
 // browser on the machine that serves this page, which is nobody's screen to open windows on. `stem` starts the suggested file name.
 export function ChartFileCard({
   activity,
-  tools,
   command,
   purpose,
   stem,
@@ -174,21 +187,21 @@ export function ChartFileCard({
   programs,
   title,
   preset,
-  link,
-}: CardOptions & { activity: AppContext["activity"]; title: string; link: string }) {
-  const [kind, setKind] = useState(CHART_KINDS.some(([value]) => value === preset.view) ? preset.view : "");
-  const [ending, setEnding] = useState("");
+}: CardOptions & { activity: AppContext["activity"]; title: string }) {
+  const [kind, setKind] = useState<ChartKind>(CHART_KINDS.find(([value]) => value === preset.view)?.[0] ?? "sunburst");
+  const [ending, setEnding] = useState<ChartFile>("html");
+  const [size, setSize] = useState("");
   const [depth, setDepth] = useState(preset.max_depth || "");
   const [light, setLight] = useState(preset.template === LIGHT_TEMPLATE);
   const [busy, setBusy] = useState(false);
   const { outcome, say } = useOutcome();
-  const where = useSaveTarget(purpose, `~/${stem}-${kind || DEFAULT_KIND}.${ending || "html"}`, preset.output);
+  const where = useSaveTarget(purpose, `~/${stem}-${kind}.${ending}`, preset.output);
+  const picture = ending !== "html";
   const save = button({
     disabled: busy || !programs.uv || !where.target,
     title: !programs.uv ? "This needs uv, which is not installed" : !where.target ? "Say where the file goes first" : "",
     label: "Save the chart",
     glyph: "download",
-    tone: "primary",
     onclick: () => run(),
   });
 
@@ -198,13 +211,15 @@ export function ChartFileCard({
     setBusy(true);
     say("busy", "Drawing the chart", <p>Its output is in the Activity panel.</p>);
     try {
+      const [width, height] = size.split("x");
       const runArguments = [
         ...command,
-        kind || DEFAULT_KIND,
+        kind,
         "--output",
         target.path,
         ...(depth ? ["--max-depth", depth] : []),
         ...(light ? ["--template", LIGHT_TEMPLATE] : []),
+        ...(picture && size ? ["--width", width, "--height", height] : []),
       ];
       // Not as a terminal: the command refuses to open a viewer where nobody can answer, so even a missing file name could not open one.
       const task = await activity.start({ title, emoji: "📊", arguments: runArguments, interactive: false, reveal: true });
@@ -214,13 +229,13 @@ export function ChartFileCard({
           "good",
           "Saved",
           <p>{pathChip(target.path)}</p>,
-          ending === "" && <p className="stackops-explore-next">Open the file in a browser to see it.</p>,
+          !picture && <p className="stackops-explore-next">Open the file in a browser to see it.</p>,
         );
         where.written(target.path);
-      } else say("bad", "The chart was not saved", <p>The Activity panel shows what the command said.</p>);
+      } else say("bad", "The chart was not saved", <p>The command stopped with a problem. The Activity panel shows what it said.</p>);
     } catch (cause) {
       const error = asError(cause);
-      say("bad", "The chart was not saved", <p>{error.message}</p>);
+      say("bad", "The chart was not saved", <p>The task that draws it could not be started.</p>, <Details text={error.message} />);
     }
     setBusy(false);
   }
@@ -231,13 +246,11 @@ export function ChartFileCard({
       glyph="chart"
       hue={265}
       title="Chart as a file"
-      lede="The chart of the Chart tab, drawn by the command and saved as a web page or a picture."
+      lede="The chart of the Chart tab, saved as a web page or a picture."
       outcome={outcome}
       off={!programs.uv}
-      link={link}
       actions={
         <>
-          {allOptions(tools, command.join(" "))}
           <span className="spacer" />
           {save}
         </>
@@ -245,35 +258,21 @@ export function ChartFileCard({
       notes={
         <>
           {!programs.uv && uvMissing(programs, "The command fetches the chart library with it, so the chart cannot be saved without it.")}
-          <p>{"It runs in the Activity panel. The first run downloads the chart library with uv, so it needs the internet."}</p>
-          {ending === ""
-            ? "The saved page loads the chart library from the internet each time it is opened."
-            : "A picture is drawn with Chrome or Chromium, without a window. StackOps downloads a copy the first time if it finds none here."}
+          <p>{"The first time, the chart library is downloaded, so it needs the internet."}</p>
+          <p>
+            {picture
+              ? "A picture is drawn with Chrome or Chromium, without a window. StackOps downloads a copy the first time if it finds none here."
+              : "The saved page loads the chart library from the internet each time it is opened."}
+          </p>
         </>
       }
     >
-      {" "}
-      {choiceBox({ label: "Chart", options: CHART_KINDS, value: kind, onPick: setKind })}
-      {choiceBox({ label: "Save as", options: CHART_FILES, onPick: setEnding, value: ending })}
+      {segmentField<ChartKind>({ label: "Chart", options: CHART_KINDS, chosen: kind, onPick: setKind })}
+      {segmentField<ChartFile>({ label: "Save as", options: CHART_FILES, chosen: ending, onPick: setEnding })}
       {where.field}
       {depthBox({ deepest, value: depth, onPick: setDepth })}
-      {
-        <div className="field">
-          <span className="field-label">
-            <span>Colours</span>
-          </span>
-          {
-            <Segments
-              options={[
-                ["dark", "Dark"],
-                ["light", "Light"],
-              ]}
-              chosen={light ? "light" : "dark"}
-              onPick={v => setLight(v === "light")}
-            />
-          }
-        </div>
-      }
+      {picture && choiceBox({ label: "Picture size", options: PICTURE_SIZES, value: size, onPick: setSize })}
+      {segmentField({ label: "Colours", options: COLOURS, chosen: light ? "light" : "dark", onPick: value => setLight(value === "light") })}
     </ExportCard>
   );
 }

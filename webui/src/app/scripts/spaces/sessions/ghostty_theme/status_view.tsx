@@ -38,7 +38,7 @@ export function statusView(status: W.GhosttyStatus) {
     glyph: "terminal",
     title: "Ghostty is not on this machine",
     body: "Ghostty is a terminal app. Once it is installed, you can open its theme picker from here or set a theme by name.",
-    action: <GetIt prefix="ghostty-theme-install" app={APP_NAME} label="Install Ghostty" externalLabel="Get Ghostty" address={DOWNLOAD_ADDRESS} />,
+    action: <GetIt app={APP_NAME} label="Install Ghostty" externalLabel="Get Ghostty" address={DOWNLOAD_ADDRESS} />,
   });
 }
 

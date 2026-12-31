@@ -22,6 +22,12 @@ export type Layout = {
   pane_count: number;
 };
 export const isOn = (entry: { enabled?: boolean }) => entry.enabled !== false;
+// Where a layout is kept, in the words the page uses: the person's own file, the project the app works in, or one project inside it.
+export function sourceOf(layout: Layout) {
+  const source = layout.selector.slice(0, -layout.name.length - 1);
+  if (source === "user") return { personal: true, label: "Personal" };
+  return { personal: false, label: source.split(":")[1] ?? "This project" };
+}
 export const launchTabs = (layout: Layout) =>
   layout.tabs.map(tab => ({ ...tab, panes: tab.panes.filter(isOn) })).filter(tab => isOn(tab) && tab.panes.length > 0);
 
@@ -109,10 +115,11 @@ export function EntrySwitch({ layout, tabIndex, pane, onChange }: SwitchProps) {
   );
 }
 
+// `running` says a session of this layout's name is running where layouts start. Launch then asks what to do about it.
 type Options = {
   layout: Layout;
   onLaunch: () => void;
-  onTune: () => void;
+  running: boolean;
   onEdit?: () => void;
   onChange: () => void;
   ask?: React.ReactNode;
@@ -166,7 +173,8 @@ function LayoutDialog({ options, dialog }: { options: Options; dialog: { close: 
           <h1>{layout.name}</h1>
           <p>
             <span>{layoutSize(layout)}</span>
-            <span className="pill">{layout.selector.split(":")[0]}</span>
+            {options.running && <span className="pill good">Running</span>}
+            <span className="pill">{sourceOf(layout).label}</span>
             {layout.source_file && copyChip(layout.source_file, tildify(layout.source_file, state.boot.home))}
           </p>
         </div>
@@ -265,9 +273,6 @@ function LayoutDialog({ options, dialog }: { options: Options; dialog: { close: 
             Edit
           </Button>
         )}
-        <Button glyph="sliders" onClick={act(options.onTune)}>
-          Launch with options
-        </Button>
         <Button glyph="play" primary onClick={act(options.onLaunch)}>
           Launch
         </Button>

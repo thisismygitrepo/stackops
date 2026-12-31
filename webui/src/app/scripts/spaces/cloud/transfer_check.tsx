@@ -64,8 +64,8 @@ export function Check({ activity, tools, facts, leave, result }: Props) {
         label: `Put this machine's key on ${machine}`,
         glyph: "key",
         small: true,
-        title: "Opens “Add an SSH key”, set to put this machine's public key on that one. It asks for the password there one last time.",
-        onclick: () => openTool(TOOLS.addKey, { plain: true, preset: { remote: machine } }),
+        title: "Opens Add a key on the SSH page, set to that machine. It asks for the password there one last time.",
+        onclick: () => openTool(TOOLS.addKey, { preset: { remote: machine } }),
       }),
     settings: () =>
       button({

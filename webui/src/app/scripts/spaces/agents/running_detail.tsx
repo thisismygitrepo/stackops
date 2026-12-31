@@ -1,18 +1,17 @@
 import { useState } from "react";
 import type * as W from "../../../../api/contracts";
 import { icon } from "../../../../scripts/dom";
-import { toneOf } from "../../result_view";
-import { avatar, callout, copyChip, keyValue, pathChip, pill } from "../../widgets";
+import { avatar, callout, copyChip, keyValue, pathChip } from "../../widgets";
 import { humanize, plural, relativeTime } from "../../words";
 import { renderLooseText } from "./loose_text";
+import { type Agent, PLACES, pendingQuestion, statusPill } from "./running_states";
 
-export type Agent = W.AgentSnapshot & { machine?: string; askProblem?: string };
+export type { Agent };
 
 const ADDRESS = "#/agents/running";
 const TASK_LABEL = /^(First retained request|Retained goal context):\s*/;
 const REPLY_LABEL = /^Latest retained agent reply:/;
 const KINDS: Record<string, string> = { user: "You", goal_context: "Its standing goal" };
-const NEEDS_YOU = new Set(["waiting", "blocked"]);
 
 // Pane ids repeat across sessions in some backends, so an agent's address carries both. An agent of another machine (fleet.ts) has
 // `machine`, that machine's name in the SSH config, and its address carries it as a third part.
@@ -22,22 +21,6 @@ export const findAgent = (agents: Agent[], [session, pane, machine = ""]: string
   agents.find((agent: Agent) => agent.session === session && agent.window_id === pane && (agent.machine ?? "") === machine);
 export const agentName = (agent: Agent) => agent.window_name || agent.agent_session_name || agent.harness;
 export const taskText = (agent: Agent) => agent.task.replace(TASK_LABEL, "");
-export const statusPills = (agent: Agent) => [
-  pill(humanize(agent.status), NEEDS_YOU.has(agent.status) ? "warn" : toneOf(agent.status) || "accent"),
-  agent.task_status && pill(humanize(agent.task_status), toneOf(agent.task_status)),
-];
-
-function pendingQuestion(prompt: W.AgentSnapshot["prompt"]) {
-  if (!prompt.found && !prompt.blocked) return null;
-  const lines = Array.isArray(prompt.lines) ? prompt.lines.filter(line => typeof line === "string").join("\n") : "";
-  return (
-    lines ||
-    (typeof prompt.message === "string" && prompt.message) ||
-    (typeof prompt.reason === "string" && prompt.reason) ||
-    "It says it needs an answer, but the question itself could not be read."
-  );
-}
-
 export const part = (title: string, when: string | undefined, ...content: (React.ReactNode | React.ReactNode[])[]) => (
   <section className="agent-part">
     <header>
@@ -115,10 +98,11 @@ export function renderAgent({
   const first = history.messages.find((message: W.MessageRecord) => KINDS[message.kind]);
   const later = history.messages.filter((message: W.MessageRecord) => message !== first);
   const limits = [...new Set([...agent.limitations, ...history.limitations, ...process.limitations])];
+  const place = PLACES.find(([id]) => id === agent.place)?.[1];
   const facts: [string, React.ReactNode][] = [
     ["Machine", agent.machine],
     ["Folder", agent.cwd && pathChip(agent.cwd)],
-    ["Where", [agent.session, agent.workspace_name, agent.tab_name].filter(Boolean).join(" › ")],
+    ["Where", [place, agent.session, agent.workspace_name, agent.tab_name].filter(Boolean).join(" › ")],
     ["Pane", copyChip(agent.window_id)],
     ["Conversation", process.session_id && copyChip(process.session_id)],
   ];
@@ -137,9 +121,9 @@ export function renderAgent({
         <div className="agent-id">
           <h3>
             {agentName(agent)}
-            {statusPills(agent)}
+            {statusPill(agent)}
           </h3>
-          <p className="dim">{[agent.harness, process.pid && `process ${process.pid}`].filter(Boolean).join(" · ")}</p>
+          <p className="dim">{agent.harness}</p>
         </div>
         {keyValue(facts)}
       </header>

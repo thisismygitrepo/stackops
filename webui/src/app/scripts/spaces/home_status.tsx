@@ -5,7 +5,7 @@ import { on } from "../../../scripts/state";
 import { query, software } from "../data";
 
 type Sessions = { backend: SessionMultiplexer; sessions: { attached?: boolean }[] };
-type Health = Partial<Record<StatusSection, { summary: string; level: StatusLevel }>>;
+export type Health = Partial<Record<StatusSection, { summary: string; level: StatusLevel }>>;
 type Count = { count: number; hint: string };
 type Metric = {
   glyph: string;
@@ -64,19 +64,21 @@ const METRICS = [
   },
 ] satisfies Metric[];
 
-const CHECKS = [
+// The checks of this machine that Home reports, each with the page that puts it right.
+export const CHECKS = [
   ["shell", "Shell profile", "#/sessions/shell-profile"],
   ["ssh", "SSH", "#/network"],
   ["backup", "Backups", "#/data"],
 ] as const;
 const TONES = { ready: "good", attention: "warn", error: "bad" } satisfies Record<StatusLevel, string>;
 
-async function readHealth(): Promise<Health> {
+export async function readHealth(): Promise<Health> {
   const { json } = await query<Health>(["devops", "self", "status", "--shell", "--ssh", "--backup", "--json"]);
   return json ?? {};
 }
 
-function useOverviewValue<T>(read: () => Promise<T>) {
+// What `read` answers: undefined while it is being read, null when it could not be. It is read again whenever something in the app changes.
+export function useOverviewValue<T>(read: () => Promise<T>) {
   const [value, setValue] = useState<T | null>();
   useEffect(() => {
     let revision = 0;
@@ -117,8 +119,9 @@ function Stat({ metric, index }: { metric: Metric; index: number }) {
   );
 }
 
-export function HomeStatus() {
-  const health = useOverviewValue(readHealth);
+// The counts, then the checks that pass, each a way to its page. A check that does not pass is not repeated here: Home's head lists it.
+export function HomeStatus({ health }: { health: Health | null | undefined }) {
+  const passing = CHECKS.filter(([key]) => health === undefined || health?.[key]?.level === "ready");
   return (
     <>
       <div className="stats">
@@ -126,19 +129,19 @@ export function HomeStatus() {
           <Stat key={metric.href} metric={metric} index={index} />
         ))}
       </div>
-      <div className="home-health">
-        {CHECKS.map(([key, label, href]) => {
-          const status = health?.[key];
-          return (
-            <a href={href} key={key}>
-              <span>{label}</span>
-              <span className={`pill ${status ? TONES[status.level] : ""}`}>
-                {health === undefined ? "Checking…" : (status?.summary ?? "Unavailable")}
-              </span>
-            </a>
-          );
-        })}
-      </div>
+      {passing.length > 0 && (
+        <div className="home-health">
+          {passing.map(([key, label, href]) => {
+            const status = health?.[key];
+            return (
+              <a href={href} key={key}>
+                <span>{label}</span>
+                <span className={`pill ${status ? TONES[status.level] : ""}`}>{status?.summary ?? "Checking…"}</span>
+              </a>
+            );
+          })}
+        </div>
+      )}
     </>
   );
 }

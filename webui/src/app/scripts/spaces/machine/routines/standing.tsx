@@ -5,15 +5,14 @@ import type { AppContext } from "../../../context";
 import { icon, toast } from "../../../../../scripts/dom";
 import { confirmAction } from "../../../overlays";
 import { button, copyChip, pathChip } from "../../../widgets";
-import { plural } from "../../../words";
-import { COLLECT_ARGUMENTS, LINK_ARGUMENTS, SETUP_ARGUMENTS, START_COMMAND, STARTUP_HASH } from "./words";
+import { COLLECT_ARGUMENTS, LINK_ARGUMENTS, SETUP_ARGUMENTS, START_COMMAND } from "./words";
 
-// How routines stand on this machine, as four cards: the program that runs them, whether it is running, its workflow folder, and whether
-// that folder is kept in the dotfiles. A card that has something to put right carries the button for it. The button starts the same command
-// a person would type, in the activity panel, and the page reads again when it ends.
-// One thing has no button on purpose: starting Dagu. StackOps does not start it or keep it running, so the card says how and leaves the
-// choice of what starts it by itself to the person.
-export function Standing({ activity, standing }: Pick<AppContext, "activity"> & { standing: Wire.RoutinesStanding }) {
+// How routines stand on this machine. What is in order is said in one quiet line, so the list of routines stays the main thing; what
+// needs something done gets a card with the button for it. The button starts the same command a person would type, in the activity
+// panel, and the page reads again when it ends.
+// One thing has no button on purpose: starting Dagu. StackOps does not start it or keep it running, so the card says how, and offers
+// to add it to what starts at sign-in (`onStartup`), which is the Startup programs page's to do.
+export function Standing({ activity, standing, onStartup }: Pick<AppContext, "activity"> & { standing: Wire.RoutinesStanding; onStartup(): void }) {
   const host = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     rise(host.current!);
@@ -26,76 +25,17 @@ export function Standing({ activity, standing }: Pick<AppContext, "activity"> & 
     button({ label, glyph: "wrench", tone: "primary", small: true, onclick: () => run("Set up routines", "🧰", SETUP_ARGUMENTS) });
   const line = (text: string) => <p>{text}</p>;
 
-  function card({
-    tone,
-    glyph,
-    label,
-    title,
-    body,
-    action,
-  }: {
-    tone: string;
-    glyph: string;
-    label: string;
-    title: string;
-    body: React.ReactNode[];
-    action?: React.ReactNode;
-  }) {
+  function card({ tone, glyph, title, body, action }: { tone: string; glyph: string; title: string; body: React.ReactNode[]; action?: React.ReactNode }) {
     return (
-      <article className={`routines-state lit ${tone}`}>
+      <article key={title} className={`routines-state lit ${tone}`}>
         <span className="routines-state-glyph">{icon(glyph, 18)}</span>
         <div className="routines-state-text">
-          <span className="stat-label">{label}</span>
           <strong>{title}</strong>
           {Children.toArray(body)}
         </div>
         {action && <div className="routines-state-action">{action}</div>}
       </article>
     );
-  }
-
-  function programCard(standing: Wire.RoutinesStanding) {
-    if (standing.dagu)
-      return card({
-        tone: "good",
-        glyph: "check",
-        label: "Dagu",
-        title: `Version ${standing.dagu_version}`,
-        body: [line("The program that runs your routines."), pathChip(standing.dagu)],
-      });
-    return card({
-      tone: "bad",
-      glyph: "alert",
-      label: "Dagu",
-      title: "Not installed",
-      body: [line("Dagu is the program that runs routines. StackOps installs it from its software list.")],
-      action: setUp("Install Dagu"),
-    });
-  }
-
-  function schedulerCard(standing: Wire.RoutinesStanding) {
-    if (standing.scheduler_pids.length > 0)
-      return card({ tone: "good", glyph: "check", label: "Scheduler", title: "Running", body: [line("Routines run when their time comes.")] });
-    return card({
-      tone: "warn",
-      glyph: "power",
-      label: "Scheduler",
-      title: "Not running",
-      body: [
-        line("No routine runs when its time comes. StackOps does not start Dagu or keep it running."),
-        <p>
-          {"Start it with "}
-          {copyChip(START_COMMAND)}
-        </p>,
-        line("How it starts by itself is yours to choose: an entry in your startup list, a service of your operating system, or anything else."),
-      ],
-      action: (
-        <a className="btn plain small" href={STARTUP_HASH}>
-          {icon("power", 14)}
-          <span>Startup programs</span>
-        </a>
-      ),
-    });
   }
 
   async function link() {
@@ -116,77 +56,77 @@ export function Standing({ activity, standing }: Pick<AppContext, "activity"> & 
     if (sure) run("Keep the workflow folder in dotfiles", "🧺", COLLECT_ARGUMENTS);
   }
 
-  function folderCard(standing: Wire.RoutinesStanding) {
-    if (standing.folder === "absent")
-      return card({
-        tone: "bad",
-        glyph: "folder",
-        label: "Workflow folder",
-        title: "Not there yet",
-        body: [line("Dagu reads its workflows from one folder."), pathChip(standing.workflow_folder)],
-        action: setUp("Create it"),
-      });
-    if (standing.folder === "stored") {
-      return card({
+  const { dagu, folder } = standing;
+  const running = standing.scheduler_pids.length > 0;
+  const cards = [
+    !dagu
+      ? card({
+          tone: "bad",
+          glyph: "alert",
+          title: "Dagu is not installed",
+          body: [line(`Dagu is the program that runs routines. Setting up installs it${folder === "absent" ? " and makes the folder it keeps them in" : ""}.`)],
+          action: setUp("Set up routines"),
+        })
+      : folder === "absent" &&
+        card({
+          tone: "bad",
+          glyph: "folder",
+          title: "The folder for routines is not there yet",
+          body: [line("Dagu keeps one file for each routine in a folder of its own."), pathChip(standing.workflow_folder)],
+          action: setUp("Create it"),
+        }),
+    folder === "stored" &&
+      card({
         tone: "warn",
         glyph: "folder",
-        label: "Workflow folder",
-        title: "Not on this machine yet",
-        body: [line("Your dotfiles hold the folder. Linking it here brings its routines to this machine."), pathChip(standing.workflow_folder)],
-        action: button({ label: "Link it here", glyph: "sync", tone: "primary", small: true, onclick: link }),
-      });
-    }
-    return card({
-      tone: "good",
-      glyph: "folder",
-      label: "Workflow folder",
-      title: plural(standing.routines.length, "workflow"),
-      body: [line("One file for each routine."), pathChip(standing.workflow_folder)],
-    });
-  }
-
-  function dotfilesCard(standing: Wire.RoutinesStanding) {
-    if (standing.folder === "linked")
-      return card({
-        tone: "good",
-        glyph: "check",
-        label: "Dotfiles",
-        title: "Kept in your dotfiles",
-        body: [line("Your other machines can link the same folder."), pathChip(standing.dotfiles_folder)],
-      });
-    if (standing.folder === "local") {
-      return card({
+        title: "Your routines are not on this machine yet",
+        body: [line("Your dotfiles hold the folder with your routines. Linking it brings them to this machine."), pathChip(standing.dotfiles_folder)],
+        action: button({ label: "Link it here", glyph: "sync", tone: dagu ? "primary" : "plain", small: true, onclick: link }),
+      }),
+    dagu &&
+      !running &&
+      card({
+        tone: "warn",
+        glyph: "power",
+        title: "Dagu is not running",
+        body: [
+          <p>
+            {"Nothing runs on schedule until it is. Start it in a terminal with "}
+            {copyChip(START_COMMAND)}
+          </p>,
+          line("Added to your startup programs, it starts every time you sign in, and can be turned off there."),
+        ],
+        action: button({ label: "Start it at sign-in", glyph: "power", small: true, onclick: onStartup }),
+      }),
+    folder === "local" &&
+      card({
         tone: "",
         glyph: "sync",
-        label: "Dotfiles",
-        title: "On this machine only",
-        body: [line("Kept in your dotfiles, the folder and its routines reach your other machines too.")],
+        title: "Your routines are on this machine only",
+        body: [line("Kept in your dotfiles, they reach your other machines too.")],
         action: button({ label: "Keep in dotfiles", glyph: "sync", small: true, onclick: collect }),
-      });
-    }
-    if (standing.folder === "stored")
-      return card({
-        tone: "warn",
-        glyph: "sync",
-        label: "Dotfiles",
-        title: "Held there, not linked here",
-        body: [pathChip(standing.dotfiles_folder)],
-      });
-    return card({
-      tone: "",
-      glyph: "sync",
-      label: "Dotfiles",
-      title: "Nothing to keep yet",
-      body: [line("Once the workflow folder is there it can be kept in your dotfiles.")],
-    });
-  }
-
+      }),
+  ].filter(Boolean);
+  // What is in order, in the fewest words that still say where things are.
+  const fine = [
+    dagu && <span>{`Dagu ${standing.dagu_version ?? ""} is ${running ? "running" : "installed"}`}</span>,
+    (folder === "linked" || folder === "local") && (
+      <span>
+        {"Routines are kept in "}
+        {pathChip(standing.workflow_folder)}
+      </span>
+    ),
+    folder === "linked" && <span>Shared through your dotfiles</span>,
+  ].filter(Boolean);
   return (
     <div className="routines-standing" ref={host}>
-      {programCard(standing)}
-      {schedulerCard(standing)}
-      {folderCard(standing)}
-      {dotfilesCard(standing)}
+      {cards.length > 0 && <div className="routines-cards">{cards}</div>}
+      {fine.length > 0 && (
+        <p className="routines-fine">
+          {icon("check", 15)}
+          {Children.toArray(fine)}
+        </p>
+      )}
     </div>
   );
 }

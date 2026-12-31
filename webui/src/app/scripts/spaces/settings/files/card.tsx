@@ -11,7 +11,7 @@ import { editFile } from "../../../space_kit";
 import { formatBytes, relativeTime } from "../../../words";
 import { Path } from "../controls";
 import { Emoji } from "../overview";
-import { createFile, reasonOf, recheck, type ListedFile } from "../model";
+import { createFile, reasonOf, type ListedFile } from "../model";
 import { FILES, SCHEMA_WORDS, standingOf, tidyProblem, type Check } from "../words";
 
 type Props = { context: AppContext; file: ListedFile; check: Check | undefined; hidden: boolean };
@@ -136,24 +136,11 @@ export const FileCard = memo(function FileCard({ context, file, check, hidden }:
             >
               Edit
             </Button>
-            <Button
-              small
-              glyph="check"
-              data-action="check"
-              disabled={busy}
-              title="Runs the check StackOps runs before it uses this file"
-              onClick={async () => {
-                if ((await recheck(file)).ok) toast(`${words.title} passes its check.`, "info");
-              }}
-            >
-              Check
-            </Button>
           </>
         )}
         {!file.exists && file.available && !file.blocked && (
           <Button
             small
-            primary
             glyph="plus"
             data-action="create"
             disabled={busy}

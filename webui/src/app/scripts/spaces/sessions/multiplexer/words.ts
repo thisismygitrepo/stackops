@@ -3,7 +3,7 @@ export const PATH = "devops config setup multiplexer";
 export const ADDRESS = "#/sessions/multiplexer";
 export const API = "/api/terminal/multiplexer";
 export const ROLE_IDS: W.MultiplexerRole[] = ["session", "agent"];
-export const LEDE = "A multiplexer keeps terminal sessions running in the background, so they outlive the window they started in. StackOps uses the ones chosen here whenever a task does not name another.";
+export const LEDE = "A multiplexer keeps terminal sessions running after their window closes. Choose the one your sessions start in, and the one agents are looked for in.";
 
 // What each one is, in a sentence. The server says which ones exist and how each stands on this machine; one it names that is not here is shown by its own name.
 const KNOWN: Record<string, { title: string; about: string }> = {

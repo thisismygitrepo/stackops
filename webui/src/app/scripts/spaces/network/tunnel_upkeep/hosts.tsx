@@ -23,11 +23,15 @@ export function hostBox({
   value,
   hosts,
   onChange,
+  placeholder = "Pick a machine",
+  emptyText = "No machine in your SSH settings matches",
 }: {
   label: string;
   value: string;
   hosts: () => Wire.SshHost[];
   onChange: (name: string) => void;
+  placeholder?: string;
+  emptyText?: string;
 }) {
   return (
     <Combo
@@ -35,8 +39,8 @@ export function hostBox({
         value,
         label,
         glyph: "server",
-        placeholder: "Pick a machine",
-        emptyText: "No machine in your SSH settings matches",
+        placeholder,
+        emptyText,
         suggest: async (typed: string) => {
           const wanted = typed.trim().toLowerCase();
           return hosts()

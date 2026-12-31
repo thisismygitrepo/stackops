@@ -1,13 +1,14 @@
 import { useState, useEffect, useRef } from "react";
-import { useShareTask } from "./share/task";
 import { useProbe } from "../load";
 import type * as Wire from "../../../../api/contracts";
 import { request, state } from "../../../../scripts/state";
 import { Combo } from "../../combo";
-import { button, keyValue } from "../../widgets";
-import { cardHead, reason } from "./kit";
+import { PathField } from "../../path_picker/field";
+import { button, field, keyValue } from "../../widgets";
+import { reason } from "./kit";
 import { useAccess, usePort, useReach, Switch, removeSecret } from "./share/access";
-import { SHARES, SHARE_API, linkPanel, reasonIn, receiptOf, type Watched, type Ready } from "./share/kit";
+import { goRow, moreStep, shareForm, step } from "./share/form";
+import { SHARES, SHARE_API, confirmInstall, linkPanel, reasonIn, receiptOf, type Watched, type Ready } from "./share/kit";
 import { sharePart, type ShareContext } from "./share/page";
 
 const SHARE = SHARES.terminal;
@@ -22,9 +23,9 @@ const START_WORDS: Record<string, string> = {
   zellij: "A Zellij session that is running now",
 };
 
-function Form({ context, preset, overview, reload, running }: ShareContext) {
+function Form({ preset, overview, running, task }: ShareContext) {
   const { tools } = overview;
-  const { outcome, busy, start, launch, dismiss, finish, close } = useShareTask(context.activity, reload);
+  const { busy, start, launch, dismiss, finish, close } = task;
   const access = useAccess(overview, "a terminal on this machine, and can run anything in it as you");
   const reach = useReach(overview, false);
   const port = usePort();
@@ -38,6 +39,8 @@ function Form({ context, preset, overview, reload, running }: ShareContext) {
   }, [overview.running]);
   const [input, setInput] = useState("");
   const [secure, setSecure] = useState(false);
+  const [certificate, setCertificate] = useState("");
+  const [key, setKey] = useState("");
   useEffect(() => {
     if (preset.start_command) setInput(preset.start_command);
   }, [preset]);
@@ -45,7 +48,13 @@ function Form({ context, preset, overview, reload, running }: ShareContext) {
   const starts =
     useProbe(true, 0, (_, signal) => request<{ starts: Wire.TerminalStart[] }>("GET", `${SHARE_API}/terminal-starts`, undefined, signal))?.data
       ?.starts ?? [];
-  const problem = access.problem() || port.problem || reach.problem;
+  // StackOps keeps one certificate for this machine. Where it has none, the page asks for the two files of any other.
+  const ownFiles = secure && !overview.ssl_ready;
+  const problem =
+    access.problem() ||
+    reach.problem ||
+    port.problem ||
+    (ownFiles && !(certificate.trim() && key.trim()) && "Serving it over HTTPS needs a certificate file and its key file.");
   const label = tools.ttyd ? "Start sharing" : "Install ttyd and start sharing";
 
   async function share() {
@@ -64,7 +73,8 @@ function Form({ context, preset, overview, reload, running }: ShareContext) {
           ...(command ? ["--start-command", command] : []),
           ...reach.args,
           ...signIn.arguments,
-          ...(secure && overview.ssl_ready ? ["--ssl"] : []),
+          ...(secure ? ["--ssl"] : []),
+          ...(ownFiles ? ["--ssl-cert", certificate.trim(), "--ssl-key", key.trim()] : []),
           ...port.args,
           "--json",
           ...(keep ? ["--background"] : []),
@@ -105,85 +115,75 @@ function Form({ context, preset, overview, reload, running }: ShareContext) {
     });
   }
 
-  const authentication = (
-    <section className="network-card">
-      {cardHead("Who signs in")}
-      {access.controls}
-    </section>
-  );
-  return (
-    <div className="network-stack">
-      {outcome}
-      <div className="network-grid">
-        <div className="network-stack">
-          <section className="network-card">
-            {cardHead("What it opens with")}
-            <Combo
-              value={input}
-              label="What the terminal opens with"
-              placeholder={state.boot.platform === "Windows" ? "powershell, unless you choose otherwise" : "bash, unless you choose otherwise"}
-              glyph="terminal"
-              emptyText="Type the command to run"
-              suggest={typed =>
-                starts
-                  .filter(item => `${item.name} ${item.command}`.toLowerCase().includes(typed.trim().toLowerCase()))
-                  .map(item => ({
-                    value: item.command,
-                    label: item.kind === "shell" ? item.name : `${item.name} · ${item.kind}`,
-                    hint: START_WORDS[item.kind],
-                  }))
-              }
-              onInput={setInput}
-              onPick={option => setInput(option.value)}
-            />
-            <p className="field-hint">Pick a shell or a session from the list, or type any command.</p>
-            {starts.some(item => item.kind !== "shell" && item.command === command) &&
-              reason("Whoever opens the link sees that session and types into it, together with you.")}
-          </section>
-          {authentication}
+  const fileBox = (label: string, value: string, change: (path: string) => void) =>
+    field(label, <PathField label={label} kind="file" purpose="share-terminal-ssl" value={value} onInput={change} onPick={change} />);
+  return shareForm(
+    undefined,
+    step(
+      "What it opens with",
+      <Combo
+        value={input}
+        label="What the terminal opens with"
+        placeholder={state.boot.platform === "Windows" ? "powershell, unless you choose otherwise" : "bash, unless you choose otherwise"}
+        glyph="terminal"
+        emptyText="Type the command to run"
+        suggest={typed =>
+          starts
+            .filter(item => `${item.name} ${item.command}`.toLowerCase().includes(typed.trim().toLowerCase()))
+            .map(item => ({
+              value: item.command,
+              label: item.kind === "shell" ? item.name : `${item.name} · ${item.kind}`,
+              hint: START_WORDS[item.kind],
+            }))
+        }
+        onInput={setInput}
+        onPick={option => setInput(option.value)}
+      />,
+      <p className="field-hint">A shell or a running session from the list, or any command.</p>,
+      starts.some(item => item.kind !== "shell" && item.command === command) &&
+        reason("Whoever opens the link sees that session and types into it, together with you."),
+    ),
+    step("Who can reach it", reach.controls),
+    step("Sign-in", access.controls),
+    moreStep(
+      "The port, HTTPS, keep it running",
+      port.controls,
+      <Switch
+        label="Serve it over HTTPS"
+        hint={overview.ssl_ready ? "With the certificate StackOps keeps for this machine." : "With a certificate and its key from files on this machine."}
+        value={secure}
+        onChange={setSecure}
+      />,
+      ownFiles && (
+        <div className="share-fields">
+          {fileBox("Certificate file", certificate, setCertificate)}
+          {fileBox("Key file", key, setKey)}
         </div>
-        <div className="network-stack">
-          <section className="network-card">
-            {cardHead("Who can reach it")}
-            {reach.controls}
-          </section>
-
-          <section className="network-card">
-            {cardHead("More")}
-            {port.controls}
-            <Switch
-              label="Serve it over HTTPS"
-              hint={
-                overview.ssl_ready
-                  ? "With the certificate StackOps keeps for this machine."
-                  : "No certificate is set up on this machine. Name one under All options."
-              }
-              value={secure}
-              disabled={!overview.ssl_ready}
-              onChange={setSecure}
-            />
-            <Switch
-              label="Keep sharing after this app closes"
-              hint="Otherwise it stops with the task, or when the StackOps web UI is stopped."
-              value={keep}
-              onChange={setKeep}
-            />
-          </section>
-          <div className="share-go">
-            <span className="share-problem">{!busy && problem}</span>
-            {button({ label, glyph: "terminal", tone: "primary", disabled: busy || !!problem, onclick: () => start(share) })}
-          </div>
-        </div>
-      </div>
-    </div>
+      ),
+      <Switch
+        label="Keep sharing after this app closes"
+        hint="Otherwise it stops with its task, or when the StackOps web UI is stopped."
+        value={keep}
+        onChange={setKeep}
+      />,
+    ),
+    goRow(
+      !busy && problem,
+      button({
+        label,
+        glyph: "terminal",
+        tone: "primary",
+        disabled: busy || !!problem,
+        onclick: async () => (tools.ttyd || (await confirmInstall("ttyd", "start sharing"))) && start(share),
+      }),
+    ),
   );
 }
 
 export const { open, Page } = sharePart({
   share: SHARE,
-  lede: "Open a terminal on this machine in someone's browser: a new shell, or a session you already have running, so you both see and type in the same one.",
+  lede: "Open a terminal on this machine in someone's browser: a new shell, or a session you already have running.",
   kinds: ["terminal"],
-  runningTitle: "Terminals shared right now",
-  runningEmpty: "No terminal is being shared from this machine right now.",
+  runningTitle: "Shared right now",
   Form,
 });

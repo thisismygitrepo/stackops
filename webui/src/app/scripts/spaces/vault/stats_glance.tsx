@@ -4,12 +4,12 @@ import { icon } from "../../../../scripts/dom";
 import { button, glyphTile, pathChip } from "../../widgets";
 import { plural } from "../../words";
 import { meter } from "./tools_kit";
-import { EVERYWHERE, kindOf, placeLabel } from "./words";
+import { EVERYWHERE, kindOf, placeGlyph, placeLabel } from "./words";
 
 const SCOPE_WORDS: Record<string, string> = { user: "in your vault file", workspace: "in this project's vault file" };
 
 // The top of the page: how much the vault holds, as the three things it is made of, and each file's share of it.
-// `onLogins`, `onSecrets` and `onNames` are where the three figures lead; `onCheck` opens the check of the vault files.
+// `onLogins`, `onSecrets` and `onNames` are where the three figures lead; `onCheck(file)` opens the check of one vault file.
 export function Glance({
   model,
   view,
@@ -25,12 +25,12 @@ export function Glance({
   onLogins(): void;
   onSecrets(): void;
   onNames(): void;
-  onCheck(): void;
+  onCheck(file: StatsFile): void;
 }) {
   function fileRow(file: StatsFile, held: Wire.VaultCounts, share: number, scope: string, several: boolean) {
     return (
       <li key={file.name} className={`vault-stats-file${scope !== EVERYWHERE && scope !== file.name ? " off" : ""}`}>
-        {glyphTile(kindOf(file.name) === "user" ? "key" : "folder", kindOf(file.name) === "user" ? 252 : 200, 36)}
+        {glyphTile(placeGlyph(file.name), kindOf(file.name) === "user" ? 252 : 200, 36)}
         <div className="vault-stats-file-text">
           <div className="vault-stats-file-name">
             <strong>{placeLabel(file.name)}</strong>
@@ -46,7 +46,7 @@ export function Glance({
           small: true,
           tone: "ghost",
           title: "Whether this file can be used, and what is wrong if not",
-          onclick: onCheck,
+          onclick: () => onCheck(file),
         })}
       </li>
     );

@@ -2,11 +2,9 @@ import { useState, useEffect } from "react";
 import type { SearchQuery } from "./search_words";
 import { icon } from "../../../../scripts/dom";
 import type { AppContext } from "../../context";
-import { HttpError, state } from "../../../../scripts/state";
-import { openPopover } from "../../overlays";
+import { HttpError } from "../../../../scripts/state";
 import { backLink } from "../../space_kit";
 import { button, notice } from "../../widgets";
-import { blurbOf, titleOf } from "../../words";
 import { olderServer, orRestart } from "../../server_restart";
 
 interface ListRequest {
@@ -42,53 +40,19 @@ export function partHead({ title, lede, actions }: { title: string; lede: string
   );
 }
 
-// Every option of the commands behind a view: a button that lists those commands, each opening its own form.
-export function optionsButton(tools: AppContext["tools"], paths: readonly string[]) {
-  const opener = button({
-    label: "All options",
-    glyph: "sliders",
-    title: "The commands' own forms, with every option they have",
-    onclick: event => {
-      const rows = paths
-        .filter(path => state.nodes.has(path))
-        .map(path => {
-          const node = state.nodes.get(path)!;
-          const pick = () => {
-            popover.close();
-            tools.open(path, { plain: true });
-          };
-          return (
-            <button key={path} className="vault-tools-menu-row" type="button" onClick={pick}>
-              <strong>{titleOf(node)}</strong>
-              <span>{blurbOf(node)}</span>
-            </button>
-          );
-        });
-      const popover = openPopover(
-        event.currentTarget,
-        <div className="vault-tools-menu">
-          <h3>The commands' own forms</h3>
-          {rows}
-        </div>,
-      );
-    },
-  });
-  return opener;
-}
-
-// A view that could not read what it shows. A route that is not there at all means the page files are newer than the server that is running:
-// the server only learns new routes when it starts.
-export function loadProblem(error: unknown, { retry, tools, path }: { retry(): void; tools: AppContext["tools"]; path: string }) {
+// A view that could not read what it shows, which for every view but Bitwarden's is the vault files. A route that is not there at all means
+// the page files are newer than the server that is running: the server only learns new routes when it starts.
+export function loadProblem(
+  error: unknown,
+  { retry, title = "Your vault could not be read" }: { retry(): void; tools: AppContext["tools"]; path: string; title?: string },
+) {
   const stale = error instanceof HttpError && error.status === 404 && !error.payload;
   return notice({
     glyph: "alert",
     tone: "bad",
-    title: stale ? "Restart the web UI to see this" : "This didn't load",
-    body: stale ? `${olderServer()} Until then the command's own form works.` : error instanceof Error ? error.message : String(error),
-    action: orRestart(
-      button({ label: "Try again", glyph: "refresh", small: true, onclick: retry }),
-      stale && button({ label: "Open the form", small: true, onclick: () => tools.open(path, { plain: true }) }),
-    ),
+    title: stale ? "Restart the web UI to see this" : title,
+    body: stale ? olderServer() : error instanceof Error ? error.message : String(error),
+    action: orRestart(button({ label: "Try again", glyph: "refresh", small: true, onclick: retry })),
   });
 }
 

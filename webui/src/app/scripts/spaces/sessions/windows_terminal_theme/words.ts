@@ -5,7 +5,6 @@ export const TOOL_PATH = "devops config terminal windows-terminal-theme";
 export const TOOL_TOKENS = TOOL_PATH.split(" ");
 export const TOOL_COMMAND = `stackops ${TOOL_PATH}`;
 export const STATE_ADDRESS = "/api/terminal/windows-terminal-theme";
-export const PREFIX = "sessions-winterm";
 export const DOWNLOAD_PAGE = "https://aka.ms/terminal";
 
 // What the settings file says about the scheme every profile starts from, and a line under it. `found` is the server's answer.

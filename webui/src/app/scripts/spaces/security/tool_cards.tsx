@@ -1,17 +1,31 @@
 import { useEffect, useState } from "react";
 import { Icon } from "../../../../scripts/dom";
 import { on, state } from "../../../../scripts/state";
-import { LinkCard, Tile } from "../../cards";
+import { Tile } from "../../cards";
 import type { AppContext } from "../../context";
-import { blurbOf, formatBytes, hueOf, plural, titleOf } from "../../words";
+import { formatBytes, hueOf, plural, titleOf } from "../../words";
+import type { ScanStarter } from "./scan_start";
 import { readCloud, readDownloadPlace, readLocker, readRuns } from "./tools_api";
 
-const GROUPS = [
-  { title: "Work with saved scans", paths: ["devops security install", "devops security export"] },
-  { title: "Files to and from the cloud", paths: ["devops security upload", "devops security download"] },
-  { title: "Secrets and encryption", paths: ["devops data encrypt", "devops data decrypt"], vault: true },
+// One family, in the order a person meets them: check a file, work with what a scan saved, move a file to or from the cloud, lock one.
+const PATHS = [
+  "devops security install",
+  "devops security export",
+  "devops security upload",
+  "devops security download",
+  "devops data encrypt",
+  "devops data decrypt",
 ] as const;
-type Tool = (typeof GROUPS)[number]["paths"][number];
+type Tool = (typeof PATHS)[number];
+// What each one is for, short enough to be read whole on its card.
+const BLURBS: Record<Tool, string> = {
+  "devops security install": "Put back apps a scan found clean, from the copies it kept.",
+  "devops security export": "Save one scan as four files, to open in a spreadsheet.",
+  "devops security upload": "Send one file to your cloud storage and get a link to share.",
+  "devops security download": "Paste a link, see what the file is, and fetch it.",
+  "devops data encrypt": "Lock a file or a folder with a password or a key.",
+  "devops data decrypt": "Open a locked file with its password or its key.",
+};
 type Fact = [tone: "good" | "warn" | "", text: string];
 type Readers = { runs: typeof readRuns; cloud: typeof readCloud; place: typeof readDownloadPlace; locker: typeof readLocker };
 
@@ -57,14 +71,12 @@ function useFacts() {
         return () => (pending ??= read(signal));
       }
       const read = { runs: once(readRuns), cloud: once(readCloud), place: once(readDownloadPlace), locker: once(readLocker) };
-      for (const group of GROUPS) {
-        for (const path of group.paths) {
-          if (!state.nodes.has(path)) continue;
-          const show = (fact: Fact) => {
-            if (!signal.aborted) setFacts(previous => ({ ...previous, [path]: fact }));
-          };
-          FACTS[path](read).then(show, () => show(["", "Could not be read"]));
-        }
+      for (const path of PATHS) {
+        if (!state.nodes.has(path)) continue;
+        const show = (fact: Fact) => {
+          if (!signal.aborted) setFacts(previous => ({ ...previous, [path]: fact }));
+        };
+        FACTS[path](read).then(show, () => show(["", "Could not be read"]));
       }
     }
     const unsubscribe = on("data-stale", reload);
@@ -77,43 +89,41 @@ function useFacts() {
   return facts;
 }
 
-export function ToolCards({ tools }: Pick<AppContext, "tools">) {
+export function ToolCards({ tools, starter }: Pick<AppContext, "tools"> & { starter: ScanStarter }) {
   const facts = useFacts();
-  return GROUPS.map(group => (
-    <section key={group.title} className="block">
-      <div className="section-head">
-        <h2>{group.title}</h2>
-      </div>
-      <div className="tool-grid">
-        {"vault" in group && (
-          <LinkCard
-            href="#/vault"
-            name="devops vault"
-            emoji="🔐"
-            title="Vault"
-            blurb="The logins, keys and tokens kept for you. See, add, change and remove them."
-          />
-        )}
-        {group.paths.map(path => {
-          const node = state.nodes.get(path);
-          if (!node) return null;
-          const [tone, text] = facts[path] ?? ["", "Reading"];
-          return (
-            <button className="tool-card lit sec-card" type="button" key={path} onClick={() => tools.open(path)}>
-              <Tile size={40} hue={hueOf(node.path)} emoji icon={node.icon || "✨"} />
-              <span className="tool-card-text">
-                <strong>{titleOf(node)}</strong>
-                <span>{blurbOf(node)}</span>
-                <small className={`sec-card-fact ${tone}`}>
-                  <i />
-                  <span>{text}</span>
-                </small>
-              </span>
-              <Icon name="arrow" size={14} />
-            </button>
-          );
-        })}
-      </div>
-    </section>
-  ));
+  return (
+    <div className="sec-tools">
+      <button className="tool-card lit sec-card" type="button" onClick={starter.file}>
+        <Tile size={40} hue={hueOf("devops security scan")} emoji icon="🔎" />
+        <span className="tool-card-text">
+          <strong>Scan a file</strong>
+          <span>Check a download, or any other file, before you open it.</span>
+          <small className="sec-card-fact">
+            <i />
+            <span>Checked by VirusTotal</span>
+          </small>
+        </span>
+        <Icon name="arrow" size={14} />
+      </button>
+      {PATHS.map(path => {
+        const node = state.nodes.get(path);
+        if (!node) return null;
+        const [tone, text] = facts[path] ?? ["", "Reading"];
+        return (
+          <button className="tool-card lit sec-card" type="button" key={path} onClick={() => tools.open(path)}>
+            <Tile size={40} hue={hueOf(node.path)} emoji icon={node.icon || "✨"} />
+            <span className="tool-card-text">
+              <strong>{titleOf(node)}</strong>
+              <span>{BLURBS[path]}</span>
+              <small className={`sec-card-fact ${tone}`}>
+                <i />
+                <span>{text}</span>
+              </small>
+            </span>
+            <Icon name="arrow" size={14} />
+          </button>
+        );
+      })}
+    </div>
+  );
 }

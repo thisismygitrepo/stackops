@@ -1,5 +1,7 @@
 import type { AppContext, ToolOptions } from "./context";
-import { state, type CommandNode } from "../../scripts/state";
+import { lineage, state, type CommandNode } from "../../scripts/state";
+import { SPACES } from "./catalog";
+import { titleOf } from "./words";
 
 // Where a tool lives once a page shows it. The Toolbox lists only the tools no page shows, so nothing is offered twice, and search sends a
 // person to the page. So far this covers the DevOps collection; a tool that is not listed here stays in the Toolbox. What is left of DevOps
@@ -13,9 +15,12 @@ import { state, type CommandNode } from "../../scripts/state";
 const SHOWN: { at: string; groups?: string[]; does?: string[]; opens?: string[] }[] = [
   { at: "#/apps", groups: ["devops software"], does: ["devops software install", "devops software uninstall", "devops software explore", "devops software check", "devops software list"] },
   { at: "#/apps/activity", opens: ["devops software report", "devops software update-attrs"] },
+  // The cloud tools are sheets the Data page opens from its cards; mounting has a page of its own under Machine.
+  { at: "#/data", opens: ["cloud sync", "cloud copy", "cloud transfer"] },
+  { at: "#/machine/cloud-mount", opens: ["cloud mount"] },
   {
-    at: "#/data", groups: ["devops data"], does: ["devops data list"],
-    opens: ["devops data sync", "devops data register", "devops data subset", "devops data validate", "devops data encrypt", "devops data decrypt"],
+    at: "#/data", groups: ["devops data"], does: ["devops data list", "devops data validate"],
+    opens: ["devops data sync", "devops data register", "devops data subset", "devops data encrypt", "devops data decrypt"],
   },
   { at: "#/projects", groups: ["devops repos"], does: ["devops repos list"], opens: ["devops repos sync", "devops repos register", "devops repos action"] },
   {
@@ -32,14 +37,21 @@ const SHOWN: { at: string; groups?: string[]; does?: string[]; opens?: string[] 
   { at: "#/home/files/data", does: ["devops data path", "devops data init", "devops data edit"] },
   { at: "#/home/files/repos", does: ["devops repos path", "devops repos init", "devops repos validate", "devops repos edit"] },
   { at: "#/home/files/dotfiles", does: ["devops config dotfiles path", "devops config dotfiles init", "devops config dotfiles validate"] },
-  { at: "#/home/files", opens: ["devops config edit", "devops config path", "devops config init", "devops config validate", "devops config export-example"] },
+  { at: "#/home/files/layouts", does: ["terminal path", "terminal init", "terminal validate", "terminal edit"] },
+  { at: "#/home/files", does: ["agents config path"], opens: ["devops config edit", "devops config path", "devops config init", "devops config validate", "devops config export-example"] },
+  // The guided setup's steps, and under them the three defaults that are not steps because each has a usual value.
   {
     at: "#/home/setup", groups: ["devops config setup"],
-    opens: ["devops config setup cloud", "devops config setup agent", "devops config setup data", "devops config setup dotfiles", "devops config setup layouts", "devops config setup secrets"],
+    opens: [
+      "devops config setup cloud", "devops config setup agent", "devops config setup data", "devops config setup dotfiles", "devops config setup layouts", "devops config setup secrets",
+      "devops config setup editor", "devops config setup browser", "devops config setup local-model",
+    ],
   },
   { at: "#/home/scripts", opens: ["devops config init-script"] },
   { at: "#/home/assets", opens: ["devops config copy-assets"] },
   { at: "#/", groups: ["devops config"], opens: ["devops config interactive"] },
+  // What runs now and the saved layouts are the Sessions page itself; its buttons start, open, end and save sessions.
+  { at: "#/sessions", does: ["terminal summary", "terminal list"], opens: ["terminal run", "terminal attach", "terminal kill", "terminal export"] },
   {
     at: "#/sessions", groups: ["devops config terminal"],
     opens: [
@@ -71,9 +83,9 @@ const SHOWN: { at: string; groups?: string[]; does?: string[]; opens?: string[] 
   { at: "#/scripts", groups: ["devops scripts"], does: ["devops scripts run", "devops scripts list", "devops scripts path", "devops scripts edit"] },
   {
     at: "#/security", groups: ["devops security"], does: ["devops security scan", "devops security status", "devops security list"],
-    opens: ["devops security upload", "devops security download", "devops security install", "devops security export"],
   },
   { at: "#/security/scans", does: ["devops security report", "devops security history"] },
+  { at: "#/security/tools", opens: ["devops security upload", "devops security download", "devops security install", "devops security export"] },
   {
     at: "#/network", groups: ["devops network", "devops network device"], does: ["devops network show-address"],
     opens: [
@@ -93,7 +105,33 @@ const SHOWN: { at: string; groups?: string[]; does?: string[]; opens?: string[] 
   },
   { at: "#/network/tunnel-connectors", opens: ["devops network cloudflare update-connectors"] },
   { at: "#/network/tunnel-routes", opens: ["devops network cloudflare sync-routes"] },
-  { at: "#/machine", does: ["devops self status"] },
+  // The Agents page: what runs now, health, and one workbench area for each kind of thing agents work with.
+  { at: "#/agents", does: ["agents status"], opens: ["agents run-interactive", "agents ask"] },
+  { at: "#/agents/prompts", opens: ["agents run-prompt"] },
+  { at: "#/agents/health", groups: ["agents config"], does: ["agents doctor"], opens: ["agents add-mcp", "agents add-skill", "agents config init", "agents config validate"] },
+  {
+    at: "#/agents/browser", groups: ["agents browser"], does: ["agents browser status", "agents browser profiles"],
+    opens: [
+      "agents browser install", "agents browser launch", "agents browser close", "agents browser batch-launch", "agents browser batch-close",
+      "agents browser declutter", "agents browser replicate",
+    ],
+  },
+  { at: "#/agents/desktop", groups: ["agents computer"], does: ["agents computer status"], opens: ["agents computer control"] },
+  {
+    at: "#/agents/models", groups: ["agents local"], does: ["agents local doctor"],
+    opens: ["agents local discover", "agents local pull", "agents local rm", "agents local connect", "agents local install", "agents local serve"],
+  },
+  { at: "#/agents/second-brain", does: ["agents second-brain status", "agents second-brain alert list"], opens: ["agents second-brain init", "agents second-brain prune"] },
+  { at: "#/agents/loops", groups: ["agents iter"], does: ["agents iter status"], opens: ["agents iter clean", "agents iter close"] },
+  { at: "#/agents/setup", opens: ["agents init", "agents reset"] },
+  { at: "#/machine", groups: ["utils machine"], does: ["devops self status", "utils machine specs"] },
+  { at: "#/machine/processes", opens: ["utils machine kill-process"] },
+  { at: "#/machine/autostart", does: ["utils machine autostart-remove", "utils machine autostart-apply"], opens: ["utils machine autostart", "utils machine autostart-add"] },
+  { at: "#/machine/devices", opens: ["utils machine list-devices"] },
+  { at: "#/machine/mount", opens: ["utils machine mount"] },
+  { at: "#/machine/windows", opens: ["utils machine window"] },
+  { at: "#/machine/environment", opens: ["utils machine environment"] },
+  { at: "#/machine/cleanup", does: ["utils machine clean-drive"] },
   // Routines are Dagu's to run; the page shows how it stands, lists what is registered and writes a new one.
   { at: "#/machine/routines", groups: ["devops routines"], opens: ["devops routines status", "devops routines setup", "devops routines new", "devops routines path"] },
   { at: "#/machine/update", opens: ["devops self update"] },
@@ -108,13 +146,32 @@ const GROUP_HOMES = new Map(SHOWN.flatMap(({ at, groups = [] }) => groups.map((p
 // Where a tool is shown, or nothing for a tool that is only in the Toolbox. `lands` is true when opening the tool means going to `hash`.
 export const homeOf = (path: string) => HOMES.get(path);
 
+// The command that starts this very web UI. Offering it from inside itself would only start a second copy.
+const SELF_PATH = "webui";
+
 // Whether the Toolbox still lists it: a tool that no page shows, or a collection that still holds one.
 const kept = new Map<string, boolean>();
 export function inToolbox(node: CommandNode): boolean {
-  if (node.kind === "command") return !HOMES.has(node.path);
+  if (node.kind === "command") return !HOMES.has(node.path) && node.path !== SELF_PATH;
   if (!kept.has(node.path)) kept.set(node.path, node.children.some(inToolbox));
   return kept.get(node.path)!;
 }
+
+// A collection with this few tools lists them all on one page, so none of its own collections is a page with one or two cards on it.
+const FEW_TOOLS = 6;
+export const listsFlat = (node: CommandNode) => node.kind === "group" && toolsLeft(node) <= FEW_TOOLS;
+
+// The collection the Toolbox shows for an address: the outermost one that lists its tools flat, and below a collection that holds
+// nothing but one other collection, that one.
+export function landing(node: CommandNode): CommandNode {
+  const flat = lineage(node).find(listsFlat);
+  if (flat) return flat;
+  const inside = node.children.filter(inToolbox);
+  return node.kind !== "root" && inside.length === 1 && inside[0].kind !== "command" ? landing(inside[0]) : node;
+}
+
+// The collections of the Toolbox a tool or a collection is found under, outermost first: the ones that are pages of the Toolbox.
+export const toolboxTrail = (node: CommandNode) => lineage(node).slice(0, -1).filter(item => landing(item) === item);
 
 // How many tools of a collection the Toolbox still lists.
 export const toolsLeft = (node: CommandNode): number => (node.kind === "command" ? Number(inToolbox(node)) : node.children.reduce((total, child) => total + toolsLeft(child), 0));
@@ -133,6 +190,21 @@ function firstHome(node: CommandNode): string | undefined {
   }
   return undefined;
 }
+
+// Home's views have no rail entry of their own, so a tool found on one is said to be there.
+const HOME_VIEWS: Record<string, string> = { files: "Settings files", setup: "Guided setup", scripts: "Setup scripts", assets: "Packaged files" };
+
+// Where a person finds a tool or a collection, in words: the page that shows it, or its place in the Toolbox when no page does.
+export function placeOf(node: CommandNode) {
+  const hash = node.kind === "command" ? HOMES.get(node.path)?.hash : movedTo(node);
+  if (!hash) return ["Toolbox", ...toolboxTrail(node).map(titleOf)].join(" › ");
+  const view = hash.match(/^#\/home\/([\w-]+)/)?.[1];
+  if (hash === "#/" || view) return ["Home", ...(view && HOME_VIEWS[view] ? [HOME_VIEWS[view]] : [])].join(" › ");
+  return SPACES.find(space => space.id !== "home" && (hash === space.hash || hash.startsWith(space.hash + "/")))?.title ?? "";
+}
+
+// Whether an address is one of the rail's pages itself, and not a view inside one.
+export const isPageAddress = (hash: string) => SPACES.some(space => space.hash === hash);
 
 // Goes to an address. When the address is already the one shown it does not change, so the page is told to show itself again.
 export function goTo(hash: string) {

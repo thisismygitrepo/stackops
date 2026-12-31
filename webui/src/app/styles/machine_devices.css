@@ -18,14 +18,11 @@
 .devices [data-slot="6"] { --hue: var(--devices-6); }
 .devices [data-slot="quiet"] { --hue: var(--devices-quiet); }
 
-.devices-stamp { align-self: center; margin-right: 4px; font-size: 12.5px; color: var(--ink-faint); }
 .devices-stats { margin-bottom: 22px; }
 .devices-tools { display: grid; gap: 10px; margin-bottom: 14px; }
 .devices-tools > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
 .devices-tools .segmented { flex: none; }
 .devices-tools .search-input { width: 230px; }
-/* The switch keeps its words in a narrow window, where the shared rule drops them: without them nothing says what it switches. */
-.devices-tools .mini-toggle span { display: inline; }
 .devices-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .devices-loading { display: grid; gap: 14px; }
 .devices .pill { gap: 5px; }
@@ -106,6 +103,8 @@
 .devices-fold .devices-dot { flex: none; margin: 0 3px; }
 .devices-fold span { flex: 1; min-width: 0; }
 .devices-fold em { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-style: normal; font-weight: 650; color: var(--violet); }
+.devices-fold em svg { transition: transform 0.3s var(--spring); }
+.devices-fold[aria-expanded="true"] em svg { transform: rotate(180deg); }
 .devices-fold:hover, .devices-fold.devices-pointed { color: var(--ink); background: var(--well); }
 
 @media (max-width: 980px) {
@@ -114,5 +113,4 @@
   .devices-where, .devices-usage { grid-column: 2 / -1; }
   .devices-where .copy-chip { margin-left: -8px; }
   .devices-detail { margin-left: 12px; }
-  .devices-stamp { display: none; }
 }

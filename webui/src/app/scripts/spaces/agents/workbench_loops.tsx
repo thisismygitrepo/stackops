@@ -1,9 +1,10 @@
+import { useState } from "react";
 import type * as Wire from "../../../../api/contracts";
 import { query } from "../../data";
 import { usePanel } from "../../live_panel";
 import { avatar, button, notice } from "../../widgets";
 import { plural } from "../../words";
-import { type Action, type WorkbenchArea, actionBlock, areaHead, cardHead, installButton, pathText, statusPill } from "./workbench_kit";
+import { type WorkbenchArea, areaHead, cardHead, installButton, panelTool, pathText, statusPill } from "./workbench_kit";
 
 const PREVIEW_ALL = { all_workspaces: "on", dry_run: "on" };
 const MOODS: Record<Wire.HerdrStatus, Parameters<typeof statusPill>> = {
@@ -13,23 +14,8 @@ const MOODS: Record<Wire.HerdrStatus, Parameters<typeof statusPill>> = {
   blocked: ["Waiting on you", "warn", "alert"],
   unknown: ["Unknown", "", null],
 };
-const TIDY: Action[] = [
-  { path: "agents iter close", blurb: "Close tabs from rounds that have already handed over. You see the plan first.", preset: PREVIEW_ALL },
-  {
-    path: "agents iter clean",
-    blurb: "Remove records left behind by loops that are gone. You see the list first.",
-    preset: PREVIEW_ALL,
-    caution: "Deletes records",
-  },
-  {
-    path: "agents iter status",
-    title: "Inspect every loop",
-    blurb: "Each loop with its tabs, and which of them are safe to close.",
-    preset: { all_workspaces: "on" },
-  },
-];
-
-export function LoopsArea({ context: { tools }, setStatus, failStatus, ask }: WorkbenchArea) {
+export function LoopsArea({ context: { tools }, setStatus, failStatus }: WorkbenchArea) {
+  const [closable, setClosable] = useState(0);
   const clearButton = (count: number) =>
     button({
       label: `Clear ${plural(count, "old record")}`,
@@ -73,6 +59,8 @@ export function LoopsArea({ context: { tools }, setStatus, failStatus, ask }: Wo
     title: "Loops in progress",
     skeletonShape: "card",
     onFail: failStatus,
+    // One loop has its own button on its card; this one is for closing the finished tabs of all of them. It shows the plan first.
+    actions: closable > 0 && panelTool(tools, "agents iter close", { label: "Close all finished tabs", glyph: "stop", preset: PREVIEW_ALL }),
     load: async (fresh: boolean) => {
       const [status, leftovers] = await Promise.allSettled([
         query<Wire.IterWorkspaceStatus[]>(["agents", "iter", "status", "--all", "--json"], fresh),
@@ -88,10 +76,11 @@ export function LoopsArea({ context: { tools }, setStatus, failStatus, ask }: Wo
       // Herdr is installed and is not running: no loop can be running, which is how things stand and not a failure of this view.
       if (/server_not_running/.test(error.message)) {
         setStatus("Nothing running", "");
+        setClosable(0);
         return notice({
           glyph: "lanes",
           title: "No loops are running",
-          body: "A loop runs inside Herdr, and Herdr is not running on this machine. A loop you start shows up here.",
+          body: "A loop is an agent working toward a goal in rounds, handing over to a fresh agent each time. It runs inside Herdr, which is not running on this machine.",
         });
       }
       if (!/herdr/i.test(error.message) || !/not found/i.test(error.message)) return null;
@@ -105,6 +94,7 @@ export function LoopsArea({ context: { tools }, setStatus, failStatus, ask }: Wo
     },
     render: (data, { setCount }) => {
       const closable = data.loops.reduce((total, loop) => total + loop.plan.closable_tabs.length, 0);
+      setClosable(data.loops.length > 1 ? closable : 0);
       setCount(data.loops.length ? `${plural(data.loops.length, "loop")} · ${plural(closable, "tab")} ready to close` : "");
       setStatus(data.loops.length ? `${plural(data.loops.length, "loop")} running` : "Nothing running", data.loops.length ? "good" : "");
       if (data.loops.length === 0) {
@@ -131,9 +121,8 @@ export function LoopsArea({ context: { tools }, setStatus, failStatus, ask }: Wo
 
   const element = (
     <div className="wb-area">
-      {areaHead({ ask, title: "Loops", lede: "Let agents work in rounds until a goal is met." })}
+      {areaHead({ lede: "Agents working toward a goal in rounds, each round handing over to a fresh agent." })}
       {loops.view}
-      {actionBlock(tools, "Tidy up loops", TIDY)}
     </div>
   );
   return element;

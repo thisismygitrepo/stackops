@@ -2,7 +2,6 @@
 // Machine › Routines. What it shows is what `devops routines status --json` prints, and what it changes goes through the same commands a
 // person would type, so the page and the CLI cannot drift apart. Dagu runs the routines; StackOps only sets it up and writes starter files.
 export const ROUTINES_HASH = "#/machine/routines";
-export const STARTUP_HASH = "#/machine/autostart";
 export const COMMANDS = ["devops routines status", "devops routines setup", "devops routines new", "devops routines path"];
 export const STATUS_ARGUMENTS = ["devops", "routines", "status", "--json"];
 export const SETUP_ARGUMENTS = ["devops", "routines", "setup"];
@@ -10,6 +9,7 @@ export const NEW_ARGUMENTS = ["devops", "routines", "new"];
 // The two ways the workflow folder gets into the dotfiles: moved there from this machine, or linked here from where another machine put it.
 export const COLLECT_ARGUMENTS = ["devops", "config", "dotfiles", "collect", "--which", "dagu"];
 export const LINK_ARGUMENTS = ["devops", "config", "dotfiles", "sync", "down", "--source", "user", "--which", "dagu"];
+// What starts Dagu, and what the Startup programs page is handed to have it start at every sign-in.
 export const START_COMMAND = "dagu start-all";
 // What Dagu takes as a workflow's name, which is also the name of its file.
 export const NAME_PATTERN = /^[A-Za-z0-9_.][A-Za-z0-9_.-]{0,39}$/;
@@ -69,4 +69,23 @@ export function reachable(address: string) {
   if (page.hostname === "0.0.0.0") page.hostname = location.hostname;
   else if (local(page.hostname) && !local(location.hostname)) return null;
   return page.href.replace(/\/$/, "");
+}
+
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const clock = (hour: string, minute: string) => `${hour.padStart(2, "0")}:${minute.padStart(2, "0")}`;
+
+// A routine's schedule as a person says it, for the ones this page writes and the other common ones: every day, weekdays, one day of
+// the week, every hour, every so many minutes. Anything else is shown the way its file has it.
+export function scheduleWords(schedule: string) {
+  const [minute, hour, day, month, weekday, ...rest] = schedule.trim().split(/\s+/);
+  const number = /^\d+$/;
+  if (rest.length > 0 || weekday === undefined || day !== "*" || month !== "*") return schedule;
+  const step = /^\*\/(\d+)$/.exec(minute);
+  if (step && hour === "*" && weekday === "*") return `Every ${step[1]} minutes`;
+  if (!number.test(minute)) return schedule;
+  if (hour === "*" && weekday === "*") return minute === "0" ? "Every hour" : `Every hour at ${minute} past`;
+  if (!number.test(hour)) return schedule;
+  if (weekday === "*") return `Every day at ${clock(hour, minute)}`;
+  if (weekday === "1-5") return `Weekdays at ${clock(hour, minute)}`;
+  return number.test(weekday) && DAYS[Number(weekday)] ? `${DAYS[Number(weekday)]}s at ${clock(hour, minute)}` : schedule;
 }

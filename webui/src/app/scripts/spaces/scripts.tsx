@@ -8,8 +8,7 @@ import type { AppContext } from "../context";
 import { Button, Search, Segments } from "../controls";
 import { markStale } from "../data";
 import { rise } from "../motion";
-import { editFile } from "../space_kit";
-import { plural } from "../words";
+import { editFile, refreshButton } from "../space_kit";
 import { NewScript } from "./scripts/new_script";
 import { ScriptRow } from "./scripts/script_row";
 import { ScriptReader } from "./scripts/script_view";
@@ -77,6 +76,7 @@ export function Scripts({ context }: { context: AppContext }) {
   const ask = useMemo(() => agentButton(activity, PLACES.scripts), [activity]);
   const base = state.settings.workingDirectory;
   const { places, entries, loading, problem, reload, offline } = useScripts(base);
+  const refresh = useMemo(() => refreshButton(reload), [reload]);
   const term = search.trim().toLowerCase();
 
   useEffect(() => {
@@ -130,53 +130,26 @@ export function Scripts({ context }: { context: AppContext }) {
   }
 
   return (
-    <section className="view">
+    <section className={`view scripts-view${loading ? " loading" : ""}`}>
       <header className="view-head">
         <div className="view-title">
           <h1>Scripts</h1>
-          <p>Small programs kept to hand: your own, this project's, and the ones StackOps comes with. Pick one to read it, then run it.</p>
+          <p>Small programs kept to hand: your own, this project's, and the ones StackOps comes with.</p>
         </div>
         <div className="view-actions">
           {ask}
+          {refresh}
           <NewScript activity={activity} base={base} place={source} places={places ?? []} onCreated={created} />
         </div>
       </header>
-      <section className={`panel prompts-panel${loading ? " loading" : ""}`}>
-        <header className="panel-head">
-          <h2>Scripts</h2>
-          <span className="count">{places && !problem && `${plural(offered.length, "script")} from ${plural(counts.size, "place")}`}</span>
-          <span className="spacer" />
-          <div className="panel-quick">
-            {offline && (
-              <span className="dim script-unreached" title={offline}>
-                The scripts kept online are out of reach
-              </span>
-            )}
-            {foreign > 0 && (
-              <button
-                className="mini-toggle"
-                type="button"
-                role="switch"
-                aria-checked={everySystem}
-                title="Also list scripts written for another operating system"
-                onClick={() => setEverySystem(!everySystem)}
-              >
-                <i className="switch" />
-                <span>Other systems · {foreign}</span>
-              </button>
-            )}
-          </div>
-          <button type="button" className="icon-btn" title="Refresh scripts" aria-label="Refresh scripts" onClick={reload}>
-            <Icon name="refresh" />
-          </button>
-        </header>
+      <section className="panel prompts-panel">
         <div className="panel-body">
           {problem ? (
             <div className="notice bad" role="alert">
               <span className="notice-glyph">
                 <Icon name="alert" size={22} />
               </span>
-              <h3>This didn't load</h3>
+              <h3>The scripts could not be read</h3>
               <p>{problem}</p>
               <Button glyph="refresh" small onClick={reload}>
                 Try again
@@ -193,7 +166,28 @@ export function Scripts({ context }: { context: AppContext }) {
                 }}
               >
                 <Search label="Search scripts" text={search} change={setSearch} />
-                <div className="prompt-places">{counts.size > 1 && <Segments options={options} chosen={source} onPick={setPlace} />}</div>
+                <div className="prompt-places">
+                  {counts.size > 1 && <Segments options={options} chosen={source} onPick={setPlace} />}
+                  <span className="spacer" />
+                  {offline && (
+                    <span className="dim script-unreached" title={offline}>
+                      The scripts kept online are out of reach
+                    </span>
+                  )}
+                  {foreign > 0 && (
+                    <button
+                      className="mini-toggle"
+                      type="button"
+                      role="switch"
+                      aria-checked={everySystem}
+                      title="Also list scripts written for another operating system"
+                      onClick={() => setEverySystem(!everySystem)}
+                    >
+                      <i className="switch" />
+                      <span>Other systems · {foreign}</span>
+                    </button>
+                  )}
+                </div>
               </div>
               <div className={current ? "prompt-panes" : "prompt-panes empty"} data-pane={pane}>
                 <div ref={list} className="prompt-list" role="listbox" aria-label="Scripts" onKeyDown={step}>

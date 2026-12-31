@@ -1,0 +1,83 @@
+/* What the five look sheets share (Starship, WezTerm, Ghostty, PowerShell, Windows Terminal): how the look stands, a list of themes to
+   pick from with a drawing where one can be made, the other way through a terminal, and one Apply in the foot. */
+/* A list's rows scroll under the sheet's close button, which is see-through elsewhere. */
+.theme-sheet .sheet-close { background: var(--panel-solid); }
+.theme-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.theme-content > .notice, .theme-status .notice { padding: 28px 22px; }
+.theme-status .facts { align-items: center; padding: 14px 16px; background: var(--well); border-radius: 16px; }
+/* The way to get a program that is not here: a link into Apps, or out to where it is published. */
+.theme-get { display: grid; justify-items: start; margin-top: 8px; }
+.notice .theme-get { justify-items: center; }
+.theme-get .btn { margin-top: 0; }
+.theme-get .skeleton { width: 168px; height: 38px; border-radius: 12px; }
+.theme-keys { white-space: nowrap; }
+.theme-keys kbd { margin: 0 1.5px; font-size: 12px; color: var(--ink); background: var(--panel-solid); }
+.theme-content .copy-chip { text-align: left; }
+.theme-content .copy-chip span { white-space: normal; overflow-wrap: anywhere; }
+.theme-state { padding: 14px 16px; background: var(--well); border-radius: 16px; }
+.theme-fact { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; min-width: 0; }
+.theme-fact strong { font-weight: 650; }
+.theme-fact small { flex: 1 1 100%; font-size: 12.5px; color: var(--ink-faint); overflow-wrap: anywhere; }
+.theme-remarks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.theme-remarks:empty { display: none; }
+/* The shared remark sizes its text column to its widest line, so a long path or snippet would push the words past the edge. */
+.theme-remarks .callout-text { grid-template-columns: minmax(0, 1fr); }
+.theme-remarks .copy-chip { margin-top: 4px; }
+.theme-remarks .btn { margin-top: 8px; }
+
+.theme-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.theme-section .section-head { margin-bottom: 0; }
+.theme-section > p { font-size: 13.5px; color: var(--ink-soft); }
+.theme-section .link svg { margin-left: 4px; vertical-align: -1px; }
+.theme-section > .theme-hint { font-size: 12.5px; color: var(--ink-faint); }
+.theme-section > .theme-reason { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--warn); overflow-wrap: anywhere; }
+.theme-reason svg { flex: none; margin-top: 2px; }
+.theme-section > .theme-outcome { display: flex; align-items: flex-start; gap: 9px; padding: 10px 12px; font-size: 13.5px; color: var(--ink); overflow-wrap: anywhere; background: var(--well); border-left: 3px solid var(--good); border-radius: 12px; animation: pop-in 0.3s var(--smooth); }
+.theme-outcome svg { flex: none; margin-top: 3px; color: var(--good); }
+.theme-outcome.bad { border-left-color: var(--bad); }
+.theme-outcome.bad svg { color: var(--bad); }
+.theme-outcome.warn { border-left-color: var(--warn); }
+.theme-outcome.warn svg { color: var(--warn); }
+/* An outcome with more to say than a line: what was there before, where it is kept, and the way back. */
+.theme-outcome.rich > div { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); gap: 5px; justify-items: start; min-width: 0; }
+.theme-outcome.rich p.dim { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; max-width: 100%; font-size: 12.5px; }
+.theme-outcome.rich .copy-chip { min-width: 0; margin-left: 0; padding: 0 4px; }
+.theme-outcome.rich .btn { height: auto; min-height: 30px; margin-top: 3px; text-align: left; white-space: normal; }
+
+/* The list of themes. A row is a button; the one in hand is lit. */
+.theme-picker { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.theme-picker-bar { display: flex; align-items: center; gap: 12px; }
+.theme-picker-bar .search-input { flex: 1; width: auto; min-width: 0; background: var(--panel-solid); border-color: var(--line-strong); }
+.theme-picker-bar .count { flex: none; }
+.theme-picker-list { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 2px; max-height: 310px; padding: 4px; overflow-y: auto; border: 1px solid var(--line); border-radius: 14px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; transition: opacity 0.2s; }
+.theme-picker-list.tall { max-height: 430px; }
+.theme-picker-list.busy { pointer-events: none; opacity: 0.55; }
+.theme-picker-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 7px 9px; text-align: left; border: 1px solid transparent; border-radius: 10px; outline-offset: -2px; }
+.theme-picker-row:hover { background: var(--well); }
+.theme-picker-row[aria-selected="true"] { background: var(--brand-wash); border-color: color-mix(in srgb, var(--violet) 45%, transparent); }
+.theme-picker-name { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 24px; }
+.theme-picker-name strong { flex: 1; min-width: 0; overflow: hidden; font-size: 13.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.theme-picker-none { padding: 22px 10px; font-size: 13px; text-align: center; }
+
+/* A theme's colours beside its name: its text on its background, then six of its colours. */
+.theme-strip { display: inline-flex; flex: none; align-items: center; gap: 3px; width: 92px; height: 24px; padding: 0 7px; border-radius: 7px; box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.35); }
+.theme-strip b { margin-right: 3px; font: 700 11px var(--mono); }
+.theme-strip i { width: 8px; height: 8px; border-radius: 50%; }
+.theme-strip.none { background: repeating-linear-gradient(135deg, var(--well) 0 5px, transparent 5px 10px); }
+/* The theme in hand as a terminal would show it. It keeps its own colours in both looks of the app. */
+.theme-preview { display: grid; gap: 9px; padding: 13px 15px 12px; overflow: hidden; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.35); }
+.theme-preview pre { margin: 0; overflow: hidden; font: 12.5px/1.55 var(--mono); white-space: pre; }
+.theme-preview-colours { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+.theme-preview-colours i { height: 9px; border-radius: 3px; }
+/* A prompt as its program draws it. The fonts named first are ones that hold the symbols prompts are fond of, where this computer has them. */
+.theme-prompt { display: grid; gap: 1px; padding: 8px 11px; overflow: hidden; font: 12px/1.5 "JetBrainsMono Nerd Font", "JetBrainsMono NF", "FiraCode Nerd Font", "MesloLGS NF", "Hack Nerd Font", "CaskaydiaCove Nerd Font", "Symbols Nerd Font", var(--mono); white-space: pre; color: #eceeff; background: #0b0c16; border-radius: 9px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.theme-prompt.waiting { height: 52px; opacity: 0.6; }
+
+/* The other way, through a terminal. */
+.theme-way-command { padding: 6px; background: var(--well); border-radius: 14px; }
+.theme-way-command .copy-chip { justify-content: space-between; gap: 12px; width: 100%; margin: 0; padding: 7px 10px; font-size: 12.5px; color: var(--ink); }
+.theme-way-command .copy-chip svg { flex: none; opacity: 0.55; }
+.theme-way-run { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.theme-foot .theme-apply { max-width: 62%; }
+.theme-foot .theme-apply span { overflow: hidden; text-overflow: ellipsis; }

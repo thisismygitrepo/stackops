@@ -23,7 +23,7 @@ VAULT_FIELD_WORDS: Final[dict[str, str]] = {
     "username": "its user name",
     "accountName": "its account name",
     "metadata": "its other details",
-    "rotation": "its rotation record",
+    "rotation": "its replacement record",
     "lastRotated": "the date it was last replaced",
     "rotateEveryDays": "how often it is replaced",
     "owner": "who replaces it",

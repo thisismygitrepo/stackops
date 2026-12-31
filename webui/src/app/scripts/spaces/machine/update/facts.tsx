@@ -1,23 +1,12 @@
 import { Children, Fragment } from "react";
 import { type CurrentState, type SourceState, type Latest, dirtyCount, incomingCount, remoteName, shortId } from "./words";
-import type * as Wire from "../../../../../api/contracts";
 import { formatClock, icon } from "../../../../../scripts/dom";
-import { button, copyChip, keyValue, pathChip, pill } from "../../../widgets";
+import { copyChip, keyValue, pathChip, pill } from "../../../widgets";
 import { plural, relativeTime } from "../../../words";
 
 const since = (seconds: number) => <span title={new Date(seconds * 1000).toLocaleString()}>{relativeTime(seconds)}</span>;
 const lines = (...parts: React.ReactNode[]) => <div className="machine-update-lines">{Children.toArray(parts)}</div>;
 const small = (text: string) => <small className="dim">{text}</small>;
-
-const SOURCES: Record<Wire.InstallSource, (install: Wire.InstallView) => [React.ReactNode]> = {
-  index: () => ["PyPI, the Python package index"],
-  checkout: install => [
-    lines(<span>The source folder</span>, pathChip(install.origin), small("Edits to that folder take effect without installing again.")),
-  ],
-  folder: install => [lines(<span>A copy of the folder</span>, pathChip(install.origin))],
-  repository: install => [lines(<span>A git address</span>, copyChip(install.origin))],
-  archive: install => [lines(<span>A downloaded file</span>, copyChip(install.origin))],
-};
 
 function installFacts(state: CurrentState) {
   const install = state.installed;
@@ -42,7 +31,6 @@ function installFacts(state: CurrentState) {
         ? "uv, as one of its tools"
         : lines(<span>Something other than uv's tools</span>, small("The update installs StackOps as a uv tool. This copy stays as it is.")),
     ],
-    ["Comes from", SOURCES[install.source](install)[0]],
     ["Lives in", pathChip(install.location)],
     ["Python", install.python],
     ["Last installed", since(install.installed_at)],
@@ -122,9 +110,8 @@ function checkoutFacts(state: SourceState) {
 }
 
 // Two cards: how StackOps is installed here, and for an install from a source folder, how that folder stands. Everything here is read from this
-// machine. The page places them: the folder beside what is new, and the install beside it where there is no folder. There the card that
-// switches where StackOps comes from is far down the page, so the install's card has a button that goes to it (`onChange`).
-export function facts({ state, latest, onChange }: { state: CurrentState; latest: Latest | null; onChange(): void }) {
+// machine. Where the install comes from is said by the card that switches it, so it is not repeated here.
+export function facts({ state, latest }: { state: CurrentState; latest: Latest | null }) {
   const installBody = <div>{installFacts(state)}</div>;
   const folderBody = state.route === "checkout" && (
     <div className="machine-update-checkout">
@@ -141,20 +128,10 @@ export function facts({ state, latest, onChange }: { state: CurrentState; latest
       )}
     </div>
   );
-  const change = button({
-    label: "Change",
-    glyph: "sync",
-    small: true,
-    tone: "ghost",
-    title: "Switch between the released package and a source folder, further down this page",
-    onclick: onChange,
-  });
   const install = (
     <section className="machine-update-card machine-update-install">
       <header className="machine-update-card-head">
         <h2>How it is installed</h2>
-        <span className="spacer" />
-        {state.route !== "checkout" && change}
       </header>
       {installBody}
     </section>

@@ -28,7 +28,7 @@ export const readPlan = (asked: ReturnType<typeof planRequest>, signal: AbortSig
 export const switchedOn = (value: unknown) => value === true || value === "on";
 
 // What is chosen in the view. `folder` is null until a cloud folder is chosen; "" is the top of the cloud. `way` is "up" (to the cloud),
-// "down" (to this computer) or "both". `exact` also deletes, one way. `cloudFirst` names the cloud first in a two-way sync, which is the side
+// "down" (to this machine) or "both". `exact` also deletes, one way. `cloudFirst` names the cloud first in a two-way sync, which is the side
 // whose copy is kept the first time, and `anew` asks for a two-way pair to be started over. `extras` are a caller's values the view shows no
 // control for.
 export const emptyModel = (): SyncModel => ({ local: "", cloud: "", folder: null, way: "up", exact: false, cloudFirst: false, anew: false, extras: {} });
@@ -53,15 +53,4 @@ export function runArguments(model: SyncModel, first: boolean) {
   const transfers = model.extras.transfers && String(model.extras.transfers) !== USUAL_TRANSFERS ? ["--transfers", String(model.extras.transfers)] : [];
   const mode = model.way === "both" ? ["--bisync", ...(first ? ["--resync"] : [])] : model.exact ? ["--delete"] : [];
   return [...TOKENS, source, target, ...mode, ...transfers, ...(model.extras.verbose ? ["--verbose"] : [])];
-}
-
-// The same choices by the command's parameter names, for its own form to start from.
-export function presetOf(model: SyncModel, first: boolean) {
-  const { source, target } = endsOf(model);
-  return {
-    ...(model.local && model.cloud && model.folder !== null ? { source, target } : model.local ? { [cloudLeads(model) ? "target" : "source"]: model.local } : {}),
-    ...(model.way === "both" ? { bisync: "on", ...(first && { resync: "on" }) } : model.exact ? { delete: "on" } : {}),
-    ...(model.extras.transfers && { transfers: String(model.extras.transfers) }),
-    ...(model.extras.verbose && { verbose: "on" }),
-  };
 }

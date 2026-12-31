@@ -2,24 +2,20 @@ import "../../../styles/machine_desktop.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DesktopSetupKind, DesktopStatus } from "../../../../api/contracts";
 import { Icon, toast } from "../../../../scripts/dom";
+import { agentButton } from "../../agent_ask";
 import { Button, Segments } from "../../controls";
 import type { PageProps } from "../../Panel";
+import { backLink, refreshButton } from "../../space_kit";
+import { failureNotice } from "./failure";
 import { desktopApi } from "./desktop/api";
 import { useDesktopSession } from "./desktop/session";
-import { Setup, SignIn } from "./desktop/setup_view";
+import { MODES, Setup, SignIn } from "./desktop/setup_view";
 
-const MODES = [
-  ["control", "Full control"],
-  ["peek", "Peek only"],
-] as const;
-const DESKTOP_HASH = "#/machine/desktop";
-const INTRO = "Live desktop session with full control by default, or switch to peek-only at any time.";
-
-export function Desktop({ rest }: PageProps) {
+export function Desktop({ context: { activity } }: PageProps) {
   const session = useDesktopSession();
   const { start, disconnect, badge, phase, peek, fit } = session;
   const [status, setStatus] = useState<DesktopStatus>();
-  const [error, setError] = useState("");
+  const [error, setError] = useState<Error>();
   const [port, setPort] = useState<number>();
   const [busy, setBusy] = useState(false);
   const pending = useRef<AbortController | null>(null);
@@ -27,8 +23,6 @@ export function Desktop({ rest }: PageProps) {
   const connected = Boolean(session.target);
   const vnc = session.target?.kind === "vnc";
   const target = status?.vnc_targets.find(item => item.port === port);
-  const canStart = status?.vnc_ready ? Boolean(target) : status?.peek_ready;
-  const ready = status?.vnc_ready ? "Ready" : status?.peek_ready ? "Peek ready" : "Setup needed";
 
   const load = useCallback(
     async (autoConnect: boolean, setup?: DesktopSetupKind) => {
@@ -38,7 +32,7 @@ export function Desktop({ rest }: PageProps) {
       const { signal } = controller;
       disconnect();
       setBusy(true);
-      setError("");
+      setError(undefined);
       try {
         if (setup) {
           const { message } = await desktopApi.runSetup(setup, signal);
@@ -53,11 +47,11 @@ export function Desktop({ rest }: PageProps) {
         if (autoConnect && result.vnc_ready && first) start({ kind: "vnc", port: first.port });
       } catch (problem) {
         if (signal.aborted) return;
-        const message = problem instanceof Error ? problem.message : String(problem);
-        if (setup) toast(message);
+        const failure = problem instanceof Error ? problem : new Error(String(problem));
+        if (setup) toast(failure.message);
         else {
           setStatus(undefined);
-          setError(message);
+          setError(failure);
         }
       } finally {
         if (!signal.aborted) {
@@ -69,12 +63,11 @@ export function Desktop({ rest }: PageProps) {
     [start, disconnect],
   );
 
-  const autoConnect = rest[0] === "connect";
+  // Arriving only looks at how the desktop stands. A session is the person's to start, with the choice of watching or controlling in view.
   useEffect(() => {
-    if (autoConnect) history.replaceState(null, "", DESKTOP_HASH);
-    void load(autoConnect);
+    void load(false);
     return () => pending.current?.abort();
-  }, [autoConnect, load]);
+  }, [load]);
 
   function connect() {
     if (status?.vnc_ready && target) start({ kind: "vnc", port: target.port });
@@ -86,91 +79,74 @@ export function Desktop({ rest }: PageProps) {
     else void stage.current?.requestFullscreen?.().catch(() => {});
   }
 
+  // Which display is shown: before a session it is only a choice, during one it moves the session to that display.
+  const display = status && status.vnc_targets.length > 1 && (
+    <select
+      className="machine-desk-select"
+      aria-label="Display"
+      value={port}
+      onChange={event => {
+        const selected = Number(event.target.value);
+        setPort(selected);
+        if (vnc) start({ kind: "vnc", port: selected });
+      }}
+    >
+      {status.vnc_targets.map(item => (
+        <option key={item.port} value={item.port}>
+          {item.label}
+        </option>
+      ))}
+    </select>
+  );
+  const mode = status?.vnc_ready && <Segments options={MODES} chosen={peek ? "peek" : "control"} onPick={mode => session.mode(mode === "peek")} />;
+
   return (
     <div className="machine-desk">
       <header className="view-head">
         <div className="view-title">
-          <a className="part-back" href="#/machine" title="Back to Machine">
-            <Icon name="back" size={18} />
-            <span>Machine</span>
-          </a>
+          {backLink("#/machine", "Machine")}
           <h1>Desktop</h1>
-          <p>{session.name || status?.summary || INTRO}</p>
+          <p>{session.name || "See this machine's screen here, or take its mouse and keyboard."}</p>
         </div>
         <div className="view-actions">
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label="Re-check desktop availability"
-            title="Re-check desktop availability"
-            disabled={busy}
-            onClick={() => load(false)}
-          >
-            <Icon name="refresh" />
-          </button>
+          {agentButton(activity, {
+            title: "Desktop",
+            about: "This machine's own screen, shown in the browser: watched as pictures, or controlled over VNC once the machine shares its desktop.",
+            ideas: ["Set this machine up so I can control its desktop from here"],
+          })}
+          {!connected && refreshButton(() => load(false))}
         </div>
       </header>
-      {status?.has_desktop && (
+      {connected && (
         <div className="machine-desk-bar">
-          <span className={`pill ${badge?.tone ?? ""}`}>{busy ? "Checking…" : (badge?.label ?? ready)}</span>
-          {status.vnc_ready && <Segments options={MODES} chosen={peek ? "peek" : "control"} onPick={mode => session.mode(mode === "peek")} />}
-          {status.vnc_targets.length > 1 && (
-            <select
-              className="machine-desk-select"
-              aria-label="Desktop display"
-              value={port}
-              onChange={event => {
-                const selected = Number(event.target.value);
-                setPort(selected);
-                if (vnc) start({ kind: "vnc", port: selected });
-              }}
-            >
-              {status.vnc_targets.map(item => (
-                <option key={item.port} value={item.port}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-          )}
+          <span className={`pill ${badge?.tone ?? ""}`}>{badge?.label}</span>
+          {vnc && mode}
+          {vnc && display}
           <div className="machine-desk-bar-actions">
             {vnc && (
               <>
-                <Button small glyph="expand" title="Toggle viewport scaling" onClick={session.scale}>
-                  {fit ? "Fit" : "1:1"}
+                <Button small title="Fit the desktop to this window, or show it at its own size" onClick={session.scale}>
+                  {fit ? "Actual size" : "Fit to window"}
+                </Button>
+                <Button small glyph="key" title="Press Ctrl+Alt+Del on that desktop" disabled={peek || Boolean(phase)} onClick={session.ctrlAltDel}>
+                  Ctrl+Alt+Del
                 </Button>
                 <Button
                   small
-                  glyph="key"
-                  title="Send Ctrl+Alt+Del to the remote desktop"
-                  disabled={peek || Boolean(phase)}
-                  onClick={session.ctrlAltDel}
-                >
-                  Ctrl+Alt+Del
-                </Button>
-                <button
-                  type="button"
-                  className="icon-btn"
-                  title="Send clipboard text to remote desktop"
-                  aria-label="Send clipboard text to remote desktop"
+                  glyph="copy"
+                  title="Send what is on this device's clipboard to that desktop, where it can be pasted"
                   disabled={peek || Boolean(phase)}
                   onClick={session.paste}
                 >
-                  <Icon name="copy" />
-                </button>
+                  Send clipboard
+                </Button>
               </>
             )}
-            {connected && (
-              <button type="button" className="icon-btn" title="Fullscreen desktop" aria-label="Fullscreen desktop" onClick={fullscreen}>
-                <Icon name="expand" />
-              </button>
-            )}
-            <Button
-              glyph={connected ? "stop" : "play"}
-              primary={!connected}
-              disabled={busy || (!connected && !canStart)}
-              onClick={connected ? disconnect : connect}
-            >
-              {connected ? "Disconnect" : status.vnc_ready ? "Connect" : "Peek now"}
+            <button type="button" className="icon-btn" title="Full screen" aria-label="Full screen" onClick={fullscreen}>
+              <Icon name="expand" />
+            </button>
+            <Button glyph="stop" onClick={disconnect}>
+              Disconnect
             </Button>
           </div>
         </div>
@@ -191,29 +167,36 @@ export function Desktop({ rest }: PageProps) {
           )}
         </div>
       )}
-      <div className="machine-desk-body">
-        {error && (
-          <div className="notice bad" role="alert">
-            <span className="notice-glyph">
-              <Icon name="alert" size={22} />
-            </span>
-            <h3>Could not check desktop</h3>
-            <p>{error}</p>
-          </div>
-        )}
-        {busy && !status && <div className="skeleton row" />}
-        {!connected && status && (
-          <Setup
-            status={status}
-            target={target}
-            peek={peek}
-            busy={busy}
-            run={kind => load(kind === "start_x11vnc", kind)}
-            connect={connect}
-            refresh={() => load(false)}
-          />
-        )}
-      </div>
+      {!connected && (
+        <div className="machine-desk-body">
+          {error &&
+            failureNotice({
+              title: "The desktop could not be checked",
+              plain: "The server could not tell whether this machine has a desktop to show.",
+              error,
+              retry: () => load(false),
+            })}
+          {busy && !status && !error && <div className="skeleton card" />}
+          {status && (
+            <Setup
+              status={status}
+              target={target}
+              ended={badge}
+              busy={busy}
+              choices={
+                (mode || display) && (
+                  <>
+                    {display}
+                    {mode}
+                  </>
+                )
+              }
+              run={kind => load(kind === "start_x11vnc", kind)}
+              connect={connect}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 }

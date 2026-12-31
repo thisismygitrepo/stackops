@@ -5,14 +5,18 @@ import { agentButton } from "../agent_ask";
 import { PLACES } from "../agent_places";
 import { Button, Segments } from "../controls";
 import type { PageProps } from "../Panel";
-import { createScanStarter } from "./security/scan_start";
+import { usePanelQuery } from "./query_panel";
+import { createScanStarter, type ScanStatus } from "./security/scan_start";
 import { ToolCards } from "./security/tool_cards";
-import { SCANS_HASH } from "./security/words";
+import { useScanning } from "./security/use_scanning";
+import { SCANS_HASH, STATUS_QUERY, TOOLS_HASH } from "./security/words";
 
 const SECTIONS = [
   ["overview", "This machine"],
   ["scans", "Scans"],
+  ["tools", "Tools"],
 ] as const;
+const HASHES = { overview: "#/security", scans: SCANS_HASH, tools: TOOLS_HASH };
 const Posture = lazy(() => import("./security/posture"));
 const Scans = lazy(() => import("./security/scans"));
 const ScanDetail = lazy(() => import("./security/scan_detail"));
@@ -21,7 +25,9 @@ export function Security({ context, rest }: PageProps) {
   const view = useRef<HTMLElement>(null);
   const starter = useMemo(() => createScanStarter(context), [context]);
   const ask = useMemo(() => agentButton(context.activity, PLACES.security), [context.activity]);
-  const current = rest[0] === "scans" ? "scans" : "overview";
+  const status = usePanelQuery<ScanStatus>(STATUS_QUERY);
+  const scanning = useScanning(context.activity);
+  const current = rest[0] === "scans" || rest[0] === "tools" ? rest[0] : "overview";
   useLayoutEffect(() => {
     view.current?.closest(".stage")?.scrollTo(0, 0);
   }, [current]);
@@ -31,16 +37,16 @@ export function Security({ context, rest }: PageProps) {
       <header className="view-head">
         <div className="view-title">
           <h1>Security</h1>
-          <p>What VirusTotal's antivirus engines make of the apps installed here, and a record of every scan.</p>
+          <p>Whether the apps installed here are safe, as VirusTotal's antivirus engines see them.</p>
         </div>
         <div className="view-actions">
           {ask}
-          <Button glyph="report" onClick={starter.file}>
-            Scan a file
-          </Button>
-          <Button glyph="shield" primary onClick={starter.everything}>
-            Scan every app
-          </Button>
+          {/* Without a key nothing can be scanned: the page then leads with adding one, and this button comes once it is in. */}
+          {!status.error && !status.data?.accounts.problem && (
+            <Button glyph="shield" primary disabled={scanning} title={scanning ? "A scan is running" : undefined} onClick={() => starter.everything()}>
+              Scan every app
+            </Button>
+          )}
         </div>
       </header>
       <div className="section-bar">
@@ -48,18 +54,19 @@ export function Security({ context, rest }: PageProps) {
           options={SECTIONS}
           chosen={current}
           onPick={id => {
-            location.hash = id === "overview" ? "#/security" : SCANS_HASH;
+            location.hash = HASHES[id];
           }}
         />
       </div>
       {current === "overview" ? (
-        <Posture activity={context.activity} starter={starter} />
+        <Posture activity={context.activity} starter={starter} status={status} />
+      ) : current === "tools" ? (
+        <ToolCards tools={context.tools} starter={starter} />
       ) : rest[1] ? (
         <ScanDetail key={rest[1]} id={rest[1]} context={context} starter={starter} />
       ) : (
-        <Scans starter={starter} />
+        <Scans activity={context.activity} starter={starter} scannable={!status.data?.accounts.problem} />
       )}
-      <ToolCards tools={context.tools} />
     </section>
   );
 }

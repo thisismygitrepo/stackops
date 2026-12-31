@@ -1,10 +1,10 @@
 import type { AppContext } from "../../context";
 import type * as Wire from "../../../../api/contracts";
 import { icon } from "../../../../scripts/dom";
-import { button, glyphTile, pathChip, sectionHead } from "../../widgets";
+import { button, copyChip, glyphTile, sectionHead } from "../../widgets";
 import { plural } from "../../words";
 import { IGNORE_FILE } from "./init_preview";
-import { ADD_PATH, CHECK_PATH, CUSTOM, addLabel, fileTitle, handOver, lastName } from "./init_words";
+import { ADD_PATH, CHECK_PATH, CUSTOM, addLabel, fileTitle, handOver, lastName, shortPath } from "./init_words";
 import { mark, showInList } from "./tools_kit";
 
 const line = (tone: string, title: string, text: string) => (
@@ -40,15 +40,20 @@ function gitLine({ git, ignored }: Wire.VaultInitCreated) {
   return null;
 }
 
-// The end of the job, in place of the form: what now stands on the disk, read back from it and not assumed, and the three things a person
-// does next with a new vault file, each one click away. `again` starts the sheet over, where another place is still free.
+// The end of the job, in place of the form: what now stands on the disk, read back from it and not assumed, and what a person does next with
+// a new vault file, each one click away. The full check is offered only when something read back wrong. `head` and `ask` are the sheet's
+// own head and its Ask an agent button; `again` starts the sheet over, where another place is still free.
 export function Done({
+  head,
+  ask,
   close,
   created,
   view,
   tools,
   again,
 }: {
+  head: React.ReactNode;
+  ask: React.ReactNode;
   close(): void;
   created: Wire.VaultInitCreated;
   view: Wire.VaultInitView;
@@ -58,6 +63,7 @@ export function Done({
   const place = created.place;
   const hand = handOver(place);
   const names = view.starter.map(login => login.name).join(", ");
+  const sound = Boolean(place.holds) && created.private && place.schema === "current";
   const leave = (action: () => void) => () => {
     close();
     action();
@@ -76,14 +82,11 @@ export function Done({
   return (
     <>
       <div className="sheet-body">
+        {head}
         <div className="vault-init-done">
-          <header>
-            {mark("good", 26)}
-            <div>
-              <h2>{`${fileTitle(place.id)} is ready`}</h2>
-              {pathChip(place.path)}
-            </div>
-          </header>
+          {mark(place.holds ? "good" : "bad", 26)}
+          <h2>{`${fileTitle(place.id)} is ready`}</h2>
+          {copyChip(place.path, shortPath(place.path, view.project))}
           <ul className="vault-init-receipt">
             {place.holds
               ? line(
@@ -118,13 +121,14 @@ export function Done({
                   "The example logins are in the list, ready to change or remove.",
                   leave(() => showInList({})),
                 )}
-              {next(
-                "check",
-                150,
-                "Check the file",
-                "Run the full check on what was written.",
-                leave(() => tools.open(CHECK_PATH, { preset: hand.check })),
-              )}
+              {!sound &&
+                next(
+                  "check",
+                  150,
+                  "Check the file",
+                  "See what is wrong with what was written, and put it right.",
+                  leave(() => tools.open(CHECK_PATH, { preset: hand.check })),
+                )}
             </div>
             {place.id === CUSTOM && (
               <p className="vault-init-note">
@@ -135,9 +139,10 @@ export function Done({
         </div>
       </div>
       <div className="sheet-foot">
+        {ask}
         <span className="spacer" />
-        {again && button({ label: "Create another", onclick: again })}
-        {button({ label: "Done", tone: "primary", onclick: close })}
+        {again && button({ label: "Create another", glyph: "plus", onclick: again })}
+        {button({ label: "Done", tone: "primary", autoFocus: true, onclick: close })}
       </div>
     </>
   );

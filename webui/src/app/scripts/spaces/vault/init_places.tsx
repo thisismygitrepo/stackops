@@ -5,7 +5,6 @@ import {
   type wantedPlace,
   CUSTOM,
   NEW_FILE,
-  addLabel,
   canCreate,
   fileTitle,
   kindOf,
@@ -21,7 +20,7 @@ import { button, glyphTile, pill } from "../../widgets";
 import { plural } from "../../words";
 import { mark } from "./tools_kit";
 
-const TILES: Record<string, [string, number]> = { user: ["key", 252], workspace: ["folder", 200], member: ["branch", 165], custom: ["pencil", 28] };
+const TILES: Record<string, [string, number]> = { user: ["home", 252], workspace: ["folder", 200], member: ["branch", 165], custom: ["pencil", 28] };
 const MEMBERS_SHOWN = 4;
 
 const shown = (path: string) => tildify(path, state.boot.home);
@@ -40,7 +39,6 @@ export function PlaceList({
   pick,
   found,
   trouble,
-  onAdd,
   onCheck,
   wanted,
 }: {
@@ -52,7 +50,6 @@ export function PlaceList({
   found?: Wire.VaultInitPlace | null;
   trouble: string;
   wanted: ReturnType<typeof wantedPlace>;
-  onAdd(place: Wire.VaultInitPlace): void;
   onCheck(place: Wire.VaultInitPlace): void;
 }) {
   const [everyMember, setEveryMember] = useState(false);
@@ -115,12 +112,11 @@ export function PlaceList({
           </>,
           pill(holds ? "Already there" : place.state === "unreadable" ? "Cannot be read" : "Cannot be created", holds ? "" : "bad"),
         )}
-        <span className="vault-init-place-actions">
-          {holds && button({ label: addLabel(), glyph: "plus", small: true, onclick: () => onAdd(place) })}
-          {place.state !== "folder" &&
-            place.state !== "blocked" &&
-            button({ label: "Check it", glyph: "check", small: true, onclick: () => onCheck(place) })}
-        </span>
+        {place.state === "unreadable" && (
+          <span className="vault-init-place-actions">
+            {button({ label: "See what is wrong", glyph: "check", small: true, onclick: () => onCheck(place) })}
+          </span>
+        )}
       </div>
     );
   }

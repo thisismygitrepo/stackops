@@ -12,6 +12,7 @@ import { STACKOPS_MAINTAIN_FEATURES } from "./feature_lists/stackops_maintain";
 import { STACKOPS_CHECK_FEATURES } from "./feature_lists/stackops_check";
 import { AGENTS_FLEET_FEATURES } from "./feature_lists/agents_fleet";
 import { SETTINGS_FEATURES } from "./feature_lists/settings";
+import { DATA_FEATURES } from "./feature_lists/data";
 import { DOTFILES_FEATURES } from "./feature_lists/dotfiles";
 import { NETWORK_FEATURES } from "./feature_lists/network";
 import { SECURITY_FEATURES } from "./feature_lists/security";
@@ -38,6 +39,7 @@ const FEATURES: Feature[] = [
   { path: "devops routines new", load: () => import("./spaces/machine/routines_new") },
   // One list per page, each kept by itself in feature_lists/.
   ...SETTINGS_FEATURES,
+  ...DATA_FEATURES,
   ...DOTFILES_FEATURES,
   ...NETWORK_FEATURES,
   ...SECURITY_FEATURES,
@@ -67,6 +69,12 @@ export function createGuides(context: AppContext) {
       await (await feature.load()).open(context, given);
     };
   return guides;
+}
+
+// The address of the page a tool has of its own (`space` and `part` above), for the tools that have one. The Toolbox leaves those out.
+export function pageOf(path: string) {
+  const feature = FEATURES.find(candidate => candidate.path === path);
+  return feature?.space && feature.part ? `#/${feature.space}/${feature.part}` : undefined;
 }
 
 // The pages of their own that belong to one space, by the word in their address.

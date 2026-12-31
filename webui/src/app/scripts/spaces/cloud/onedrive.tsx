@@ -4,17 +4,16 @@ import type { PageProps } from "../../Panel";
 import type { AppContext, Preset } from "../../context";
 import "../../../styles/cloud_onedrive.css";
 import { icon, toast } from "../../../../scripts/dom";
-import { state } from "../../../../scripts/state";
 import { agentButton } from "../../agent_ask";
 import { button, notice, pill, skeleton } from "../../widgets";
 import { formatBytes, humanize } from "../../words";
+import { details, plainReason } from "./family";
 import { AccountsBar, useSignIn, openAddAccount } from "./onedrive_accounts";
 import { readAccounts, readSecretsPath, readStatus } from "./onedrive_api";
 import { Files } from "./onedrive_files";
 import { useTransfers, type UploadTarget, type DriveTarget, deleteItem, openDownload, openUpload } from "./onedrive_transfers";
 import { FILES_WORD, PAGE_ADDRESS, addressOf, nameOf, safeLink } from "./onedrive_words";
 
-const COMMANDS = ["auth", "status", "accounts", "list", "search", "download", "upload", "delete", "config-path", "add-account"];
 const NEARLY_FULL = 0.9;
 
 const page = route(PAGE_ADDRESS);
@@ -77,7 +76,7 @@ function storage(account: string, status: Awaited<ReturnType<typeof readStatus>>
   );
 }
 
-export function Page({ context: { activity, tools }, rest }: PageProps) {
+export function Page({ context: { activity }, rest }: PageProps) {
   const preset = page.usePreset();
   const { data: accounts, error, refresh } = useLoad(readAccounts);
   const kept = useProbe(true, 0, readSecretsPath)?.data;
@@ -85,6 +84,8 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
   const [request, setRequest] = useState<{ query: string }>();
   const [revision, change] = useState(0);
   const [attempt, retry] = useState(0);
+  // The files did not list either: the list says why and offers the ways out, so the line about the drive's size stays away.
+  const [listFailed, setListFailed] = useState(false);
   const consumed = useRef<Preset>(undefined);
   const account = accounts?.find(entry => entry.name === rest[1]) ?? accounts?.find(entry => entry.signedIn) ?? accounts?.[0];
   const name = account?.name;
@@ -161,8 +162,13 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
                 glyph: "alert",
                 tone: "bad",
                 title: "The accounts could not be read",
-                body: error.message,
-                action: button({ label: "Try again", glyph: "refresh", small: true, onclick: refresh }),
+                body: plainReason(error.message).words,
+                action: (
+                  <div className="cloud-way-out">
+                    {details(plainReason(error.message).detail)}
+                    {button({ label: "Try again", glyph: "refresh", small: true, onclick: refresh })}
+                  </div>
+                ),
               })
             : !accounts
               ? skeleton(3, "row")
@@ -177,11 +183,11 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
         <section className="od-signin">{signIn.show(name)}</section>
       ) : (
         <div className="od-drive">
-          <section className="od-storage">
+          <section className="od-storage" hidden={Boolean(status?.error) && listFailed}>
             {status?.error ? (
               <div className="od-storage-problem">
                 {icon("alert", 17)}
-                <span>The drive's size could not be read. {status.error.message}</span>
+                <span>The drive's size could not be read. {plainReason(status.error.message).words}</span>
                 {button({ label: "Sign in again", glyph: "key", small: true, tone: "ghost", onclick: () => renew(name) })}
                 {button({ label: "Try again", glyph: "refresh", small: true, onclick: () => retry(n => n + 1) })}
               </div>
@@ -203,25 +209,13 @@ export function Page({ context: { activity, tools }, rest }: PageProps) {
             onDelete={target => deleteItem({ ...target, onDone: changed })}
             onSignIn={renew}
             onListed={() => {
+              setListFailed(false);
               if (status?.error) retry(n => n + 1);
             }}
+            onFailed={() => setListFailed(true)}
           />
         </div>
       )}
-      <details className="od-every">
-        <summary>
-          {icon("terminal", 14)}
-          <span>The commands behind this page</span>
-        </summary>
-        <p className="dim">Each opens the command's own form, with every option it has.</p>
-        <div className="chip-row">
-          {COMMANDS.filter(name => state.nodes.has(`cloud onedrive ${name}`)).map(name => (
-            <button key={name} className="chip-button" type="button" onClick={() => tools.open(`cloud onedrive ${name}`, { plain: true })}>
-              {humanize(name)}
-            </button>
-          ))}
-        </div>
-      </details>
     </div>
   );
 }

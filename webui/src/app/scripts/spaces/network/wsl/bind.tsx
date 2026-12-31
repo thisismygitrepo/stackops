@@ -17,7 +17,6 @@ const undoLine = (port: number) => `netsh.exe interface portproxy delete v4tov4 
 // ones that still point at an address WSL no longer has, and binds one more. `reload` reads the page again after a run.
 export function BindCard({
   activity,
-  tools,
   overview,
   ref,
   bindings,
@@ -86,8 +85,6 @@ export function BindCard({
   return (
     <ToolFrame
       ref={ref}
-      tools={tools}
-      path={WSL_PATHS.bind}
       side={overview.side}
       title="Reach a WSL port from Windows"
       needs="wsl"
@@ -109,7 +106,7 @@ export function BindCard({
           {!blocked && (
             <p className="network-reason">
               {icon("info", 14)}
-              <span>StackOps has no command that takes a binding away. In the same kind of terminal:</span>
+              <span>A binding is taken away in the same kind of terminal:</span>
               {copyChip(undoLine(port ?? 8080))}
             </p>
           )}

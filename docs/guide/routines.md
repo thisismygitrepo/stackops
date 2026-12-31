@@ -38,12 +38,12 @@ dagu start-all
 
 Machine › Routines (`#/machine/routines`) shows the same things on one page:
 
-- four cards for how Dagu stands: installed, running, its workflow folder, and whether that folder is kept in your dotfiles. A card with something to put right carries the button for it, which runs the command a terminal would (`devops routines setup`, or the `devops config dotfiles` command that applies)
+- how Dagu stands: one line for what is in order (Dagu installed and running, where its workflow folder is, whether that folder is kept in your dotfiles), and a card for each thing still to put right, with the button for it, which runs the command a terminal would (`devops routines setup`, or the `devops config dotfiles` command that applies)
 - the registered routines, one row each: its schedule, what it runs, and the machine it is kept to, with Edit for its file
 - New routine: pick a saved prompt, a script or a layout from what the machine has, then its name, when it runs and where
 - a link to Dagu's own page for what ran, how long it took and its output, and one to each routine there, once Dagu is running
 
-The page has no button that starts Dagu, for the reason in the next section.
+The page has no button that starts Dagu, for the reason in the next section. While Dagu is not running, its “Start it at sign-in” button opens Machine › Startup programs with `dagu start-all` typed in as the command to add.
 
 ---
 

@@ -170,7 +170,9 @@ function Rotate({
     const value = prepare(draft, view.today);
     if ("error" in value) {
       say(value.error);
-      body.current?.querySelector<HTMLElement>("#" + value.id)?.focus();
+      const field = body.current?.querySelector<HTMLElement>("#" + value.id);
+      field?.focus({ preventScroll: true });
+      field?.scrollIntoView({ block: "center" });
       return;
     }
     setChange(value);
@@ -225,19 +227,6 @@ function Rotate({
       "Replaces values of one secret in a vault file with new ones the person enters, and records the day it was replaced and how often it should be.",
     ideas: ["Which of my secrets should I replace first, and why?"],
   });
-  // The command's own form starts from the secret that is chosen here, by its names. Nothing typed here goes along.
-  const options = button({
-    label: "All options",
-    glyph: "sliders",
-    tone: "ghost",
-    title: "The command's own form, with every option it has",
-    onclick: () =>
-      tools.open(PATH, {
-        plain: true,
-        preset: secret ? { ...preset, login_name: secret.login, secret_name: secret.secret, secrets_source: kindOf(secret.source) } : preset,
-      }),
-  });
-
   const retry = () => {
     setError(undefined);
     setView(undefined);
@@ -326,13 +315,7 @@ function Rotate({
         {step === "values" && filled > 0 && total > 1 && <span className="vault-rotate-tally">{tally}</span>}
         <span className="spacer" />
         {step === "choose" || step === "values" ? (
-          <>
-            {options}
-            {button({ label: step === "choose" ? "Close" : "Cancel", onclick: () => leave() })}
-            {step === "values" &&
-              total > 0 &&
-              button({ label: "Check the change", glyph: "arrow", tone: "primary", disabled: !filled, onclick: check })}
-          </>
+          step === "values" && total > 0 && button({ label: "Check the change", glyph: "arrow", tone: "primary", disabled: !filled, onclick: check })
         ) : step === "done" && done ? (
           <>
             {button({

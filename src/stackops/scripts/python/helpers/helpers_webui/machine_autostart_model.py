@@ -51,6 +51,13 @@ class StartupPicture(TypedDict):
     notes: list[str]
 
 
+# The list in two numbers, for the Machine page's one line about it: how many things are set to start on their own and how many are
+# turned off. The standard parts of the system are in neither, as on the Startup programs page.
+class StartupCount(TypedDict):
+    starting: int
+    off: int
+
+
 class CalendarSlot(TypedDict):
     month: int | None
     day: int | None

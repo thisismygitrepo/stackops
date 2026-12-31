@@ -7,6 +7,7 @@ import { button, copyChip, pathChip } from "../../widgets";
 import { outcomeCard, RunCard, startWatched } from "../security/tools_run";
 import { offerPassword } from "./copy_api";
 import { PATH, failureWords, linkIn, progressIn } from "./copy_words";
+import { details } from "./family";
 import type { Lock } from "./copy_lock";
 
 type ReadyCopy = {
@@ -60,12 +61,13 @@ export function outcome({ end, plan, close, show, onAgain, onBack }: CopyActions
   const another = button({ key: "again", label: upload ? "Upload another" : "Download another", small: true, onclick: onAgain });
   const done = button({ key: "done", label: "Done", small: true, tone: "primary", onclick: () => close() });
   const place = upload && <p className="sec-outcome-path">{copyChip(destination.where)}</p>;
+  const reason = failureWords(end.text);
   if (!end.ok && upload && end.text.includes(UPLOADED)) {
     return outcomeCard({
       tone: "bad",
       title: `${plan.done.title}, but no link was made`,
-      body: failureWords(end.text),
-      extra: place,
+      body: reason.words,
+      extra: [place, details(reason.detail)],
       actions: [consoleButton, another, done],
     });
   }
@@ -74,7 +76,8 @@ export function outcome({ end, plan, close, show, onAgain, onBack }: CopyActions
     return outcomeCard({
       tone: "bad",
       title: end.stopped ? `The ${noun} was stopped` : `The ${noun} did not finish`,
-      body: end.stopped ? stopped : failureWords(end.text),
+      body: end.stopped ? stopped : reason.words,
+      extra: !end.stopped && details(reason.detail),
       actions: [
         consoleButton,
         button({

@@ -5,7 +5,7 @@ import type { BrowseEntry } from "./model";
 import type * as Wire from "../../../../../api/contracts";
 import type { Activity } from "../../../activity";
 import { collectTokens, longOf } from "../../../../../scripts/command_tokens";
-import { icon, shellQuote } from "../../../../../scripts/dom";
+import { icon, shellQuote, tildify } from "../../../../../scripts/dom";
 import { asError, state } from "../../../../../scripts/state";
 import { isOneOf } from "../../../activity_hero";
 import { CONFIRMED_RUNS } from "../../../catalog";
@@ -23,7 +23,14 @@ const holeOf = (spec: Wire.ParameterSpec) => (spec.kind === "option" ? `${longOf
 // One option as the reference lists it: its name in words, how it is typed, what it is for, what it takes and what it is when left out.
 function optionRow(spec: Wire.ParameterSpec) {
   const typed = spec.kind === "option" ? [...spec.flags, ...spec.off_flags].join(", ") : `<${spec.name}>`;
-  const usual = spec.control === "switch" ? (spec.default ? "On unless switched off" : "") : spec.default ? `Default: ${spec.default}` : "";
+  const usual =
+    spec.control === "switch"
+      ? spec.default
+        ? "On unless switched off"
+        : ""
+      : spec.default
+        ? `Default: ${spec.control === "path" ? tildify(String(spec.default), state.boot.home) : spec.default}`
+        : "";
   return (
     <li key={spec.name}>
       <div className="stackops-commands-option-head">
@@ -153,7 +160,7 @@ export function Options({ row, activity }: { row: BrowseEntry; activity: Activit
           glyph: "alert",
           tone: "bad",
           title: "This command's options could not be read",
-          body: error,
+          body: "The server did not give them. The line above can still be copied.",
           action: button({ label: "Try again", glyph: "refresh", small: true, onclick: () => void reload() }),
         })
       ) : !specs ? (

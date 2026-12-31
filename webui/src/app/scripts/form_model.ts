@@ -1,6 +1,7 @@
 import { collectTokens, LONG_TEXT_NAMES, longOf } from "../../scripts/command_tokens";
 import { HIDDEN_FLAGS } from "./catalog";
 import type { FormSpec } from "./data";
+import type { FieldWords } from "./field_words";
 import { friendlyText, humanize } from "./words";
 
 export interface FormOptions {
@@ -9,21 +10,37 @@ export interface FormOptions {
   essentials: string[] | null;
   homePaths?: string[];
   locked?: string[];
+  // The tool's own names for its options (field_words.ts), by option name.
+  words?: Record<string, FieldWords>;
   onChange: () => void;
 }
 
-const labelOf = (spec: FormSpec) => humanize(spec.kind === "option" ? longOf(spec.flags) : spec.name);
+type Words = FormOptions["words"];
+const labelOf = (spec: FormSpec, words: Words) => words?.[spec.name]?.label ?? humanize(spec.kind === "option" ? longOf(spec.flags) : spec.name);
+
+// The command line's help for an option, without what only makes sense when typing a command: the one-letter short forms of a choice
+// ("tmux/t"), where a default is stored, and code quotes.
+function tidyHelp(text: string) {
+  return friendlyText(text)
+    .replace(/\b([\w-]{2,})\/[a-z]\b(?!\/)/g, "$1")
+    .replace(/Defaults to `[^`]+` in \S+, else ([\w-]+)\./g, "Empty uses your default, or $1.")
+    .replaceAll("`", "");
+}
 
 function makeField(spec: FormSpec, options: FormOptions, changed: () => void) {
-  const { values, parameters, homePaths } = options;
-  const label = labelOf(spec);
-  const help = friendlyText(spec.help);
+  const { values, parameters, homePaths, words } = options;
+  const label = labelOf(spec, words);
+  const named = words?.[spec.name];
+  const help = named ? (named.hint ?? "") : tidyHelp(spec.help);
   const kept = help.split(/(?<=[.;])\s+/).filter(sentence => !/comma|repeat|\w,\w/i.test(sentence)).join(" ");
-  const hint = spec.listed ? kept.charAt(0).toUpperCase() + kept.slice(1) : help;
-  const placeholder = spec.default ? `Default: ${spec.default}` : LONG_TEXT_NAMES.has(spec.name) ? "Type here…" : spec.multiple ? "Separate several with spaces" : "";
+  const said = spec.listed && !named ? kept.charAt(0).toUpperCase() + kept.slice(1) : help;
+  // A hint that only says the label again says nothing.
+  const hint = said.replace(/[.\s]+$/, "").toLowerCase() === label.toLowerCase() ? "" : said;
+  const usualValue = spec.control === "path" && spec.default === "." ? "the working folder" : spec.default;
+  const placeholder = usualValue ? `Default: ${usualValue}` : LONG_TEXT_NAMES.has(spec.name) ? "Type here…" : spec.multiple ? "Separate several with spaces" : "";
   const followed = spec.follows ? parameters.find(other => other.name === spec.follows) : undefined;
   const choices = () => followed ? spec.choices_by?.[values.get(followed.name) || followed.default] ?? [] : spec.choices;
-  const noChoices = followed ? `None for this ${labelOf(followed).toLowerCase()} yet` : "Nothing matches";
+  const noChoices = followed ? `None for this ${labelOf(followed, words).toLowerCase()} yet` : "Nothing matches";
   const maxChoices = Math.max(...(followed ? Object.values(spec.choices_by ?? {}) : [spec.choices]).map(list => list.length));
   const wordOf = (choice: string) => spec.labels?.[choice] ?? humanize(choice);
   const read = () => values.get(spec.name) ?? "";
@@ -61,7 +78,7 @@ function makeField(spec: FormSpec, options: FormOptions, changed: () => void) {
 export type FormField = ReturnType<typeof makeField>;
 
 export function configureForm(options: FormOptions) {
-  const { parameters, values, essentials, locked, onChange } = options;
+  const { parameters, values, essentials, locked, words, onChange } = options;
   const fields = parameters.filter(spec => !spec.flags.some(flag => HIDDEN_FLAGS.has(flag)) && !locked?.includes(spec.name))
     .map(spec => makeField(spec, options, changed));
   const groups = Object.groupBy(fields, ({ spec }) =>
@@ -76,7 +93,7 @@ export function configureForm(options: FormOptions) {
 
   function collect() {
     const { tokens, problems } = collectTokens(parameters, values, []);
-    return { tokens, problems: problems.map(({ spec, gap }) => gap ? `Fill in ${labelOf(gap)} before ${labelOf(spec)}` : `${labelOf(spec)} is needed`) };
+    return { tokens, problems: problems.map(({ spec, gap }) => gap ? `Fill in ${labelOf(gap, words)} before ${labelOf(spec, words)}` : `${labelOf(spec, words)} is needed`) };
   }
 
   function reset(start: Map<string, string>) {

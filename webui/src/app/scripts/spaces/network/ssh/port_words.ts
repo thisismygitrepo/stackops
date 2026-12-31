@@ -16,8 +16,8 @@ export function unsupportedWords(system: string) {
 
 // How sure the number is. The server tells its port exactly, but only to an administrator; without those rights the settings file is read.
 export function sourceWords({ source, file, unread, problem, ports }: Wire.SshPort) {
-  if (problem === "missing") return [`There is no settings file at ${file}, so the port could not be read. The command needs that file too.`];
-  if (problem === "unreadable") return [`Only an administrator can read ${file} on this machine, so the port is not known here. The command reads it with your password.`];
+  if (problem === "missing") return [`There is no settings file at ${file}, so the port could not be read. Changing the port needs that file too.`];
+  if (problem === "unreadable") return [`Only an administrator can read ${file} on this machine, so the port is not known here. Changing the port reads it with your password.`];
   const words = {
     server: "Read from the SSH server itself.",
     file: `As written in ${file}. The server itself only answers an administrator.`,
@@ -26,7 +26,7 @@ export function sourceWords({ source, file, unread, problem, ports }: Wire.SshPo
   return [
     source !== "" && words[source],
     unread.length > 0 && `${unread.length === 1 ? "One settings file" : `${unread.length} settings files`} in the same folder can only be read by an administrator, so another port could be set there.`,
-    ports.length > 1 && "The command only moves a server that listens on one port. With several it stops and asks you to settle on one in the settings first.",
+    ports.length > 1 && "Only a server that listens on one port can be moved from here. Settle on one in the settings first.",
   ].filter((value) => value !== false);
 }
 
@@ -38,7 +38,7 @@ export function commandSteps({ root, wsl, selinux, file }: Wire.SshPort, port: n
       : { title: "Asks for your password", detail: "In a box on this page, for sudo. Everything after that runs as the administrator." },
     {
       title: "Checks before it touches anything",
-      detail: `Port ${port} has to be free, and the firewall on this machine has to let it in already. ${also.length ? `${also.join(", and ")}. ` : ""}When a check fails it stops there and names the command that puts it right.`,
+      detail: `Port ${port} has to be free, and the firewall on this machine has to let it in already. ${also.length ? `${also.join(", and ")}. ` : ""}When a check fails it stops there and says what puts it right.`,
     },
     { title: "Writes the new port and restarts SSH", detail: `It changes the Port line in ${file}, restarts the server and checks that it answers on ${port}.` },
     { title: "Puts the old port back if that fails", detail: "A server that does not come up on the new port gets its old settings again." },
@@ -50,12 +50,12 @@ export function changesByHand({ firewalls, selinux, wsl }: Wire.SshPort, port: n
   return [
     {
       title: "Open the port in this machine's firewall first",
-      detail: commands.length ? "The command checks the firewall and stops while the port is shut. It does not open it for you:" : "The command checks the firewall and stops while the port is shut. This machine has neither ufw nor firewalld, so if it filters connections some other way, let the port in there.",
+      detail: commands.length ? "The change stops while the firewall keeps the port shut, and it does not open it for you:" : "The change stops while a firewall keeps the port shut. This machine has neither ufw nor firewalld, so if it filters connections some other way, let the port in there.",
       chips: commands,
     },
     selinux && { title: "Tell SELinux about the port", detail: "SELinux only lets SSH listen on ports labelled for it:", chips: [`sudo semanage port -a -t ssh_port_t -p tcp ${port}`] },
     wsl && { title: "Let Windows pass the port on", detail: "Other machines reach WSL through Windows, which has to forward the port and open its own firewall for it.", link: { href: "#/network/wsl", label: "Windows and WSL" } },
-    { title: "Change routers and cloud firewalls", detail: "A port forward on your router, or a rule at your cloud provider, that names the old port has to be changed where it lives. The command cannot see those." },
+    { title: "Change routers and cloud firewalls", detail: "A port forward on your router, or a rule at your cloud provider, that names the old port has to be changed where it lives. Those cannot be seen from here." },
     {
       title: "Tell every machine that signs in here",
       detail: "Each of them has to ask for the new port, on the command line or with a Port line under this machine's entry in its SSH settings. Saved port forwards to this machine need it too.",

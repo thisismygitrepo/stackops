@@ -1,5 +1,42 @@
-/* The Dotfiles page's own views: Move to a new machine, Bring settings from another machine (spaces/dotfiles/), and the Add one file sheet. */
-.dotfiles-stamp { align-self: center; margin-right: 4px; font-size: 12.5px; color: var(--ink-faint); }
+/* The Dotfiles page: its list of managed files and the two cards under it. */
+.dotfiles-panel > .panel-head { flex-wrap: wrap; row-gap: 6px; }
+.dotfiles-head-actions { display: flex; flex: none; align-items: center; gap: 8px; }
+.dotfiles-bar-row .mini-toggle span { display: inline; }
+.dotfiles-moves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dotfiles-details { max-width: 60ch; margin-top: 4px; font-size: 12.5px; text-align: left; color: var(--ink-faint); }
+.dotfiles-details summary { width: fit-content; margin: 0 auto; cursor: pointer; }
+.dotfiles-details p { margin-top: 6px; font: 12px var(--mono); }
+/* One file, as a row of its own or inside its group: who it is, how it stands, how it is kept, then its two places. The first three keep
+   their widths, so they line up down the list; the places take what is left and give way first. */
+.dotfiles-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dotfiles-who, .fold-single.dotfiles-single > .dotfiles-who { display: flex; flex: 0 0 200px; align-items: baseline; gap: 8px; min-width: 0; }
+.dotfiles-who > strong { flex: 0 1 auto; font-weight: 650; }
+.dotfiles-who > .dim { flex: 1 1 0; }
+.dotfiles-state, .fold-single.dotfiles-single > .dotfiles-state { display: flex; flex: 0 0 138px; }
+.dotfiles-how, .fold-single.dotfiles-single > .dotfiles-how { display: flex; flex: 0 0 86px; }
+.fold-single.dotfiles-single > .single-paths, .dotfiles-file > .single-paths { flex: 1 1 0; margin-left: 0; }
+.single-paths > .copy-chip { flex: 0 1 auto; min-width: 0; }
+.single-paths > svg { flex: none; }
+.dotfiles-fold > summary > .dotfiles-name { flex: 0 1 auto; }
+.dotfiles-fold > summary > :not(.dotfiles-name, .spacer) { flex: none; }
+.fold.dotfiles-fold > .dotfiles-files { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 14px 10px 35px; border-top: 1px solid var(--line); }
+.dotfiles-file { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 9px 0; font-size: 13px; }
+.dotfiles-file + .dotfiles-file { border-top: 1px solid var(--line); }
+.dotfiles-file > .single-paths { display: flex; align-items: center; gap: 2px; min-width: 0; color: var(--ink-faint); }
+
+/* The page's own views: Move to a new machine, Bring settings from another machine (spaces/dotfiles/), and its sheets: Add one file, and
+   Apply or save. */
+.dotfiles-switches { display: flex; }
+.dotfiles-sheet .field-label .count { font-weight: 500; }
+.dotfiles-sheet .field-label .btn { height: 24px; margin: -2px 0; }
+.dotfiles-picks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.dotfiles-pick { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 12px; text-align: left; background: var(--well); border: 1px solid transparent; border-radius: 13px; transition: border-color 0.2s, background 0.2s; }
+.dotfiles-pick:hover { border-color: var(--line-strong); }
+.dotfiles-pick[aria-checked="true"] { background: var(--brand-wash); border-color: color-mix(in srgb, var(--violet) 40%, transparent); }
+.dotfiles-pick strong { flex: 0 1 auto; min-width: 40px; overflow: hidden; font-size: 13.5px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.dotfiles-pick .dim, .dotfiles-pick .pill { flex: none; font-size: 12px; }
+.dotfiles-tick { display: grid; flex: none; place-items: center; width: 18px; height: 18px; color: transparent; border: 1.5px solid var(--line-strong); border-radius: 6px; transition: background 0.2s, border-color 0.2s; }
+.dotfiles-pick[aria-checked="true"] .dotfiles-tick { color: #fff; background: var(--violet); border-color: var(--violet); }
 .dotfiles-part > div > .notice { background: var(--panel); }
 
 .dotfiles-columns { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr); align-items: start; gap: 18px; }
@@ -10,7 +47,7 @@
 .dotfiles-plan { position: sticky; top: 4px; max-height: calc(100vh - 90px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 .dotfiles-step-title { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
 .dotfiles-plan .dotfiles-step-title:not(:first-child) { margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
-.dotfiles-step { display: inline-grid; flex: none; place-items: center; width: 22px; height: 22px; font-size: 12px; font-weight: 700; line-height: 1; color: #fff; background: var(--brand); border-radius: 50%; }
+.dotfiles-step { display: inline-grid; flex: none; place-items: center; width: 22px; height: 22px; font-size: 12px; font-weight: 700; line-height: 1; color: #fff; background: var(--brand-ground); border-radius: 50%; }
 .dotfiles-card code, .dotfiles-sheet code { padding: 1px 5px; font-size: 0.92em; background: var(--well); border-radius: 5px; }
 
 .dotfiles-total { font-size: 13.5px; color: var(--ink-soft); }
@@ -39,7 +76,7 @@
 .dotfiles-way:hover:not(:disabled) { border-color: var(--line-strong); }
 .dotfiles-way[aria-checked="true"] { background: var(--brand-wash); border-color: color-mix(in srgb, var(--violet) 45%, transparent); }
 .dotfiles-way-glyph { display: grid; flex: none; place-items: center; width: 34px; height: 34px; color: var(--violet); background: var(--violet-wash); border-radius: 11px; }
-.dotfiles-way[aria-checked="true"] .dotfiles-way-glyph { color: #fff; background: var(--brand); }
+.dotfiles-way[aria-checked="true"] .dotfiles-way-glyph { color: #fff; background: var(--brand-ground); }
 .dotfiles-way-text { display: grid; gap: 2px; min-width: 0; }
 .dotfiles-way-text strong { font-size: 13.5px; font-weight: 650; }
 .dotfiles-way-text span { font-size: 12.5px; color: var(--ink-soft); }
@@ -113,9 +150,6 @@
 .dotfiles-remarks a.btn { justify-self: start; }
 
 .dotfiles-sheet { gap: 18px; }
-.dotfiles-sheet-head { display: flex; align-items: flex-start; gap: 14px; padding-right: 36px; }
-.dotfiles-sheet-head h2 { font-size: 22px; font-weight: 750; letter-spacing: -0.025em; }
-.dotfiles-sheet-head p { font-size: 13.5px; color: var(--ink-soft); }
 .dotfiles-sheet .dotfiles-banner { margin-bottom: 0; }
 .dotfiles-status { font-size: 12.5px; color: var(--ink-faint); overflow-wrap: anywhere; }
 .dotfiles-status.good { color: var(--good); }
@@ -132,11 +166,17 @@
 .dotfiles-entry { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 4px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--violet) 22%, transparent); }
 .dotfiles-entry .copy-chip { margin-left: 0; }
 .dotfiles-entry pre { justify-self: stretch; margin-top: 4px; padding: 12px 14px; overflow-x: auto; font: 12.5px/1.55 var(--mono); background: var(--panel-solid); border: 1px solid var(--line); border-radius: 12px; }
-.sheet-foot .dotfiles-problem { max-width: 46ch; text-align: right; }
+.sheet-foot .tool-problem.dotfiles-problem { display: block; color: var(--warn); }
 
 @media (max-width: 1100px) {
+  .fold-single.dotfiles-single, .dotfiles-file { flex-wrap: wrap; }
+  .fold-single.dotfiles-single > .single-paths, .dotfiles-file > .single-paths { order: 1; flex-basis: 100%; margin-left: 0; }
+  .fold-single.dotfiles-single > .single-paths + .btn { margin-left: auto; }
   .dotfiles-columns { grid-template-columns: minmax(0, 1fr); }
   .dotfiles-plan { position: static; max-height: none; }
+}
+@media (max-width: 760px) {
+  .dotfiles-moves { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
   .dotfiles-row { grid-template-columns: minmax(0, 1fr) auto; }

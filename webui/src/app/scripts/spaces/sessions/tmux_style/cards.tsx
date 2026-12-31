@@ -3,20 +3,23 @@ import { type Job, pathOf, presetName } from "./words";
 import type * as W from "../../../../../api/contracts";
 import { icon } from "../../../../../scripts/dom";
 import { state } from "../../../../../scripts/state";
-import { button, emojiTile, pill } from "../../../widgets";
+import { emojiTile, pill } from "../../../widgets";
 import { blurbOf, titleOf } from "../../../words";
-import { colourDots } from "./standing";
+import { statusBar } from "./standing";
 import type { Receipt } from "./changes";
 
+// `title` and `blurb` stand in for the command's own where what the job does depends on what is there already.
 export function JobCard({
   job,
-  openForm,
+  title,
+  blurb,
   reason,
   receipt,
   children,
 }: {
   job: Job;
-  openForm: (path: string) => void;
+  title?: string;
+  blurb?: string;
   reason: string;
   receipt?: Receipt;
   children: ReactNode;
@@ -27,17 +30,9 @@ export function JobCard({
       <header>
         {emojiTile(node.icon || "✨", node.path, 40)}
         <div className="sessions-tmux-job-title">
-          <h3>{titleOf(node)}</h3>
-          <p>{blurbOf(node)}</p>
+          <h3>{title ?? titleOf(node)}</h3>
+          <p>{blurb ?? blurbOf(node)}</p>
         </div>
-        {button({
-          label: "All options",
-          glyph: "sliders",
-          small: true,
-          tone: "ghost",
-          title: "This job as a plain form, with every option its command has",
-          onclick: () => openForm(node.path),
-        })}
       </header>
       <div className="sessions-tmux-job-body">{children}</div>
       {reason && (
@@ -84,7 +79,7 @@ export function PresetButtons({
               if (!mine) onPick(preset);
             }}
           >
-            {colourDots(preset.colours)}
+            {statusBar(preset.colours)}
             <strong>{presetName(preset.name)}</strong>
             <span className="sessions-tmux-preset-tail">{mine ? pill("In use", "good") : <span>Use these</span>}</span>
           </button>

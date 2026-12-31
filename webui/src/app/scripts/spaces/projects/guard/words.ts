@@ -19,14 +19,14 @@ export const MODES = [
 
 // What happens when both sides changed the same lines. The first is the command's default; it needs a console to ask in.
 export const CONFLICTS = [
-  { id: "ask", text: "Default: ask me in the console", hint: "The run stops at the conflict and offers the ways out." },
+  { id: "ask", text: "Ask me when it happens", hint: "The run stops at the conflict, in the Activity panel, and offers the ways out." },
   { id: "stop-on-conflict", text: "Stop and change nothing", hint: "This folder and the cloud copy stay as they are." },
   { id: "merge-accept-local", text: "Keep this machine's lines", hint: "Where both changed the same lines, the ones here are kept." },
   { id: "merge-accept-remote", text: "Keep the cloud copy's lines", hint: "Where both changed the same lines, the ones in the cloud copy are kept." },
 ] as const;
 
 export const IGNORED = [
-  { id: "", text: "Default: as saved for this repository", hint: "Left out, unless the repository was registered to include them." },
+  { id: "", text: "As saved for this repository", hint: "Left out, unless your project list says to include them." },
   { id: "respect", text: "Leave them out", hint: "Files Git ignores are not part of the copy." },
   { id: "include", text: "Include them", hint: "The copy holds everything in the folder, also what Git ignores." },
 ] as const;

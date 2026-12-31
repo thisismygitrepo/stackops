@@ -1,7 +1,5 @@
 /* Machine › Environment: the bar with the two tabs and the search, the tiles, the filters, then the variables or the folders as rows. */
-.machine-environment.loading .view-actions .btn svg { animation: spin 0.9s linear infinite; }
 .env-bar .search-input { width: min(340px, 100%); }
-.env-tiles { margin-top: 16px; }
 .env-chips { margin-top: 16px; }
 .env-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 14px; font-size: 13px; color: var(--ink-soft); }
 .env-note .copy-chip { margin-left: 0; color: var(--violet); }
