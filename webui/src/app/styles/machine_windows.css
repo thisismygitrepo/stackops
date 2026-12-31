@@ -1,9 +1,9 @@
 .windows-stamp { display: inline-flex; align-items: center; align-self: center; gap: 8px; margin-right: 4px; font-size: 12.5px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
 .windows-dot { width: 8px; height: 8px; background: var(--good); border-radius: 50%; box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 22%, transparent); }
 .windows-dot.stale { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 22%, transparent); }
-.windows-refresh.spinning svg { animation: spin 0.9s linear infinite; }
 .windows-trouble { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; padding: 10px 14px; font-size: 13px; color: var(--ink-soft); background: color-mix(in srgb, var(--warn) 13%, transparent); border-radius: 14px; }
 .windows-trouble svg { color: var(--warn); }
+.windows-trouble .link { font-weight: 600; }
 .windows-loading { display: grid; gap: 14px; }
 
 .windows-hero {
@@ -12,13 +12,9 @@
 }
 .windows-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(560px 240px at 0% 0%, rgba(106, 92, 255, 0.17), transparent 70%), radial-gradient(460px 240px at 100% 100%, rgba(30, 167, 253, 0.12), transparent 70%); }
 .windows-hero > * { position: relative; }
-.windows-hero.plain { grid-template-columns: minmax(0, 1fr); }
 .windows-total { display: grid; justify-items: start; gap: 4px; min-width: 0; }
 .windows-figure { font-size: 60px; font-weight: 780; letter-spacing: -0.05em; line-height: 1.05; color: transparent; background: linear-gradient(110deg, #6a5cff, #1ea7fd 55%, #12c99b); -webkit-background-clip: text; background-clip: text; }
 .windows-total > p { font-size: 15px; color: var(--ink-soft); }
-.windows-facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.windows-fact { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px; font-size: 12.5px; white-space: nowrap; color: var(--ink-soft); background: var(--well); border-radius: 999px; }
-.windows-fact b { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 /* The map keeps the desktop's own proportions and stops growing at --cap high, so one tall display does not take the page. A display's name
    sits on its bottom edge, at the right: a window's own name is at its top left, and a display under this one is rarely as far right. */
@@ -98,6 +94,9 @@
 .windows-pills .pill { cursor: help; }
 .windows-actions { display: flex; flex: none; flex-wrap: wrap; gap: 2px; margin-left: auto; }
 .windows-act.btn { padding: 0 9px; }
+.windows-act.btn:not(.named) { width: 32px; padding: 0; justify-content: center; }
+/* An app with one window: the row alone, with the app's mark in it. */
+.windows-group.single .windows-rows { padding: 8px 10px; }
 .windows-act-close:hover:not(:disabled) { color: var(--bad); background: color-mix(in srgb, var(--bad) 13%, transparent); }
 .windows-list > .notice { margin-top: 14px; }
 

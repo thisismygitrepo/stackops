@@ -8,9 +8,7 @@ import { addLayout, addScript, readLayouts } from "./api";
 
 // The place of the scripts in the dotfiles, as the server names it: the one place that is the same on every machine.
 const DOTFILES_PLACE = "user";
-// What runs each kind of script when it starts on its own. A Python script is a file that names what it needs in itself, so uv runs it and
-// it is the same script on every system; a shell script is offered on the system it is written for.
-const RUNNERS: Record<string, string> = { ".py": "uv", ".sh": "bash", ".ps1": "PowerShell" };
+// A Python script is the same script on every system; a shell script is offered on the system it is written for.
 const startsHere = (script: Wire.ScriptView) => (state.boot.platform === "Windows" ? [".py", ".ps1"] : [".py", ".sh"]).includes(script.suffix);
 // The two things that can be set to start on their own, with the words the dialog uses for each and where a person makes one.
 export const KINDS = {
@@ -76,7 +74,7 @@ export async function readItems() {
         title: fileOf(script),
         haystack: haystackOf(script),
         listed: script.source === DOTFILES_PLACE,
-        runs: `${RUNNERS[script.suffix]} runs ${fileOf(script)}`,
+        runs: `${fileOf(script)} runs`,
         row: (context: RowOptions) => scriptRow(script, { ...context, several }),
         add: (when: Wire.StartupWhen, systems: string[]) => addScript(base, script.path, when, systems),
       })),
@@ -86,7 +84,7 @@ export async function readItems() {
         title: `The layout ${layout.name}`,
         haystack: layout.name.toLowerCase(),
         listed: true,
-        runs: `StackOps launches the layout ${layout.name} in the background`,
+        runs: `The layout ${layout.name} opens in the background`,
         row: (context: RowOptions) => layoutRow(layout, context),
         add: (when: Wire.StartupWhen, systems: string[]) => addLayout(layout.name, when, systems),
       })),

@@ -91,7 +91,7 @@ export function Switches({ choice, state, plan, change }: Props) {
       {row(
         "install",
         "Install StackOps from it afterwards",
-        "uv replaces its stackops tool with one that runs straight from this folder. An edit there then takes effect the next time a command starts.",
+        "StackOps is then installed so that it runs straight from this folder. An edit there takes effect the next time a command starts.",
         !!blocker || !folder,
         blocker ? (
           <>

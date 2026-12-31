@@ -14,8 +14,6 @@ import { type Rhythm, CLOCKED, DEFAULT_TIME, KINDS, NAME_PATTERN, NEW_ARGUMENTS,
 type Choice = { key: string; title: string; blurb: string; target: string; runs: string };
 
 const PROMPTS_ARGUMENTS = ["agents", "run-prompt", "--list", "--json"];
-// What runs each kind of script in a routine. A shell script belongs to the system it is written for.
-const RUNNERS: Record<string, string> = { ".py": "uv", ".sh": "bash", ".ps1": "PowerShell" };
 const WHERES = [
   ["here", "This machine only"],
   ["any", "Every machine"],
@@ -49,7 +47,7 @@ async function readLists() {
             title: fileOf(found),
             blurb: placeLabel(place.name),
             target: found.path,
-            runs: `${RUNNERS[found.suffix]} runs ${fileOf(found)}`,
+            runs: `${fileOf(found)} runs`,
           })),
       ),
     ),
@@ -59,7 +57,7 @@ async function readLists() {
         title: saved.name,
         blurb: `${plural(saved.tabs, "tab")} · ${plural(saved.panes, "pane")}`,
         target: saved.name,
-        runs: `StackOps launches the layout ${saved.name} in the background`,
+        runs: `The layout ${saved.name} opens in the background`,
       })),
     ),
   ]);
@@ -147,7 +145,7 @@ function NewRoutine({ standing, onWritten, close }: RoutineProps & { close(): vo
     <>
       <div className="routines-new-head">
         <h2>New routine</h2>
-        <p>Pick what it runs, then when and where. Dagu runs it. Nothing is run now.</p>
+        <p>Pick what it runs, then when and where. Nothing is run now.</p>
       </div>
       <Choices
         prefix="routines-new"
@@ -199,7 +197,7 @@ function NewRoutine({ standing, onWritten, close }: RoutineProps & { close(): vo
                 setName(e.target.value);
               }}
             />
-            <span className="field-hint">{nameProblem || "Its workflow file is named after it."}</span>
+            <span className="field-hint">{nameProblem}</span>
           </label>
           <div className="field">
             <span className="field-label">
@@ -230,7 +228,7 @@ function NewRoutine({ standing, onWritten, close }: RoutineProps & { close(): vo
             </div>
             <span className="field-hint">
               {rhythm === "custom"
-                ? "Five fields: minute, hour, day of month, month, day of week. Dagu checks it when the routine is written."
+                ? "Five fields: minute, hour, day of month, month, day of week. It is checked when the routine is created."
                 : rhythm === "none"
                   ? "It gets no schedule. A schedule can be added to its file later."
                   : ""}
@@ -262,7 +260,7 @@ function NewRoutine({ standing, onWritten, close }: RoutineProps & { close(): vo
         </span>
         <Button onClick={() => close()}>Cancel</Button>
         <Button primary glyph="plus" disabled={disabled} onClick={store}>
-          Write the routine
+          Create routine
         </Button>
       </div>
     </>

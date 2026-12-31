@@ -101,7 +101,7 @@ export function installBanner({
   if (run.exitCode !== 0) {
     const body = run.stopped
       ? "Whatever had finished by then stays done. The page shows where things stand now."
-      : "The steps after the one that failed did not run. The console shows which step it was and what it said.";
+      : "The steps after the one that failed did not run. The Activity panel shows which step it was and what it said.";
     return banner(
       run.stopped ? "" : "bad",
       <span className={`task-mark ${run.stopped ? "stopped" : "failed"}`}>{icon(run.stopped ? "stop" : "alert", 22)}</span>,

@@ -4,7 +4,7 @@ import { icon } from "../../../../../scripts/dom";
 import { editFile } from "../../../space_kit";
 import { button, copyChip, notice, pill, sectionHead } from "../../../widgets";
 import { plural } from "../../../words";
-import { KINDS, reachable } from "./words";
+import { KINDS, reachable, scheduleWords } from "./words";
 
 // The registered routines: one row for each workflow file in Dagu's folder, with when it runs, what it runs and on which machine, read from
 // the file as it is written. What ran, how long it took and what it printed is Dagu's to show, on its own page, so each row and the
@@ -59,9 +59,9 @@ export function Registered({ activity, onNew, standing }: { activity: AppContext
           )}
         </div>
         <div className="routine-facts">
-          <span className="routine-when">
+          <span className="routine-when" title={routine.schedule && `Its schedule, as its file has it: ${routine.schedule}`}>
             {icon("clock", 14)}
-            <span>{routine.schedule || "Not scheduled"}</span>
+            <span>{routine.schedule ? scheduleWords(routine.schedule) : "Only by hand"}</span>
           </span>
           {where(routine)}
         </div>
@@ -95,20 +95,18 @@ export function Registered({ activity, onNew, standing }: { activity: AppContext
         : `${plural(standing.routines.length, "routine")} · ${here} for this machine`;
   const list = standing.routines.length ? (
     <ul className="routines-list">{standing.routines.map(routine => row(routine, page))}</ul>
-  ) : ready ? (
+  ) : (
     notice({
       glyph: "clock",
       title: "No routine yet",
-      body: "A routine runs one of your saved prompts, scripts or layouts on a schedule.",
+      body: "A routine runs one of your saved prompts, scripts or layouts at the times you choose.",
       action: button({ label: "New routine", glyph: "plus", small: true, onclick: onNew }),
     })
-  ) : (
-    notice({ glyph: "clock", title: "No routine yet", body: "Dagu and its workflow folder come first: the cards above say what is missing." })
   );
 
-  const about = <p>What ran, how long it took and what it printed is kept by Dagu and shown on its own page, with Run now and Stop.</p>;
+  const about = <p>Dagu keeps what ran, how long it took and what it printed, and shows it on its own page, with Run now and Stop.</p>;
   const runs = page ? (
-    <a className="btn primary" href={page} target="_blank" rel="noreferrer">
+    <a className="btn plain" href={page} target="_blank" rel="noreferrer">
       {icon("external", 16)}
       <span>Open Dagu</span>
     </a>
@@ -123,19 +121,23 @@ export function Registered({ activity, onNew, standing }: { activity: AppContext
       {copyChip(standing.web_address)}
     </p>
   );
+  // Until Dagu and its folder are there, the cards above are the whole page: an empty list and a page that does not exist yet say nothing.
+  if (!ready && standing.routines.length === 0) return null;
   return (
     <div>
       <section className="block">
         {sectionHead("Registered routines", <span className="count">{count}</span>)}
         <div className="routines-list-holder">{list}</div>
       </section>
-      <section className="block">
-        {sectionHead("Runs and history")}
-        <div className="routines-runs">
-          {about}
-          {runs}
-        </div>
-      </section>
+      {standing.dagu !== null && (
+        <section className="block">
+          {sectionHead("Runs and history")}
+          <div className="routines-runs">
+            {about}
+            {runs}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

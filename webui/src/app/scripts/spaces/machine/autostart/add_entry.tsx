@@ -27,7 +27,7 @@ const WHENS = [
 // the system has taken it.
 type AddProps = { activity: AppContext["activity"]; onAdded(title: string, when: Wire.StartupWhen): void };
 export function openAddEntry(props: AddProps) {
-  return showDialog({ label: "Add a startup entry", size: "autostart-add" }, close => <AddEntry {...props} close={close} />);
+  return showDialog({ label: "Add a script or layout", size: "autostart-add" }, close => <AddEntry {...props} close={close} />);
 }
 
 function AddEntry({ activity, onAdded, close }: AddProps & { close(): void }) {
@@ -69,7 +69,7 @@ function AddEntry({ activity, onAdded, close }: AddProps & { close(): void }) {
         {glyphTile("power", 252, 46)}
         <div className="file-title">
           <span className="overline">Startup programs</span>
-          <h2>Add an entry</h2>
+          <h2>Add a script or layout</h2>
         </div>
         {iconButton("close", "Close", () => close())}
       </header>
@@ -114,7 +114,7 @@ function AddEntry({ activity, onAdded, close }: AddProps & { close(): void }) {
           {listed && (
             <div className="field">
               <span className="field-label">
-                <span>Your other machines</span>
+                <span>Also list it for</span>
               </span>
               <div className="chip-row">
                 {Object.entries(SYSTEMS)
@@ -133,8 +133,9 @@ function AddEntry({ activity, onAdded, close }: AddProps & { close(): void }) {
                   ))}
               </div>
               <span className="field-hint">
-                Your startup list keeps it for {state.boot.platform}
-                {others.length > 0 && ", " + others.join(" and ")}. A machine that runs one of them can start it too, from this page.
+                {others.length > 0
+                  ? `Your startup list names it for ${state.boot.platform}, ${others.join(" and ")}. Your ${others.join(" and ")} machines can then start it too, from this page.`
+                  : `Your startup list names it for ${state.boot.platform} only. Tick a system to let your machines that run it start it too.`}
               </span>
             </div>
           )}
@@ -144,16 +145,12 @@ function AddEntry({ activity, onAdded, close }: AddProps & { close(): void }) {
         {chosen ? `${chosen.runs} ${moment}. Nothing is started now.${onlyHere}` : all.length > 0 ? KINDS[kind].pick : ""}
       </p>
       <footer className="vault-form-foot">
-        {agentButton(
-          activity,
-          {
-            title: "Add a startup entry",
-            commands: [ADD_COMMAND, REMOVE_COMMAND, APPLY_COMMAND],
-            about:
-              "Where one of the scripts StackOps keeps, or one of the terminal layouts saved in the dotfiles, is set to start every time the person signs in or, on Linux, when the computer starts, and is written to the startup list in the dotfiles for the person's other machines.",
-          },
-          { small: true },
-        )}
+        {agentButton(activity, {
+          title: "Add a script or layout to startup",
+          commands: [ADD_COMMAND, REMOVE_COMMAND, APPLY_COMMAND],
+          about:
+            "Where one of the scripts StackOps keeps, or one of the terminal layouts saved in the dotfiles, is set to start every time the person signs in or, on Linux, when the computer starts, and is written to the startup list in the dotfiles for the person's other machines.",
+        })}
         <span className="tool-problem" role="alert">
           {problem}
         </span>

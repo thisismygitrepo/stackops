@@ -1,7 +1,12 @@
-/* Machine › Routines: four cards that say how Dagu stands, the registered routines as rows, and where Dagu shows what ran. */
-.machine-routines.loading .view-actions .btn:first-of-type + .btn svg { animation: spin 0.9s linear infinite; }
+/* Machine › Routines: a card for each thing that still needs doing, one line for what is in order, the routines as rows, and where
+   Dagu shows what ran. */
 .routines-waiting { display: grid; gap: 12px; }
-.routines-standing { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+.routines-standing { display: grid; gap: 10px; }
+.routines-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.routines-fine { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 0 4px; font-size: 13px; color: var(--ink-soft); }
+.routines-fine > svg { flex: none; color: var(--good); }
+.routines-fine > span + span::before { content: "·"; margin-right: 8px; color: var(--ink-faint); }
+.routines-fine .copy-chip { margin-left: 0; }
 .routines-state { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 10px 12px; padding: 16px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
 .routines-state-glyph { display: grid; place-items: center; width: 36px; height: 36px; color: var(--ink-soft); background: var(--well); border-radius: 12px; }
 .routines-state.good .routines-state-glyph { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
@@ -28,8 +33,9 @@
 .routine-command { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; }
 .routine-command .copy-chip { margin-left: 0; overflow: hidden; }
 .routine-command .copy-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.routine-command > .dim { flex: none; white-space: nowrap; }
 .routine-facts { display: grid; justify-items: start; gap: 6px; }
-.routine-when { display: inline-flex; align-items: center; gap: 7px; font: 600 12.5px var(--mono); color: var(--ink); }
+.routine-when { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--ink); }
 .routine-when svg { color: var(--violet); }
 .routine-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .routines-runs { display: grid; justify-items: start; gap: 12px; padding: 18px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }

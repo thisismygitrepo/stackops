@@ -11,15 +11,14 @@ import {
   inUniverse,
   matching,
 } from "./model";
-import type * as Wire from "../../../../../api/contracts";
 import type { AppContext, Preset } from "../../../context";
 import { HttpError } from "../../../../../scripts/state";
-import { formatClock, toast } from "../../../../../scripts/dom";
+import { toast } from "../../../../../scripts/dom";
 import { agentButton } from "../../../agent_ask";
 import { usePageRead, toggled } from "../../read";
 import { recall, remember } from "../../../memory";
 import { Button } from "../../../controls";
-import { backLink } from "../../../space_kit";
+import { backLink, refreshButton } from "../../../space_kit";
 import { button, callout, notice, skeleton } from "../../../widgets";
 import { createActions, ChangeNotice, type Outcome } from "./actions";
 import { ADD_COMMAND, APPLY_COMMAND, REMOVE_COMMAND, openAddEntry } from "./add_entry";
@@ -29,7 +28,8 @@ import { StartupList, readList } from "./remembered";
 import { StartupRows } from "./rows";
 import { Summary } from "./summary";
 import { StartupToolbar } from "./toolbar";
-import { COMMAND, GROUPINGS, KINDS, ORDERS, SCOPES, systemName } from "./words";
+import { problemDetails } from "./problem";
+import { COMMAND, GROUPINGS, KINDS, SCOPES, systemName } from "./words";
 import { olderServer, orRestart } from "../../../server_restart";
 
 const MEMORY_ID = "machine autostart";
@@ -49,7 +49,6 @@ function initialView() {
     term: "",
     picks: emptyPicks(),
     group: oneOf(GROUPINGS, kept.get("group"), "when"),
-    order: oneOf(ORDERS, kept.get("order"), "name"),
     shown: new Map(),
     busy: new Set(),
   };
@@ -60,7 +59,7 @@ export function StartupPage({ context: { activity, tools }, incoming }: { contex
   const [view, setView] = useState(initialView);
   const [outcome, show] = useState<Outcome>();
   const pending = useRef(new Set<string>());
-  const { data, loading, error, load, refresh } = usePageRead(readPage);
+  const { data, error, load, refresh } = usePageRead(readPage);
   const model = data?.model;
   const problem: Problem | undefined = error
     ? { kind: "failed", message: error.message, status: error instanceof HttpError ? error.status : undefined }
@@ -70,21 +69,12 @@ export function StartupPage({ context: { activity, tools }, incoming }: { contex
   };
 
   useEffect(() => {
-    remember(MEMORY_ID, new Map([["group", view.group], ["order", view.order], ...(view.system ? [["system", "on"] as const] : [])]));
-  }, [view.group, view.order, view.system]);
+    remember(MEMORY_ID, new Map([["group", view.group], ...(view.system ? [["system", "on"] as const] : [])]));
+  }, [view.group, view.system]);
   const change = (delta: Partial<StartupView>) => setView(previous => ({ ...previous, ...delta, shown: new Map() }));
   const clear = () => change({ term: "", picks: emptyPicks() });
   const toggle = (facet: StartupFacet, value: string) => change({ picks: { ...view.picks, [facet]: toggled(view.picks[facet], value) } });
-  function pickCell(scope: Wire.AutostartScope, manner: Wire.StartManner) {
-    const { scopes, manners } = view.picks;
-    const alone = scopes.size === 1 && scopes.has(scope) && manners.size === 1 && manners.has(manner);
-    change({ picks: { ...view.picks, scopes: new Set(alone ? [] : [scope]), manners: new Set(alone ? [] : [manner]) } });
-  }
-  function setSystem(system: boolean, owner?: Wire.Whose) {
-    const whose = owner ? new Set<string>([owner]) : new Set(view.picks.whose);
-    if (!system) whose.delete("system");
-    change({ system, picks: { ...view.picks, whose } });
-  }
+  const setSystem = (system: boolean) => change({ system });
 
   // What another view opened the page with, by the command's parameter names. It replaces what the list was narrowed to.
   const consumed = useRef<Preset | undefined>(undefined);
@@ -131,28 +121,17 @@ export function StartupPage({ context: { activity, tools }, incoming }: { contex
 
   function problemNotice(problem: Problem) {
     const again = button({ label: "Try again", glyph: "refresh", small: true, onclick: refresh });
-    const plain = button({ label: "Open the plain list", glyph: "terminal", small: true, onclick: () => tools.open(COMMAND, { plain: true }) });
     if (problem.kind === "unavailable")
       return notice({ glyph: "power", title: "What starts on its own cannot be read on this system", body: problem.message, action: again });
     // The running server is older than this page: it has no such address yet.
     if (problem.status === 404)
-      return notice({
-        glyph: "refresh",
-        title: "StackOps needs a restart to show this page",
-        body: `${olderServer()} Until then the plain list still works.`,
-        action: orRestart(plain, again),
-      });
+      return notice({ glyph: "refresh", title: "StackOps needs a restart to show this page", body: olderServer(), action: orRestart(again) });
     return notice({
       glyph: "alert",
       tone: "bad",
       title: "The startup programs could not be read",
-      body: problem.message,
-      action: (
-        <div className="dialog-actions">
-          {plain}
-          {again}
-        </div>
-      ),
+      body: "The system did not say what starts on its own. Nothing was changed.",
+      action: problemDetails(problem.message, again),
     });
   }
 
@@ -195,38 +174,32 @@ export function StartupPage({ context: { activity, tools }, incoming }: { contex
         <div className="view-title">
           {backLink("#/machine", "Machine")}
           <h1>Startup programs</h1>
-          <p>The services and programs that start on their own, when this computer starts or when you sign in.</p>
+          <p>What starts on its own when you sign in or when this computer starts, with a switch for what you can turn off.</p>
         </div>
         <div className="view-actions">
-          <span className="autostart-stamp">{model && "Read at " + formatClock(model.readAt / 1000)}</span>
           {agentButton(activity, { commands: [COMMAND, ADD_COMMAND, REMOVE_COMMAND, APPLY_COMMAND] })}
-          <Button glyph="sliders" title="The command's own form, with every option it has" onClick={() => tools.open(COMMAND, { plain: true })}>
-            All options
-          </Button>
-          <Button glyph="refresh" onClick={refresh} disabled={loading}>
-            Refresh
-          </Button>
-          <Button primary glyph="plus" title="Start one of your scripts or layouts on its own, here and on your other machines" onClick={addEntry}>
-            Add an entry
+          {refreshButton(refresh)}
+          <Button primary glyph="plus" title="Start one of your scripts or terminal layouts every time you sign in" onClick={addEntry}>
+            Add a script or layout
           </Button>
         </div>
       </header>
+      {outcome && <ChangeNotice outcome={outcome} dismiss={() => show(undefined)} />}
       {problem ? (
         problemNotice(problem)
       ) : !model ? (
         <div className="autostart-waiting">
-          <div className="autostart-cards">{skeleton(4, "card")}</div>
+          {skeleton(1, "row")}
           {skeleton(6, "row")}
         </div>
       ) : (
-        universe.length > 0 && <Summary model={model} view={view} toggle={toggle} pickCell={pickCell} setSystem={setSystem} />
-      )}
-      {outcome && <ChangeNotice outcome={outcome} dismiss={() => show(undefined)} />}
-      {model && (
         <>
           <StartupList activity={activity} kept={data.kept} show={show} reload={reload} />
           {universe.length > 0 && (
-            <StartupToolbar view={view} model={model} matched={found.length} change={change} toggle={toggle} setSystem={setSystem} clear={clear} />
+            <>
+              <Summary model={model} view={view} toggle={toggle} />
+              <StartupToolbar view={view} model={model} matched={found.length} change={change} toggle={toggle} setSystem={setSystem} clear={clear} />
+            </>
           )}
           <div className="autostart-notes">
             {model.notes.map((note, index) => (

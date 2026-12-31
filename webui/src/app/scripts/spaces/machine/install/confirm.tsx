@@ -115,16 +115,16 @@ function askBeforeInstall({
       </header>
       <div className="machine-update-confirm-parts">
         {Children.toArray(parts)}
-        <section>
-          <h3>{icon("lanes", 15)}In this order</h3>
-          {stepList(steps)}
-        </section>
         {remarks.map(remark => (
           <p key={remark} className="machine-install-remark warn">
             {icon("alert", 15)}
             <span>{remark}</span>
           </p>
         ))}
+        <section>
+          <h3>{icon("lanes", 15)}In this order</h3>
+          {stepList(steps)}
+        </section>
       </div>
       <div className="dialog-actions">
         {ask}
