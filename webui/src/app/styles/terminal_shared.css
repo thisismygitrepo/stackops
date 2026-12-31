@@ -1,8 +1,0 @@
-/* What the Sessions page and every terminal tool under it share. */
-
-/* The raw words of a failure, behind a small disclosure under the sentence that says what went wrong. */
-.terminal-details { max-width: min(640px, 100%); margin-top: 4px; font-size: 12.5px; text-align: left; }
-.terminal-details summary { width: fit-content; margin: 0 auto; padding: 2px 8px; font-weight: 600; color: var(--ink-faint); border-radius: 8px; cursor: pointer; list-style: none; }
-.terminal-details summary::-webkit-details-marker { display: none; }
-.terminal-details summary:hover, .terminal-details[open] summary { color: var(--ink-soft); background: var(--well); }
-.terminal-details code { display: block; margin-top: 8px; padding: 10px 12px; font-family: var(--mono); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; color: var(--ink-soft); background: var(--well); border-radius: 10px; }

@@ -22,8 +22,8 @@
 .fleet-note > svg { flex: none; margin-top: 2px; color: var(--tone); }
 .fleet-note > div:not(.fleet-acts) { display: grid; flex: 1; gap: 3px; min-width: 0; }
 .fleet-note strong { font-weight: 650; color: var(--ink); }
-.fleet-note code { font: 12px/1.5 var(--mono); color: var(--ink-soft); overflow-wrap: anywhere; }
-.fleet-note summary { width: fit-content; font-size: 12px; color: var(--ink-faint); cursor: pointer; }
+.fleet-note .problem-details { margin-top: 0; }
+.fleet-note .problem-details summary { margin-left: -9px; }
 .fleet-acts { display: flex; flex: none; flex-wrap: wrap; align-self: center; justify-content: flex-end; gap: 8px; }
 .fleet-note .btn { flex: none; }
 .fleet-note .btn[aria-disabled="true"]:not(.fleet-locked) { cursor: progress; opacity: 0.75; transform: none; }

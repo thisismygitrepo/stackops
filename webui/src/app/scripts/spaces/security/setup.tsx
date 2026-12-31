@@ -50,7 +50,7 @@ export function Setup({ starter, apps, problem }: { starter: ScanStarter; apps: 
           <b>2</b>
           <div>
             <strong>Add it here</strong>
-            <span>Paste the key as the value of API_KEY. It is kept in your vault, on this machine.</span>
+            <span>It is kept in your vault, on this machine.</span>
           </div>
           <Button primary glyph="lock" onClick={starter.addKey}>
             Add a VirusTotal key

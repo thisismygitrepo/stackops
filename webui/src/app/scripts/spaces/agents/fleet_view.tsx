@@ -7,7 +7,7 @@ import { formatClock, icon, tildify, toast } from "../../../../scripts/dom";
 import { state } from "../../../../scripts/state";
 import { openMachine } from "../../other_machines";
 import { openPopover } from "../../overlays";
-import { button, callout } from "../../widgets";
+import { button, callout, problemDetails } from "../../widgets";
 import { plural } from "../../words";
 type Line = (name: string) => string;
 type StateLabel = { tone: string; glyph: string; chip: string; text?: Line; hint?: Line };
@@ -190,12 +190,7 @@ function machineNote(name: string, answer: MachineAnswer | undefined, busy: bool
       {icon(glyph, 16)}
       <div>
         <span>{`${sentence}${pressOnly}`}</span>
-        {answer.said && (
-          <details>
-            <summary>Details</summary>
-            <code>{answer.said}</code>
-          </details>
-        )}
+        {answer.said && problemDetails(answer.said)}
       </div>
       <div className="fleet-acts">
         {hint && openButton(name)}

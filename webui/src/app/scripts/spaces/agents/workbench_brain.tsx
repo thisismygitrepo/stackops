@@ -132,7 +132,7 @@ export function BrainArea({ context: { activity, tools }, setStatus, failStatus 
   const [available, setAvailable] = useState(true);
   const [text, setText] = useState("");
   const [asking, setAsking] = useState(false);
-  // The box asks the notebook straight away and the answer comes in the Activity panel. "Ask a question" in the page head is the form
+  // The box asks the notebook straight away and the answer comes in the Activity panel. "Get a quick answer" in the page head is the form
   // for everything else: another agent, more thinking, a question that is not about the notebook.
   async function ask() {
     const question = text.trim();

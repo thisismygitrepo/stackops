@@ -35,7 +35,7 @@ type RowProps = {
   quietly: (command: Command) => Promise<void>;
   save: (names: string[]) => void;
 };
-const PANE_MOODS: Partial<Record<PaneCategory, Mood>> = { "idle-shell": ["Idle", ""], running: ["Busy", "good"], exited: ["Exited", "warn"] };
+const PANE_MOODS: Partial<Record<PaneCategory, Mood>> = { "idle-shell": ["Idle", ""], running: ["Busy", "accent"], exited: ["Exited", "warn"] };
 const CAN_LOOK_INSIDE = new Set<SessionMultiplexer>(["tmux", "zellij", "tuios"]);
 
 function readItems(record: Detail): Item[] {
@@ -48,7 +48,7 @@ function readItems(record: Detail): Item[] {
         window.agent_state !== "none"
           ? [`Agent ${window.agent_state}`, "accent"]
           : window.running_command || window.at_prompt === false
-            ? ["Busy", "good"]
+            ? ["Busy", "accent"]
             : window.at_prompt
               ? ["Idle", ""]
               : undefined,

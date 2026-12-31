@@ -51,11 +51,6 @@
 .setup-steps .btn { grid-column: 2; justify-self: start; }
 .setup-steps .btn span { font-size: inherit; color: inherit; }
 
-/* What did not load, with what the program said kept behind "Details". */
-.scan-said { max-width: 640px; font-size: 12px; color: var(--ink-faint); text-align: left; }
-.scan-said summary { width: fit-content; margin: 0 auto; cursor: pointer; }
-.scan-said code { display: block; margin-top: 6px; padding: 8px 10px; font-size: 11.5px; white-space: pre-wrap; background: var(--well); border-radius: 10px; overflow-wrap: anywhere; }
-
 /* The list of checked files, in groups, here and inside one scan. */
 .scan-dot { flex: none; width: 8px; height: 8px; background: var(--line-strong); border-radius: 50%; }
 .scan-dot.bad { background: var(--bad); }

@@ -191,11 +191,11 @@ export function Agents({ context, rest }: PageProps) {
       <header className="view-head">
         <div className="view-title">
           <h1>Agents</h1>
-          <p>What your coding agents are doing, and what they have to work with.</p>
+          <p>What your coding agents are doing, and what they work with.</p>
         </div>
         <div className="view-actions">
           {ask}
-          {tool("agents ask", "Ask a question", "chat", false)}
+          {tool("agents ask", "Get a quick answer", "chat", false)}
           {tool("agents run-interactive", "Start a chat", "play", current === "running")}
         </div>
       </header>

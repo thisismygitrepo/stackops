@@ -42,7 +42,7 @@ export function Security({ context, rest }: PageProps) {
         <div className="view-actions">
           {ask}
           {/* Without a key nothing can be scanned: the page then leads with adding one, and this button comes once it is in. */}
-          {!status.data?.accounts.problem && (
+          {!status.error && !status.data?.accounts.problem && (
             <Button glyph="shield" primary disabled={scanning} title={scanning ? "A scan is running" : undefined} onClick={() => starter.everything()}>
               Scan every app
             </Button>

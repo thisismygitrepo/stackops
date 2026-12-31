@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Icon } from "../../../../scripts/dom";
 import { on, state } from "../../../../scripts/state";
-import { LinkCard, Tile } from "../../cards";
+import { Tile } from "../../cards";
 import type { AppContext } from "../../context";
 import { formatBytes, hueOf, plural, titleOf } from "../../words";
 import type { ScanStarter } from "./scan_start";
@@ -92,7 +92,7 @@ function useFacts() {
 export function ToolCards({ tools, starter }: Pick<AppContext, "tools"> & { starter: ScanStarter }) {
   const facts = useFacts();
   return (
-    <div className="tool-grid">
+    <div className="sec-tools">
       <button className="tool-card lit sec-card" type="button" onClick={starter.file}>
         <Tile size={40} hue={hueOf("devops security scan")} emoji icon="🔎" />
         <span className="tool-card-text">
@@ -124,13 +124,6 @@ export function ToolCards({ tools, starter }: Pick<AppContext, "tools"> & { star
           </button>
         );
       })}
-      <LinkCard
-        href="#/vault"
-        name="devops vault"
-        emoji="🔐"
-        title="Vault"
-        blurb="The logins, keys and tokens kept for you."
-      />
     </div>
   );
 }

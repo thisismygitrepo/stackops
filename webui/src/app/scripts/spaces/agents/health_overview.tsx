@@ -1,7 +1,7 @@
 import { icon } from "../../../../scripts/dom";
 import { Search } from "../../controls";
 import type { Activity } from "../../activity";
-import { avatar, highlight, notice, pathChip, pill } from "../../widgets";
+import { avatar, button, highlight, notice, pathChip, pill } from "../../widgets";
 import { issueLine } from "./health_issue";
 import { plural } from "../../words";
 import { type HealthAgent, type HealthView, type Kind, type Resource, KINDS, matchesTerm, summarize } from "./health_model";
@@ -91,6 +91,8 @@ export function renderOverview({
   const { verdict, troubled, counts } = summarize(agents);
   const selected = view.filter ?? (counts.installed ? "installed" : "all");
   const term = view.term.trim().toLowerCase();
+  // With no agent installed the list would be every known agent as an empty row: it waits until it is asked for.
+  const unasked = counts.installed === 0 && view.filter === null && term === "";
   const filter = FILTERS.find(candidate => candidate.id === selected)!;
 
   const rows = agents
@@ -166,16 +168,24 @@ export function renderOverview({
       {troubled.length > 0 && (
         <div className="health-issues">{troubled.flatMap(agent => agent.issues.map(issue => issueLine({ activity, agent, issue, lead: agent.name })))}</div>
       )}
-      <div className="health-bar">
-        <div className="health-tabs" role="group" aria-label="Narrow the list">
-          {tabs}
+      {unasked ? (
+        <div className="health-known">
+          {button({ label: `See the ${counts.all} agents StackOps knows`, glyph: "bot", small: true, tone: "ghost", onclick: () => update({ filter: "all" }) })}
         </div>
-        <span className="spacer" />
-        {shown}
-        {search}
-      </div>
-      {rows.length > 0 && scroll}
-      {empty}
+      ) : (
+        <>
+          <div className="health-bar">
+            <div className="health-tabs" role="group" aria-label="Narrow the list">
+              {tabs}
+            </div>
+            <span className="spacer" />
+            {shown}
+            {search}
+          </div>
+          {rows.length > 0 && scroll}
+          {empty}
+        </>
+      )}
     </div>
   );
 }

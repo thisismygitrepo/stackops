@@ -77,6 +77,7 @@ export function usePlace({ label, purpose, defaultFolder, name, alsoRemoved, act
     if (current?.error) return say("bad", current.error.message);
     if (!found) return say("", "Reading the folder");
     if (!place.ok) return say("bad", `${shown(found.folder)} is not a folder. Pick a folder to put the installer in.`);
+    if (!name) return say("", "It goes into ", <code>{shown(place.folder)}</code>, ", in a folder named after the system you pick.");
     const replaced = [place.existing, place.beside].filter(item => item !== null);
     return say(
       replaced.length ? "warn" : "",

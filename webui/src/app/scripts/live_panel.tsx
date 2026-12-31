@@ -104,7 +104,18 @@ export function usePanel<T>({
         {iconButton("refresh", "Refresh " + title.toLowerCase(), reload)}
       </header>
       <div className="panel-body">
-        {!content ? skeleton(3, skeletonShape) : "node" in content ? content.node : children?.(content.data, content.hooks)}
+        {!content ? (
+          // Cards arrive side by side, so their stand-ins are side by side too.
+          skeletonShape === "card" ? (
+            <div className="card-grid">{skeleton(3, "card")}</div>
+          ) : (
+            skeleton(3, skeletonShape)
+          )
+        ) : "node" in content ? (
+          content.node
+        ) : (
+          children?.(content.data, content.hooks)
+        )}
       </div>
     </section>
   );

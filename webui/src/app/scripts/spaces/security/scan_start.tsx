@@ -10,6 +10,7 @@ import { confirmAction, showDialog } from "../../overlays";
 import type { AppContext } from "../../context";
 import { button } from "../../widgets";
 import { plural } from "../../words";
+import { askForKey } from "./add_key";
 import { readCloud } from "./tools_api";
 import { SCAN_COMMAND, STATUS_QUERY } from "./words";
 
@@ -63,18 +64,8 @@ export function createScanStarter({ activity }: AppContext) {
   }
   const guarded = (plan: Parameters<typeof start>[0]) => start(plan).catch(error => toast(error.message));
 
-  // The Vault page's form, started as the login a scan looks for: what is left to fill in is the key itself.
-  const addKey = () =>
-    import("../vault/login_editor")
-      .then(({ addLogin }) =>
-        addLogin({
-          preset: { name: "virusTotal", accountName: "main", secrets: [{ name: "api-key", values: [{ key: "API_KEY", json: false }] }] },
-          title: "Add a VirusTotal key",
-          ask: agentButton(activity, LOGIN_PLACE, { small: true }),
-          onSaved: undefined,
-        }),
-      )
-      .catch(error => toast(error.message));
+  // The key is the one thing a person brings: the rest of the login a scan looks for is filled in for them.
+  const addKey = () => void askForKey(agentButton(activity, LOGIN_PLACE, { small: true }));
   const apps = (names: string[], { keep = false }: Wish = {}) =>
     guarded(() => ({
       title: names.length === 1 ? `Scan ${names[0]}` : `Scan ${plural(names.length, "app")}`,

@@ -3,7 +3,7 @@ import type { Activity } from "../../activity";
 import { agentButton } from "../../agent_ask";
 import { orRestart } from "../../server_restart";
 import { backLink } from "../../space_kit";
-import { button, notice } from "../../widgets";
+import { button, notice, problemDetails } from "../../widgets";
 import { PAGE_ADDRESS, PAGE_TITLE, areaOf, type Area } from "./words";
 
 // What "Ask an agent" is told on each view: what the view is made of, and what people most often ask there.
@@ -64,12 +64,7 @@ export function partHead({ title, lede, actions }: { title: string; lede: string
 
 // What the server or a program said, word for word, for whoever wants it. It never stands in for the explanation.
 export function Details({ text }: { text: string }) {
-  return (
-    <details className="stackops-details">
-      <summary>Details</summary>
-      <pre>{text}</pre>
-    </details>
-  );
+  return problemDetails(text);
 }
 
 // A reading that failed, in the place of what it would have shown: what did not work in plain words, a way to try again, and the raw answer

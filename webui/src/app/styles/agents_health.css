@@ -29,9 +29,7 @@
 .callout-text > .view-actions { margin-top: 6px; }
 /* Under a problem: the button that leads to its fix, and what the check itself reported. */
 .health-fix { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 14px; width: 100%; margin-top: 8px; font-size: 12.5px; }
-.health-fix details { flex: 1 1 240px; min-width: 0; color: var(--ink-soft); }
-.health-fix summary { width: fit-content; padding: 5px 0; cursor: pointer; }
-.health-fix code { display: block; margin-top: 4px; padding: 9px 11px; font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--well); border-radius: 10px; }
+.health-fix .problem-details { flex: 1 1 240px; width: auto; margin-top: 0; }
 a.health-callout { align-items: center; transition: transform 0.25s var(--spring), border-color 0.2s; }
 a.health-callout:hover { border-color: var(--tone); transform: translateX(4px); }
 a.health-callout > svg { color: var(--ink-faint); }
