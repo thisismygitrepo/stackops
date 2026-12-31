@@ -1,115 +1,91 @@
 import { useEffect, useState } from "react";
 import type * as Wire from "../../../../api/contracts";
-import { splitArguments } from "../../../../scripts/dom";
 import { state } from "../../../../scripts/state";
 import { listFolder, noteRecentPath } from "../../path_picker/api";
 import { PathPicker } from "../../path_picker/box";
-import { button, copyChip, pathChip, textBox } from "../../widgets";
+import { button, pathChip } from "../../widgets";
 import { formatBytes, plural } from "../../words";
-import { cardHead } from "./kit";
+import { typeWhenAsked } from "../dotfiles/kit";
+import { choiceCards } from "./kit";
 import { pickOne } from "./share/access";
 import { goRow, shareForm, step } from "./share/form";
-import { SHARES, confirmInstall, linkPanel, reasonIn, receiptOf, type Received } from "./share/kit";
+import { SHARES, confirmInstall, reasonIn, receiptOf, type Received } from "./share/kit";
 import { sharePart, type ShareContext } from "./share/page";
+import { proposalCard } from "./share/transfer_cards";
+import { useTransferInput } from "./share/transfer_input";
+
 type Arrival = { path: string; size: number | null };
-type Program = "croc" | "wormhole";
-
 const SHARE = SHARES.receive;
-const PROGRAM_NAMES = { croc: "croc", wormhole: "Magic Wormhole" };
+const PASSWORD_PROMPT = "Enter symmetric GPG decryption password:";
 const WAYS = [
-  ["code", "I have a code", "The sender started first and shows a code."],
-  ["propose", "Make the code here", "This machine makes up a code and a password and waits. The sender runs one command, and what arrives is decrypted here."],
+  ["code", "I have a code", "Enter a code or scan the sender’s QR code."],
+  ["propose", "Propose with QR code", "Create a QR code for the sender and wait here."],
 ];
-// Words of a pasted command that are not the code: the command itself in any of the forms a sender shows it.
-const COMMAND_WORDS = new Set([
-  ..."stackops devops d network nw n receive rx r croc export -- --yes uvx --from magic-wormhole wormhole w --backend -b --accept-file".split(" "),
-]);
-// The code Magic Wormhole makes up: a number and two words, such as 7-guitarist-revenge.
-const WORMHOLE_CODE = /^\d{1,3}-[a-z]+-[a-z]+$/i;
-
-// The code, the relay and the program in what was typed or pasted: a bare code, or a sender's whole line such as
-// `CROC_SECRET=… croc --relay host:443 --yes` or `devops network receive --backend wormhole 7-guitarist-revenge`.
-function readCode(typed: string) {
-  let code = "";
-  let relay = "";
-  const words = splitArguments(typed);
-  for (let index = 0; index < words.length; index += 1) {
-    const word = words[index];
-    if (word === "--relay") relay = words[(index += 1)] ?? "";
-    else if (word.startsWith("CROC_SECRET=")) code = word.slice("CROC_SECRET=".length);
-    else if (!COMMAND_WORDS.has(word) && !word.startsWith("-") && code === "") code = word;
-  }
-  const program: Program = !relay && (words.some(word => /wormhole/.test(word)) || WORMHOLE_CODE.test(code)) ? "wormhole" : "croc";
-  return { code, relay, program };
-}
+const LOCKS = [
+  ["symmetric", "Generated password", "The QR code includes the password. Share it only with the sender."],
+  ["asymmetric", "GPG key", "Use a key on this machine or create a one-time key if none is available. The private key stays here."],
+];
 
 function Form({ overview: { tools }, preset, task }: ShareContext) {
   const { busy, start, launch, setProgress, finish, close } = task;
-  const [typed, setTyped] = useState("");
   const [way, setWay] = useState("code");
-  const [chosen, setChosen] = useState<Program>();
+  const [encryption, setEncryption] = useState("symmetric");
   const [into, setInto] = useState<Wire.PathMeasure | null>(null);
+  const input = useTransferInput("receive", busy);
   useEffect(() => {
-    if (preset.code_args) setTyped(Array.isArray(preset.code_args) ? preset.code_args.join(" ") : preset.code_args);
-    if (preset.propose) setWay("propose");
+    if (preset.code_args) input.update(Array.isArray(preset.code_args) ? preset.code_args.join(" ") : preset.code_args, false);
+    if (preset.propose) {
+      setWay("propose");
+      if (preset.encryption === "asymmetric" || preset.encryption === "a") setEncryption("asymmetric");
+    }
   }, [preset]);
-  const { code, relay, program: read } = readCode(typed);
-  // The program is read off the code. `chosen` is the person saying it was the other one.
-  const program = way === "propose" ? "croc" : (chosen ?? read);
-  const other = program === "croc" ? "wormhole" : "croc";
+
+  const propose = way === "propose";
+  const program = propose ? "croc" : input.program;
+  const lock = propose ? undefined : input.transfer?.lock;
   const installs = program === "croc" && !tools.croc;
   const problem = [
-    way === "code" && !code && "Type the code the sender shows.",
-    way === "code" && program === "wormhole" && !tools.uvx && "Magic Wormhole runs through uv, which was not found on this machine.",
-    way === "propose" && !tools.gpg && "Making the code here needs GnuPG, which is not installed on this machine.",
+    !propose && input.problem,
+    program === "wormhole" && !tools.uvx && "Magic Wormhole runs through uv, which was not found on this machine.",
+    (propose || lock) && !tools.gpg && "This transfer needs GnuPG, which is not installed on this machine.",
     !into && "Choose the folder it goes into.",
   ].find(Boolean);
-  const action = way === "code" ? "receive" : "wait for the sender";
-  const label = installs && (way === "propose" || code) ? `Install croc and ${action}` : action.replace(/^./, first => first.toUpperCase());
+  const action = propose ? "create QR code and wait" : lock ? "receive and decrypt" : "receive";
+  const label = installs && (propose || input.transfer) ? `Install croc and ${action}` : action.replace(/^./, first => first.toUpperCase());
 
   async function receive(signal: AbortSignal) {
     if (!into || problem) return;
-    const before = new Map((await listFolder(into.path)).entries.map(entry => [entry.name, entry.modified]));
-    const install = installs ? ["--install-dep"] : [];
-    const title = way === "code" ? "Receiving" : "Getting ready to receive";
-    const run = await launch(title, installs ? "Installing croc first" : "Reaching the sender", {
-      title: way === "code" ? "Receive files" : "Wait for files",
+    const before = propose ? null : new Map((await listFolder(into.path)).entries.map(entry => [entry.name, entry.modified]));
+    const args = [...SHARE.path.split(" "), ...(installs ? ["--install-dep"] : [])];
+    if (propose) args.push("--propose", "--encryption", encryption, "--json");
+    else {
+      if (!input.transfer) return;
+      const { code, relay } = input.transfer;
+      if (program === "wormhole") args.push("--backend", "wormhole");
+      if (lock) args.push("--encryption", lock.kind === "password" ? "symmetric" : "asymmetric");
+      if (relay) args.push("--", "--relay", relay);
+      args.push(code);
+    }
+    const note = installs ? "Installing croc first" : propose ? "Preparing the request" : "Reaching the sender";
+    const run = await launch(propose ? "Creating QR code" : "Receiving", note, {
+      title: propose ? "Wait for files" : "Receive files",
       emoji: SHARE.emoji,
       workingDirectory: into.path,
-      arguments: [
-        ...SHARE.path.split(" "),
-        ...install,
-        ...(way === "propose" ? ["--propose", "--json"] : program === "wormhole" ? ["--backend", "wormhole", code] : relay ? ["--", "--relay", relay, code] : [code]),
-      ],
+      interactive: lock?.kind === "password",
+      arguments: args,
     });
     let arrived: Arrival[] | null = null;
-    if (way === "propose") {
+    const handed = lock?.kind === "password" ? await typeWhenAsked(run.task, PASSWORD_PROMPT, lock.password, signal) : "typed";
+    if (handed === "aborted") return;
+    if (handed !== "typed" && handed !== "ended") run.stop();
+    if (propose) {
       const offer = await receiptOf<Received>(run, answer => answer.status === "waiting" || answer.status === "completed", signal);
       if (offer?.status === "waiting") {
         setProgress({
-          title,
+          title: "Waiting for the sender",
           run,
-          note: "Waiting for the sender. It can start at any time.",
-          extra: (
-            <section className="network-card">
-              {cardHead("On the machine that has the file")}
-              {linkPanel(offer.send_command, {
-                title: "Run this there",
-                note: "Replace <path> with the file or the folder. A phone can scan the code to carry the command over.",
-                link: false,
-              })}
-              <div className="share-code">
-                <span>The code</span>
-                {copyChip(offer.code)}
-              </div>
-              {offer.password && (
-                <div className="share-code">
-                  <span>The password</span>
-                  {copyChip(offer.password)}
-                </div>
-              )}
-            </section>
-          ),
+          note: "Keep this page open until the transfer finishes.",
+          extra: proposalCard(offer),
         });
       }
       const done = await receiptOf<Received>(run, answer => answer.status === "completed", signal);
@@ -118,8 +94,9 @@ function Form({ overview: { tools }, preset, task }: ShareContext) {
     if (signal.aborted) return;
     const end = await run.ended;
     if (signal.aborted) return;
-    const consoleButton = button({ label: "Show the console", glyph: "terminal", small: true, tone: "ghost", onclick: () => run?.show() });
-    if (way === "code" && end.ok) {
+    const consoleButton = button({ label: "Show the console", glyph: "terminal", small: true, tone: "ghost", onclick: () => run.show() });
+    if (before && end.ok) {
+      input.update("", false);
       const after = (await listFolder(into.path)).entries;
       arrived = after
         .filter(entry => before.get(entry.name) !== entry.modified)
@@ -154,7 +131,10 @@ function Form({ overview: { tools }, preset, task }: ShareContext) {
       finish({
         tone: "bad",
         title: end.stopped ? "Receiving was stopped" : "Nothing was received",
-        body: end.stopped ? "" : reasonIn(end.text) || "The command gave no reason.",
+        body:
+          handed === "unsafe" || handed === "unseen"
+            ? "No hidden password prompt appeared. The password was withheld."
+            : end.stopped ? "" : reasonIn(end.text) || "The command gave no reason.",
         actions: [consoleButton, close],
       });
   }
@@ -162,33 +142,9 @@ function Form({ overview: { tools }, preset, task }: ShareContext) {
   return shareForm(
     undefined,
     step(
-      "The code",
-      pickOne(WAYS, { value: way, onPick: setWay }),
-      way === "code" && (
-        <div>
-          {textBox(typed, {
-            placeholder: "7121-donor-olympic-bicycle, or the whole command the sender shows",
-            "aria-label": "Code",
-            onChange: e => {
-              setTyped(e.target.value);
-              setChosen(undefined);
-            },
-          })}
-        </div>
-      ),
-      way === "code" && code !== "" && (
-        <p className="share-read">
-          <span>
-            {`Code ${code}, sent with ${PROGRAM_NAMES[program]}${relay ? ` through the relay ${relay}` : ""}.`}
-            {installs && " croc is not installed on this machine, so it is installed first."}
-          </span>
-          {!relay && (
-            <button type="button" className="link" onClick={() => setChosen(other)}>
-              {`It was ${PROGRAM_NAMES[other]}`}
-            </button>
-          )}
-        </p>
-      ),
+      "How to receive",
+      <div className="share-programs">{choiceCards(WAYS, { value: way, onPick: setWay })}</div>,
+      propose ? pickOne(LOCKS, { value: encryption, onPick: setEncryption }) : input.controls,
     ),
     step(
       "Where it goes",
@@ -198,7 +154,7 @@ function Form({ overview: { tools }, preset, task }: ShareContext) {
       !busy && problem,
       button({
         label,
-        glyph: "download",
+        glyph: propose ? "qr" : "download",
         tone: "primary",
         disabled: busy || !!problem,
         onclick: async () => (!installs || (await confirmInstall("croc", action))) && start(receive),
@@ -209,7 +165,7 @@ function Form({ overview: { tools }, preset, task }: ShareContext) {
 
 export const { open, Page } = sharePart({
   share: SHARE,
-  lede: "Take what another machine sends, into a folder of this one.",
+  lede: "Use the sender’s code or create a QR code for them to scan.",
   kinds: ["receive"],
   runningTitle: "Being received now",
   Form,

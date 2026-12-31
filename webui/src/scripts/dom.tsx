@@ -48,6 +48,7 @@ const ICONS: Record<string, React.ReactElement> = {
   report: <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6" />,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
+  qr: <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM6.5 6.5h.1m10.4 0h.1M6.5 17.5h.1M14 14h3v3h4v4h-3m-4-4v4m7-7v.1" />,
   apps: (
     <>
       <rect x="3" y="3" width="7.5" height="7.5" rx="2" />

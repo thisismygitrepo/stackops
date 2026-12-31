@@ -17,7 +17,7 @@ export type TunnelReady = { status: "ready"; url: string | null; pid: number; ba
 export type Sent =
   | { status: "waiting"; backend: "croc" | "wormhole"; code: string; relay: string | null; story?: string }
   | { status: "completed" | "failed" | "timed_out" };
-export type Received = { status: "waiting"; send_command: string; code: string; password?: string } | { status: "completed"; paths: string[] };
+export type Received = { status: "waiting"; send_command: string; code: string; password?: string; recipient?: string } | { status: "completed"; paths: string[] };
 type Receipt = Ready | TunnelReady | Sent | Received;
 
 export const SHARE_API = "/api/network/share";
@@ -37,9 +37,7 @@ export function shareHead({ share, lede, activity }: Pick<AppContext, "activity"
   });
 }
 
-// A link to hand over: as a QR code for a phone, as text to copy, and as a link to open. `note` says who can reach it. With `link` off it
-// carries any text that is to be handed over, such as a command.
-export function linkPanel(url: string, { title, note, link = true }: { title: string; note?: string; link?: boolean }) {
+export function linkPanel(url: string, { title, note }: { title: string; note?: string }) {
   return (
     <div className="share-link">
       <span className="share-qr">{qrImage(url, { pixels: 148, label: `QR code for ${url}` })}</span>
@@ -47,28 +45,27 @@ export function linkPanel(url: string, { title, note, link = true }: { title: st
         <span className="overline">{title}</span>
         {copyChip(url)}
         {note && <span className="dim">{note}</span>}
-        {link && (
-          <a className="btn small" href={url} target="_blank" rel="noopener noreferrer">
-            {icon("external", 14)}
-            <span>Open it</span>
-          </a>
-        )}
+        <a className="btn small" href={url} target="_blank" rel="noopener noreferrer">
+          {icon("external", 14)}
+          <span>Open it</span>
+        </a>
       </div>
     </div>
   );
 }
 
 // A small button that shows any text as a large QR code, for a row that has no room for the code itself.
-export function qrButton(text: string, title: string = "Show as a QR code") {
+export function qrButton(text: string, label?: string) {
   const control = button({
-    glyph: "apps",
+    glyph: "qr",
+    label,
     small: true,
-    title,
+    title: "Show as a QR code",
     onclick: event =>
       openPopover(
         event.currentTarget,
         <div className="share-qr-pop">
-          <span className="share-qr">{qrImage(text, { pixels: 232, label: `QR code for ${text}` })}</span>
+          <span className="share-qr">{qrImage(text, { pixels: 232, label: "QR code" })}</span>
           <code>{text}</code>
         </div>,
       ),

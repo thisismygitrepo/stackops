@@ -90,8 +90,7 @@ def decrypt_received(*, staging_root: Path, mode: EncryptionMode, password: str 
                 shutil.rmtree(staging_root)
                 typer.echo("The one-time key is gone, so what arrived cannot be opened any more. Fix this and have the file sent again.", err=True)
                 raise typer.Exit(code=1) from failure
-            how_to_open = "--encryption asymmetric" if password is None else f"--password {password}"
-            typer.echo(f"The encrypted file is kept at {received}. Decrypt it elsewhere with: devops data decrypt {received} {how_to_open} --output <new path>", err=True)
+            typer.echo(f"""The encrypted file is kept at {received}. Decrypt it elsewhere with: devops data decrypt {received} --encryption {mode} --output <new path>""", err=True)
             raise typer.Exit(code=1) from failure
         decrypted_paths.append(output_path)
     shutil.rmtree(staging_root)

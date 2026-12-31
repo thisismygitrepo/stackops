@@ -1,15 +1,11 @@
 import { useState, useEffect } from "react";
-import { qrImage } from "../../qr";
-import { button, copyText, field, textBox } from "../../widgets";
-import { cardHead } from "./kit";
+import { field, textBox } from "../../widgets";
 import { pickOne } from "./share/access";
 
 const ACCOUNT_KEY = "stackops-webui-send-github-account";
-// The whole request is a dense code, so it is drawn large enough for a phone to read off a screen.
-const QR_PIXELS = 320;
 const LOCKS = [
-  ["key", "My GitHub key", "Encrypted to the public GPG key of your GitHub account, so the QR code cannot open it. Your agent needs the private key."],
-  ["password", "A made-up password", "The QR code holds the password, so whoever sees it can take the file and open it."],
+  ["key", "My GitHub key", "The receiver needs the private GPG key matching your GitHub account."],
+  ["password", "Generated password", "The QR code holds the password, so whoever sees it can take the file and open it."],
 ];
 
 export function useProposal(installed: Record<string, boolean>, githubKey: string) {
@@ -32,27 +28,10 @@ export function useProposal(installed: Record<string, boolean>, githubKey: strin
   return {
     controls,
     problem() {
-      if (!installed.gpg) return "Sending to your agent needs GnuPG, which is not installed on this machine.";
+      if (!installed.gpg) return "Creating a QR code needs GnuPG, which is not installed on this machine.";
       return lock === "key" && account.trim() === "" ? "Type the GitHub account that has your GPG key." : "";
     },
     toArguments: () => ["--propose", ...(lock === "key" ? ["--github-key", account.trim()] : [])],
     remember: () => lock === "key" && localStorage.setItem(ACCOUNT_KEY, account.trim()),
   };
-}
-
-export function requestCard(story: string) {
-  return (
-    <section className="network-card">
-      {cardHead("Send this to your agent")}
-      <div className="share-link">
-        <span className="share-qr">{qrImage(story, { pixels: QR_PIXELS, label: "QR code with the request for your agent" })}</span>
-        <div className="share-link-text">
-          <span className="overline">Photograph it, or copy the text</span>
-          <p className="share-story">{story}</p>
-          {button({ label: "Copy the request", glyph: "copy", small: true, onclick: () => copyText(story) })}
-          <span className="dim">It is the whole request, so your agent needs no other words. It works once, while this page waits.</span>
-        </div>
-      </div>
-    </section>
-  );
 }

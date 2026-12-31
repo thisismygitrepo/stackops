@@ -2,17 +2,17 @@ import { useEffect, useState, useRef } from "react";
 import { Segments } from "../../controls";
 import { noteRecentPath } from "../../path_picker/api";
 import type * as Wire from "../../../../api/contracts";
-import { shellQuote } from "../../../../scripts/dom";
 import { PathPicker } from "../../path_picker/box";
-import { button, copyChip, field, textBox } from "../../widgets";
+import { button, field, textBox } from "../../widgets";
 import { typeWhenAsked } from "../dotfiles/kit";
-import { cardHead } from "./kit";
-import { useProposal, requestCard } from "./send_proposal";
+import { choiceCards } from "./kit";
+import { useProposal } from "./send_proposal";
 import { Switch, pickOne } from "./share/access";
 import { goRow, moreStep, shareForm, step } from "./share/form";
-import { SHARES, confirmInstall, qrButton, reasonIn, receiptOf, type Sent } from "./share/kit";
+import { SHARES, confirmInstall, reasonIn, receiptOf, type Sent } from "./share/kit";
 import { sharePart, type ShareContext } from "./share/page";
-type Waiting = Extract<Sent, { status: "waiting" }>;
+import { commandCard, proposalCard } from "./share/transfer_cards";
+import { useTransferInput } from "./share/transfer_input";
 
 const SHARE = SHARES.send;
 const CODE_LENGTH_FLOOR = 6;
@@ -25,23 +25,10 @@ const PROGRAMS = [
   ["wormhole", "Magic Wormhole", "Runs through uv, with nothing to install on this machine."],
 ];
 const WAYS = [
-  ["code", "Another machine", "You get a code to use on the other machine."],
-  ["propose", "My agent", "You get a QR code that tells your agent what is coming and how to get it. Photograph it and send the picture."],
+  ["code", "Send with a code", "Give the receiver a code or a command."],
+  ["accept", "Use their QR code", "Scan the request from Receive files."],
+  ["propose", "Propose with QR code", "Create an encrypted transfer for a device or agent."],
 ];
-
-// What the other machine runs to take it, most convenient first.
-function receiveCommands({ backend, code, relay }: Waiting) {
-  if (backend === "wormhole")
-    return [
-      ["With StackOps", `devops network receive --backend wormhole ${shellQuote(code)}`],
-      ["With Magic Wormhole", `uvx --from magic-wormhole wormhole receive ${shellQuote(code)}`],
-    ];
-  return [
-    ["With StackOps", relay ? `devops network receive -- --relay ${relay} ${shellQuote(code)}` : `devops network receive ${shellQuote(code)}`],
-    ["With croc on Linux or macOS", `CROC_SECRET=${shellQuote(code)} croc${relay ? ` --relay ${relay}` : ""} --yes`],
-    ["With croc on Windows", `croc${relay ? ` --relay ${relay}` : ""} --yes ${code}`],
-  ];
-}
 
 function Form({ overview: { tools }, preset, task }: ShareContext) {
   const { busy, start, launch, setProgress, finish, close } = task;
@@ -57,6 +44,7 @@ function Form({ overview: { tools }, preset, task }: ShareContext) {
   const [lock, setLock] = useState(false);
   const surface = useRef<HTMLDivElement>(null);
   const proposal = useProposal(tools, preset.github_key);
+  const input = useTransferInput("send", busy);
   useEffect(() => {
     if (preset.text) {
       setWhat("text");
@@ -67,48 +55,68 @@ function Form({ overview: { tools }, preset, task }: ShareContext) {
   }, [preset]);
   const found = what === "path" ? path : null;
   const asked = what === "path" && way === "propose";
+  const accepting = what === "path" && way === "accept";
+  const direct = !asked && !accepting;
+  const request = accepting ? input.transfer : undefined;
   const canZip = program === "croc" && found?.kind === "folder";
   const typed = code.trim();
-  const locked = !asked && !!found && lock;
-  const installs = !tools.croc && (asked || program === "croc");
+  const locked = direct && !!found && lock;
+  const secret = request?.lock?.kind === "password" ? request.lock.password : locked ? password : "";
+  const installs = !tools.croc && (!direct || program === "croc");
   const blocked: Record<string, string | undefined> = tools.uvx ? {} : { wormhole: "Magic Wormhole runs through uv, which was not found on this machine." };
   const problem = [
     !found && what === "path" && "Choose what to send.",
     what === "text" && !text && "Type the text to send.",
     asked && proposal.problem(),
-    !asked && blocked[program],
-    !asked && typed && program === "croc" && typed.length < CODE_LENGTH_FLOOR && `A code for croc has at least ${CODE_LENGTH_FLOOR} characters.`,
+    accepting && input.problem,
+    accepting && !tools.gpg && "Sending to this receiver needs GnuPG, which is not installed on this machine.",
+    direct && blocked[program],
+    direct && typed && program === "croc" && typed.length < CODE_LENGTH_FLOOR && `A code for croc has at least ${CODE_LENGTH_FLOOR} characters.`,
     locked && !tools.gpg && "Protecting it with a password needs GnuPG, which is not installed on this machine.",
     locked && !password && "Type the password to protect it with.",
   ].find(Boolean);
-  const label = asked ? `${installs ? "Install croc and make" : "Make"} the QR code` : installs ? "Install croc and send" : "Send";
+  const action = asked ? "create QR code" : accepting ? "encrypt and send" : "send";
+  const label = installs ? `Install croc and ${action}` : action.replace(/^./, first => first.toUpperCase());
 
   async function send(signal: AbortSignal) {
     if (problem) return;
     const name = found ? found.name : "the text";
+    const args = [...SHARE.path.split(" "), ...(found ? [found.path] : ["--text", text])];
+    if (asked) args.push(...proposal.toArguments());
+    else if (accepting) {
+      if (!request?.lock || request.lock.kind === "private") return;
+      args.push("--code", request.code);
+      switch (request.lock.kind) {
+        case "password":
+          args.push("--encryption", "symmetric");
+          break;
+        case "recipient":
+          args.push("--encryption", "asymmetric", "--recipient", request.lock.fingerprint);
+          break;
+        case "public":
+          args.push("--public-key", request.lock.key);
+          break;
+      }
+    } else {
+      if (canZip && zip) args.push("--zip");
+      if (typed) args.push("--code", typed);
+      if (program === "wormhole") args.push("--backend", "wormhole");
+      if (locked) args.push("--encryption", "symmetric");
+    }
+    args.push("--json");
+    if (installs) args.push("--install-dep");
     const run = await launch(
       `Getting ${name} ready to send`,
-      installs ? "Installing croc first" : asked || locked ? "Encrypting it" : "Reaching the relay",
+      installs ? "Installing croc first" : !direct || locked ? "Encrypting it" : "Reaching the relay",
       {
         title: `Send ${name}`,
         emoji: SHARE.emoji,
-        interactive: locked,
-        arguments: asked
-          ? [...SHARE.path.split(" "), found!.path, ...proposal.toArguments(), "--json", ...(installs ? ["--install-dep"] : [])]
-          : [
-              ...SHARE.path.split(" "),
-              ...(found ? [found.path] : ["--text", text]),
-              ...(canZip && zip ? ["--zip"] : []),
-              ...(typed ? ["--code", typed] : []),
-              ...(program === "wormhole" ? ["--backend", "wormhole"] : []),
-              ...(locked ? ["--encryption", "symmetric"] : []),
-              "--json",
-              ...(installs ? ["--install-dep"] : []),
-            ],
+        interactive: !!secret,
+        arguments: args,
       },
     );
     // The password is typed into the command's own prompt, which reads with the echo off, so it is in no task's arguments.
-    const handed = locked ? await typeWhenAsked(run.task, PASSWORD_PROMPT, password, signal) : "typed";
+    const handed = secret ? await typeWhenAsked(run.task, PASSWORD_PROMPT, secret, signal) : "typed";
     if (handed === "aborted") return;
     if (handed !== "typed" && handed !== "ended") run.stop();
     const waiting = await receiptOf<Sent>(run, answer => answer.status === "waiting" || ENDINGS.includes(answer.status), signal);
@@ -119,47 +127,22 @@ function Form({ overview: { tools }, preset, task }: ShareContext) {
       const decrypt = locked ? (/Receiver decrypts with: (.+)$/m.exec(run.text())?.[1] ?? "").trim() : "";
       setProgress({
         run,
-        title: `Waiting for ${asked ? "your agent" : "the other machine"} to take ${name}`,
-        note: asked
-          ? "It is encrypted and ready. Keep this going until your agent has it."
-          : "It starts as soon as the code is used there. The console shows how far it is.",
-        extra:
-          asked && waiting.story ? (
-            requestCard(waiting.story)
-          ) : (
-            <section className="network-card">
-              {cardHead("On the other machine")}
-              <div className="share-code">
-                <span>The code</span>
-                {copyChip(waiting.code)}
-              </div>
-              {receiveCommands(waiting).map(([label, command]) => (
-                <div className="share-code" key={label}>
-                  <span>{label}</span>
-                  {copyChip(command)}
-                  {qrButton(command, "Show this command as a QR code")}
-                </div>
-              ))}
-              {decrypt && (
-                <div className="share-code">
-                  <span>Then, to open it with the password</span>
-                  {copyChip(decrypt)}
-                </div>
-              )}
-            </section>
-          ),
+        title: accepting ? `Sending ${name} to the receiver` : `Waiting for the receiver to take ${name}`,
+        note: accepting ? "Connecting with the code from the receiver’s request." : "Keep this page open until the transfer finishes.",
+        extra: accepting ? null : waiting.story ? proposalCard({ story: waiting.story }) : commandCard(waiting, decrypt),
       });
     }
     const [end, last] = await Promise.all([run.ended, receiptOf<Sent>(run, answer => ENDINGS.includes(answer.status), signal)]);
     const consoleButton = button({ label: "Show the console", glyph: "terminal", small: true, tone: "ghost", onclick: () => run.show() });
-    if (end.ok && last?.status === "completed")
+    if (end.ok && last?.status === "completed") {
+      if (accepting) input.update("", false);
       finish({
         tone: "good",
         title: `${found ? found.name : "The text"} was sent`,
-        body: asked ? "Your agent has it." : "The other machine has it.",
+        body: "The other machine has it.",
         actions: [consoleButton, close],
       });
-    else {
+    } else {
       const why =
         handed === "unsafe"
           ? "The password prompt could not hide what is typed, so the password was not handed over."
@@ -201,9 +184,14 @@ function Form({ overview: { tools }, preset, task }: ShareContext) {
       ),
       what === "text" && <p className="field-hint">The text shows in the Activity panel until its task is cleared.</p>,
     ),
-    what === "path" && step("Who takes it", pickOne(WAYS, { value: way, onPick: setWay })),
+    what === "path" &&
+      step(
+        "How to send",
+        <div className="share-programs">{choiceCards(WAYS, { value: way, onPick: setWay })}</div>,
+        accepting && input.controls,
+      ),
     asked && step("Locked with", proposal.controls),
-    !asked &&
+    direct &&
       step(
         "How it travels",
         <p className="share-via">
@@ -227,7 +215,7 @@ function Form({ overview: { tools }, preset, task }: ShareContext) {
             onChange: e => setPassword(e.target.value),
           }),
       ),
-    !asked &&
+    direct &&
       moreStep(
         canZip ? "The program, your own code, zip the folder" : "The program, your own code",
         pickOne(
@@ -247,10 +235,10 @@ function Form({ overview: { tools }, preset, task }: ShareContext) {
       !busy && problem,
       button({
         label,
-        glyph: "up",
+        glyph: asked ? "qr" : "up",
         tone: "primary",
         disabled: busy || !!problem,
-        onclick: async () => (!installs || (await confirmInstall("croc", asked ? "make the QR code" : "send"))) && start(send),
+        onclick: async () => (!installs || (await confirmInstall("croc", action))) && start(send),
       }),
     ),
   );
@@ -258,7 +246,7 @@ function Form({ overview: { tools }, preset, task }: ShareContext) {
 
 export const { open, Page } = sharePart({
   share: SHARE,
-  lede: "Hand a file, a folder or some text straight to another machine, or to your agent.",
+  lede: "Send files or folders with a code or QR request. For text, use a transfer code.",
   kinds: ["send"],
   runningTitle: "Being sent now",
   Form,
