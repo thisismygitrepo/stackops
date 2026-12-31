@@ -22,10 +22,14 @@ const WORKING = {
 // What the first job is called and says once it worked, by what is there already. It is one command either way: it fetches the framework
 // or brings it up to date, and links the file tmux reads to it.
 export function installWords(found: W.TmuxStyleState) {
-  if (!found.framework.exists) return { label: "Install Oh My Tmux", done: "Oh My Tmux is installed, and tmux is linked to it." };
+  if (!found.framework.exists) return { label: "Install Oh My Tmux", about: undefined, done: "Oh My Tmux is installed, and tmux is linked to it." };
   if (!found.settings.leads_to_framework)
-    return { label: "Link tmux to Oh My Tmux", done: "tmux is linked to Oh My Tmux, and the framework is up to date." };
-  return { label: "Update Oh My Tmux", done: "The update ran. The activity panel shows what it fetched." };
+    return {
+      label: "Link tmux to Oh My Tmux",
+      about: "The framework is here, but tmux does not read it yet. This points tmux at it and brings it up to date.",
+      done: "tmux is linked to Oh My Tmux, and the framework is up to date.",
+    };
+  return { label: "Update Oh My Tmux", about: "Fetch the newest version of the framework.", done: "The update ran. The activity panel shows what it fetched." };
 }
 
 export function useChanges(activity: Activity, found: W.TmuxStyleState, reload: () => Promise<W.TmuxStyleState | undefined>, reloadAfter: boolean) {

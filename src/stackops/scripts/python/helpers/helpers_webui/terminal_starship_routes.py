@@ -9,9 +9,11 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
+from stackops.scripts.python.helpers.helpers_webui.terminal_starship_previews import StarshipPreviews, read_starship_previews
 from stackops.scripts.python.helpers.helpers_webui.terminal_starship_constants import (
     STARSHIP_ANSWER_TIMEOUT_SECONDS,
     STARSHIP_PICKER_TOOLS,
+    STARSHIP_PROGRAM,
     STARSHIP_SETTINGS_FILE_NAME,
 )
 
@@ -48,7 +50,7 @@ def read_starship_state() -> StarshipState:
         "picker_elsewhere": "" if home_settings.resolve() == settings.resolve() else str(home_settings),
         "picker_tool": next((tool for tool in STARSHIP_PICKER_TOOLS if shutil.which(tool) is not None), ""),
     }
-    starship = shutil.which("starship")
+    starship = shutil.which(STARSHIP_PROGRAM)
     if starship is None:
         return state
 
@@ -70,10 +72,26 @@ def read_starship_state() -> StarshipState:
 
 
 def terminal_starship_routes() -> list[Route]:
+    # Drawn once for each folder asked about: a dozen prompts take a second or so, and a preset looks the same until Starship is updated.
+    drawn: dict[str, StarshipPreviews] = {}
+
+    def read_previews(request: Request) -> JSONResponse:
+        folder = Path(request.query_params.get("folder", "")).expanduser()
+        starship = shutil.which(STARSHIP_PROGRAM)
+        if starship is None or not folder.is_dir():
+            return JSONResponse({"error": "Starship is not installed, or the folder to draw the prompt for is not there."}, status_code=409)
+        key = str(folder.resolve())
+        if key not in drawn:
+            try:
+                drawn[key] = read_starship_previews(starship=starship, folder=folder)
+            except (OSError, subprocess.SubprocessError) as error:
+                return JSONResponse({"error": "Starship is installed, but it did not answer when asked for its presets.", "detail": str(error)}, status_code=502)
+        return JSONResponse(drawn[key])
+
     def read_state(_request: Request) -> JSONResponse:
         try:
             return JSONResponse(read_starship_state())
         except (OSError, subprocess.SubprocessError) as error:
-            return JSONResponse({"error": f"""Starship is installed but did not answer: {error}"""}, status_code=502)
+            return JSONResponse({"error": "Starship is installed, but it did not answer when asked about itself.", "detail": str(error)}, status_code=502)
 
-    return [Route("/api/terminal/starship/state", read_state)]
+    return [Route("/api/terminal/starship/state", read_state), Route("/api/terminal/starship/previews", read_previews)]

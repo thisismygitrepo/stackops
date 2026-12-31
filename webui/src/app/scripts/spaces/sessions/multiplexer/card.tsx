@@ -28,17 +28,8 @@ export function MultiplexerCard({
   const standing = standingOf(item, platform);
   const ready = standing.id === "ready";
   const running = <div className="mux-state">{runningLine(info)}</div>;
-  const way = (
-    <div className="mux-way">
-      <p>{standing.reason}</p>
-      {standing.href && (
-        <a className="btn small" href={standing.href}>
-          {icon("download", 14)}
-          <span>{standing.action}</span>
-        </a>
-      )}
-    </div>
-  );
+  const way = <p className="mux-way">{standing.reason}</p>;
+  // A role it holds is said whatever its standing. The other roles can be picked once it is ready; until then the one way on is the Apps page.
   const controls = item.roles.map((role: W.MultiplexerRole) => {
     if (holds.includes(role))
       return (
@@ -47,17 +38,24 @@ export function MultiplexerCard({
           <span>{ROLES[role].holds}</span>
         </span>
       );
-    const suggested = ready && marked[role] === item.name;
+    if (!ready) return null;
+    const suggested = marked[role] === item.name;
     const working = saving === role + item.name;
     return button({
       key: role,
       label: ROLES[role].pick,
       small: true,
-      disabled: !ready || !!saving,
+      disabled: !!saving,
       className: `mux-pick${suggested ? " suggested" : ""}${working ? " working" : ""}`,
       onclick: () => onPick(role, item.name),
     });
   });
+  const forward = !ready && standing.href && (
+    <a className="btn small" href={standing.href}>
+      {icon("download", 14)}
+      <span>{standing.action}</span>
+    </a>
+  );
   const works = capabilities.map(id => {
     const on = item.works_with.includes(id);
     const { label, what } = CAPABILITIES[id];
@@ -84,7 +82,10 @@ export function MultiplexerCard({
       <ul className="mux-works" aria-label="What else works with it">
         {works}
       </ul>
-      <footer>{controls}</footer>
+      <footer>
+        {controls}
+        {forward}
+      </footer>
     </article>
   );
 }
