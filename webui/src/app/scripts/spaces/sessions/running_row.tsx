@@ -134,8 +134,8 @@ function Inside({ session, backend, quietly }: Omit<RowProps, "save">) {
               <li key={item.id}>
                 <strong title={item.name}>{item.name}</strong>
                 <code title={item.runs}>{item.runs}</code>
-                {item.mood && <span className={`pill ${item.mood[1]}`}>{item.mood[0]}</span>}
-                {item.folder && pathChip(item.folder)}
+                <span className="session-mood">{item.mood && <span className={`pill ${item.mood[1]}`}>{item.mood[0]}</span>}</span>
+                <span className="session-folder">{item.folder && pathChip(item.folder)}</span>
                 <button
                   className="icon-btn danger"
                   type="button"

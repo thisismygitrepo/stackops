@@ -5,6 +5,17 @@
 .sessions-running .session-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .session-fold { display: grid; flex: none; place-items: center; width: 16px; color: var(--ink-faint); transition: transform 0.3s var(--spring); }
 .session-row[aria-expanded="true"] .session-fold { color: var(--ink-soft); transform: rotate(90deg); }
+/* What is inside a session, in columns that line up from row to row: its name, what it runs, how it stands, its folder, and the way to close it. */
+.sessions-running .session-inside li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.8fr) 66px minmax(0, 1.6fr) 32px; gap: 10px; }
+.sessions-running .session-inside li strong { max-width: none; }
+.session-folder { min-width: 0; }
+.sessions-running .session-inside li .copy-chip { margin-left: 0; }
+@media (max-width: 1180px) { .sessions-running .meter { display: none; } }
+@media (max-width: 760px) {
+  .sessions-running .session-counts { display: none; }
+  .sessions-running .session-inside li { grid-template-columns: minmax(0, 1fr) 66px 32px; }
+  .sessions-running .session-inside li code, .session-folder { display: none; }
+}
 .sessions-quiet { display: flex; align-items: center; gap: 10px; padding: 14px 16px; font-size: 13.5px; color: var(--ink-soft); background: var(--well); border-radius: 14px; }
 .sessions-quiet svg { flex: none; color: var(--ink-faint); }
 
