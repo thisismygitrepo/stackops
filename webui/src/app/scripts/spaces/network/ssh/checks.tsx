@@ -33,32 +33,54 @@ export const passedPills = (checks: SSHDebugCheck[]) =>
       </span>
     ));
 
+const checkRow = (check: SSHDebugCheck) => (
+  <li key={check.identifier} className="session-row check-row">
+    <div className="session-text">
+      <strong>{check.label}</strong>
+      <span>{check.message}</span>
+      {check.manual_advice.map(advice => (
+        <span key={advice} className="dim">
+          {advice}
+        </span>
+      ))}
+      {check.command_suggestions.map(command => (
+        <Fragment key={command}>{copyChip(command)}</Fragment>
+      ))}
+    </div>
+    {pill(CHECK_PILLS[check.status][0], CHECK_PILLS[check.status][1])}
+  </li>
+);
+
 // The checks that did not pass, problems first, each with what the command advises.
 export function openChecks(checks: SSHDebugCheck[]) {
   const open = checks
     .filter(check => check.status !== "ok")
     .sort((left, right) => Number(right.status === "error") - Number(left.status === "error"));
   if (open.length === 0) return null;
+  return <ul className="session-list">{open.map(checkRow)}</ul>;
+}
+
+// The SSH page's own drawing of the same checks: a problem is shown, since it is what to act on. A check that could not be read is
+// detail, so those fold away together with the ones that passed.
+export function checkDetails(checks: SSHDebugCheck[]) {
+  const problems = checks.filter(check => check.status === "error");
+  const unread = checks.filter(check => check.status === "unknown");
+  if (problems.length === 0 && unread.length === 0) return null;
+  const passed = checks.length - problems.length - unread.length;
   return (
-    <ul className="session-list">
-      {open.map(check => (
-        <li key={check.identifier} className="session-row check-row">
-          <div className="session-text">
-            <strong>{check.label}</strong>
-            <span>{check.message}</span>
-            {check.manual_advice.map(advice => (
-              <span key={advice} className="dim">
-                {advice}
-              </span>
-            ))}
-            {check.command_suggestions.map(command => (
-              <Fragment key={command}>{copyChip(command)}</Fragment>
-            ))}
-          </div>
-          {pill(CHECK_PILLS[check.status][0], CHECK_PILLS[check.status][1])}
-        </li>
-      ))}
-    </ul>
+    <div className="network-ssh-problems">
+      {problems.length > 0 && <ul className="session-list">{problems.map(checkRow)}</ul>}
+      {unread.length > 0 && (
+        <details className="fold">
+          <summary>
+            {icon("chevron", 13)}
+            <span>{`${plural(unread.length, "check")} could not be read${passed > 0 ? `, ${passed} passed` : ""}`}</span>
+          </summary>
+          <ul className="session-list">{unread.map(checkRow)}</ul>
+          <div className="project-facts">{passedPills(checks)}</div>
+        </details>
+      )}
+    </div>
   );
 }
 
@@ -89,7 +111,9 @@ export function checkTrack(checks: SSHDebugCheck[]) {
   );
 }
 
-export function verdictOf({ summary, checks }: SSHDebugResult) {
+// `answers` is whether something on this machine answers on the SSH port, asked when the checks could not say whether SSH is on:
+// it is what settles the headline then. Undefined while that is not known.
+export function verdictOf({ summary, checks }: SSHDebugResult, answers?: boolean) {
   if (summary.ready)
     return {
       tone: "good",
@@ -105,11 +129,16 @@ export function verdictOf({ summary, checks }: SSHDebugResult) {
       body: "What is wrong is listed below, with what to do about each.",
     };
   const confirmed = checks.filter(check => check.status === "ok").length;
+  const unread = `${confirmed} of ${plural(summary.total_checks, "check")} passed. The rest could not be read without administrator rights.`;
+  if (answers === true)
+    return { tone: "good", glyph: "check", title: "SSH looks switched on", body: `Something on this machine answers on the SSH port. ${unread}` };
+  if (answers === false)
+    return { tone: "", glyph: "power", title: "SSH looks switched off", body: `Nothing on this machine answers on the SSH port. ${unread}` };
   return {
     tone: "warn",
     glyph: "info",
     title: "SSH could not be confirmed",
-    body: `${confirmed} of ${plural(summary.total_checks, "check")} passed. The rest could not be read without administrator rights, so this machine may or may not accept connections.`,
+    body: `${unread} This machine may or may not accept connections.`,
   };
 }
 

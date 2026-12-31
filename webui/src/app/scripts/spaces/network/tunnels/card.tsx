@@ -190,7 +190,6 @@ export function TunnelCard({
           label: tunnel.running.length > 0 ? "Run another copy" : "Run it here",
           glyph: "play",
           small: true,
-          tone: tunnel.hasCredentials && tunnel.running.length === 0 && !tunnel.asService ? "primary" : "plain",
           onclick: () => onRun(tunnel),
         })}
       </footer>

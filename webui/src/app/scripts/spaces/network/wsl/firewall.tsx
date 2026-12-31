@@ -15,7 +15,6 @@ const CHECK_MILLISECONDS = 300;
 // typed with the command's own reading of it, and says which rule it will add. `reload` reads the page again after a run.
 export function FirewallCard({
   activity,
-  tools,
   overview,
   ref,
   rules,
@@ -77,8 +76,6 @@ export function FirewallCard({
   return (
     <ToolFrame
       ref={ref}
-      tools={tools}
-      path={WSL_PATHS.open}
       side={overview.side}
       title="Open firewall ports for WSL"
       needs="windows"
@@ -109,14 +106,14 @@ export function FirewallCard({
     >
       {["wsl", "windows"].includes(overview.side) && (
         <div className="network-wsl-held">
-          <h3 className="network-wsl-sub">Rules this tool made</h3>
+          <h3 className="network-wsl-sub">Rules already made</h3>
           <ul className="network-wsl-list">
             {rules === undefined ? (
               skeleton(2, "row")
             ) : rules === null ? (
               <li>{reason("Windows did not list its firewall rules. PowerShell could not be reached from here.")}</li>
             ) : !rules.length ? (
-              <li className="network-wsl-none">No rule made by this tool yet.</li>
+              <li className="network-wsl-none">No rule has been made yet.</li>
             ) : (
               rules.map(rule => (
                 <li key={rule.name} className="network-wsl-row">

@@ -1,5 +1,29 @@
-/* The Network page's smaller tools: the SSH port card, the two WARP cards and the Windows and WSL page. It is loaded by those views on
-   their first use. One block per view; the cards themselves are network.css's. */
+/* The Network page's tools: SSH access and its port, port forwards, Wi-Fi, the WARP cards and the Windows and WSL page. It is loaded by
+   those views on their first use. One block per view; the cards themselves are network.css's. */
+
+/* While a view reads, the icon that turns is the refresh button's, wherever it stands in the head. */
+.network-part.loading .view-actions .btn.agent[data-action="ask"] svg { animation: none; }
+.network-part.loading .view-actions .btn[aria-label="Refresh"] svg { animation: spin 0.9s linear infinite; }
+
+/* SSH access: switching it on, where that comes before the keys. */
+.network-ssh-first .network-ssh-setup { margin-top: 18px; }
+
+/* Forward a port: the two ways to keep it running, side by side. */
+.network-fwd-form .network-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.network-fwd-running .network-fwd-pair .copy-chip { margin-left: -8px; }
+
+/* A switch with a line of help under its name, in a dialog and in a card's head alike. */
+.network-wifi-join .toggle-row, .network-warp-update { width: 100%; text-align: left; }
+.network-wifi-join .toggle-row > span, .network-warp-update > span { display: grid; gap: 1px; min-width: 0; }
+.network-wifi-join { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+
+/* Wi-Fi: a network is one line, its name and then what is known about it. Where nothing can be done with a network, the list is names. */
+.network-wifi-networks .network-wifi-row { padding: 8px 14px; border-radius: 14px; }
+.network-wifi-networks .network-wifi-text { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.network-wifi-networks.names .network-wifi-list { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.network-wifi-networks.names .network-wifi-list > li:not(.network-wifi-row) { grid-column: 1 / -1; }
+.network-wifi-networks.names .network-wifi-row { min-height: 40px; }
 
 /* A line that says how a typed value stands, used by all three views. */
 .network-sshport-verdict, .network-wsl-verdict, .network-warpbox-note { display: flex; align-items: flex-start; gap: 7px; font-size: 13px; color: var(--ink-soft); }
@@ -53,8 +77,10 @@
 .network-warpswitch-steps strong { font-size: 13px; font-weight: 650; }
 .network-warpswitch-steps li span { font-size: 12px; color: var(--ink-faint); }
 .network-warpswitch-loop { display: inline-flex; justify-self: center; align-items: center; gap: 6px; font-size: 12px; font-weight: 650; color: var(--ink-faint); }
-.network-warpswitch-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); align-items: start; gap: 12px; }
-.network-warpswitch-fields .segmented { justify-self: start; }
+.network-warpswitch-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); align-items: start; gap: 12px; padding-bottom: 14px; }
+.network-warpswitch .segmented { justify-self: start; }
+.network-warp-retry { display: flex; margin-top: 6px; }
+.network-warp-address .fold { margin-top: 6px; }
 .network-warpswitch-wrong { color: var(--bad); }
 .network-warpswitch-sentence { font-size: 13.5px; color: var(--ink-soft); }
 
@@ -105,10 +131,9 @@
 .network-wsl-tool .field .combo { max-width: 360px; }
 
 @media (max-width: 980px) {
+  .network-fwd-form .network-choices { grid-template-columns: minmax(0, 1fr); }
   .network-sshport-plan { grid-template-columns: minmax(0, 1fr); }
   .network-warpswitch-steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .network-warpswitch-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .network-warpswitch-fields > :last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 720px) {
   .network-wsl-sides { flex-direction: column; }

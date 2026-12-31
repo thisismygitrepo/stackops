@@ -2,7 +2,7 @@ import type * as Wire from "../../../../../api/contracts";
 import { tildify } from "../../../../../scripts/dom";
 import { state } from "../../../../../scripts/state";
 import { PathField } from "../../../path_picker/field";
-import { cardHead, choiceCards } from "../kit";
+import { cardHead, choiceCards, reason } from "../kit";
 import { hostBox, placeBox } from "./hosts";
 import { group } from "./kit";
 import { DEFAULTS, SETTINGS_PLACES } from "./words";
@@ -52,18 +52,20 @@ export function RouteSide({
     );
   }
 
-  const choices = choiceCards(
-    [
-      ["here", "This machine", state.boot.host],
-      [
-        "there",
-        "Another machine",
-        hosts.length > 0 ? `One of the ${hosts.length.toLocaleString()} your SSH settings name.` : "One your SSH settings name.",
-      ],
-    ],
-
-    { value: side.where, blocked: { here: blocked }, onPick: id => onChange({ ...side, where: id === "here" ? "here" : "there" }) },
-  );
+  // Where this machine cannot be the place, there is nothing to choose between: the other machine is asked for at once, with the reason.
+  const choices = blocked
+    ? reason(`This machine cannot be copied to. ${blocked}`)
+    : choiceCards(
+        [
+          ["here", "This machine", state.boot.host],
+          [
+            "there",
+            "Another machine",
+            hosts.length > 0 ? `One of the ${hosts.length.toLocaleString()} machines in your SSH settings.` : "One from your SSH settings.",
+          ],
+        ],
+        { value: side.where, onPick: id => onChange({ ...side, where: id === "here" ? "here" : "there" }) },
+      );
   const machine = hostBox({ label: "Machine", value: side.host, hosts: () => hosts, onChange: host => onChange({ ...side, host }) });
   const file =
     side.where === "here" ? (

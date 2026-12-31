@@ -2573,6 +2573,8 @@ export type WarpStanding = WARP_STATE | "not_installed" | "unreadable";
 export type ConnectAnswer = {
   connected: boolean;
   name: string;
+  kept: boolean;
+  keep_problem: string;
 };
 
 export type SavedNetwork = {

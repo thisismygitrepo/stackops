@@ -41,7 +41,6 @@ function standingWords({ standing, points_at: pointsAt, problem, target }: Wire.
 // runs. Inside WSL the Windows account is a pick from the accounts found; `reload(user)` reads the page again for that account.
 export function LinkCard({
   activity,
-  tools,
   overview,
   ref,
   user,
@@ -72,14 +71,13 @@ export function LinkCard({
   return (
     <ToolFrame
       ref={ref}
-      tools={tools}
-      path={WSL_PATHS.link}
       side={overview.side}
       title="Link the two home folders"
       needs="either"
       about={ABOUT[overview.side] ?? ABOUT_BOTH}
       outcome={outcome}
       glyph="plug"
+      quiet
       onRun={submit}
       label={busy ? "Linking…" : link?.standing === "elsewhere" ? "Point the link at this folder" : "Link the folders"}
       disabled={loading || busy || Boolean(blocked) || !link || link.standing === "blocked" || link.standing === "linked" || link.target === ""}

@@ -128,7 +128,7 @@ export function Preview({
       <div className="network-upkeep-preview-body">
         {!current || preview.status === "idle" ? (
           <>
-            <p>Nothing is written until you press Copy. First look at what the copy would do to the other machine's routes.</p>
+            <p>Nothing is written until you press Copy, and the tunnel's credentials are never copied. First look at what the copy would do.</p>
             <p className="network-upkeep-note">{missing || reaches}</p>
             <div className="network-card-actions">{look}</div>
           </>

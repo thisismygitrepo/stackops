@@ -7,7 +7,7 @@ import { tildify, toast } from "../../../../../scripts/dom";
 import { request, state } from "../../../../../scripts/state";
 import { agentButton } from "../../../agent_ask";
 import { confirmAction } from "../../../overlays";
-import { button } from "../../../widgets";
+import { refreshButton } from "../../../space_kit";
 import { failNotice } from "../kit";
 import { refresh, useTunnels } from "../tunnels/reading";
 import { PATHS } from "../words";
@@ -49,7 +49,7 @@ export function open(_context: AppContext, { preset }: { preset: Preset }) {
   page.visit(preset);
 }
 
-export function Page({ context: { activity, tools } }: PageProps) {
+export function Page({ context: { activity } }: PageProps) {
   const preset = page.usePreset();
   const { local, problem } = useTunnels();
   const { data: hosts, refresh: loadHosts } = useLoad(machines);
@@ -63,17 +63,8 @@ export function Page({ context: { activity, tools } }: PageProps) {
     <div className="network-part network-upkeep">
       {upkeepHead({
         title: TITLE,
-        lede: "A route says which service on a machine answers a public address. This copies chosen routes from one machine's tunnel settings into another's, so both can answer for the same addresses. The tunnel's credentials are not copied.",
-        actions: [
-          agentButton(activity, { title: TITLE, commands: [PATHS.syncRoutes, PATHS.tunnelStatus] }),
-          button({ label: "Refresh", glyph: "refresh", onclick: reload }),
-          button({
-            label: "All options",
-            glyph: "sliders",
-            title: "The command's own form, with every option it has",
-            onclick: () => tools.open(PATHS.syncRoutes, { plain: true }),
-          }),
-        ],
+        lede: "Copies chosen routes from one machine's tunnel settings to another's, so both answer for the same public addresses.",
+        actions: [agentButton(activity, { title: TITLE, commands: [PATHS.syncRoutes, PATHS.tunnelStatus] }), refreshButton(reload)],
       })}
       {problem && failNotice(problem, reload)}
       {local ? (

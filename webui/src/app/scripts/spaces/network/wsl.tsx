@@ -6,7 +6,8 @@ import type * as Wire from "../../../../api/contracts";
 import { icon } from "../../../../scripts/dom";
 import { request } from "../../../../scripts/state";
 import { agentButton } from "../../agent_ask";
-import { button, skeleton } from "../../widgets";
+import { refreshButton } from "../../space_kit";
+import { skeleton } from "../../widgets";
 import { failNotice, mark, partHead } from "./kit";
 import { BindCard } from "./wsl/bind";
 import { FirewallCard } from "./wsl/firewall";
@@ -27,17 +28,17 @@ const SIDES: Record<Wire.Side, (overview: Wire.WslOverview) => { tone: string; t
   linux: () => ({
     tone: "",
     title: "This is Linux without Windows around it",
-    body: "These three tools are for a Windows machine with WSL on it, so there is nothing for them to do here.",
+    body: "These tools are for a Windows machine with WSL on it, so there is nothing for them to do here.",
   }),
   macos: () => ({
     tone: "",
     title: "This is macOS",
-    body: "These three tools are for a Windows machine with WSL on it, so there is nothing for them to do here.",
+    body: "These tools are for a Windows machine with WSL on it, so there is nothing for them to do here.",
   }),
   other: () => ({
     tone: "",
     title: "This system is neither Windows nor WSL",
-    body: "These three tools are for a Windows machine with WSL on it, so there is nothing for them to do here.",
+    body: "These tools are for a Windows machine with WSL on it, so there is nothing for them to do here.",
   }),
 };
 
@@ -68,6 +69,7 @@ export function Page({ context, rest }: PageProps) {
   const firewall = useSection(section, "open", !!overview);
   const link = useSection(section, "link", !!overview);
   const words = overview && SIDES[overview.side](overview);
+  const paired = overview?.side === "wsl" || overview?.side === "windows";
   const box = (id: string, glyph: string, title: string, detail: string) => (
     <div className={`network-wsl-side ${overview?.side === id ? "here" : ""}`}>
       {icon(glyph, 20)}
@@ -81,7 +83,7 @@ export function Page({ context, rest }: PageProps) {
     <div className={"network-part network-wsl" + (loading ? " loading" : "")}>
       {partHead({
         title: "Windows and WSL",
-        lede: "Three small jobs for a Windows machine with WSL on it: make a port inside WSL answer on Windows, let other devices through the Windows firewall to it, and link the two home folders.",
+        lede: "Reach WSL ports from Windows and the network, and link the two home folders.",
         actions: [
           agentButton(activity, {
             title: "Windows and WSL",
@@ -89,7 +91,7 @@ export function Page({ context, rest }: PageProps) {
             about:
               "Three commands for a Windows machine with WSL: one binds a WSL port to Windows and runs inside WSL, one opens Windows Firewall ports and runs on Windows, one links the two home folders and runs on either side.",
           }),
-          button({ label: "Read again", glyph: "refresh", onclick: refresh }),
+          refreshButton(refresh),
         ],
       })}
       {error && failNotice(error, refresh)}
@@ -97,26 +99,29 @@ export function Page({ context, rest }: PageProps) {
         <div className="network-stack">
           <section className="network-hero">
             <div className={`network-hero-top ${words.tone}`}>
-              {mark(words.tone, overview.side === "wsl" || overview.side === "windows" ? "check" : "info")}
+              {mark(words.tone, paired ? "check" : "info")}
               <div className="network-hero-text">
                 <h2>{words.title}</h2>
                 <p>{words.body}</p>
               </div>
             </div>
-            <div className="network-wsl-sides">
-              {box("windows", "monitor", "Windows", "Owns the network address and the firewall")}
-              <span className="network-wsl-between">{icon("sync", 18)}</span>
-              {box(
-                "wsl",
-                "terminal",
-                overview.distribution || "WSL",
-                overview.address ? `Linux inside Windows, at ${overview.address} for now` : "Linux inside Windows, with an address of its own",
-              )}
-            </div>
+            {paired && (
+              <div className="network-wsl-sides">
+                {box("windows", "monitor", "Windows", "Owns the network address and the firewall")}
+                <span className="network-wsl-between">{icon("sync", 18)}</span>
+                {box(
+                  "wsl",
+                  "terminal",
+                  overview.distribution || "WSL",
+                  overview.address ? `Linux inside Windows, at ${overview.address} for now` : "Linux inside Windows, with an address of its own",
+                )}
+              </div>
+            )}
           </section>
-          <BindCard {...context} ref={bind} preset={preset} overview={overview} bindings={windows?.bindings} />
-          <FirewallCard {...context} ref={firewall} preset={preset} overview={overview} rules={windows?.rules} />
-          <LinkCard {...context} ref={link} overview={overview} loading={loading || !!error} user={user} setUser={setUser} />
+          {/* On a machine that is neither side there is nothing for the three tools to do, so they are not drawn. */}
+          {paired && <BindCard {...context} ref={bind} preset={preset} overview={overview} bindings={windows?.bindings} />}
+          {paired && <FirewallCard {...context} ref={firewall} preset={preset} overview={overview} rules={windows?.rules} />}
+          {paired && <LinkCard {...context} ref={link} overview={overview} loading={loading || !!error} user={user} setUser={setUser} />}
         </div>
       ) : (
         loading && skeleton(1, "card")

@@ -14,15 +14,11 @@ import { API, PATHS } from "../words";
 const SUGGESTION_LIMIT = 40;
 const PORT_CHECK_MILLISECONDS = 300;
 const WAYS = [
-  [
-    "task",
-    "Watch it run (the default)",
-    "Runs as a task in the Activity panel, where it can ask for a password. It ends when you stop the task or close StackOps.",
-  ],
+  ["task", "While StackOps is open", "Runs as a task in the Activity panel, where it can ask for a password. It ends when you stop the task or close StackOps."],
   [
     "background",
-    "Keep it running",
-    "Starts it and lets go of it. It keeps forwarding after StackOps is closed, until you stop it in the list below or the machine restarts. It cannot ask for a password, so the other machine has to accept your key.",
+    "Until I stop it",
+    "Keeps forwarding after StackOps is closed, until you stop it in the list below or the machine restarts. It cannot ask for a password, so the other machine has to accept your key.",
   ],
 ];
 const portOf = (text: string) => (/^\d{1,5}$/.test(text.trim()) && Number(text) >= 1 && Number(text) <= 65535 ? Number(text) : null);
@@ -79,8 +75,9 @@ export function ForwardForm({ activity, onStarted, preset }: { activity: Activit
     return last ? `The forward did not start. SSH said: ${last}` : error.message;
   }
 
+  const ready = !starting && !!host && !!remote && !!local && free?.free !== false;
   async function submit() {
-    if (starting || !host || !remote || !local) return;
+    if (!ready) return;
     setStarting(true);
     // Options first, then `--`: what was typed as the machine is always read as its name, even when it starts with a dash.
     const run = [
@@ -110,7 +107,13 @@ export function ForwardForm({ activity, onStarted, preset }: { activity: Activit
   }
 
   return (
-    <section className="network-card network-fwd-form">
+    <form
+      className="network-card network-fwd-form"
+      onSubmit={event => {
+        event.preventDefault();
+        void submit();
+      }}
+    >
       {cardHead("New forward")}
       <div className="network-fwd-fields">
         {field(
@@ -169,13 +172,18 @@ export function ForwardForm({ activity, onStarted, preset }: { activity: Activit
           </span>
         </p>
       )}
-      {choiceCards(WAYS, { value: way, onPick: setWay })}
+      <div className="field">
+        <span className="field-label">
+          <span>Keep it running</span>
+        </span>
+        {choiceCards(WAYS, { value: way, onPick: setWay })}
+      </div>
       <div className="network-card-actions">
-        <button className="btn primary" type="button" onClick={submit} disabled={starting || !host || !remote || !local || free?.free === false}>
+        <button className="btn primary" type="submit" disabled={!ready}>
           {icon("play", 16)}
-          <span>Start forwarding</span>
+          <span>{starting ? "Starting…" : "Start forwarding"}</span>
         </button>
       </div>
-    </section>
+    </form>
   );
 }

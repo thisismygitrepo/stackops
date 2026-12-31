@@ -6,34 +6,34 @@ import { confirmAction } from "../../../overlays";
 import { pill } from "../../../widgets";
 import { cardHead, reason, stepList } from "../kit";
 import { PATHS } from "../words";
-import { serviceState } from "./checks";
 
 const lowered = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
+// `standing` is whether SSH is on, as far as the page could tell: "on", "off", "unknown", or undefined while that is being read.
 export function SetupCard({
   activity,
   plan,
-  checks,
+  standing,
   ref,
 }: {
   activity: Activity;
   plan: Wire.SetupPlan;
-  checks?: Wire.SSHDebugCheck[];
+  standing?: "on" | "off" | "unknown";
   ref: Ref<HTMLElement>;
 }) {
   const [starting, setStarting] = useState(false);
   async function run(plan: Wire.SetupPlan) {
     if (starting) return;
     const agreed = await confirmAction({
-      title: "Set up SSH access on this machine?",
+      title: "Switch SSH on for this machine?",
       body: `This will ${plan.steps.map(step => lowered(step.title)).join(", then ")}. ${plan.password.startsWith("Nothing") ? "" : `It asks for ${lowered(plan.password)} `}Once it is on, anyone with an allowed key, or this account's password where passwords are accepted, can sign in from the network.`,
-      confirm: "Set it up",
+      confirm: "Switch it on",
     });
     if (!agreed) return;
     setStarting(true);
     try {
       // Interactive, so the password can be typed where the command asks for it. Every page reads this machine again when the run ends.
-      await activity.start({ title: "Set up SSH access", emoji: "📡", arguments: PATHS.setup.split(" "), interactive: true, reveal: true });
+      await activity.start({ title: "Switch SSH on", emoji: "📡", arguments: PATHS.setup.split(" "), interactive: true, reveal: true });
     } catch (error) {
       if (!(error instanceof Error)) throw error;
       toast(error.message);
@@ -42,11 +42,8 @@ export function SetupCard({
     }
   }
 
-  const standing = checks && serviceState(checks);
   const on = standing === "on";
-  const status = plan.blocker
-    ? pill("Not available here")
-    : standing && (on ? pill("Already on", "good") : standing === "off" ? pill("Not on yet", "warn") : pill("Could not tell if it is on"));
+  const status = plan.blocker ? pill("Not available here") : on ? pill("Already on", "good") : standing === "unknown" && pill("Could not tell if it is on");
   return (
     <section className="network-card network-ssh-setup" ref={ref}>
       {cardHead("Switch SSH on", status)}
@@ -57,8 +54,8 @@ export function SetupCard({
           <>
             <p className="network-setup-lede">
               {on
-                ? `SSH is already switched on, so running this again changes nothing on ${plan.system}. This is what it does:`
-                : `This is what setting up does on ${plan.system}, in order:`}
+                ? `SSH is already on, so running this again changes nothing on ${plan.system}. What it does, in order:`
+                : `What switching it on does on ${plan.system}, in order:`}
             </p>
             {stepList(plan.steps)}
             <dl className="facts network-setup-facts">
@@ -76,9 +73,9 @@ export function SetupCard({
               <pre className="output network-setup-script">{plan.script}</pre>
             </details>
             <div className="network-card-actions">
-              <button className={on ? "btn plain" : "btn primary"} type="button" disabled={starting} onClick={() => run(plan)}>
+              <button className={standing === "off" ? "btn primary" : "btn plain"} type="button" disabled={starting} onClick={() => run(plan)}>
                 {icon("power", 16)}
-                <span>{on ? "Run it anyway" : "Set up SSH access"}</span>
+                <span>{starting ? "Starting…" : on ? "Run it again" : "Switch SSH on"}</span>
               </button>
             </div>
           </>

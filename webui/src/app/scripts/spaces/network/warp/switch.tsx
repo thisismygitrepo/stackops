@@ -21,9 +21,8 @@ const STOPS: [string, string][] = [
   ["any", "At any other address"],
   ["named", "Only at one I name"],
 ];
-// Why the command cannot work in a state of WARP, for the states in which it cannot.
+// Why another address cannot be had in a state of WARP, for the states in which it cannot.
 const BLOCKED: Record<string, string> = {
-  not_installed: "WARP is not installed on this machine. Connecting, at the top of this page, installs it.",
   daemon_down: "The WARP service is not running, so it cannot reconnect. Start it with Connect, at the top of this page.",
 };
 
@@ -31,7 +30,6 @@ const wholeOf = (text: string) => (/^\d{1,3}$/.test(text.trim()) && Number(text)
 const secondsOf = (text: string) => (/^\d{1,3}(\.\d+)?$/.test(text.trim()) ? Number(text) : null);
 
 export function SwitchCard({
-  tools,
   launch,
   busy,
   standing,
@@ -114,9 +112,7 @@ export function SwitchCard({
   return (
     <section className="network-card network-warpswitch" ref={ref}>
       {cardHead("Get another address")}
-      <p className="network-setup-lede">
-        Makes WARP register again and reconnect, then looks at the address the internet sees. It repeats that until the address is a different one.
-      </p>
+      <p className="network-setup-lede">Makes WARP register again and reconnect, until the internet sees a different address.</p>
       <div className="network-warpswitch-steps">
         <ol>
           {STEPS.map(([glyph, title, detail]) => (
@@ -132,22 +128,11 @@ export function SwitchCard({
           <span>{count === null ? "Repeated until it works" : count === 1 ? "Done once" : `Repeated up to ${count} times`}</span>
         </span>
       </div>
-      <div className="network-warpswitch-fields">
-        {field(
-          "Tries",
-          textBox(tries, { inputMode: "numeric", placeholder: String(defaults.tries), disabled: !!blocked, onChange: e => setTries(e.target.value) }),
-          count === null ? "A whole number, 1 or more." : `Default: ${defaults.tries}.`,
-        )}
-        {field(
-          "Pause between steps, in seconds",
-          textBox(wait, { inputMode: "decimal", placeholder: String(defaults.wait), disabled: !!blocked, onChange: e => setWait(e.target.value) }),
-          pause === null ? "A number of seconds, 0 or more." : `Default: ${defaults.wait}.`,
-        )}
-        <div className="field">
-          <span className="field-label">When to stop</span>
-          <Segments options={STOPS} chosen={stop} onPick={setStop} />
-          <span className="field-hint">Default: at any other address.</span>
-        </div>
+      <div className="field">
+        <span className="field-label">
+          <span>When to stop</span>
+        </span>
+        <Segments options={STOPS} chosen={stop} onPick={setStop} />
       </div>
       {wanted &&
         field(
@@ -155,6 +140,24 @@ export function SwitchCard({
           box(!!blocked),
           "Public addresses, with commas, spaces or new lines between them. If the address is one of them already, nothing is changed.",
         )}
+      <details className="fold" open={Boolean(preset.max_trials || preset.wait_seconds)}>
+        <summary>
+          {icon("chevron", 13)}
+          <span>Tries and pauses</span>
+        </summary>
+        <div className="network-warpswitch-fields">
+          {field(
+            "Tries",
+            textBox(tries, { inputMode: "numeric", placeholder: String(defaults.tries), disabled: !!blocked, onChange: e => setTries(e.target.value) }),
+            count === null ? "A whole number, 1 or more." : `Default: ${defaults.tries}.`,
+          )}
+          {field(
+            "Pause between steps, in seconds",
+            textBox(wait, { inputMode: "decimal", placeholder: String(defaults.wait), disabled: !!blocked, onChange: e => setWait(e.target.value) }),
+            pause === null ? "A number of seconds, 0 or more." : `Default: ${defaults.wait}.`,
+          )}
+        </div>
+      </details>
       <p className="network-warpswitch-sentence">
         {waiting} {ending}
       </p>
@@ -162,19 +165,11 @@ export function SwitchCard({
         {blocked && reason(blocked)}
         {!blocked &&
           reason(
-            "Each try disconnects WARP, so connections that are open can drop. A machine enrolled in an organisation's Zero Trust can lose that enrolment, because the command deletes the registration and makes a plain one.",
+            "Each try disconnects WARP, so connections that are open can drop. A machine enrolled in an organisation's Zero Trust can lose that enrolment, because the registration is deleted and a plain one made.",
           )}
         {!blocked && standing === "disconnected" && reason("WARP is off now. This switches it on.")}
       </div>
-      <div className="network-card-actions">
-        {button({
-          label: "All options",
-          glyph: "sliders",
-          title: "The command's own form",
-          onclick: () => tools.open(PATHS.switchAddress, { plain: true }),
-        })}
-        {button({ label: "Get another address", glyph: "sync", tone: "primary", onclick: submit, disabled })}
-      </div>
+      <div className="network-card-actions">{button({ label: "Get another address", glyph: "sync", tone: standing === "connected" ? "primary" : "plain", onclick: submit, disabled })}</div>
     </section>
   );
 }

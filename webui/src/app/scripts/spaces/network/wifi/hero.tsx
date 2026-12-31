@@ -60,7 +60,7 @@ export function WifiHero({
           </div>
         )}
       </div>
-      {current.name_hidden && reason("macOS gives a network's name only to apps with location access. Everything else about the connection is real.")}
+      {current.name_hidden && reason("macOS tells a network's name only to apps with location access, so it is left out here.")}
       <div className="network-facts">
         {fact("Security", current.security)}
         {fact("Kind", signal?.standard && (STANDARDS[signal.standard] ? `${STANDARDS[signal.standard]} (${signal.standard})` : signal.standard))}

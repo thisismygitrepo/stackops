@@ -29,7 +29,6 @@ const sizeOf = (entry: Wire.Exclusion) =>
 const shareOf = (entry: Wire.Exclusion) => 1 - entry.prefix / (entry.family === 4 ? 32 : 128);
 
 export function ExclusionsCard({
-  tools,
   launch,
   busy,
   list,
@@ -65,7 +64,7 @@ export function ExclusionsCard({
     const named = send.length === 1 ? send[0] : `${send.length} addresses`;
     const agreed = await confirmAction({
       title: `Keep ${named} out of WARP?`,
-      body: `${send.length === 1 ? "" : `${send.join(", ")}. `}This adds ${send.length === 1 ? "it" : "them"} to WARP's list and then switches WARP off and on again. That takes a few seconds and can drop connections that are open, and WARP ends up on, also if it is off now. The command asks for your password in ${app.boot.platform === "Windows" ? "the Activity panel" : "a box on this page"}.`,
+      body: `${send.length === 1 ? "" : `${send.join(", ")}. `}This adds ${send.length === 1 ? "it" : "them"} to WARP's list and then switches WARP off and on again. That takes a few seconds and can drop connections that are open, and WARP ends up on, also if it is off now. It asks for your password in ${app.boot.platform === "Windows" ? "the Activity panel" : "a box on this page"}.`,
       confirm: "Keep out",
     });
     if (!agreed) return;
@@ -106,7 +105,7 @@ export function ExclusionsCard({
       )}
       <ul className="network-warpout-list">
         {!list.installed ? (
-          <li>{reason("WARP is not installed on this machine, so there is no list yet. Connecting, at the top of this page, installs it.")}</li>
+          <li>{reason("WARP is not installed on this machine, so there is no list yet.")}</li>
         ) : !list.listed ? (
           <li>{reason("WARP did not hand over its list, most likely because its service is not running. Addresses can still be added below.")}</li>
         ) : !list.entries.length ? (
@@ -139,20 +138,16 @@ export function ExclusionsCard({
         {addable && (
           <p className="network-reason">
             {icon("info", 14)}
-            <span>StackOps has no command that takes an entry off the list. WARP's own tool does, and its help says how:</span>
+            <span>An entry is taken off the list in a terminal, with WARP's own tool. Its help says how:</span>
             {copyChip("warp-cli tunnel ip --help")}
           </p>
         )}
       </div>
-      <div className="network-card-actions">
-        {button({
-          label: "All options",
-          glyph: "sliders",
-          title: "The command's own form",
-          onclick: () => tools.open(PATHS.exclude, { plain: true }),
-        })}
-        {addable && button({ label, glyph: "shield", tone: "primary", onclick: submit, disabled: busy || pending || wrong > 0 || !send.length })}
-      </div>
+      {addable && (
+        <div className="network-card-actions">
+          {button({ label, glyph: "shield", tone: send.length ? "primary" : "plain", onclick: submit, disabled: busy || pending || wrong > 0 || !send.length })}
+        </div>
+      )}
     </section>
   );
 }
