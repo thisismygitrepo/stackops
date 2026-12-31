@@ -20,6 +20,7 @@ export const PAGE_VIEWS = [
   { title: "Explorer", hint: "Walk through the folders of this machine and look inside files", words: "finder files file manager browse preview", glyph: "folder", hash: "#/data/explorer" },
   { title: "Terminal", hint: "A shell on this machine, here in the browser", words: "shell console command line prompt", glyph: "terminal", hash: "#/machine/terminal" },
   { title: "Desktop", hint: "See or control this machine's screen", words: "screen remote desktop vnc display share", glyph: "monitor", hash: "#/machine/desktop" },
+  { title: "App updates", hint: "Apps — The version you have and the latest release of each installed app", words: "update upgrade outdated newer versions", glyph: "download", hash: "#/apps/updates" },
 ];
 
 export const WORDS: Record<string, string> = {
@@ -27,6 +28,7 @@ export const WORDS: Record<string, string> = {
   api: "API", ip: "IP", wifi: "Wi-Fi", tui: "TUI", pwsh: "PowerShell", warp: "WARP", url: "URL", json: "JSON", os: "OS", id: "ID", html: "HTML",
   gpg: "GPG", pyproject: "Python project", directory: "folder", utils: "utilities", attrs: "details", deps: "dependencies", repos: "repositories", config: "settings",
   env: "environment", cpu: "CPU", pid: "process ID", nw: "network", t3: "T3", uv: "uv", wezterm: "WezTerm", ghostty: "Ghostty", tmux: "tmux",
+  tuios: "TUIOS", aoe: "AoE", num: "number of", dir: "folder", tmp: "temporary", repo: "repository", dpi: "DPI", jit: "JIT", lsp: "LSP", pdfs: "PDFs", venv: "environment",
 };
 
 export const TOOL_TITLES: Record<string, string> = {
@@ -72,7 +74,7 @@ export const TOOL_TITLES: Record<string, string> = {
   "agents second-brain status": "Second Brain activity", "agents second-brain prune": "Clean up Second Brain", "agents second-brain alert": "Alerts",
   "agents second-brain alert add": "Record an alert", "agents second-brain alert close": "Close an alert", "agents second-brain alert list": "Open alerts", "agents iter": "Loops",
   "agents iter status": "Loops in progress", "agents iter close": "Close finished tabs", "agents iter clean": "Clear old loop records",
-  "agents config": "Agent lists", "agents config path": "Where a list lives", "agents config init": "Create a list", "agents config validate": "Check a list",
+  "agents config": "Agent lists", "agents config path": "Where the agent lists are kept", "agents config init": "Create an agent list", "agents config validate": "Check an agent list",
   "agents init": "Set up a project", "agents reset": "Reset agents", "agents ask": "Ask a question",
   "devops security scan": "Scan apps or a file", "devops security status": "Security overview", "devops security list": "Installed apps",
   "devops security history": "Scan history", "devops security report": "Look at one scan", "devops security export": "Export a scan",
@@ -132,9 +134,9 @@ export const TOOL_BLURBS: Record<string, string> = {
   "devops config interactive": "One guided run for a new machine. You tick what to install and set up.",
   "devops config copy-assets": "Compare the scripts and settings StackOps ships with the copies on this machine, then copy them.",
   "devops config setup agent": "Choose the coding agent that commands start when you name none.",
-  "devops config setup local-model": "Choose the default local model and server (Ollama or vLLM) saved in your StackOps settings.",
-  "devops config setup editor": "Choose the editor that edit commands open a file in when you name none.",
-  "devops config setup browser": "Choose the browser that browser automation starts when you name none.",
+  "devops config setup local-model": "The local model commands use when you name none, and Ollama or vLLM to serve it.",
+  "devops config setup editor": "The editor a file opens in when you name none.",
+  "devops config setup browser": "The browser agents drive when you name none.",
   "devops config setup data": "Add a file or folder to your backup list by answering a few questions.",
   "devops config setup dotfiles": "Add a settings file to your dotfiles list by answering a few questions.",
   "devops config setup layouts": "Put the starter terminal layouts into your layouts file.",
@@ -276,6 +278,8 @@ export const PASSTHROUGH_TOOLS = new Set(["devops scripts run", "fire run", "uti
 export const OMITTED_FIELDS: Record<string, string[]> = {
   "agents status": ["output_format", "output", "force", "btw"], "devops security history": ["format_type"], "devops security report": ["format_type", "view"],
   "devops scripts path": ["interactive"], "agents iter status": ["interactive"], "terminal summary": ["choose_session"],
+  // The same place to save to, a second time: the sheet keeps the one that comes first.
+  "utils file scrape": ["output"],
 };
 
 // Path fields whose suggestions start in the home folder, by parameter name. What they ask for is a place on this machine, not a file of the working folder.

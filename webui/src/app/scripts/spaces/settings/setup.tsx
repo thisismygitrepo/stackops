@@ -4,8 +4,8 @@ import { Icon } from "../../../../scripts/dom";
 import { agentButton } from "../../agent_ask";
 import { filePlace } from "../../agent_places";
 import type { AppContext } from "../../context";
-import { editButton } from "../../space_kit";
-import { callout } from "../../widgets";
+import { editButton, toolGrid } from "../../space_kit";
+import { callout, sectionHead } from "../../widgets";
 import type { PartProps } from "../home";
 import { Button } from "../../controls";
 import { Header, Retry, focusCard, navigate } from "./controls";
@@ -21,6 +21,9 @@ const PLACE = {
   about: "The things StackOps asks about once: the default cloud, coding agent and multiplexer, and a first backup, dotfile, layout and vault.",
   ideas: ["Set up what is still missing here"],
 };
+
+// Defaults that are not steps, because each has a usual value: the tools that change them.
+const MORE_DEFAULTS = ["devops config setup editor", "devops config setup browser", "devops config setup local-model"];
 
 let proposedAgent: string | undefined;
 
@@ -131,6 +134,10 @@ function Checklist({ context, rest, value }: PartProps & { value: SetupState }) 
           );
         })}
       </ol>
+      <section className="block">
+        {sectionHead("More defaults")}
+        {toolGrid(context.tools, MORE_DEFAULTS)}
+      </section>
     </>
   );
 }

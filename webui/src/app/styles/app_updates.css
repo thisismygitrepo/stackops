@@ -1,5 +1,4 @@
 /* The Apps page (spaces/apps.tsx): finding and selecting in the catalog, the bar that installs what is selected, Updates, and an app's sheet. */
-.store-hero .section-bar { margin: 8px 0 0; }
 .apps > .store-search { margin: 0 0 14px; }
 .apps-section-wait { height: 58px; border-radius: 19px; }
 /* Room under the list for the bar that floats over it, so the last row can be reached. */

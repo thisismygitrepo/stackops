@@ -48,7 +48,7 @@ export function useAsk(activity: Activity, id: Area) {
 }
 
 // The head every view of the page starts with, the same as a view of any other page: the way back, the view's title and what it is for, and
-// its buttons. The Toolbox's own heading for the collection is put away while a view is on show (stackops_page.css).
+// its buttons. The Toolbox leaves its own heading for the collection out while a view is on show (spaces/toolbox.tsx).
 export function partHead({ title, lede, actions }: { title: string; lede: string; actions: React.ReactNode[] }) {
   return (
     <header className="view-head">

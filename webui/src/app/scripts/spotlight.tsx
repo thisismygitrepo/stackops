@@ -7,16 +7,9 @@ import type { AppContext } from "./context";
 import { software } from "./data";
 import { recentTools } from "./memory";
 import { closeAll, showDialog } from "./overlays";
-import { collectionHash, homeOf, movedTo, openTool } from "./tool_homes";
+import { collectionHash, homeOf, inToolbox, isPageAddress, landing, openTool, placeOf } from "./tool_homes";
 import { avatar, emojiTile, glyphTile } from "./widgets";
-import { blurbOf, fullTitleOf, plainText, trailOf } from "./words";
-
-// Where a tool is found: the page that shows it, or its collection in the Toolbox when no page does.
-function placeOf(node: CommandNode) {
-  const hash = node.kind === "command" ? homeOf(node.path)?.hash : movedTo(node);
-  const page = hash && SPACES.find(space => space.id !== "home" && (hash === space.hash || hash.startsWith(space.hash + "/")));
-  return page ? page.title : trailOf(node);
-}
+import { blurbOf, fullTitleOf, plainText } from "./words";
 
 // The order groups are listed in when their best matches are equally good: what the app itself does comes before the catalog of apps.
 const GROUPS = ["Recent", "Suggested", "Pages", "Tools", "Apps", "Collections"] as const;
@@ -30,21 +23,39 @@ interface Entry {
   go(): void;
 }
 
-function commandEntries({ tools }: AppContext): Entry[] {
-  return [...state.nodes.values()]
-    .filter(node => node.kind !== "root")
-    .map(node => ({
-      group: node.kind === "command" ? "Tools" : "Collections",
-      title: fullTitleOf(node),
-      hint: [placeOf(node), blurbOf(node)].filter(Boolean).join(" — "),
-      words: node.path,
-      lead: () => emojiTile(node.icon || (node.kind === "command" ? "✨" : "🗂️"), node.path, 34),
-      go() {
-        if (node.kind === "command") openTool(tools, node.path);
-        else location.hash = collectionHash(node);
-      },
-    }));
+// A collection is listed where it is a place of its own: a collection of the Toolbox that has a page there, or one whose tools are a view
+// inside a page (Agents › Local models). One whose tools are a rail page itself is that page, which is listed already.
+function collectionGroup(node: CommandNode): Group | undefined {
+  if (inToolbox(node)) return landing(node) === node ? "Collections" : undefined;
+  return isPageAddress(collectionHash(node)) ? undefined : "Pages";
 }
+
+function commandEntries({ tools }: AppContext): Entry[] {
+  const entries = [...state.nodes.values()].flatMap((node): Entry[] => {
+    const group = node.kind === "root" ? undefined : node.kind === "command" ? "Tools" : collectionGroup(node);
+    // The command that starts this web UI is neither in the Toolbox nor on a page, and has no place in a search made from inside it.
+    if (!group || (node.kind === "command" && !inToolbox(node) && !homeOf(node.path))) return [];
+    return [
+      {
+        group,
+        title: fullTitleOf(node),
+        hint: [placeOf(node), blurbOf(node)].filter(Boolean).join(" — "),
+        words: node.path,
+        lead: () => emojiTile(node.icon || (node.kind === "command" ? "✨" : "🗂️"), node.path, 34),
+        go() {
+          if (node.kind === "command") openTool(tools, node.path);
+          else location.hash = collectionHash(node);
+        },
+      },
+    ];
+  });
+  // A view of a page and the tool that shows it can carry one name (Routines, tmux style): the view is listed, once.
+  const views = new Set(entries.filter(entry => entry.group === "Pages").map(entry => entry.title + entry.hint.split(" — ")[0]));
+  return entries.filter(entry => entry.group !== "Tools" || !views.has(entry.title + entry.hint.split(" — ")[0]));
+}
+
+// What a match is made on: lower case, with hyphens gone, so "wifi" finds Wi-Fi and "wi-fi" finds wifi.
+const fold = (text: string) => text.toLowerCase().replaceAll("-", "");
 
 function searchIndex(context: AppContext, apps: Entry[]) {
   const pages: Entry[] = [...SPACES, ...PAGE_VIEWS].map(page => ({
@@ -69,11 +80,11 @@ function searchIndex(context: AppContext, apps: Entry[]) {
   });
   const index = [...pages, ...commands, ...apps].map(entry => ({
     entry,
-    title: entry.title.toLowerCase(),
-    text: `${entry.title} ${entry.hint} ${entry.words ?? ""}`.toLowerCase(),
+    title: fold(entry.title),
+    text: fold(`${entry.title} ${entry.hint} ${entry.words ?? ""}`),
   }));
   return (filter: string) => {
-    const terms = filter.toLowerCase().split(/\s+/).filter(Boolean);
+    const terms = fold(filter).split(/\s+/).filter(Boolean);
     if (!terms.length) return [...recent, ...suggested, ...pages.slice(0, 7)];
     const rank = (title: string) => terms.reduce((score, term) => score + (title.includes(term) ? 0 : 2), title.startsWith(terms[0]) ? 0 : 1);
     const found = index

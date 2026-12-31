@@ -1,5 +1,6 @@
 import { lineage, type CommandNode } from "../../scripts/state";
 import { TOOL_BLURBS, TOOL_TITLES, WORDS } from "./catalog";
+import { MORE_BLURBS, MORE_TITLES } from "./tool_words";
 
 export function humanize(name: string) {
   const words = name.replace(/^-+/, "").split(/[-_\s]+/).filter(Boolean).map((word) => WORDS[word.toLowerCase()] ?? word.toLowerCase());
@@ -20,11 +21,13 @@ export function friendlyText(text: string) {
   return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
 }
 
-export const titleOf = (node: CommandNode) => TOOL_TITLES[node.path] ?? humanize(node.name);
-export const blurbOf = (node: CommandNode) => TOOL_BLURBS[node.path] ?? friendlyText(node.summary);
+const namedTitle = (path: string): string | undefined => TOOL_TITLES[path] ?? MORE_TITLES[path];
+export const titleOf = (node: CommandNode) => namedTitle(node.path) ?? humanize(node.name);
+export const blurbOf = (node: CommandNode) => TOOL_BLURBS[node.path] ?? MORE_BLURBS[node.path] ?? friendlyText(node.summary);
+// A tool nobody has named yet keeps the command's own word, with its collection after it so that two of them can be told apart.
 export function fullTitleOf(node: CommandNode) {
   const parent = lineage(node).at(-2);
-  return TOOL_TITLES[node.path] || !parent ? titleOf(node) : `${titleOf(node)} · ${titleOf(parent)}`;
+  return namedTitle(node.path) || !parent ? titleOf(node) : `${titleOf(node)} · ${titleOf(parent)}`;
 }
 export const trailOf = (node: CommandNode) => lineage(node).slice(0, -1).map(titleOf).join(" › ");
 export const plural = (count: number, word: string) => `${count.toLocaleString()} ${word}${count === 1 ? "" : "s"}`;

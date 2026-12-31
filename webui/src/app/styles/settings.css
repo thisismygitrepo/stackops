@@ -84,6 +84,8 @@
 .settings-setup-notes { display: grid; gap: 8px; margin-top: 14px; }
 .settings-setup-notes:empty { display: none; }
 .settings-setup-list { display: grid; gap: 10px; margin-top: 18px; }
+/* The three defaults under the steps share the row, so it has no hole at its end. */
+.settings-setup .tool-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 .settings-step-wait { height: 88px; margin-bottom: 10px; border-radius: 20px; }
 .settings-step { display: grid; grid-template-columns: 30px 40px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px 16px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 20px; outline-offset: 3px; }
 .settings-step-mark { display: grid; place-items: center; width: 30px; height: 30px; font-size: 13px; font-weight: 700; color: var(--ink-faint); border: 1.5px dashed var(--line-strong); border-radius: 50%; }

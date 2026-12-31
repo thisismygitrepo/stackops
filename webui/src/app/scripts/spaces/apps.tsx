@@ -7,7 +7,7 @@ import type { AppContext } from "../context";
 import { Segments } from "../controls";
 import { software } from "../data";
 import { confirmAction } from "../overlays";
-import { editButton, refreshButton } from "../space_kit";
+import { editButton, refreshButton, viewHead } from "../space_kit";
 import { plural } from "../words";
 import { MY_CATALOG } from "./apps/activity_words";
 import { Browse } from "./apps/browse";
@@ -119,26 +119,20 @@ export function Apps({ context, rest }: { context: AppContext; rest: string[] })
 
   return (
     <section className="view apps enter">
-      <header className="store-hero">
-        <div className="store-top">
-          <h1>Apps</h1>
-          <div className="view-actions">
-            {ask}
-            {refreshButton(() => setRefresh(count => count + 1))}
-            {editButton(activity, MY_CATALOG, { label: "Edit my catalog" })}
-          </div>
-        </div>
-        <p>{LEDES[section]}</p>
-        <div className="section-bar">
-          <Segments
-            options={SECTIONS}
-            chosen={section}
-            onPick={id => {
-              location.hash = HASHES[id];
-            }}
-          />
-        </div>
-      </header>
+      {viewHead({
+        title: "Apps",
+        lede: LEDES[section],
+        actions: [ask, refreshButton(() => setRefresh(count => count + 1)), editButton(activity, MY_CATALOG, { label: "Edit my catalog" })],
+      })}
+      <div className="section-bar">
+        <Segments
+          options={SECTIONS}
+          chosen={section}
+          onPick={id => {
+            location.hash = HASHES[id];
+          }}
+        />
+      </div>
       <Suspense fallback={<div className="skeleton apps-section-wait" />}>
         {section === "activity" ? (
           <ProjectActivity context={context} rest={rest} refresh={refresh} openApp={openApp} />
