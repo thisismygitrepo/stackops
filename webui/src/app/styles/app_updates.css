@@ -24,7 +24,7 @@
 .apps .app-text h3 > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .apps .app-text h3 .pill { flex: none; height: 18px; padding: 0 7px; font-size: 10.5px; }
 .app-card kbd { flex: none; }
-.app-add[aria-pressed="true"] { color: #fff; background: var(--brand); }
+.app-add[aria-pressed="true"] { color: #fff; background: var(--brand-ground); }
 .app-add[aria-pressed="true"] svg:first-child { opacity: 0; transform: scale(0.3) rotate(90deg); }
 .app-add[aria-pressed="true"] svg:last-child { opacity: 1; transform: none; }
 .problem-details { max-width: 62ch; font-size: 12.5px; }

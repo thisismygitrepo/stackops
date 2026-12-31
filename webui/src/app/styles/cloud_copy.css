@@ -17,7 +17,7 @@
 .cloud-copy-way:hover { border-color: var(--violet); transform: translateY(-1px); }
 .cloud-copy-way[aria-pressed="true"] { background: var(--brand-wash); border-color: color-mix(in srgb, var(--violet) 50%, transparent); box-shadow: var(--shadow); }
 .cloud-copy-way-mark { display: grid; flex: none; place-items: center; width: 42px; height: 42px; color: var(--ink-faint); background: var(--well); border-radius: 13px; transition: background 0.2s, color 0.2s; }
-.cloud-copy-way[aria-pressed="true"] .cloud-copy-way-mark { color: #fff; background: var(--brand); }
+.cloud-copy-way[aria-pressed="true"] .cloud-copy-way-mark { color: #fff; background: var(--brand-ground); }
 .cloud-copy-way-text { display: grid; min-width: 0; }
 .cloud-copy-way-text strong { font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; }
 .cloud-copy-way-text span { font-size: 12.5px; color: var(--ink-soft); }
@@ -31,7 +31,7 @@
 .cloud-copy-stop:last-child { padding-bottom: 0; }
 .cloud-copy-stop:last-child::before { display: none; }
 .cloud-copy-stop-mark { display: grid; place-items: center; width: 30px; height: 30px; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); background: var(--panel-solid); border: 1.5px solid var(--line-strong); border-radius: 50%; transition: background 0.25s, color 0.25s, border-color 0.25s; }
-.cloud-copy-stop.done .cloud-copy-stop-mark { color: #fff; background: var(--brand); border-color: transparent; }
+.cloud-copy-stop.done .cloud-copy-stop-mark { color: #fff; background: var(--brand-ground); border-color: transparent; }
 .cloud-copy-stop-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .cloud-copy-stop-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-height: 30px; padding-top: 3px; }
 .cloud-copy-stop-head h2 { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; }
@@ -113,7 +113,7 @@ button.cloud-copy-row-main:hover { background: var(--well); }
 .cloud-copy-treat-head:disabled { opacity: 1; }
 .cloud-copy-treat-head:disabled .switch { opacity: 0.45; }
 .cloud-copy-treat-glyph { display: grid; flex: none; place-items: center; width: 34px; height: 34px; color: var(--ink-soft); background: var(--well); border-radius: 11px; transition: background 0.2s, color 0.2s; }
-.cloud-copy-treat.on .cloud-copy-treat-glyph { color: #fff; background: var(--brand); }
+.cloud-copy-treat.on .cloud-copy-treat-glyph { color: #fff; background: var(--brand-ground); }
 .cloud-copy-treat-text { display: grid; flex: 1; gap: 1px; min-width: 0; }
 .cloud-copy-treat-text strong { font-weight: 650; }
 .cloud-copy-treat-text span { font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }

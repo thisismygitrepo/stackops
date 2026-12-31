@@ -86,7 +86,7 @@
 .cloud-mount-empty > p { max-width: 56ch; font-size: 13.5px; color: var(--ink-soft); }
 .cloud-mount-empty ol { display: grid; gap: 10px; width: min(560px, 100%); margin: 14px 0 10px; padding: 16px 18px; text-align: left; background: var(--well); border-radius: 16px; }
 .cloud-mount-empty li { display: flex; align-items: flex-start; gap: 11px; font-size: 13.5px; color: var(--ink-soft); }
-.cloud-mount-empty li b { display: grid; flex: none; place-items: center; width: 22px; height: 22px; font-size: 12px; font-weight: 700; color: #fff; background: var(--brand); border-radius: 50%; }
+.cloud-mount-empty li b { display: grid; flex: none; place-items: center; width: 22px; height: 22px; font-size: 12px; font-weight: 700; color: #fff; background: var(--brand-ground); border-radius: 50%; }
 .cloud-mount-empty li .copy-chip { margin-left: 0; padding: 2px 8px; color: var(--ink); background: var(--panel-solid); vertical-align: middle; }
 .cloud-mount-empty li .copy-chip svg { opacity: 0.5; }
 .cloud-mount-empty .cloud-mount-actions { justify-content: center; margin-bottom: 6px; }

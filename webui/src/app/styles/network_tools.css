@@ -97,7 +97,7 @@
 .network-wsl-side span { font-size: 12.5px; }
 .network-wsl-side.here { background: var(--brand-wash); border-color: color-mix(in srgb, var(--violet) 45%, transparent); }
 .network-wsl-side.here > svg { color: var(--violet); }
-.network-wsl-side em { position: absolute; top: 12px; right: 12px; padding: 0 8px; font-size: 11px; font-style: normal; font-weight: 650; line-height: 20px; color: #fff; background: var(--brand); border-radius: 999px; }
+.network-wsl-side em { position: absolute; top: 12px; right: 12px; padding: 0 8px; font-size: 11px; font-style: normal; font-weight: 650; line-height: 20px; color: #fff; background: var(--brand-ground); border-radius: 999px; }
 .network-wsl-between { display: grid; align-self: center; color: var(--ink-faint); }
 .network-wsl-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .network-wsl-held { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }

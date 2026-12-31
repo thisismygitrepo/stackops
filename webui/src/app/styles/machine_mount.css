@@ -8,7 +8,7 @@
 .mount-card-head { display: flex; align-items: center; gap: 10px; padding: 18px 20px 2px; }
 .mount-card-head h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
 .mount-card-head .search-input { width: 220px; }
-.mount-step { display: inline-grid; flex: none; place-items: center; width: 22px; height: 22px; font-size: 12px; font-weight: 700; line-height: 1; color: #fff; background: var(--brand); border-radius: 50%; }
+.mount-step { display: inline-grid; flex: none; place-items: center; width: 22px; height: 22px; font-size: 12px; font-weight: 700; line-height: 1; color: #fff; background: var(--brand-ground); border-radius: 50%; }
 .mount-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 10px 10px 12px; }
 .mount-list > .notice { margin: 2px 10px 4px; border: 0; }
 .mount-list > .skeleton { margin: 0 10px; }

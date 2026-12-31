@@ -81,7 +81,7 @@
 
 .cloud-sync-flow { display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; gap: 6px; color: var(--violet); }
 .cloud-sync-flow i { width: 2px; background: linear-gradient(var(--line-strong), var(--line-strong)) center / 2px 100% no-repeat; opacity: 0.7; }
-.cloud-sync-flow span { display: grid; place-items: center; width: 44px; height: 44px; color: #fff; background: var(--brand); border-radius: 50%; box-shadow: 0 10px 24px -12px var(--violet); animation: pop-in 0.35s var(--spring); }
+.cloud-sync-flow span { display: grid; place-items: center; width: 44px; height: 44px; color: #fff; background: var(--brand-ground); border-radius: 50%; box-shadow: 0 10px 24px -12px var(--violet); animation: pop-in 0.35s var(--spring); }
 
 /* Which way, the switch that also deletes, and what that means in a sentence. */
 .cloud-sync-way { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }

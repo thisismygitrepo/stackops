@@ -35,7 +35,7 @@
 .app-add svg { grid-area: 1 / 1; transition: transform 0.4s var(--spring), opacity 0.2s; }
 .app-add svg:last-child { opacity: 0; transform: scale(0.3) rotate(-90deg); }
 .app-card.picked { border-color: color-mix(in srgb, var(--violet) 60%, transparent); background: var(--brand-wash); }
-.app-card.picked .app-add { color: #fff; background: var(--brand); }
+.app-card.picked .app-add { color: #fff; background: var(--brand-ground); }
 .app-card.picked .app-add svg:first-child { opacity: 0; transform: scale(0.3) rotate(90deg); }
 .app-card.picked .app-add svg:last-child { opacity: 1; transform: none; }
 /* The tray is centred on the page column, not the window: the offset is half the rail's width (96px, 76px when narrow). */

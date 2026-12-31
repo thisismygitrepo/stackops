@@ -17,7 +17,7 @@
 .vault-rotate-step { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px 0 5px; font-size: 12.5px; font-weight: 650; color: var(--ink-faint); border-radius: 999px; transition: background 0.2s, color 0.2s; }
 .vault-rotate-step b { display: grid; place-items: center; width: 20px; height: 20px; font-size: 11px; font-weight: 700; color: var(--ink-soft); background: var(--well); border-radius: 50%; }
 .vault-rotate-step.now { color: var(--ink); background: var(--violet-wash); }
-.vault-rotate-step.now b { color: #fff; background: var(--brand); }
+.vault-rotate-step.now b { color: #fff; background: var(--brand-ground); }
 .vault-rotate-step.past { color: var(--ink-soft); }
 .vault-rotate-step.past b { color: var(--good); background: color-mix(in srgb, var(--good) 16%, transparent); }
 button.vault-rotate-step:hover { color: var(--ink); background: var(--well); }
