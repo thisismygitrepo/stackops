@@ -35,6 +35,7 @@ const SHOWN: { at: string; groups?: string[]; does?: string[]; opens?: string[] 
   { at: "#/home/files/data", does: ["devops data path", "devops data init", "devops data edit"] },
   { at: "#/home/files/repos", does: ["devops repos path", "devops repos init", "devops repos validate", "devops repos edit"] },
   { at: "#/home/files/dotfiles", does: ["devops config dotfiles path", "devops config dotfiles init", "devops config dotfiles validate"] },
+  { at: "#/home/files/layouts", does: ["terminal path", "terminal init", "terminal validate", "terminal edit"] },
   { at: "#/home/files", opens: ["devops config edit", "devops config path", "devops config init", "devops config validate", "devops config export-example"] },
   {
     at: "#/home/setup", groups: ["devops config setup"],
@@ -43,6 +44,8 @@ const SHOWN: { at: string; groups?: string[]; does?: string[]; opens?: string[] 
   { at: "#/home/scripts", opens: ["devops config init-script"] },
   { at: "#/home/assets", opens: ["devops config copy-assets"] },
   { at: "#/", groups: ["devops config"], opens: ["devops config interactive"] },
+  // What runs now and the saved layouts are the Sessions page itself; its buttons start, open, end and save sessions.
+  { at: "#/sessions", does: ["terminal summary", "terminal list"], opens: ["terminal run", "terminal attach", "terminal kill", "terminal export"] },
   {
     at: "#/sessions", groups: ["devops config terminal"],
     opens: [

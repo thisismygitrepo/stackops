@@ -5,7 +5,7 @@ export const TOOLBOX_BLURBS: Record<string, string> = {
   devops: "The defaults for a local model, editor and browser, and the tools that work on StackOps itself.",
   "devops config setup": "Defaults the guided setup has no step for: the local model, the editor and the browser.",
   cloud: "Browse, search, upload and download files in your OneDrive accounts.",
-  terminal: "Start saved layouts, see and end running sessions, and keep layout files in order.",
+  terminal: "Run every tab of a layout file a few at a time, follow sessions until they finish, split a layout that has too many tabs, start a layout file from a template, and run one Python function in several panes.",
   agents: "Add a note to what agents keep between runs, record or close an alert, and see where the agent lists are kept.",
   "agents second-brain": "Add a note to what agents keep between runs, and record or close an alert.",
   "agents second-brain alert": "What an agent wants you not to miss: record an alert, or close one.",
