@@ -1,7 +1,8 @@
 import type { ActivityView, CatalogId, CatalogView } from "../../../../api/contracts";
 import { YEAR_DAYS, bandOf, daysSince, type Band, type Scope, type Sort } from "./activity_words";
 
-export type Flag = "installed" | "offered";
+// `installed` keeps only the apps on this machine. `others` lets in the apps that cannot be installed on this system, which stay out otherwise.
+export type Flag = "installed" | "others";
 export type Filters = { term: string; flags: Set<Flag>; bands: Set<Band>; catalog: Scope };
 export type Model = ReturnType<typeof prepare>;
 export type Project = Model["projects"][number];
@@ -24,21 +25,21 @@ export function narrow(projects: Project[], filters: Filters) {
   const terms = filters.term.toLowerCase().split(/\s+/).filter(Boolean);
   const catalogCounts = { both: 0, library: 0, user: 0 };
   const bandCounts: Record<Band, number> = { month: 0, half: 0, year: 0, two: 0, older: 0, none: 0 };
-  const flagCounts = { installed: 0, offered: 0 };
+  const flagCounts = { installed: 0, others: 0 };
   const rows: Project[] = [];
   let longest = YEAR_DAYS;
   for (const project of projects) {
-    if (inCatalog(project, "both")) catalogCounts.both++;
-    catalogCounts[project.catalog]++;
+    const here = filters.flags.has("others") || project.offered;
+    if (here && inCatalog(project, "both")) catalogCounts.both++;
+    if (here) catalogCounts[project.catalog]++;
     if (!inCatalog(project, filters.catalog)) continue;
-    longest = Math.max(longest, project.days ?? 0);
+    if (here) longest = Math.max(longest, project.days ?? 0);
     if (!terms.every((term) => project.haystack.includes(term))) continue;
     const installed = !filters.flags.has("installed") || project.installed;
-    const offered = !filters.flags.has("offered") || project.offered;
     const banded = !filters.bands.size || filters.bands.has(project.band);
-    if (banded && project.installed && offered) flagCounts.installed++;
-    if (banded && project.offered && installed) flagCounts.offered++;
-    if (!installed || !offered) continue;
+    if (banded && project.installed && here) flagCounts.installed++;
+    if (banded && !project.offered && installed) flagCounts.others++;
+    if (!installed || !here) continue;
     bandCounts[project.band]++;
     if (banded) rows.push(project);
   }

@@ -1,10 +1,9 @@
-import { BANDS, QUIET_BANDS, appCount, type Band } from "./activity_words";
+import { BANDS, appCount, type Band } from "./activity_words";
 
 type Props = { bands: Set<Band>; counts: Record<Band, number>; change: (next: Set<Band>) => void };
 
 export function ActivityChart({ bands, counts, change }: Props) {
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
-  const quiet = bands.size === QUIET_BANDS.length && QUIET_BANDS.every((id) => bands.has(id));
   function toggle(id: Band) {
     const next = new Set(bands);
     if (!next.delete(id)) next.add(id);
@@ -29,11 +28,6 @@ export function ActivityChart({ bands, counts, change }: Props) {
             <i className="apps-activity-swatch" data-band={id} /><span>{label}</span><b>{counts[id].toLocaleString()}</b>
           </button>
         ))}
-        <span className="apps-activity-rule" />
-        <button className="chip-button apps-activity-quiet" type="button" aria-pressed={quiet}
-          title="Only the apps whose last commit is more than a year old" onClick={() => change(new Set(quiet ? [] : QUIET_BANDS))}>
-          <span>Quiet for over a year</span><b>{QUIET_BANDS.reduce((sum, id) => sum + counts[id], 0).toLocaleString()}</b>
-        </button>
       </div>
     </div>
   );

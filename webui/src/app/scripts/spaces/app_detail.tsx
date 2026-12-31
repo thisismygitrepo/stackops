@@ -10,6 +10,7 @@ import { copyChip } from "../widgets";
 import { plainText, relativeTime } from "../words";
 import { removeApp } from "./app_remove";
 import { Avatar } from "./apps/avatar";
+import { versionText } from "./apps/version_text";
 
 type Props = {
   app: SoftwareApp;
@@ -54,13 +55,7 @@ function Details({ app, categories, picked, activity, onToggle, onInstall, sheet
   const latest = answer?.latest_version;
   const wait = <span className="skeleton version-wait" />;
   const failed = <span className="pill bad">Check failed</span>;
-  const installLabel = !app.installed
-    ? "Install now"
-    : behind
-      ? `Update to ${latest}`
-      : latest && answer?.standing === "current"
-        ? "Reinstall"
-        : "Update now";
+  const installLabel = !app.installed ? "Install" : behind ? `Update to ${versionText(latest ?? "")}` : latest && answer?.standing === "current" ? "Reinstall" : "Update";
   const ask = useMemo(
     () =>
       agentButton(activity, {
@@ -81,18 +76,17 @@ function Details({ app, categories, picked, activity, onToggle, onInstall, sheet
             <h1>{app.name}</h1>
             <p>{plainText(app.summary)}</p>
             <div className="app-detail-pills">
-              {app.installed && <span className="pill good">Installed on this machine</span>}
+              {app.installed && <span className="pill good">Installed</span>}
               {app.mine && <span className="pill accent">From my catalog</span>}
+              {titles.map(title => (
+                <span key={title} className="pill">
+                  {title}
+                </span>
+              ))}
             </div>
           </div>
         </header>
         <dl className="facts">
-          {titles.length > 0 && (
-            <>
-              <dt>Category</dt>
-              <dd>{titles.join(", ")}</dd>
-            </>
-          )}
           {app.license && (
             <>
               <dt>License</dt>
@@ -126,12 +120,12 @@ function Details({ app, categories, picked, activity, onToggle, onInstall, sheet
                     ) : !answer ? (
                       wait
                     ) : mine ? (
-                      <span className="version">{mine}</span>
+                      <span className="version">{versionText(mine)}</span>
                     ) : (
-                      <span className="pill warn">The app does not say</span>
+                      <span className="pill warn">Version unknown</span>
                     )}
                     {latest && answer?.standing === "current" && <span className="pill good">Up to date</span>}
-                    {latest && answer?.standing === "ahead" && <span className="pill">Ahead of the latest release</span>}
+                    {latest && answer?.standing === "ahead" && <span className="pill">Newer than the latest release</span>}
                   </div>
                   <div>
                     <Dated lead="installed" value={app.installed_at} />
@@ -151,7 +145,7 @@ function Details({ app, categories, picked, activity, onToggle, onInstall, sheet
                     ) : !answer ? (
                       wait
                     ) : latest ? (
-                      <span className={behind ? "version new" : "version"}>{latest}</span>
+                      <span className={behind ? "version new" : "version"}>{versionText(latest)}</span>
                     ) : (
                       <span className="pill">No release published</span>
                     )}
@@ -186,26 +180,28 @@ function Details({ app, categories, picked, activity, onToggle, onInstall, sheet
       <div className="sheet-foot">
         {ask}
         {app.installed && (
-          <Button
-            glyph="trash"
-            className="ghost app-delete"
-            title="Deletes this app from this machine"
+          <button
+            className="icon-btn danger"
+            type="button"
+            title={`Delete ${app.name} from this machine`}
+            aria-label={`Delete ${app.name}`}
             onClick={async () => {
               if (await removeApp(app, activity)) sheet.close();
             }}
           >
-            Delete
-          </Button>
+            <Icon name="trash" size={16} />
+          </button>
         )}
         <span className="spacer" />
         <Button
           glyph={picked ? "close" : "plus"}
+          title={picked ? "Takes it out of the apps selected on the page" : "Adds it to the apps selected on the page, to install them together"}
           onClick={() => {
             onToggle();
             sheet.close();
           }}
         >
-          {picked ? "Remove from selection" : "Add to selection"}
+          {picked ? "Deselect" : "Select"}
         </Button>
         <Button
           glyph="download"

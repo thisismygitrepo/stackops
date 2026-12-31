@@ -6,11 +6,11 @@ import { editFile } from "../../space_kit";
 import { ActivityChart } from "./activity_chart";
 import { ProjectList } from "./activity_list";
 import { narrow, sortRows, type Filters, type Flag, type Model } from "./activity_model";
-import { CATALOGS, CATALOG_CHOICES, MY_CATALOG, MY_CATALOG_HASH, REPORT_PATH, SORTS, appCount, type Scope, type Sort } from "./activity_words";
+import { CATALOGS, CATALOG_CHOICES, MY_CATALOG, MY_CATALOG_HASH, SORTS, appCount, type Scope, type Sort } from "./activity_words";
 
 const FLAG_CHIPS = [
   ["installed", "Installed here", "Only the apps that are on this machine"],
-  ["offered", "For this system", "Leaves out the apps that cannot be installed on this system"],
+  ["others", "Other systems", "Also lists the apps that cannot be installed on this system"],
 ] as const;
 const CATALOG_NAMES = { both: "Both", library: CATALOGS.library.short, user: CATALOGS.user.short };
 const empty = (catalog: Scope): Filters => ({ catalog, term: "", flags: new Set(), bands: new Set() });
@@ -67,16 +67,16 @@ export function Report({ context, model, initial, openApp }: Props) {
   return (
     <section className="panel apps-activity-panel">
       <header className="panel-head">
-        <h2>Last commit of each project</h2><span className="spacer" />
-        <Button glyph="sliders" small title="The report command's own form: the same list as a table, from another catalog file if you like"
-          onClick={() => context.tools.open(REPORT_PATH, { plain: true })}>All options</Button>
+        <h2>Last commit of each project</h2>
       </header>
       <div className="panel-body">
         <div className="apps-activity-scope">
-          <Segments options={options} chosen={filters.catalog} onPick={(catalog) => update(catalog, sort)} />
+          {(filters.catalog !== "both" || (catalogCounts.library > 0 && catalogCounts.user > 0)) &&
+            <Segments options={options} chosen={filters.catalog} onPick={(catalog) => update(catalog, sort)} />}
           <div className="chip-row">
-            {FLAG_CHIPS.map(([flag, label, title]) => <button key={flag} className="chip-button" type="button" title={title}
-              aria-pressed={filters.flags.has(flag)} onClick={() => toggle(flag)}><span>{label}</span><b>{flagCounts[flag].toLocaleString()}</b></button>)}
+            {FLAG_CHIPS.map(([flag, label, title]) => (flagCounts[flag] > 0 || filters.flags.has(flag)) &&
+              <button key={flag} className="chip-button" type="button" title={title} aria-pressed={filters.flags.has(flag)}
+                onClick={() => toggle(flag)}><span>{label}</span><b>{flagCounts[flag].toLocaleString()}</b></button>)}
           </div>
           <span className="spacer" />
           <Search label="Find by name, project or description" text={filters.term} change={(term) => setFilters({ ...filters, term })} />
