@@ -1,16 +1,15 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { toolArrival } from "../arrival";
-import { useStale } from "../../hooks";
-import { Button } from "../../controls";
+import { useStale, useVisibleInterval } from "../../hooks";
 import type { PageProps } from "../../Panel";
 import { type MountPlan, type MountRun, type MountNote, findDevice, titleOf } from "./mount/model";
 import type * as Wire from "../../../../api/contracts";
-import { HttpError } from "../../../../scripts/state";
+import { HttpError, request } from "../../../../scripts/state";
 import "../../../styles/machine_mount.css";
-import { formatClock } from "../../../../scripts/dom";
 import { agentButton } from "../../agent_ask";
-import { backLink } from "../../space_kit";
-import { button, notice } from "../../widgets";
+import { backLink, refreshButton } from "../../space_kit";
+import { callout, notice } from "../../widgets";
+import { failureNotice } from "./failure";
 import { readPicture } from "./mount/api";
 import { mountBanner } from "./mount/banner";
 import { DeviceList } from "./mount/device_list";
@@ -19,18 +18,18 @@ import { runMount } from "./mount/run";
 import { MOUNT_HASH, MOUNT_PATH, blockText } from "./mount/words";
 
 const MACHINE_HASH = "#/machine";
+const WATCH_MILLISECONDS = 4000;
 // Up to this width the card sits under the list (machine_mount.css), so choosing a device has to bring it into view.
 const STACKED_LAYOUT = "(max-width: 1100px)";
 
 const arrival = toolArrival(MOUNT_HASH);
 export const open = arrival.open;
 
-export function Page({ context: { activity, tools } }: PageProps) {
+export function Page({ context: { activity } }: PageProps) {
   const incoming = arrival.useArrival();
   const origin = incoming?.origin || MACHINE_HASH;
   const [picture, setPicture] = useState<Wire.MountPicture | null>(null);
   const [problem, setProblem] = useState<Error>();
-  const [readAt, setReadAt] = useState(0);
   const [picked, setPicked] = useState("");
   const [note, setNote] = useState<MountNote | null>(null);
   const [run, setRun] = useState<MountRun | null>(null);
@@ -51,7 +50,6 @@ export function Page({ context: { activity, tools } }: PageProps) {
       if (signal.aborted) return null;
       setProblem(undefined);
       setPicture(next);
-      setReadAt(Date.now() / 1000);
       if (fresh.current) {
         fresh.current = false;
         const query = incoming?.preset.device_query?.trim();
@@ -91,8 +89,26 @@ export function Page({ context: { activity, tools } }: PageProps) {
     if (run?.phase !== "mounting") void read();
   });
   const busy = launching || run?.phase === "mounting";
+  // A disk that is plugged in, or mounted by something else, changes what the system has mounted. The list is read again when that does.
+  const mark = useRef<string | null>(null);
+  const watching = useRef(false);
+  useVisibleInterval(
+    async () => {
+      if (busy || loading || watching.current) return;
+      watching.current = true;
+      const answer = await request<Pick<Wire.StoragePicture, "mark">>("GET", "/api/machine/devices/mark").catch(() => null);
+      watching.current = false;
+      if (!answer || !active.current) return;
+      const changed = mark.current !== null && mark.current !== answer.mark;
+      mark.current = answer.mark;
+      if (changed) void read();
+    },
+    picture ? WATCH_MILLISECONDS : null,
+  );
   const unsupported = problem instanceof HttpError && problem.status === 501;
   const device = picture?.devices.find(device => device.path === picked) ?? null;
+  // The choices only have a place on the page while there is something to choose them for.
+  const mountable = picture?.devices.some(device => device.state === "ready") ?? false;
   async function mount(device: Wire.MountDevice, plan: MountPlan) {
     if (busy) return;
     setLaunching(true);
@@ -120,32 +136,24 @@ export function Page({ context: { activity, tools } }: PageProps) {
           <p>Pick a disk or one of its parts, say where it should appear, and mount it.</p>
         </div>
         <div className="view-actions">
-          <span className="mount-stamp">{picture && "Read at " + formatClock(readAt)}</span>
           {agentButton(activity, { commands: [MOUNT_PATH] })}
-          <Button glyph="sliders" title="The command's own form, with everything it can do" onClick={() => tools.open(MOUNT_PATH, { plain: true })}>
-            Every option
-          </Button>
-          <Button glyph="refresh" disabled={loading} onClick={read}>
-            Refresh
-          </Button>
+          {refreshButton(read)}
         </div>
       </header>
       {run && mountBanner(run, { onReveal: () => activity.reveal(run.id), onDismiss: () => setRun(null) })}
       {problem ? (
-        notice({
-          glyph: unsupported ? "plug" : "alert",
-          tone: unsupported ? "" : "bad",
-          title: unsupported ? "Mounting is not available on this system" : "The device list could not be read",
-          body: problem.message,
-          action: !unsupported && button({ label: "Try again", glyph: "refresh", small: true, onclick: read }),
-        })
+        unsupported ? (
+          notice({ glyph: "plug", title: "Mounting is not available on this system", body: problem.message })
+        ) : (
+          failureNotice({ title: "The device list could not be read", plain: "The system did not answer when asked for its devices.", error: problem, retry: read })
+        )
       ) : (
-        <div className="mount-columns">
+        <div className={mountable ? "mount-columns" : "mount-columns alone"}>
+          {note && !device && <div className="mount-note">{callout({ tone: "warn", title: note.title, text: note.body })}</div>}
           <DeviceList
             key={revision}
             picture={picture}
             picked={picked}
-            onRefresh={read}
             onPick={device => {
               setPicked(device.path);
               setNote(null);
@@ -153,18 +161,11 @@ export function Page({ context: { activity, tools } }: PageProps) {
                 requestAnimationFrame(() => card.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
             }}
           />
-          <aside ref={card} className="mount-card mount-plan">
-            <PlanCard
-              key={revision}
-              picture={picture}
-              device={device}
-              preset={incoming?.preset ?? null}
-              note={note}
-              busy={busy}
-              tools={tools}
-              onMount={mount}
-            />
-          </aside>
+          {mountable && (
+            <aside ref={card} className="mount-card mount-plan">
+              <PlanCard key={revision} picture={picture} device={device} preset={incoming?.preset ?? null} busy={busy} onMount={mount} />
+            </aside>
+          )}
         </div>
       )}
     </div>

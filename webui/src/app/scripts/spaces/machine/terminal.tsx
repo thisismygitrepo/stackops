@@ -3,10 +3,13 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import type { ShellSummary } from "../../../../api/contracts";
 import { Icon, tildify, toast } from "../../../../scripts/dom";
 import { on, state } from "../../../../scripts/state";
+import { agentButton } from "../../agent_ask";
 import { consoleText } from "../../console_session";
 import { Button } from "../../controls";
 import type { PageProps } from "../../Panel";
-import { copyText } from "../../widgets";
+import { backLink } from "../../space_kit";
+import { copyText, notice } from "../../widgets";
+import { failureNotice } from "./failure";
 import { shellApi } from "./terminal/api";
 import { mountShellSession } from "./terminal/session";
 
@@ -30,7 +33,7 @@ function Shell({ active, shells, busy, select, close, onExit }: ShellProps) {
   const [disconnected, setDisconnected] = useState(false);
   const [failure, setFailure] = useState("");
   const running = active.exit_code === null;
-  const status = disconnected ? "Disconnected" : running ? `Live · ${active.label}` : active.exit_code === 0 ? "Exited" : `Exit ${active.exit_code}`;
+  const status = disconnected ? "Disconnected" : running ? `Live · ${active.label}` : active.exit_code === 0 ? "Ended" : `Ended with code ${active.exit_code}`;
 
   useEffect(() => {
     const host = pane.current!;
@@ -62,7 +65,7 @@ function Shell({ active, shells, busy, select, close, onExit }: ShellProps) {
   async function copy() {
     if (!mounted.current) return;
     try {
-      if (await copyText(consoleText(mounted.current.terminal))) toast("Copied terminal output.", "good");
+      if (await copyText(consoleText(mounted.current.terminal))) toast("Copied what is on the screen.", "good");
     } catch (error) {
       toast(error instanceof Error ? error.message : String(error));
     }
@@ -91,14 +94,20 @@ function Shell({ active, shells, busy, select, close, onExit }: ShellProps) {
           ))}
         </div>
         <div className="machine-term-bar-actions">
-          <button type="button" className="icon-btn" title="Clear screen" aria-label="Clear screen" onClick={() => mounted.current?.terminal.clear()}>
-            <Icon name="trash" />
-          </button>
-          <button type="button" className="icon-btn" title="Copy terminal output" aria-label="Copy terminal output" onClick={copy}>
-            <Icon name="copy" />
-          </button>
-          <Button glyph="close" onClick={close} disabled={busy}>
-            Close shell
+          <Button small title="Wipe what is on the screen. The shell keeps running." onClick={() => mounted.current?.terminal.clear()}>
+            Clear
+          </Button>
+          <Button small glyph="copy" title="Copy everything on the screen" onClick={copy}>
+            Copy
+          </Button>
+          <Button
+            small
+            glyph="close"
+            title={running ? "End this shell and whatever is running in it" : "Take this shell off the list"}
+            onClick={close}
+            disabled={busy}
+          >
+            Close
           </Button>
         </div>
       </div>
@@ -109,11 +118,13 @@ function Shell({ active, shells, busy, select, close, onExit }: ShellProps) {
   );
 }
 
-export function Terminal({ rest }: PageProps) {
+// The terminal: a shell on this machine, shown as soon as the page is. One that is still open is picked up again; otherwise a new one starts.
+export function Terminal({ context: { activity }, rest }: PageProps) {
   const [shells, setShells] = useState<ShellSummary[]>([]);
   const [selected, select] = useState(rememberedShell);
   const [defaultLabel, setDefaultLabel] = useState("shell");
   const [busy, setBusy] = useState(true);
+  const [problem, setProblem] = useState<Error>();
   const active = shells.find(shell => shell.id === selected) ?? shells.findLast(shell => shell.exit_code === null) ?? shells.at(-1);
   const directory = useSyncExternalStore(subscribeDirectory, () => state.settings.workingDirectory);
   const folder = tildify(directory, state.boot.home);
@@ -124,38 +135,39 @@ export function Terminal({ rest }: PageProps) {
 
   const startFresh = useCallback(async () => {
     setBusy(true);
+    setProblem(undefined);
     try {
       const created = await shellApi.create({ workingDirectory: state.settings.workingDirectory, rows: 30, columns: 110 });
       setShells(previous => [...previous, created]);
       select(created.id);
     } catch (error) {
-      toast(error instanceof Error ? error.message : String(error));
+      setProblem(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setBusy(false);
     }
   }, []);
 
+  const asksNew = rest[0] === "new";
   useEffect(() => {
     const request = new AbortController();
     setBusy(true);
+    if (asksNew) history.replaceState(null, "", TERMINAL_HASH);
     shellApi.list(request.signal).then(
       data => {
         if (request.signal.aborted) return;
         setDefaultLabel(data.default_label || "shell");
         setShells(data.shells);
-        if (rest[0] === "new" && location.hash !== TERMINAL_HASH) {
-          history.replaceState(null, "", TERMINAL_HASH);
-          void startFresh();
-        } else setBusy(false);
+        if (data.shells.some(shell => shell.exit_code === null)) setBusy(false);
+        else void startFresh();
       },
       (error: Error) => {
         if (request.signal.aborted) return;
-        toast(error.message);
+        setProblem(error);
         setBusy(false);
       },
     );
     return () => request.abort();
-  }, [rest, startFresh]);
+  }, [asksNew, startFresh]);
 
   async function close() {
     if (!active || busy) return;
@@ -176,39 +188,41 @@ export function Terminal({ rest }: PageProps) {
     <div className="machine-term">
       <header className="view-head">
         <div className="view-title">
-          <a className="part-back" title="Back to Machine" href="#/machine">
-            <Icon name="back" size={18} />
-            <span>Machine</span>
-          </a>
+          {backLink("#/machine", "Machine")}
           <h1>Terminal</h1>
-          <p>
-            {active
-              ? `${active.program} · ${tildify(active.working_directory, state.boot.home)}`
-              : `Fresh interactive ${defaultLabel} login shell in ${folder}.`}
-          </p>
+          <p>{active ? `${active.program} · ${tildify(active.working_directory, state.boot.home)}` : `A ${defaultLabel} shell on this machine, in ${folder}.`}</p>
         </div>
         <div className="view-actions">
-          <Button glyph="plus" primary disabled={busy} onClick={startFresh}>
-            New shell
-          </Button>
+          {agentButton(activity, {
+            title: "Terminal",
+            about: "A shell on this machine, shown in the browser. It starts in the working folder chosen at the top of the app.",
+            ideas: ["Why does my shell start slowly?"],
+          })}
+          {active && (
+            <Button glyph="plus" primary disabled={busy} title={`Another ${defaultLabel} shell, in ${folder}`} onClick={startFresh}>
+              New shell
+            </Button>
+          )}
         </div>
       </header>
       {active ? (
         <Shell key={active.id} active={active} shells={shells} busy={busy} select={select} close={close} onExit={onExit} />
+      ) : busy ? (
+        <div className="skeleton card machine-term-wait" />
       ) : (
         <div className="machine-term-empty">
-          <div className="notice">
-            <span className="notice-glyph">
-              <Icon name="terminal" size={22} />
-            </span>
-            <h3>Interactive login shell</h3>
-            <p>
-              Open a fresh {defaultLabel} login session in {folder}. Works on both headed and headless machines.
-            </p>
-            <Button glyph="terminal" primary disabled={busy} onClick={startFresh}>
-              Start login shell
-            </Button>
-          </div>
+          {problem
+            ? failureNotice({ title: "The shell could not be started", plain: "This machine did not start a shell.", error: problem, retry: startFresh })
+            : notice({
+                glyph: "terminal",
+                title: "No shell is open",
+                body: `A new ${defaultLabel} shell starts in ${folder}.`,
+                action: (
+                  <Button glyph="terminal" primary onClick={startFresh}>
+                    Open a shell
+                  </Button>
+                ),
+              })}
         </div>
       )}
     </div>

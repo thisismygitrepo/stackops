@@ -44,17 +44,7 @@ export function variablesTab({ variables, prefixes }: EnvironmentData, opened: S
     total: variables.length,
     placeholder: "Search names and values",
     emptyText: "No variable matches",
-    tiles: [
-      { glyph: "sliders", hue: 252, label: "Variables", value: variables.length, note: "set for tasks started here" },
-      { glyph: "folder", hue: 165, label: "Lists of folders", value: lists, note: "values such as PATH" },
-      {
-        glyph: "lock",
-        hue: 20,
-        label: "Values left out",
-        value: leftOut,
-        note: leftOut > 0 ? "they look like secrets" : "nothing looks like a secret",
-      },
-    ],
+    also: "",
     chips: [
       ...prefixes.map(([prefix, count]) => ({ key: prefix, label: `${prefix}*`, count })),
       { key: ":lists", label: "Lists of folders", count: lists },

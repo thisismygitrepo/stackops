@@ -92,24 +92,7 @@ export function pathTab({ entries, winner }: EnvironmentData, opened: Set<string
     total: entries.length,
     placeholder: "Find a program or a folder",
     emptyText: "No folder or program matches",
-    tiles: [
-      { glyph: "folder", hue: 252, label: "Folders", value: entries.length, note: "searched from the top" },
-      { glyph: "terminal", hue: 165, label: "Programs", value: winner.size, note: "names that can be run" },
-      {
-        glyph: "eye",
-        hue: 290,
-        label: "Shadowed",
-        value: shadowedTotal,
-        note: shadowedTotal > 0 ? "an earlier folder has the name" : "no name is hidden",
-      },
-      {
-        glyph: "alert",
-        hue: 20,
-        label: "Not usable",
-        value: unusable + duplicates,
-        note: unusable + duplicates > 0 ? `${unusable} cannot be searched · ${duplicates} listed twice` : "every folder counts",
-      },
-    ],
+    also: plural(winner.size, "program"),
     chips: [
       { key: ":unusable", label: "Cannot be searched", count: unusable },
       { key: ":duplicate", label: "Listed twice", count: duplicates },
@@ -117,8 +100,8 @@ export function pathTab({ entries, winner }: EnvironmentData, opened: Set<string
     ].filter(chip => chip.count > 0),
     note: (
       <span>
-        Folders are searched from the top, and the first one that holds a program wins. Open a folder to list its programs, or search for a program to
-        see which folder it comes from.
+        Folders are searched from the top, and the first one that holds a program wins.
+        {shadowedTotal > 0 && ` ${plural(shadowedTotal, "program")} further down ${shadowedTotal === 1 ? "is" : "are"} never reached for that reason.`}
       </span>
     ),
     rows(terms: string[], active: Set<string>) {

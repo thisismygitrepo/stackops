@@ -116,50 +116,50 @@ def _detect_linux(vnc_targets: list[VncTarget]) -> DesktopStatus:
     vnc_ready = len(vnc_targets) > 0
     peek_tool = _linux_x11_peek_tool() if displays else None
     peek_ready = len(displays) > 0 and peek_tool is not None
-    peek_reason = "" if peek_ready else ("Wayland blocks direct screen capture; enable Remote Desktop or wayvnc." if wayland else "No screen capture tool (ffmpeg, import, or scrot) found for X11." if displays else "No display is running on this machine.")
+    peek_reason = "" if peek_ready else ("Wayland does not let another program capture the screen, so it cannot be watched without desktop sharing." if wayland else "Watching the screen takes ffmpeg, ImageMagick or scrot, and none of them is installed." if displays else "No display is running on this machine.")
     setup: DesktopSetupAction | None = None
     if has_desktop and not vnc_ready:
         if environment == "headed-wayland":
             setup = {
                 "kind": "instructions",
-                "title": "Enable Wayland remote desktop on demand",
-                "summary": "Wayland isolates the screen until desktop sharing is enabled.",
+                "title": "Turn on desktop sharing",
+                "summary": "Wayland keeps the screen to itself until desktop sharing is switched on.",
                 "button_label": "",
                 "command": "wayvnc 127.0.0.1 5900",
                 "steps": [
-                    "On GNOME: open Settings -> System -> Remote Desktop -> Desktop Sharing (or install and run wayvnc on wlroots compositors).",
-                    "Once a local VNC server listens on 127.0.0.1:5900, reload this page to connect with full control.",
+                    "On GNOME, open Settings › System › Remote Desktop and switch on Desktop Sharing. On another desktop, install wayvnc and run the command above.",
+                    "Come back and refresh this page.",
                 ],
             }
         elif shutil.which("x11vnc") is not None:
             setup = {
                 "kind": "start_x11vnc",
-                "title": "Start loopback VNC for full control",
-                "summary": f"""x11vnc is already installed and can share {displays[0]} on 127.0.0.1:5900 for this WebUI.""",
-                "button_label": "Start x11vnc",
+                "title": "Start desktop sharing",
+                "summary": f"""x11vnc is installed and can share display {displays[0]} with this page. It answers only on this machine, never over the network.""",
+                "button_label": "Start desktop sharing",
                 "command": f"""x11vnc -display {displays[0]} -localhost -rfbport 5900 -shared -forever""",
-                "steps": ["Starts x11vnc bound strictly to 127.0.0.1 so only this WebUI can reach it."],
+                "steps": [],
             }
         else:
             setup = {
                 "kind": "install_x11vnc",
-                "title": "Install x11vnc on demand for full control",
-                "summary": "Nothing is pre-installed by StackOps. Install x11vnc when you want interactive desktop control on this X11 machine.",
-                "button_label": "Copy install command",
+                "title": "Install x11vnc to control this desktop",
+                "summary": "Controlling the desktop from the browser takes x11vnc, which is not installed.",
+                "button_label": "Copy command",
                 "command": "sudo apt-get update && sudo apt-get install -y x11vnc",
                 "steps": [
-                    "Run the install command in this machine's Terminal.",
-                    "Return here and click Start x11vnc to connect with full control.",
+                    "Run the command in a terminal on this machine.",
+                    "Come back and refresh this page.",
                 ],
             }
 
     if vnc_ready:
-        kind_label = "Virtual desktop" if environment == "virtual" else "Desktop"
-        summary = f"""{kind_label} ready over local VNC ({", ".join(target["display"] for target in vnc_targets)})."""
+        kind_label = "A virtual desktop" if environment == "virtual" else "This desktop"
+        summary = f"""{kind_label} is shared and ready ({", ".join(target["display"] for target in vnc_targets)})."""
     elif has_desktop:
-        summary = f"""Found {environment.replace("-", " ")} display, waiting for a local VNC server for full control."""
+        summary = "A desktop is running here, and it is not shared yet."
     else:
-        summary = "Headless Linux machine with no active desktop or virtual display."
+        summary = "Nothing is shown on a screen here, real or virtual."
 
     return {
         "platform": "Linux",
@@ -183,17 +183,17 @@ def _detect_macos(vnc_targets: list[VncTarget]) -> DesktopStatus:
     if not vnc_ready:
         setup = {
             "kind": "open_macos_sharing",
-            "title": "Turn on macOS Screen Sharing for full control",
-            "summary": "macOS includes a built-in VNC server. Enable it once in System Settings so StackOps can connect over 127.0.0.1:5900.",
+            "title": "Turn on Screen Sharing to control this Mac",
+            "summary": "macOS has screen sharing built in. Switch it on once and this page can control the desktop.",
             "button_label": "Open Sharing settings",
             "command": "",
             "steps": [
-                "Open System Settings -> General -> Sharing and switch on Screen Sharing.",
-                "Click the (i) button next to Screen Sharing -> Computer Settings, check 'VNC viewers may control screen with password', and set a password.",
-                "Return here and click Refresh to connect with full control.",
+                "In System Settings › General › Sharing, switch on Screen Sharing.",
+                "Press the (i) next to Screen Sharing, open Computer Settings, tick “VNC viewers may control screen with password” and set a password.",
+                "Come back and refresh this page.",
             ],
         }
-    summary = "macOS Screen Sharing is listening on 127.0.0.1:5900." if vnc_ready else "macOS desktop detected. Enable built-in Screen Sharing for full control, or use Peek now."
+    summary = "Screen Sharing is on." if vnc_ready else "Screen Sharing is off, so this desktop can be watched but not controlled."
     return {
         "platform": "macOS",
         "environment": "headed-macos",
@@ -202,7 +202,7 @@ def _detect_macos(vnc_targets: list[VncTarget]) -> DesktopStatus:
         "vnc_ready": vnc_ready,
         "vnc_targets": vnc_targets,
         "peek_ready": peek_ready,
-        "peek_reason": "" if peek_ready else "screencapture is not available.",
+        "peek_reason": "" if peek_ready else "The screen cannot be watched: the screencapture program is missing.",
         "novnc_source": describe_novnc_source(),
         "setup": setup,
         "summary": summary,
@@ -215,35 +215,35 @@ def _detect_windows(vnc_targets: list[VncTarget]) -> DesktopStatus:
     in_session_zero = session_id == 0
     vnc_installed = any(Path(candidate).is_file() for candidate in WINDOWS_VNC_CANDIDATES)
     peek_ready = not in_session_zero and (shutil.which("powershell.exe") is not None or shutil.which("pwsh.exe") is not None)
-    peek_reason = "Remote WebUI over Windows SSH runs in Session 0, which Windows isolates from the desktop. A local VNC service bridges Session 0 cleanly." if in_session_zero else ""
+    peek_reason = "This page reaches Windows over SSH, which Windows keeps apart from the desktop, so the screen cannot be watched without a VNC service." if in_session_zero else ""
     setup: DesktopSetupAction | None = None
     if not vnc_ready:
         if vnc_installed:
             setup = {
                 "kind": "instructions",
-                "title": "Start the local VNC service",
-                "summary": "A VNC server is installed on this Windows machine, but nothing is listening on 127.0.0.1:5900 yet.",
-                "button_label": "Copy start command",
+                "title": "Start the VNC service",
+                "summary": "A VNC server is installed on this machine, and it is not running.",
+                "button_label": "Copy command",
                 "command": "Start-Service tvnserver",
                 "steps": [
-                    "Start the TightVNC / TigerVNC service (bound to loopback only) from an elevated terminal.",
-                    "Return here and click Refresh to connect with full control.",
+                    "Run the command in a terminal opened as administrator.",
+                    "Come back and refresh this page.",
                 ],
             }
         else:
             setup = {
                 "kind": "install_windows_vnc",
-                "title": "Install TightVNC on demand for full control",
-                "summary": "StackOps keeps Windows clean by default. Installing TightVNC Server on 127.0.0.1:5900 gives full control even over SSH Session 0 and at the lock screen.",
-                "button_label": "Copy install command",
+                "title": "Install TightVNC to control this desktop",
+                "summary": "Controlling the desktop from the browser takes a VNC server, and none is installed. TightVNC also works at the lock screen and when this page is reached over SSH.",
+                "button_label": "Copy command",
                 "command": "winget install -e --id GlavSoft.TightVNC",
                 "steps": [
-                    "Run the winget command in this machine's Terminal (install as a Windows service).",
-                    "In TightVNC Service Configuration, enable 'Allow loopback connections' and bind to 127.0.0.1:5900.",
-                    "Return here and click Refresh to connect with full control.",
+                    "Run the command in a terminal on this machine, and install TightVNC as a Windows service.",
+                    "In TightVNC's service settings, allow loopback connections and have it answer on 127.0.0.1, port 5900.",
+                    "Come back and refresh this page.",
                 ],
             }
-    summary = "Windows VNC service is ready on loopback." if vnc_ready else ("Windows desktop (connected via SSH Session 0). Install/start a loopback VNC service for full control." if in_session_zero else "Windows desktop detected. Use Peek now or set up loopback VNC for full control.")
+    summary = "The VNC service is running." if vnc_ready else ("This page reaches Windows over SSH, which is kept apart from the desktop. A VNC service gets past that." if in_session_zero else "No VNC service is running, so this desktop can be watched but not controlled.")
     return {
         "platform": "Windows",
         "environment": "headed-windows",

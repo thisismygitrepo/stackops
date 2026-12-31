@@ -59,7 +59,7 @@ function Disk({ drive, picked }: { drive: NonNullable<ReturnType<Scanner["disk"]
       <p>
         {picked > 0 ? (
           <>
-            After cleaning, about <b>{sizeText(drive.free + picked)} free</b>
+            After removing them, about <b>{sizeText(drive.free + picked)} free</b>
           </>
         ) : (
           "Tick places below to see how much room you get back."
@@ -159,7 +159,7 @@ export function CleanupTray({
         </Button>
       )}
       <Button primary glyph="trash" disabled={count === 0} onClick={onClean}>
-        Clean selected
+        {count ? `Remove ${plural(count, "place")}…` : "Remove…"}
       </Button>
     </div>
   );
@@ -200,11 +200,11 @@ export function CleanupBanner({ run, onReveal, onDismiss }: { run: CleanupRun; o
           <i className="ring" />
         </span>
         <div className="cleanup-banner-text">
-          <h2>{cleaning ? `Cleaning ${plural(run.items.length, "place")}…` : "Checking what was freed…"}</h2>
+          <h2>{cleaning ? `Removing ${plural(run.items.length, "place")}…` : "Checking what was freed…"}</h2>
           <p>
             {cleaning
-              ? `It runs in the console. ${state.boot.platform === "Windows" ? "If it asks for a password, type it there." : "If it needs your administrator password, a box on this page asks for it."}`
-              : "Measuring the cleaned places again."}
+              ? `It runs in the Activity panel. ${state.boot.platform === "Windows" ? "If it asks for a password, type it there." : "If it needs your administrator password, a box on this page asks for it."}`
+              : "Measuring those places again."}
           </p>
         </div>
         <Button glyph="terminal" small onClick={onReveal}>
@@ -219,7 +219,7 @@ export function CleanupBanner({ run, onReveal, onDismiss }: { run: CleanupRun; o
   const gained = run.freed === 0 && unsure && run.freeBefore !== null && run.freeAfter !== null ? Math.max(run.freeAfter - run.freeBefore, 0) : 0;
   const emptied = !failed && run.items.every(item => item.after === 0);
   const title =
-    run.freed > 0 ? `Freed ${sizeText(run.freed)}` : gained > 0 ? `Freed about ${sizeText(gained)}` : emptied ? "Cleaned" : "Nothing was freed";
+    run.freed > 0 ? `Freed ${sizeText(run.freed)}` : gained > 0 ? `Freed about ${sizeText(gained)}` : emptied ? "Removed" : "Nothing was freed";
   const poor = failed || (run.freed === 0 && gained === 0 && !emptied);
   const diskLine =
     run.freeBefore !== null && run.freeAfter !== null
@@ -233,7 +233,7 @@ export function CleanupBanner({ run, onReveal, onDismiss }: { run: CleanupRun; o
       <div className="cleanup-banner-text">
         <h2>{title}</h2>
         <p>
-          {failed && "At least one place could not be cleaned. "}
+          {failed && "At least one place could not be removed. "}
           {diskLine}
         </p>
         <ul className="cleanup-outcome">

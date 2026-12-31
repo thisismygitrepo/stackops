@@ -1,7 +1,7 @@
 import type * as Wire from "../../../../../api/contracts";
-import { glyphTile, highlight, pathChip, pill } from "../../../widgets";
+import { glyphTile, highlight, pathChip } from "../../../widgets";
 import { sittingOf, titleOf } from "./model";
-import { STATES, STUCK, blockText, fileSystemName, isStuck, sizeText } from "./words";
+import { STATES, blockText, fileSystemName, isStuck, sizeText } from "./words";
 
 const glyphOf = (device: Wire.MountDevice) =>
   device.encryption ? "lock" : device.block === "apfs_container" ? "layers" : device.kind === "disk" ? "server" : "database";
@@ -18,6 +18,7 @@ function diskMap(sitting: ReturnType<typeof sittingOf>) {
 }
 
 // One device of the list. Only one that can be mounted is a control; the others say where they are mounted, or why they cannot be.
+// Its state is the heading it stands under, so the row does not repeat it.
 export function deviceRow({
   device,
   picture,
@@ -32,7 +33,6 @@ export function deviceRow({
   onPick(device: Wire.MountDevice): void;
 }) {
   const state = STATES[device.state];
-  const mark = isStuck(device) ? STUCK : state;
   const sitting = sittingOf(picture.devices, device);
   const facts = [fileSystemName(device), device.name && device.key, sitting.text].filter(Boolean).join(" · ");
   const parts = (
@@ -47,7 +47,6 @@ export function deviceRow({
       </span>
       {diskMap(sitting)}
       <strong className="mount-size num">{sizeText(device) || "—"}</strong>
-      <span className="mount-state">{pill(mark.label, mark.tone)}</span>
     </>
   );
   if (device.state !== "ready")

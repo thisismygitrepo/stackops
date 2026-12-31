@@ -1,17 +1,18 @@
-import { Fragment, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { type EnvironmentReport, prepare } from "./environment/model";
 import type { AppContext, Preset } from "../../context";
 import type { PageProps } from "../../Panel";
 import { HttpError, request } from "../../../../scripts/state";
 import "../../../styles/machine_environment.css";
 import { agentButton } from "../../agent_ask";
-import { Search, Segments, Button } from "../../controls";
-import { backLink } from "../../space_kit";
-import { button, notice, skeleton, stat } from "../../widgets";
+import { Search, Segments } from "../../controls";
+import { backLink, refreshButton } from "../../space_kit";
+import { button, notice, skeleton } from "../../widgets";
 import { plural } from "../../words";
 import { pathTab } from "./environment/path";
 import { variablesTab } from "./environment/variables";
 import { ADDRESS, ENVIRONMENT_HASH, PATH_HASH, TABS, TOOL_PATH } from "./environment/words";
+import { failureNotice } from "./failure";
 import { olderServer } from "../../server_restart";
 import { toggled, usePageRead } from "../read";
 
@@ -57,9 +58,7 @@ export function Page({ context: { activity }, rest }: PageProps) {
         </div>
         <div className="view-actions">
           {agentButton(activity, { commands: [TOOL_PATH], ideas: ["Where is this variable set, and how do I change it?"] })}
-          <Button glyph="refresh" disabled={loading} title="Read the variables and the folders again" onClick={refresh}>
-            Read again
-          </Button>
+          {refreshButton(refresh)}
         </div>
       </header>
       <div className="table-bar env-bar">
@@ -70,16 +69,12 @@ export function Page({ context: { activity }, rest }: PageProps) {
           <span className="count">
             {rows.length !== tab.total && rows.length.toLocaleString() + " of "}
             {plural(tab.total, tab.unit)}
+            {tab.also && " · " + tab.also}
           </span>
         )}
       </div>
       {tab && (
         <>
-          <div className="stats env-tiles">
-            {tab.tiles.map(tile => (
-              <Fragment key={tile.label}>{stat(tile)}</Fragment>
-            ))}
-          </div>
           {tab.chips.length > 0 && (
             <div className="chip-row env-chips">
               {tab.chips.map(chip => (
@@ -101,13 +96,7 @@ export function Page({ context: { activity }, rest }: PageProps) {
       )}
       <div className="env-body">
         {error ? (
-          notice({
-            glyph: "alert",
-            tone: "bad",
-            title: "The environment could not be read",
-            body: error.message,
-            action: button({ label: "Try again", glyph: "refresh", small: true, onclick: refresh }),
-          })
+          failureNotice({ title: "The environment could not be read", plain: "The server could not put the variables together.", error, retry: refresh })
         ) : !tab ? (
           skeleton(6, "row")
         ) : rows.length ? (

@@ -29,8 +29,8 @@ export function useDesktopSession() {
   const start = useCallback((next: Target) => {
     setName("");
     setTarget(next);
-    setPhase(next.kind === "vnc" ? "Preparing desktop viewer…" : "Capturing desktop…");
-    setBadge({ label: next.kind === "vnc" ? "Connecting…" : "Connecting peek…", tone: "" });
+    setPhase(next.kind === "vnc" ? "Getting the viewer ready…" : "Reading the screen…");
+    setBadge({ label: "Connecting…", tone: "" });
   }, []);
 
   useLayoutEffect(() => {
@@ -57,7 +57,7 @@ export function useDesktopSession() {
           onError: toast,
           onFrame(width, height) {
             setPhase("");
-            setBadge({ label: `Live · Peek only (${width}×${height})`, tone: "good" });
+            setBadge({ label: `Live · View only (${width}×${height})`, tone: "good" });
           },
         });
       } catch (error) {
@@ -73,7 +73,7 @@ export function useDesktopSession() {
         onPhase: setPhase,
         onConnect() {
           setPhase("");
-          setBadge({ label: settings().peek ? "Live · Peek only" : "Live · Full control", tone: "good" });
+          setBadge({ label: settings().peek ? "Live · View only" : "Live · Full control", tone: "good" });
         },
         onDisconnect: closed,
         onCredentials(types) {
@@ -85,7 +85,7 @@ export function useDesktopSession() {
           setBadge({ label: "Sign-in failed", tone: "warn" });
           toast(message);
         },
-        onDesktopName: desktop => setName(`${desktop} · loopback port ${target.port}`),
+        onDesktopName: desktop => setName(desktop),
       }).then(client => {
         if (!signal.aborted) vnc.current = client;
       }, failed);
@@ -99,7 +99,7 @@ export function useDesktopSession() {
   function mode(next: boolean) {
     setPeek(next);
     vnc.current?.setPeekOnly(next);
-    if (target?.kind === "vnc" && !phase) setBadge({ label: next ? "Live · Peek only" : "Live · Full control", tone: "good" });
+    if (target?.kind === "vnc" && !phase) setBadge({ label: next ? "Live · View only" : "Live · Full control", tone: "good" });
   }
 
   function scale() {
@@ -115,15 +115,15 @@ export function useDesktopSession() {
   async function paste() {
     const client = vnc.current;
     if (!client || peek) return;
-    if (!navigator.clipboard?.readText) return toast("Clipboard read requires HTTPS or localhost.");
+    if (!navigator.clipboard?.readText) return toast("The browser only lets a page read the clipboard over HTTPS or on this machine itself.");
     try {
       const text = await navigator.clipboard.readText();
       if (text && client === vnc.current) {
         client.sendClipboard(text);
-        toast("Sent clipboard text to desktop.", "good");
+        toast("The clipboard text is on that desktop now. Paste it there.", "good");
       }
     } catch {
-      toast("Browser blocked clipboard read.");
+      toast("The browser did not let this page read the clipboard.");
     }
   }
 

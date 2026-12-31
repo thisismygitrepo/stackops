@@ -34,18 +34,40 @@ class ProcessSnapshot(TypedDict):
     processes: list[ProcessRow]
 
 
-# What one reading leaves for the next: when it was taken, which processes it measured, and the reading itself for a page that asks a moment later.
+# The processors' clocks at one moment, in seconds summed over every core: the time spent working, and all the time there was.
+type CpuClock = tuple[float, float]
+
+
+# What one reading leaves for the next: when it was taken, which processes it measured, where the processors' clocks stood, and the reading
+# itself for a page that asks a moment later.
 @dataclass(slots=True)
 class ScanMemory:
     lock: threading.Lock
     taken_at: float
     measured: frozenset[ProcessKey]
+    cpu_clock: CpuClock | None
     snapshot: ProcessSnapshot | None
     account_names: dict[int, str]
 
 
 def new_scan_memory() -> ScanMemory:
-    return ScanMemory(lock=threading.Lock(), taken_at=0.0, measured=frozenset(), snapshot=None, account_names={})
+    return ScanMemory(lock=threading.Lock(), taken_at=0.0, measured=frozenset(), cpu_clock=None, snapshot=None, account_names={})
+
+
+def read_cpu_clock() -> CpuClock:
+    times = psutil.cpu_times()._asdict()
+    # Linux counts a guest's time inside the user time as well, and time spent waiting for a disk is idle time.
+    total = sum(times.values()) - times.get("guest", 0.0) - times.get("guest_nice", 0.0)
+    return total - times["idle"] - times.get("iowait", 0.0), total
+
+
+# How much of the processors was in use between two readings, in percent of all cores. psutil's own figure for this is kept per thread, and
+# the server answers each request on whichever thread is free, so one reading would be measured against a moment an unrelated one left behind.
+def cpu_in_use(before: CpuClock, after: CpuClock) -> float | None:
+    elapsed = after[1] - before[1]
+    if elapsed <= 0:
+        return None
+    return round(min(max((after[0] - before[0]) / elapsed, 0.0), 1.0) * 100, 1)
 
 
 def runs_privileged() -> bool:
@@ -106,7 +128,8 @@ def read_processes(memory: ScanMemory, fresh: bool) -> ProcessSnapshot:
         if not fresh and memory.snapshot is not None and now - memory.taken_at < SNAPSHOT_REUSE_SECONDS:
             return memory.snapshot
         measurable = memory.snapshot is not None and now - memory.taken_at <= CPU_WINDOW_SECONDS
-        machine_cpu = psutil.cpu_percent(interval=None)
+        cpu_clock = read_cpu_clock()
+        machine_cpu = cpu_in_use(before=memory.cpu_clock, after=cpu_clock) if measurable and memory.cpu_clock is not None else None
         rows = [row for row in (read_row(process=process, account_names=memory.account_names) for process in psutil.process_iter()) if row is not None]
         # A processor figure only means something for a process that was also read last time, so the rest are left out until the next reading.
         measured = frozenset((row["pid"], row["started"]) for row in rows if row["cpu"] is not None)
@@ -123,10 +146,11 @@ def read_processes(memory: ScanMemory, fresh: bool) -> ProcessSnapshot:
         snapshot: ProcessSnapshot = {
             "taken_at": time.time(),
             "privileged": runs_privileged(),
-            "machine": {"cores": psutil.cpu_count() or 1, "cpu": machine_cpu if measurable else None, "memory_total": virtual.total, "memory_used": virtual.total - virtual.available},
+            "machine": {"cores": psutil.cpu_count() or 1, "cpu": machine_cpu, "memory_total": virtual.total, "memory_used": virtual.total - virtual.available},
             "processes": rows,
         }
         memory.taken_at = now
         memory.measured = measured
+        memory.cpu_clock = cpu_clock
         memory.snapshot = snapshot
         return snapshot

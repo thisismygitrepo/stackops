@@ -15,10 +15,14 @@
 .machine-term-dot.live { background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 24%, transparent); }
 .machine-term-bar-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 .machine-term-stage {
-  position: relative; height: clamp(440px, 68vh, 820px); padding: 12px 14px; overflow: hidden;
+  /* As tall as the window leaves under the head and the bar, so the whole terminal is in view without scrolling the page. */
+  position: relative; height: max(360px, calc(100vh - 346px)); padding: 12px 14px; overflow: hidden;
   background: #0d1018; border: 1px solid var(--line-strong); border-radius: 22px; box-shadow: var(--shadow);
 }
 .machine-term-pane { width: 100%; height: 100%; }
 .machine-term-pane .xterm { height: 100%; }
+/* The rows never fill the pane to the pixel. What is left over under the last one shows the stage, not the viewport's own black. */
+.machine-term-pane .xterm-viewport { background-color: transparent !important; }
 .machine-term-error { padding: 16px; font-size: 14px; color: var(--ink-soft); }
 .machine-term-empty { padding-top: 8px; }
+.machine-term-wait { height: 320px; }

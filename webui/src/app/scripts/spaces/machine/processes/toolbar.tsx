@@ -23,8 +23,9 @@ type Props = {
 };
 
 export function Toolbar({ filters, mode, counts, matched, change, setMode, reset }: Props) {
-  const listed = new Map(counts.statuses);
-  if (filters.status && !listed.has(filters.status)) listed.set(filters.status, 0);
+  // Only the states worth a filter are offered: a paused or an ended process. Nearly everything else is running or waiting.
+  const listed = new Map(counts.statuses.filter(([status]) => statusOf(status).tone === "held" || statusOf(status).tone === "ended"));
+  if (filters.status && !listed.has(filters.status)) listed.set(filters.status, counts.statuses.find(([status]) => status === filters.status)?.[1] ?? 0);
   return (
     <div className="procs-tools">
       <div className="procs-tools-row">

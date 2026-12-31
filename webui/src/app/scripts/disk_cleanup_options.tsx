@@ -15,7 +15,7 @@ const LEVELS = [
 ] as const;
 const LEVEL_HINTS = {
   safe: "Only things that come back by themselves are ticked for you.",
-  caution: "Also ticks things you may have to reinstall, rebuild, or lose. Read them before cleaning.",
+  caution: "Also ticks things you may have to reinstall, rebuild, or lose. Read them before removing anything.",
   danger: "Ticks everything that was found, including data that cannot be recovered.",
 };
 
@@ -115,7 +115,7 @@ function CleanupOptions({ options, onChange }: Props) {
           <div className="field-label">
             <span>Places that need an administrator</span>
           </div>
-          <p className="field-hint">Tick those for me too. You are asked for the password when cleaning.</p>
+          <p className="field-hint">Tick those for me too. You are asked for the password when they are removed.</p>
         </div>
         <i className="switch" />
       </button>

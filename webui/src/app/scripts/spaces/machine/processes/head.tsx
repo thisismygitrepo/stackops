@@ -2,27 +2,25 @@ import type { AppContext } from "../../../context";
 import { formatClock, icon } from "../../../../../scripts/dom";
 import { agentButton } from "../../../agent_ask";
 import { backLink } from "../../../space_kit";
-import { button } from "../../../widgets";
 import { TOOL_PATH } from "./words";
 
-type Props = Pick<AppContext, "activity" | "tools"> & {
+type Props = Pick<AppContext, "activity"> & {
   onToggle(): void;
-  onRefresh(): void;
   paused: boolean;
   failing: boolean;
   ended: boolean;
   readAt: number;
-  loading: boolean;
 };
 
-export function Head({ activity, tools, onToggle, onRefresh, paused, failing, ended, readAt, loading }: Props) {
+// The page follows the machine by itself, so its head has no refresh: the one control is holding the list still, and letting it go reads again.
+export function Head({ activity, onToggle, paused, failing, ended, readAt }: Props) {
   const state = ended ? "ended" : failing ? "failing" : paused ? "paused" : "live";
   return (
     <header className="view-head">
       <div className="view-title">
         {backLink("#/machine", "Machine")}
         <h1>Processes</h1>
-        <p>Everything running on this machine, read again every few seconds. Find what is slowing it down and stop it.</p>
+        <p>Everything running on this machine. Find what is slowing it down and stop it.</p>
       </div>
       <div className="view-actions">
         <span className="procs-live" data-state={state}>
@@ -47,22 +45,6 @@ export function Head({ activity, tools, onToggle, onRefresh, paused, failing, en
           )}
           <span>{paused ? "Resume" : "Pause"}</span>
         </button>
-        <button
-          type="button"
-          className={loading ? "icon-btn procs-refresh busy" : "icon-btn procs-refresh"}
-          title="Read the list again now"
-          aria-label="Read the list again now"
-          onClick={onRefresh}
-          disabled={ended}
-        >
-          {icon("refresh")}
-        </button>
-        {button({
-          label: "All options",
-          glyph: "sliders",
-          title: "The plain form, with every option of the command behind this page",
-          onclick: () => tools.open(TOOL_PATH, { plain: true }),
-        })}
       </div>
     </header>
   );

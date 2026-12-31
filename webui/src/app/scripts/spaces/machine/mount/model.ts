@@ -1,6 +1,6 @@
 import type * as Wire from "../../../../../api/contracts";
 import type { Preset } from "../../../context";
-import { type SORTS, MOUNT_TOOL, PLACES, fileSystemName, isStuck, sizeText } from "./words";
+import { MOUNT_TOOL, PLACES, fileSystemName, isStuck, sizeText } from "./words";
 
 export type PlaceCheck = Wire.MountPlace | { error: string; path?: never } | null;
 export type MountPlan = ReturnType<typeof planOf>;
@@ -50,22 +50,16 @@ const bytesOf = (device: Wire.MountDevice) => device.size_bytes ?? -1;
 const searchText = (device: Wire.MountDevice) =>
   [device.name, device.key, device.path, fileSystemName(device), device.about, device.mounted_at, sizeText(device)].join(" ").toLowerCase();
 
-// The devices a filter and a search leave, in the chosen order. "state" puts what can be mounted first, the biggest of those on top, since the
-// small parts of a disk are rarely the one that is wanted. "disk" is the order the command lists them in, which keeps a disk's parts together.
-export function arrange(
-  devices: Wire.MountDevice[],
-  { filter, sort, term }: { filter: Wire.DeviceState | "all"; sort: (typeof SORTS)[number][0]; term: string },
-) {
+// The devices a search leaves, in the order the list settles into. Of the ones that can be mounted the biggest comes first, since the small
+// parts of a disk are rarely the one that is wanted; the rest keep the order the command lists them in, which keeps a disk's parts together.
+export function arrange(devices: Wire.MountDevice[], term: string) {
   const place = new Map(devices.map((device, index) => [device, index]));
-  const orders: Record<(typeof SORTS)[number][0], (left: Wire.MountDevice, right: Wire.MountDevice) => number> = {
-    state: (left, right) =>
-      rankOf(left) - rankOf(right) || (left.state === "ready" ? bytesOf(right) - bytesOf(left) : 0) || place.get(left)! - place.get(right)!,
-    size: (left, right) => bytesOf(right) - bytesOf(left) || place.get(left)! - place.get(right)!,
-    disk: (left, right) => place.get(left)! - place.get(right)!,
-  };
   return devices
-    .filter(device => (filter === "all" || device.state === filter) && (term === "" || searchText(device).includes(term)))
-    .sort(orders[sort]);
+    .filter(device => term === "" || searchText(device).includes(term))
+    .sort(
+      (left, right) =>
+        rankOf(left) - rankOf(right) || (left.state === "ready" ? bytesOf(right) - bytesOf(left) : 0) || place.get(left)! - place.get(right)!,
+    );
 }
 
 // Where a device sits: the parts of its disk in the order the command lists them, each with its share of the disk, and the words for it.
@@ -145,16 +139,4 @@ export function planOf(picture: Wire.MountPicture, device: Wire.MountDevice, cho
       ...(keyFile ? ["--key-file", keyFile] : []),
     ],
   };
-}
-
-// The same choices by the command's parameter names, for its own form. A switch that is on is "on" there.
-export function formPreset(device: Wire.MountDevice, plan: MountPlan) {
-  const values = {
-    device_query: device.path,
-    mount_point: plan.place.argument,
-    backend: plan.way.backend === "mount" ? "" : plan.way.backend,
-    read_only: plan.readOnly ? "on" : "",
-    key_file: plan.keyFile,
-  };
-  return Object.fromEntries(Object.entries(values).filter(([, value]) => value !== ""));
 }
