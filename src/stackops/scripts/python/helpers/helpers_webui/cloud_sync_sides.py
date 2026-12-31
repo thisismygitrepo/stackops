@@ -76,9 +76,9 @@ def read_pair(source: str, target: str, root: str, base_directory: str) -> tuple
         case [CloudSide() as cloud, LocalSide() as local]:
             return _placed(cloud, local=local, root=root), local
         case [CloudSide(), CloudSide()]:
-            return SyncProblem(status=422, kind="not_a_pair", message="Both sides are in a cloud. This view syncs a folder on this computer with one in a cloud.")
+            return SyncProblem(status=422, kind="not_a_pair", message="Both sides are in a cloud. This view syncs a folder on this machine with one in a cloud.")
         case _:
-            return SyncProblem(status=422, kind="not_a_pair", message="Both sides are on this computer. One of them has to be a folder in a cloud.")
+            return SyncProblem(status=422, kind="not_a_pair", message="Both sides are on this machine. One of them has to be a folder in a cloud.")
 
 
 def _placed(cloud: CloudSide, local: LocalSide, root: str) -> CloudSide:

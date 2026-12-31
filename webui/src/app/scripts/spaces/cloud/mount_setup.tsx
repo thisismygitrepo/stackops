@@ -9,7 +9,7 @@ import { showSheet } from "../../overlays";
 import { PathField } from "../../path_picker/field";
 import { button } from "../../widgets";
 import { checkPlace } from "./mount_api";
-import { KEEPERS, PATH, PLACE, blockOf, kindOf, kindTile, placeWords, sessionTitle, shown } from "./mount_words";
+import { KEEPERS, PLACE, blockOf, kindOf, kindTile, placeWords, sessionTitle, shown } from "./mount_words";
 import type { MountChoices } from "./mount_run";
 
 export type SetupSeed = Pick<MountChoices, "readOnly" | "keeper" | "timeout"> & { names: string[]; text: string; notes: string[] };
@@ -22,7 +22,7 @@ export function openSetup(props: SetupProps) {
   return showSheet({ label: "Mount cloud storage", wide: true }, close => <Setup {...props} close={close} />);
 }
 
-function Setup({ context: { activity, tools }, found, seed, onMount, close }: SetupProps & { close: () => void }) {
+function Setup({ context: { activity }, found, seed, onMount, close }: SetupProps & { close: () => void }) {
   const { found: programs, usual } = found.needs.sessions;
   const block = blockOf(found);
   const [names, setNames] = useState(
@@ -39,6 +39,8 @@ function Setup({ context: { activity, tools }, found, seed, onMount, close }: Se
   const check = result?.data;
   const fits = check && check.targets.length === names.size && check.targets.every(target => placeWords(target).fits);
   const picked = found.remotes.filter(remote => names.has(remote.name));
+  // An account that is mounted already is not offered again.
+  const free = found.remotes.filter(remote => !remote.mounts.length);
   const title =
     picked.length === 1 ? `Mount ${picked[0].name}` : picked.length === 0 ? "Mount cloud storage" : `Mount ${picked.length} cloud accounts`;
 
@@ -128,25 +130,6 @@ function Setup({ context: { activity, tools }, found, seed, onMount, close }: Se
       start();
     }
   }
-  const everyOption = button({
-    label: "All options",
-    glyph: "sliders",
-    tone: "ghost",
-    title: "The command's own form, with everything it can do",
-    onclick: () => {
-      close();
-      tools.open(PATH, {
-        plain: true,
-        preset: {
-          ...(names.size > 0 ? { clouds: [...names].join(" ") } : {}),
-          ...(text.trim() ? { destination: text.trim() } : {}),
-          ...(!inSession ? { daemon: "on" } : program === "mprocs" ? {} : { backend: program }),
-          ...(seed.timeout ? { timeout: String(seed.timeout) } : {}),
-        },
-      });
-    },
-  });
-
   return (
     <>
       <div className="sheet-body" onKeyDown={keyDown}>
@@ -165,28 +148,23 @@ function Setup({ context: { activity, tools }, found, seed, onMount, close }: Se
           </p>
         ))}
         <div className="cloud-mount-setup">
-          {found.remotes.length > 1 && (
+          {free.length > 1 && (
             <section className="cloud-mount-part">
               <h3>Which cloud storage</h3>
               <div className="chip-row">
-                {found.remotes.map(remote => {
-                  const taken = remote.mounts.length > 0;
-                  return (
-                    <button
-                      className="chip-button"
-                      key={remote.name}
-                      type="button"
-                      data-name={remote.name}
-                      aria-pressed={names.has(remote.name)}
-                      disabled={taken}
-                      title={taken ? "Already mounted" : kindOf(remote).label}
-                      onClick={() => toggle(remote.name)}
-                    >
-                      <span>{remote.name}</span>
-                      {taken && <b>mounted</b>}
-                    </button>
-                  );
-                })}
+                {free.map(remote => (
+                  <button
+                    className="chip-button"
+                    key={remote.name}
+                    type="button"
+                    data-name={remote.name}
+                    aria-pressed={names.has(remote.name)}
+                    title={kindOf(remote).label}
+                    onClick={() => toggle(remote.name)}
+                  >
+                    <span>{remote.name}</span>
+                  </button>
+                ))}
               </div>
             </section>
           )}
@@ -197,7 +175,6 @@ function Setup({ context: { activity, tools }, found, seed, onMount, close }: Se
               kind="folder"
               value={text}
               purpose="cloud-mount"
-              places
               start="~/"
               placeholder={`The usual place, ${shown(found.default_root)}`}
               onInput={setText}
@@ -245,7 +222,6 @@ function Setup({ context: { activity, tools }, found, seed, onMount, close }: Se
             )}
           </section>
           <section className="cloud-mount-part">
-            <h3>What the folder may do</h3>
             <button
               className="field toggle-row"
               type="button"
@@ -271,7 +247,6 @@ function Setup({ context: { activity, tools }, found, seed, onMount, close }: Se
       </div>
       <div className="sheet-foot" onKeyDown={keyDown}>
         {agentButton(activity, PLACE)}
-        {everyOption}
         <span className="tool-problem">{problem}</span>
         {button({
           label: names.size > 1 ? `Mount ${names.size}` : "Mount",

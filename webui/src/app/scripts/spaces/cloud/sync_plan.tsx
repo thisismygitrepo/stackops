@@ -7,8 +7,9 @@ import { formatBytes, plural } from "../../words";
 import { cloudPlace, placeOf, type SyncModel } from "./sync_api";
 import { ACTIONS, ACTION_ORDER, countsOf, drawn, pathParts, sizeWords } from "./sync_words";
 import { failureOf } from "./sync_problems";
+import { details } from "./family";
 
-const where = (place: string, cloud: string) => (place === "cloud" ? `in ${cloud}` : "on this computer");
+const where = (place: string, cloud: string) => (place === "cloud" ? `in ${cloud}` : "on this machine");
 const TALLY_WORDS: Record<Wire.PlanAction, (count: number, there: string) => string> = {
   add: count => plural(count, "new file"),
   update: count => `${plural(count, "file")} replaced`,
@@ -35,7 +36,7 @@ function tally(plan: Wire.Plan, model: SyncModel, place: "cloud" | "local") {
     <div className="cloud-sync-tally" data-place={place}>
       <h3>
         {icon(place === "cloud" ? "globe" : "monitor", 14)}
-        <span>{place === "cloud" ? `In ${model.cloud}` : "On this computer"}</span>
+        <span>{place === "cloud" ? `In ${model.cloud}` : "On this machine"}</span>
       </h3>
       {rows.length > 0 ? rows : <p className="cloud-sync-tally-none">{untouched}</p>}
     </div>
@@ -115,7 +116,7 @@ export function Plan({ plan, model, compared, error, locked, stopped, gap, onAga
     const keeps = (
       <Segments
         options={[
-          ["local", "On this computer"],
+          ["local", "On this machine"],
           ["cloud", "In " + model.cloud],
         ]}
         chosen={model.cloudFirst ? "cloud" : "local"}
@@ -222,6 +223,7 @@ export function Plan({ plan, model, compared, error, locked, stopped, gap, onAga
         body: failure.body,
         action: (
           <div className="dialog-actions">
+            {failure.detail && <div className="cloud-sync-failure-detail">{details(failure.detail)}</div>}
             {failure.way && button({ label: failure.wayLabel, tone: "primary", small: true, onclick: () => onWay(failure.way!) })}
             {failure.startOver &&
               button({

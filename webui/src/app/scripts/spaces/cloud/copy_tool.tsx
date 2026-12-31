@@ -5,56 +5,33 @@ import type { AppContext, Preset } from "../../context";
 import type * as Wire from "../../../../api/contracts";
 import "../../../styles/cloud_copy.css";
 import { tildify } from "../../../../scripts/dom";
-import { state, asError, HttpError } from "../../../../scripts/state";
+import { state, asError } from "../../../../scripts/state";
 import { agentButton } from "../../agent_ask";
 import { confirmAction, showSheet } from "../../overlays";
 import { readPlaces } from "../../path_picker/api";
-import { button, copyChip, emojiTile, notice, skeleton } from "../../widgets";
+import { emojiTile, skeleton } from "../../widgets";
 import { readLocks, readState } from "./copy_api";
 import { useDownload } from "./copy_download";
 import { remark, wayIcon } from "./copy_parts";
 import { CopyProgress, outcome, startCopy, UPLOADED } from "./copy_run";
 import { useUpload } from "./copy_upload";
-import { PATH, STATE_PROBLEMS, lastName, readPreset, type CopyWay } from "./copy_words";
-import { olderServer, orRestart } from "../../server_restart";
+import { PATH, lastName, readPreset, type CopyWay } from "./copy_words";
+import { CONNECT_REQUEST, accountProblem, loadFailure } from "./family";
 
 const MEMORY_KEY = "stackops-webui-cloud-copy";
 const TITLE = "Upload or download";
-const LEDE = "Send a file or a folder from this computer to your cloud storage, or bring one back.";
+const LEDE = "Send a file or a folder from this machine to your cloud storage, or bring one back.";
+const ACCOUNT_PROBLEMS = { no_rclone: "no_rclone", no_remotes: "none", unreadable: "unreadable" } as const;
 const WAYS = {
-  upload: { title: "Upload", words: "From this computer to cloud storage" },
-  download: { title: "Download", words: "From cloud storage to this computer" },
+  upload: { title: "Upload", words: "From this machine to cloud storage" },
+  download: { title: "Download", words: "From cloud storage to this machine" },
 };
 const PLACE = {
   title: TITLE,
   commands: [PATH],
   about:
-    "Copies one file or folder between this computer and a cloud account that rclone knows. On the way up it can be packed into a zip archive, encrypted with GPG, and given a share link; on the way down those steps are undone. The view lists accounts and folders through rclone and starts `cloud copy` as a task.",
+    "Copies one file or folder between this machine and a cloud account that rclone knows. On the way up it can be packed into a zip archive, encrypted with GPG, and given a share link; on the way down those steps are undone. The view lists accounts and folders through rclone and starts `cloud copy` as a task.",
 };
-
-// The way forward for a machine that cannot copy yet: a page to go to or a command to run in a terminal, and a way to look again.
-function problemNotice(cloud: Wire.CopyState, { close, retry }: { close: () => void; retry: () => void }) {
-  const problem = STATE_PROBLEMS[cloud.problem!];
-  const action = (
-    <div className="cloud-copy-way-out">
-      {problem.command && (
-        <div className="cloud-copy-command">
-          <span>Run this in a terminal</span>
-          {copyChip(problem.command)}
-        </div>
-      )}
-      <div className="dialog-actions">
-        {button({ label: "Check again", glyph: "refresh", small: true, onclick: retry })}
-        {problem.hash && (
-          <a className="btn small primary" href={problem.hash} onClick={() => close()}>
-            <span>{problem.action}</span>
-          </a>
-        )}
-      </div>
-    </div>
-  );
-  return notice({ glyph: problem.glyph, title: problem.title, body: cloud.detail ? `${problem.body} ${cloud.detail}` : problem.body, action });
-}
 
 export function open(context: AppContext, { preset }: { preset: Preset }) {
   if (readPreset(preset, "").plain) return context.tools.open(PATH, { preset, plain: true });
@@ -77,8 +54,7 @@ async function load() {
 
 function Copy(props: Props) {
   const {
-    context: { activity, tools },
-    preset,
+    context: { activity },
     close,
   } = props;
   const [attempt, retry] = useState(0);
@@ -86,37 +62,20 @@ function Copy(props: Props) {
   const found = result?.data;
   const error = result?.error;
   if (found && !found.cloud.problem) return <Editor {...props} {...found} />;
-  const stale = error instanceof HttpError && error.status === 404 && !error.payload;
   const again = () => retry(n => n + 1);
-  const form = () => {
-    close();
-    tools.open(PATH, { preset, plain: true });
-  };
   return (
     <>
       <div className="sheet-body">
         <Head />
         <div className="cloud-copy">
           {error
-            ? notice({
-                glyph: "alert",
-                tone: "bad",
-                title: stale ? "Restart the web UI to see this" : "This didn't load",
-                body: stale ? `${olderServer()} Until then the command's own form works.` : error.message,
-                action: orRestart(
-                  button({ label: "Try again", glyph: "refresh", small: true, onclick: again }),
-                  stale && button({ label: "Open the form", small: true, onclick: form }),
-                ),
-              })
+            ? loadFailure(error, again)
             : found
-              ? problemNotice(found.cloud, { close, retry: again })
+              ? accountProblem(ACCOUNT_PROBLEMS[found.cloud.problem!], found.cloud.detail, { retry: again, leave: close })
               : skeleton(3, "row")}
         </div>
       </div>
-      <div className="sheet-foot">
-        {agentButton(activity, PLACE)}
-        {button({ label: "All options", glyph: "sliders", tone: "ghost", onclick: form })}
-      </div>
+      <div className="sheet-foot">{agentButton(activity, found?.cloud.problem ? { ...PLACE, request: CONNECT_REQUEST } : PLACE)}</div>
     </>
   );
 }
@@ -166,7 +125,7 @@ function initial({ cloud, places, preset }: Data & Props) {
 
 function Editor(props: Props & Data) {
   const {
-    context: { activity, tools },
+    context: { activity },
     cloud,
     locks,
     close,
@@ -272,16 +231,6 @@ function Editor(props: Props & Data) {
       </div>
       <div className="sheet-foot" onKeyDown={keyDown}>
         {agentButton(activity, PLACE)}
-        {button({
-          label: "All options",
-          glyph: "sliders",
-          tone: "ghost",
-          title: "The command's own form, with everything it can do",
-          onclick: () => {
-            close();
-            tools.open(PATH, { preset: half.preset, plain: true });
-          },
-        })}
         <span className={"cloud-copy-missing" + (failure ? " bad" : "")} title={missing} role="alert">
           {missing}
         </span>

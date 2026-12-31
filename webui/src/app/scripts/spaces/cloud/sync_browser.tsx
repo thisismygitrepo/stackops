@@ -7,6 +7,7 @@ import { button, notice, skeleton, textBox } from "../../widgets";
 import { formatBytes, plural, relativeTime } from "../../words";
 import { readFolder } from "./sync_api";
 import { kindWord } from "./sync_words";
+import { details, plainReason } from "./family";
 
 const join = (folder: string, name: string) => (folder ? `${folder}/${name}` : name);
 const parentOf = (folder: string) => folder.slice(0, Math.max(folder.lastIndexOf("/"), 0));
@@ -54,14 +55,21 @@ function Browser({ cloud, kind, start, close }: Location & { close: (path?: stri
   }
 
   function rows() {
-    if (result?.error)
+    if (result?.error) {
+      const reason = plainReason(result.error.message);
       return notice({
         glyph: "alert",
         tone: "bad",
         title: `${cloud} did not show this folder`,
-        body: result.error.message,
-        action: button({ label: "Try again", glyph: "refresh", small: true, onclick: () => open(folder) }),
+        body: reason.words,
+        action: (
+          <div className="cloud-way-out">
+            {details(reason.detail)}
+            {button({ label: "Try again", glyph: "refresh", small: true, onclick: () => open(folder) })}
+          </div>
+        ),
       });
+    }
     if (!listing) return skeleton(5, "row");
     if (listing.missing)
       return notice({
@@ -109,7 +117,7 @@ function Browser({ cloud, kind, start, close }: Location & { close: (path?: stri
     <>
       <header className="cloud-sync-browser-head">
         <h2>{`Choose a folder in ${cloud}`}</h2>
-        <p>{`${kindWord(kind)}. Looking through it changes nothing. Click a folder to open it.`}</p>
+        <p>{`${kindWord(kind)}. Looking through it changes nothing.`}</p>
       </header>
       <div className="cloud-sync-browser-bar">
         {button({ glyph: "up", disabled: !folder, small: true, title: "Up one folder", onclick: () => open(parentOf(folder)) })}
@@ -139,16 +147,18 @@ function Browser({ cloud, kind, start, close }: Location & { close: (path?: stri
             {choice ? `\u200e${cloud}:${choice}` : `The whole of ${cloud}`}
           </span>
         </span>
-        {textBox(fresh, {
-          placeholder: "Or name a new folder here",
-          "aria-label": "A new folder in the folder that is open",
-          onChange: event => setFresh(event.target.value),
-          onKeyDown: event => {
-            if (event.key === "Enter") finish();
-          },
-        })}
-        {button({ label: "Cancel", onclick: () => close() })}
-        {button({ label: named ? "Choose the new folder" : "Choose this folder", tone: "primary", disabled: !listing && !named, onclick: finish })}
+        <div className="cloud-sync-browser-choose">
+          {textBox(fresh, {
+            placeholder: "Or name a new folder here",
+            "aria-label": "A new folder in the folder that is open",
+            onChange: event => setFresh(event.target.value),
+            onKeyDown: event => {
+              if (event.key === "Enter") finish();
+            },
+          })}
+          {button({ label: "Cancel", onclick: () => close() })}
+          {button({ label: named ? "Choose the new folder" : "Choose this folder", tone: "primary", disabled: !listing && !named, onclick: finish })}
+        </div>
       </footer>
     </>
   );

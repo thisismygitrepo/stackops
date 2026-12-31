@@ -7,6 +7,7 @@ import { formatBytes, plural, relativeTime } from "../../words";
 import { listFolder, searchDrive, searchWords, type DriveItem } from "./onedrive_api";
 import { KINDS, addressOf, folderOf, isFolder, joinPath, kindOf, kindWord, safeLink } from "./onedrive_words";
 import type { DriveTarget, UploadTarget } from "./onedrive_transfers";
+import { details, plainReason } from "./family";
 
 type Column = "kind" | "name" | "size" | "modified";
 type FileActions = {
@@ -15,6 +16,7 @@ type FileActions = {
   onDelete: (target: DriveTarget) => void;
   onSignIn: (account: string) => void;
   onListed: (account: string) => void;
+  onFailed: () => void;
 };
 
 const ROW_LIMIT = 300;
@@ -47,6 +49,7 @@ export function Files({
   onDelete,
   onSignIn,
   onListed,
+  onFailed,
 }: FileActions & {
   account: string;
   folder: string;
@@ -115,6 +118,10 @@ export function Files({
   }
   const loading = !result;
   const problem = result?.error?.message;
+  const failed = useEffectEvent(onFailed);
+  useEffect(() => {
+    if (problem) failed();
+  }, [problem]);
   const listedAt = result?.data?.at;
   const all = result?.data?.items ?? [];
   const upload = () => onUpload({ account, folder, names: all.filter(item => !isFolder(item)).map(item => item.name) });
@@ -273,14 +280,16 @@ export function Files({
       ? ""
       : `${rows.length === all.length ? plural(all.length, "item") : `${rows.length.toLocaleString()} of ${plural(all.length, "item")}`}${!searching && listedAt ? ` · listed ${relativeTime(listedAt)}` : ""}`;
   function list() {
-    if (problem)
+    if (problem) {
+      const reason = plainReason(problem);
       return notice({
         glyph: "alert",
         tone: "bad",
         title: !searching ? "This folder did not load" : "The search did not work",
-        body: problem,
+        body: reason.words,
         action: (
           <div className="dialog-actions">
+            {reason.detail && <div className="od-problem-detail">{details(reason.detail)}</div>}
             {!searching && folder !== "/" && (
               <a className="btn small ghost" href={addressOf(account, "/")}>
                 <span>Go to the top folder</span>
@@ -298,6 +307,7 @@ export function Files({
           </div>
         ),
       });
+    }
     if (loading) return skeleton(5, "row");
     if (all.length === 0)
       return !searching

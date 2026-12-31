@@ -6,7 +6,8 @@ import { PathPicker } from "../../path_picker/box";
 import { field, textBox } from "../../widgets";
 import { formatBytes, plural, relativeTime } from "../../words";
 import { LOCK_STEPS, useLock, lockTokens } from "./copy_lock";
-import { Stop, Treat, remark, shownPath, ticket, waiting } from "./copy_parts";
+import { Stop, Treat, remark, shownPath } from "./copy_parts";
+import { ticket, waiting } from "./family";
 import { RemoteBrowser, useRemote } from "./copy_remote";
 import { ARCHIVE_ENDING, arrivalName, hasLinkChoices, joinRemote, kindWords, type CopyOptions } from "./copy_words";
 import type { CopyPlan } from "./copy_run";
@@ -20,7 +21,7 @@ const LINK_TYPES: [string, string][] = [
   ["edit", "Change it"],
   ["embed", "Embed it in a page"],
 ];
-// The command decides which way a copy goes by looking for the account's name anywhere in the two paths, so a path on this computer
+// The command decides which way a copy goes by looking for the account's name anywhere in the two paths, so a path on this machine
 // that holds that name is taken for the cloud side. Such an upload fails, and is stopped here with the reason.
 const misread = (remote: string) =>
   `The path of what you picked has “${remote}” in it, which is also the cloud account's name. The command takes that for a download and fails, so this cannot start. Copy it to a folder whose path does not hold that word, and upload it from there.`;
@@ -86,7 +87,7 @@ export function useUpload(options: CopyOptions) {
   }
 
   // The ticket of a plan that has a thing to send, a place for it and a name: what the last stop shows, and what a run is headed with.
-  function ticketOf(source: Wire.PathMeasure, { place, packs, arrival, lock, clash }: ReturnType<typeof derive>) {
+  function ticketOf(source: Wire.PathMeasure, { place, packs, arrival, lock, clash }: ReturnType<typeof derive>, lit: boolean) {
     const size =
       source.kind === "folder"
         ? `${source.capped ? "more than " : ""}${plural(source.files, "file")}, ${formatBytes(source.size)}`
@@ -104,8 +105,9 @@ export function useUpload(options: CopyOptions) {
             ? { tone: "bad", glyph: "alert", text: "The name is taken" }
             : { tone: "good", glyph: "check", text: "New there" };
     return ticket({
+      lit,
       from: {
-        place: "This computer",
+        place: "This machine",
         glyph: "monitor",
         name: source.name,
         detail: `${size} · ${shownPath(source.path.slice(0, Math.max(source.path.lastIndexOf("/"), source.path.lastIndexOf("\\"))) || "/")}`,
@@ -123,7 +125,7 @@ export function useUpload(options: CopyOptions) {
         landing,
         linked && { glyph: "share", text: "A link to share is made" },
       ].filter(step => step !== false && step !== null),
-      words: "Nothing on this computer changes.",
+      words: "Nothing on this machine changes.",
     });
   }
 
@@ -154,7 +156,7 @@ export function useUpload(options: CopyOptions) {
       verb: overwrite ? "Upload and replace" : "Upload",
       emoji: "📤",
       lock,
-      recap: ticketOf(selected, found),
+      recap: ticketOf(selected, found, false),
       title: `Upload ${source.name} to ${place.remote}`,
       running: `Uploading ${source.name} to ${place.remote}`,
       arguments: passwordPath =>
@@ -179,14 +181,6 @@ export function useUpload(options: CopyOptions) {
     };
   }
 
-  const preset = {
-    ...(source && { source: source.path }),
-    ...(base && { target: `${place.remote}:${joinRemote(place.folder, base)}` }),
-    ...(packs && { zip_: "on" }),
-    ...(overwrite && { overwrite: "on" }),
-    ...(lock?.method === "vault" ? { password_name: lock.vaultName } : lock && { encryption: lock.method === "key" ? "asymmetric" : "symmetric" }),
-    ...(linked && (hasLinkChoices(place.kind) ? { share_scope: scope, share_type: type } : { share_type: "view" })),
-  };
   function clashNote() {
     if (clash === "file")
       return remark("warn", <strong>{arrival}</strong>, ` is already in this folder${facts ? ` (${facts})` : ""}. This upload replaces it.`);
@@ -213,7 +207,7 @@ export function useUpload(options: CopyOptions) {
   }
   const body = active && (
     <div className="cloud-copy-route">
-      <Stop number={1} title="What to upload" hint="from this computer" done={!!source}>
+      <Stop number={1} title="What to upload" hint="from this machine" done={!!source}>
         <Source key={generation} initial={source?.path ?? (!generation ? asked.local : "")} change={setSource} />
       </Stop>
       <Stop number={2} title="Where it goes" hint="in your cloud storage" done={!!source && !!place.entries && !!base && clash !== "other"}>
@@ -246,7 +240,7 @@ export function useUpload(options: CopyOptions) {
             locked && whole
               ? "A folder is packed into one archive before it is locked."
               : packs
-                ? `Packed into ${packedName} on this computer first, and that one file is sent.`
+                ? `Packed into ${packedName} on this machine first, and that one file is sent.`
                 : whole && source
                   ? `Left off, it goes up as a folder, its ${plural(source.files, "file")} one by one.`
                   : "Left off, it goes up as it is."
@@ -260,7 +254,7 @@ export function useUpload(options: CopyOptions) {
           onToggle={() => setLocked(!locked)}
           words={
             !locks.gpg
-              ? "Needs GPG, which is not installed on this computer. It is under Apps."
+              ? "Needs GPG, which is not installed on this machine. It is under Apps."
               : locked && lock
                 ? `It is named ${arrival || `…${ARCHIVE_ENDING}`} in the cloud, and cannot be read there without ${lock.method === "key" ? "your key" : "the password"}.`
                 : "Left off, whoever can open the cloud folder can read it."
@@ -292,7 +286,7 @@ export function useUpload(options: CopyOptions) {
           waiting(problem)
         ) : (
           <>
-            {ticketOf(source, found)}
+            {ticketOf(source, found, !problem)}
             {problem && remark("bad", problem)}
           </>
         )}
@@ -301,7 +295,6 @@ export function useUpload(options: CopyOptions) {
   );
   return {
     body,
-    preset,
     plan: plan(),
     landed: () => browser.open(place.remote, place.folder, true),
     again() {

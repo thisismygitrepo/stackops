@@ -133,11 +133,11 @@ function Upload({ account, folder, names, preset, transfers, ask, onDone, close 
       <h2>Upload a file</h2>
       <p>{`It goes to ${folder === "/" ? "the top folder" : folder} of ${account}.`}</p>
       {field(
-        "File on this computer",
+        "File on this machine",
         <PathField
           autoFocus
           value={file}
-          label="File on this computer"
+          label="File on this machine"
           kind="file"
           purpose="onedrive-upload"
           placeholder="Type a file's path, or pick one from the list"
@@ -205,7 +205,7 @@ function Download({ account, path, item, transfers, ask, close }: DriveTarget & 
       {field(
         "Save in",
         <PathField
-          label="Folder on this computer"
+          label="Folder on this machine"
           placeholder="Type a folder"
           kind="folder"
           purpose="onedrive-save"
@@ -214,7 +214,7 @@ function Download({ account, path, item, transfers, ask, close }: DriveTarget & 
           onPick={setFolder}
         />,
       )}
-      {field("Name on this computer", textBox(name, { onChange: e => setName(e.target.value) }))}
+      {field("Name on this machine", textBox(name, { onChange: e => setName(e.target.value) }))}
       {problem && <p className="od-problem">{problem}</p>}
       <div className="dialog-actions">
         {ask}

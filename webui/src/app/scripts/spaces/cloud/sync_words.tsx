@@ -4,7 +4,7 @@ import { state } from "../../../../scripts/state";
 import { formatBytes, plural } from "../../words";
 import { PATH, cloudPlace, isComplete, placeOf, type SyncModel } from "./sync_api";
 
-export const LEDE = "Hold a folder on this computer against one in your cloud storage, see what a sync would change, then bring them in line.";
+export const LEDE = "Compare a folder on this machine with one in your cloud storage, see what a sync would change, then sync them.";
 export const ABOUT =
   "Syncs a folder on this machine with a folder in cloud storage through rclone: one way (add and update, or an exact copy that also deletes) or both ways. The view shows what a sync would copy, replace and delete before it runs, from rclone's own trial run.";
 
@@ -25,7 +25,7 @@ const CLOUD_KINDS: Record<string, string> = {
   protondrive: "Proton Drive",
   googlephotos: "Google Photos",
   ftp: "A server over FTP",
-  local: "A folder on this computer",
+  local: "A folder on this machine",
   alias: "A shortcut to another place",
   crypt: "Encrypted storage",
   union: "Several places joined into one",
@@ -34,9 +34,12 @@ export const kindWord = (kind: string) => CLOUD_KINDS[kind] ?? kind;
 
 export const WAYS: [SyncModel["way"], string][] = [
   ["up", "To the cloud"],
-  ["down", "To this computer"],
+  ["down", "To this machine"],
   ["both", "Both ways"],
 ];
+// What the one button that starts a sync says: which way the files go. `first` is a pair with no two-way record yet.
+export const startLabel = (model: SyncModel, first: boolean) =>
+  model.way === "both" ? (first ? "Start two-way sync" : "Sync both ways") : model.way === "up" ? `Sync to ${model.cloud || "the cloud"}` : "Sync to this machine";
 // What "Ask an agent" is told of this view, with what is set up in it at the moment the button is pressed.
 const WAY_NOTES = { up: "one way, from this machine to the cloud", down: "one way, from the cloud to this machine", both: "both ways" };
 export const agentPlace = (title: string, model: SyncModel) => ({
@@ -51,12 +54,10 @@ export const agentPlace = (title: string, model: SyncModel) => ({
     : [],
 });
 
-// Why there is nothing to compare yet, as a sentence, or "" when both sides are chosen. `found` is what sits at the folder on this computer.
-export const gapOf = (model: SyncModel, clouds: Wire.CloudsState, found: Wire.PathMeasure | null) =>
-  clouds.problem
-    ? "Once a cloud is connected, this shows what a sync would change."
-    : !model.local
-      ? "Choose the folder on this computer to see what a sync would change."
+// Why there is nothing to compare yet, as a sentence, or "" when both sides are chosen. `found` is what sits at the folder on this machine.
+export const gapOf = (model: SyncModel, found: Wire.PathMeasure | null) =>
+  !model.local
+      ? "Choose the folder on this machine to see what a sync would change."
       : !model.cloud
         ? "Choose a cloud to see what a sync would change."
         : model.folder === null
@@ -79,7 +80,7 @@ export function drawn(name: string, size: number = 16) {
   );
 }
 
-const where = (place: string, cloud: string) => (place === "cloud" ? `in ${cloud}` : "on this computer");
+const where = (place: string, cloud: string) => (place === "cloud" ? `in ${cloud}` : "on this machine");
 
 // What the chosen direction does, in a sentence that can be read before anything is compared. `strong` is the part that loses files.
 export function meaningOf(model: SyncModel) {
@@ -91,8 +92,8 @@ export function meaningOf(model: SyncModel) {
       strong: "",
     };
   const [from, to] = model.way === "up" ? ["local", "cloud"] : ["cloud", "local"];
-  const fromWords = from === "cloud" ? cloud : "this computer";
-  const toWords = to === "cloud" ? cloud : "this computer";
+  const fromWords = from === "cloud" ? cloud : "this machine";
+  const toWords = to === "cloud" ? cloud : "this machine";
   if (model.exact)
     return {
       tone: "bad",
@@ -164,27 +165,6 @@ export function confirmWords(model: SyncModel, plan: Wire.Plan) {
     tone: counts.delete > 0 ? "danger" : "primary",
   };
 }
-
-// Why no sync can be set up on this machine, with the way out. `hash` names a page to go to, `command` something to run in a terminal.
-export const CLOUD_PROBLEMS: Record<
-  Wire.CloudsProblem,
-  { glyph: string; title: string; body: string; hash?: string; action?: string; command?: string }
-> = {
-  no_rclone: {
-    glyph: "plug",
-    title: "rclone is not installed",
-    body: "Cloud storage is reached through rclone, a program that talks to Google Drive, OneDrive, Dropbox and many more. Install it, connect your cloud to it, then come back.",
-    action: "Install rclone from Apps",
-    hash: "#/apps/rclone",
-  },
-  no_clouds: {
-    glyph: "globe",
-    title: "No cloud storage is connected yet",
-    body: "rclone is installed but knows no cloud account. Connect one in a terminal with the command below. It asks which service and signs you in.",
-    command: "rclone config",
-  },
-  unreadable: { glyph: "alert", title: "The cloud accounts could not be read", body: "rclone is installed, but asking it for its accounts failed." },
-};
 
 export const pathParts = (path: string) => {
   const cut = path.lastIndexOf("/");

@@ -8,6 +8,7 @@ import { plural } from "../../words";
 import { listFolder } from "./copy_api";
 import { rowOf, type RowOptions } from "./copy_rows";
 import { joinRemote, kindWords, type CopyOptions, type CopyWay } from "./copy_words";
+import { details, plainReason } from "./family";
 
 const ROW_LIMIT = 200;
 const FILTER_FROM = 9;
@@ -98,7 +99,7 @@ export function RemoteBrowser({ way, cloud, browser, marked = "", picked = null,
       <span className="cloud-copy-account-text">
         <strong>
           <span>{item.name}</span>
-          {item.name === cloud.chosen && remotes.length > 1 && <em>Default</em>}
+          {item.name === cloud.chosen && remotes.length > 1 && <em title="The cloud StackOps uses when none is named">Usual</em>}
         </strong>
         <span>{kindWords(item.kind)}</span>
       </span>
@@ -157,13 +158,15 @@ export function RemoteBrowser({ way, cloud, browser, marked = "", picked = null,
   function list() {
     if (problem) {
       const top = base !== "" && button({ label: "Go to the top folder", small: true, tone: "ghost", onclick: () => open(remote, "") });
+      const reason = plainReason(problem.message);
       return notice({
         glyph: "alert",
         tone: "bad",
         title: "This folder did not load",
-        body: problem.message,
+        body: reason.words,
         action: (
           <div className="dialog-actions">
+            {reason.detail && <div className="cloud-copy-problem-detail">{details(reason.detail)}</div>}
             {top}
             {button({ label: "Try again", glyph: "refresh", small: true, onclick: () => open(remote, base, true) })}
           </div>
@@ -278,7 +281,7 @@ export function RemoteBrowser({ way, cloud, browser, marked = "", picked = null,
         </div>
         <div className="cloud-copy-list">{list()}</div>
         {way === "download" && (
-          <p className="cloud-copy-box-foot">Pick a file. A folder opens when you press its name, and its circle takes the whole folder.</p>
+          <p className="cloud-copy-box-foot">Press a folder to open it, or its circle to take the whole folder.</p>
         )}
       </div>
     </div>
