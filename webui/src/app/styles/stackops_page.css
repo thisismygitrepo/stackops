@@ -1,0 +1,20 @@
+/* The StackOps itself page of the Toolbox (scripts/spaces/stackops/page.tsx). Loaded with the page.
+   One of its views starts with its own way back, title and buttons, like a view of any other page, so the Toolbox's trail and heading for
+   the collection are put away while a view is on show. */
+.toolbox:has(.stackops-part) > .crumbs, .toolbox:has(.stackops-part) > .view-head { display: none; }
+
+/* The overview: six views, so three to a row and never a row with a hole in it. */
+.stackops-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.stackops-overview .tool-card { align-items: flex-start; min-height: 92px; }
+.stackops-overview .tool-card > svg { margin-top: 12px; }
+.stackops-overview .stackops-glance.wait { opacity: 0.55; }
+@media (max-width: 1180px) { .stackops-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .stackops-overview { grid-template-columns: minmax(0, 1fr); } }
+
+/* What a program or the server said, word for word, behind a small disclosure (Details in kit.tsx). */
+.stackops-details { min-width: 0; font-size: 12.5px; color: var(--ink-soft); text-align: left; }
+.stackops-details summary { display: inline-block; cursor: pointer; font-weight: 600; color: var(--ink-faint); }
+.stackops-details summary:hover, .stackops-details[open] summary { color: var(--ink); }
+.stackops-details pre { margin-top: 6px; padding: 9px 11px; max-height: 220px; overflow: auto; font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-soft); background: var(--well); border-radius: 10px; }
+.notice > .stackops-details { max-width: 100%; margin-top: 8px; text-align: center; }
+.notice > .stackops-details pre { text-align: left; }

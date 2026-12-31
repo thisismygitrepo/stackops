@@ -53,6 +53,10 @@ const PICTURE = /^!\[([^\]]*)\]\(\s*<?([^\s<>)]+)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s
 const LINK = /^\[((?:[^[\]\\]|\\.|\[[^[\]]*\])*)\]\(\s*<?([^\s<>)]+)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/;
 const AUTOLINK = /^<((?:https?:\/\/|mailto:)[^\s<>]+)>/;
 const BARE = /^https?:\/\/[^\s<>"'`]*[^\s<>"'`.,;:!?)\]]/;
+// What a bare address is shown as: itself without its scheme. One of GitHub's attachments is a string of letters nobody reads, and on
+// GitHub it plays as a video where it stands, so here it says where it leads.
+const ATTACHMENT = /^https:\/\/github\.com\/user-attachments\/assets\//;
+const bareLabel = (address: string) => (ATTACHMENT.test(address) ? "Watch the recording on GitHub" : address.replace(/^https?:\/\//, ""));
 const ENTITY = /^&(?:#x[0-9a-f]+|#\d+|[a-z]+);/i;
 const TAG = /^<([a-zA-Z][a-zA-Z0-9]*)((?:\s+[a-zA-Z][\w-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*)\s*\/?>/;
 const MARKS = {
@@ -166,7 +170,7 @@ function pieceAt(rest: string, before: string, context: MarkdownContext) {
       : tagAt(rest, context);
   if (first === "h")
     return /[\s(>]/.test(before) && (found = BARE.exec(rest))
-      ? { length: found[0].length, node: linkOf(found[0], [found[0].replace(/^https?:\/\//, "")], context) }
+      ? { length: found[0].length, node: linkOf(found[0], [bareLabel(found[0])], context) }
       : null;
   if (first === "&") return (found = ENTITY.exec(rest)) ? { length: found[0].length, text: decodeEntities(found[0]) } : null;
   if (first === "*" || first === "_") {

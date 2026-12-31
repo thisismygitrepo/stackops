@@ -2,14 +2,38 @@ import { memo, useMemo } from "react";
 import { Icon, formatClock } from "../../../../../scripts/dom";
 import { pathChip } from "../../../widgets";
 import { plural, relativeTime } from "../../../words";
-import { KINDS, SOURCES, problemsOf, took, verdictOf, type CheckResult } from "./words";
+import { Details } from "../kit";
+import { KINDS, REMEDIES, SOURCES, problemsOf, took, verdictOf, type CheckResult, type Problem } from "./words";
 
-function Tally({ count, label, tone }: { count: number; label: string; tone?: string }) {
+// The first line of a message is what went wrong. What follows it, such as the frames of a stack, is kept behind Details.
+const STACK = /\s+at\s+\S+\s+\(|\n/;
+
+// One problem in two lines: what is wrong, then what to do about it and where.
+function ProblemRow({ kind, message, places }: Problem) {
+  const cut = message.search(STACK);
+  const first = cut > 0 ? message.slice(0, cut) : message;
   return (
-    <div className={"stackops-check-tally " + (tone ?? "")}>
-      <strong>{count.toLocaleString()}</strong>
-      <span>{label}</span>
-    </div>
+    <li className="stackops-check-problem">
+      <p className="stackops-check-wrong">
+        <strong>{KINDS[kind]}</strong>
+        <span>{first}</span>
+      </p>
+      <p className="stackops-check-do">
+        <span>{REMEDIES[kind]}</span>
+        <span className="stackops-check-places">
+          {places.map((where, index) =>
+            where.startsWith("#/") ? (
+              <a key={index} className="link" href={where}>
+                {where}
+              </a>
+            ) : (
+              <span key={index}>{where}</span>
+            ),
+          )}
+        </span>
+      </p>
+      {cut > 0 && <Details text={message} />}
+    </li>
   );
 }
 
@@ -24,6 +48,7 @@ export const ResultCard = memo(function ResultCard({ result }: { result: CheckRe
     const group = counts.get(kind);
     return group ? [plural(group.length, label)] : [];
   });
+  const read = `Read ${plural(files.modules, "script")} and ${plural(files.stylesheets, "stylesheet")}.`;
   return (
     <section className={"stackops-check-result " + verdict.tone}>
       <header>
@@ -35,53 +60,24 @@ export const ResultCard = memo(function ResultCard({ result }: { result: CheckRe
       </header>
       {problems.length > 0 && (
         <ul className="stackops-check-problems">
-          {problems.map(({ kind, message, places }) => (
-            <li className="stackops-check-problem" key={kind + "\n" + message}>
-              <header>
-                <span className="pill bad">{KINDS[kind]}</span>
-                {places.length > 1 && <span className="dim">in {plural(places.length, "place")}</span>}
-              </header>
-              <p>{message}</p>
-              <div className="stackops-check-places">
-                {places.map((where, index) =>
-                  where.startsWith("#/") ? (
-                    <a key={index} className="link" href={where}>
-                      {where}
-                    </a>
-                  ) : (
-                    <span key={index}>{where}</span>
-                  ),
-                )}
-              </div>
-            </li>
+          {problems.map(problem => (
+            <ProblemRow key={problem.kind + "\n" + problem.message} {...problem} />
           ))}
         </ul>
       )}
-      <div className="stackops-check-tallies">
-        <Tally count={files.modules} label={files.modules === 1 ? "module read" : "modules read"} />
-        <Tally count={files.stylesheets} label={files.stylesheets === 1 ? "stylesheet read" : "stylesheets read"} />
-        {browser.ran && <Tally count={visits.length} label={visits.length === 1 ? "address opened" : "addresses opened"} />}
-        <Tally count={problems.length} label={problems.length === 1 ? "problem" : "problems"} tone={problems.length ? "bad" : "good"} />
-      </div>
-      {browser.ran ? (
-        visits.length > 0 && (
-          <p className="stackops-check-remark">
-            <Icon name="info" size={15} />
-            <span>
-              Opened {sources.join(", ")}.
-              {browser.left_out > 0 &&
-                " " + plural(browser.left_out, "further link") + (browser.left_out === 1 ? " was" : " were") + " not followed."}
-            </span>
-          </p>
-        )
-      ) : (
-        <p className={"stackops-check-remark " + (browser.reason === "no_browser" ? "warn" : "")}>
-          <Icon name="info" size={15} />
-          <span>{browser.message}</span>
-        </p>
-      )}
+      <p className={"stackops-check-remark" + (!browser.ran && browser.reason === "no_browser" ? " warn" : "")}>
+        <Icon name="info" size={15} />
+        <span>
+          {read}{" "}
+          {browser.ran
+            ? visits.length > 0 &&
+              `Opened ${visits.length.toLocaleString()} ${visits.length === 1 ? "address" : "addresses"}: ${sources.join(", ")}.` +
+                (browser.left_out > 0 ? ` ${plural(browser.left_out, "further link")} ${browser.left_out === 1 ? "was" : "were"} not followed.` : "")
+            : browser.message}
+        </span>
+      </p>
       <p className="stackops-check-folder">
-        <span>Checked files in</span>
+        <span>The files checked are in</span>
         {folder}
       </p>
     </section>

@@ -41,6 +41,5 @@ const lastName = (path: string) => path.split("/").at(-1);
 // What each of the two "first do this" switches does and costs. The times are from a laptop: a full build took 14 seconds there.
 export function optionHint(id: string, docs: W.DocsState) {
   if (id === "rebuild") return "Writes the whole site into the source folder before the server starts. About a quarter of a minute.";
-  if (!docs.map_possible) return "Not from here. This web UI runs a StackOps that is not installed from that source folder, and the command only rewrites the map of the copy it runs from.";
   return `Reads every command again and rewrites ${docs.map_files.map(lastName).join(" and ")} in the source folder, the two files the docs draw their command chart from. A few seconds.`;
 }

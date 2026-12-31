@@ -1,4 +1,4 @@
-/* Web UI check, a view of the StackOps itself page (scripts/spaces/stackops/check.js and check/): the two buttons that run the check, and
+/* Web UI check, a view of the StackOps itself page (scripts/spaces/stackops/check.tsx and check/): the two buttons that run the check, and
    what its last run found, problems first. Loaded with the view, the first time it is opened. */
 .stackops-check { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .stackops-check > .view-head { margin-bottom: 0; }
@@ -9,7 +9,7 @@
 .stackops-check-remark { display: flex; align-items: flex-start; gap: 8px; max-width: 96ch; font-size: 13px; color: var(--ink-soft); }
 .stackops-check-remark > svg { flex: none; margin-top: 2px; color: var(--ink-faint); }
 .stackops-check-remark.warn > svg { color: var(--warn); }
-.stackops-check-remark > span { min-width: 0; overflow-wrap: anywhere; }
+.stackops-check-remark > span, .stackops-check-remark > div { min-width: 0; overflow-wrap: anywhere; }
 
 /* A check that is running, or one that ended without a result. */
 .stackops-check-strip { display: flex; align-items: center; gap: 12px; padding: 11px 14px; background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 16px; animation: swap-in 0.32s var(--smooth); }
@@ -30,18 +30,14 @@
 .stackops-check-result.warn > header > svg { color: var(--warn); }
 .stackops-check-result > header h3 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
 .stackops-check-result > header .dim { flex-basis: 100%; font-size: 13px; }
-.stackops-check-problems { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.stackops-check-problem { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px 14px; background: color-mix(in srgb, var(--bad) 4%, var(--panel-solid)); border: 1px solid color-mix(in srgb, var(--bad) 30%, var(--line)); border-radius: 16px; }
-.stackops-check-problem > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.stackops-check-problem > header .dim { font-size: 12.5px; }
-.stackops-check-problem > p { font-size: 13.5px; overflow-wrap: anywhere; }
-.stackops-check-places { display: flex; flex-wrap: wrap; gap: 3px 14px; font: 12.5px var(--mono); overflow-wrap: anywhere; }
-.stackops-check-tallies { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.stackops-check-tally { --tone: var(--ink-faint); display: grid; padding: 10px 12px; color: var(--ink-soft); background: var(--well); border: 1px solid transparent; border-radius: 14px; }
-.stackops-check-tally.good { --tone: var(--good); }
-.stackops-check-tally.bad { --tone: var(--bad); }
-.stackops-check-tally.good, .stackops-check-tally.bad { background: color-mix(in srgb, var(--tone) 9%, transparent); border-color: color-mix(in srgb, var(--tone) 28%, transparent); }
-.stackops-check-tally strong { font-size: 22px; font-weight: 750; letter-spacing: -0.03em; line-height: 1.2; color: var(--ink); }
-.stackops-check-tally span { font-size: 12px; }
+/* A problem is two lines: what is wrong, then what to do and where. The rest of a long message waits behind Details. */
+.stackops-check-problems { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid color-mix(in srgb, var(--bad) 26%, var(--line)); border-radius: 16px; overflow: hidden; }
+.stackops-check-problem { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 11px 14px; background: color-mix(in srgb, var(--bad) 3%, var(--panel-solid)); }
+.stackops-check-problem + .stackops-check-problem { border-top: 1px solid var(--line); }
+.stackops-check-wrong { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; font-size: 13.5px; overflow-wrap: anywhere; }
+.stackops-check-wrong strong { flex: none; font-weight: 700; color: var(--bad); }
+.stackops-check-wrong span { min-width: 0; }
+.stackops-check-do { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: 12.5px; color: var(--ink-soft); }
+.stackops-check-places { display: inline-flex; flex-wrap: wrap; gap: 2px 12px; font: 12.5px var(--mono); overflow-wrap: anywhere; }
 .stackops-check-folder { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 13px; color: var(--ink-soft); }
 .stackops-check-folder .copy-chip { margin-left: 0; }

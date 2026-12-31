@@ -11,7 +11,6 @@
 .stackops-guide-docs h3 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
 .stackops-guide-docs-tile { display: grid; flex: none; place-items: center; width: 46px; height: 46px; color: var(--violet); background: var(--violet-wash); border-radius: 15px; }
 .stackops-guide-docs.stackops-guide-off .stackops-guide-docs-tile, .stackops-guide-docs.stackops-guide-off h3 { opacity: 0.5; }
-.stackops-guide-docs-tag { flex: none; }
 .stackops-guide-docs-status { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-soft); }
 .stackops-guide-docs-status .ring { flex: none; width: 12px; height: 12px; border-width: 1.5px; color: var(--violet); }
 .stackops-guide-dot { flex: none; width: 9px; height: 9px; background: var(--ink-faint); border-radius: 50%; }
@@ -37,18 +36,16 @@
 .stackops-guide-remark.bad > svg { color: var(--bad); }
 .stackops-guide-remark > span { min-width: 0; overflow-wrap: anywhere; }
 .stackops-guide-docs-options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.stackops-guide-docs-options > h4 { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
 .stackops-guide-docs-options > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 10px; }
 .stackops-guide-docs-options .toggle-row { align-items: flex-start; width: 100%; }
 .stackops-guide-docs-options .toggle-row > div { display: grid; gap: 3px; min-width: 0; }
 .stackops-guide-docs-options .toggle-row .switch { margin-top: 2px; }
-.stackops-guide-docs-options .toggle-row.stackops-guide-off:disabled { opacity: 1; }
-.stackops-guide-docs-options .toggle-row.stackops-guide-off:hover { border-color: transparent; }
-.stackops-guide-docs-options .toggle-row.stackops-guide-off .field-label, .stackops-guide-docs-options .toggle-row.stackops-guide-off .switch { opacity: 0.45; }
 .stackops-guide-docs-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.stackops-guide-docs-actions:empty, .stackops-guide-docs-facts:has(.facts:empty) { display: none; }
-.stackops-guide-docs-facts { padding-top: 16px; border-top: 1px solid var(--line); }
-.stackops-guide-docs-facts .copy-chip { margin-left: 0; }
+.stackops-guide-docs-actions:empty, .stackops-guide-docs-facts:empty { display: none; }
+/* What the docs are made from, in one quiet line. */
+.stackops-guide-docs-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; padding-top: 14px; font-size: 12.5px; color: var(--ink-faint); border-top: 1px solid var(--line); }
+.stackops-guide-docs-facts > span + span::before { content: "·"; margin: 0 9px; }
+.stackops-guide-docs-facts .copy-chip { margin-left: 0; padding-left: 0; }
 
 /* The readme: where it comes from, its parts as chips, and the text. */
 .stackops-guide-readme { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -121,9 +118,3 @@
   .stackops-guide-md-h1 { font-size: 25px; }
   .stackops-guide-docs-link { font-size: 14px; }
 }
-
-/* The line on this view's card on the page's overview (page.js draws it from the view's `glance`). */
-.tool-card[href$="/devops/self/guide"] .stackops-glance { font-size: 12px; font-style: normal; font-weight: 600; color: var(--ink-faint); }
-.tool-card[href$="/devops/self/guide"] .stackops-glance.good { color: var(--good); }
-.tool-card[href$="/devops/self/guide"] .stackops-glance.warn { color: var(--warn); }
-.tool-card[href$="/devops/self/guide"] .stackops-glance.bad { color: var(--bad); }

@@ -94,15 +94,13 @@ button.stackops-api-fold:hover { color: var(--violet); }
 .stackops-api-trouble { font-size: 13px; color: var(--bad); }
 
 /* The few words on this view's card of the page's overview. */
-.tool-card[href$="/devops/self/python-api"] .stackops-glance { font-size: 12px; font-style: normal; font-weight: 600; color: var(--ink-faint); }
-.tool-card[href$="/devops/self/python-api"] .stackops-glance.warn { color: var(--warn); }
 
 /* A window too narrow for two columns shows one thing at a time: the list under the box that says how it is chosen, or what is picked with the way back above it. */
 @media (max-width: 1080px) {
   .stackops-api-panes { grid-template-columns: minmax(0, 1fr); }
   .stackops-api-detail { position: static; max-height: none; }
   .stackops-api:not(.has-pick) .stackops-api-detail { order: -1; }
-  .stackops-api.has-pick :is(.stackops-api-list, .stackops-api-toolbar, .stackops-explore-facts, .stackops-api-remarks) { display: none; }
+  .stackops-api.has-pick :is(.stackops-api-list, .stackops-api-toolbar, .stackops-api-remarks) { display: none; }
   .stackops-api-back { display: block; }
 }
 @media (max-width: 640px) {

@@ -19,8 +19,8 @@
 .stackops-offline-target { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 14px; background: var(--well); border: 1.5px solid transparent; border-radius: 16px; transition: border-color 0.2s, background 0.2s, transform 0.25s var(--spring); }
 .stackops-offline-target:hover:not(:disabled) { border-color: var(--line-strong); transform: translateY(-1px); }
 .stackops-offline-target[aria-checked="true"] { background: var(--brand-wash); border-color: var(--violet); }
-.stackops-offline-target:disabled { opacity: 1; }
-.stackops-offline-target:disabled > .tile, .stackops-offline-target:disabled > .stackops-offline-target-text { opacity: 0.45; }
+.stackops-offline-target.only { background: var(--brand-wash); border-color: color-mix(in srgb, var(--violet) 40%, transparent); }
+.stackops-offline-unpublished { max-width: 96ch; font-size: 12.5px; color: var(--ink-faint); }
 .stackops-offline-target-text { display: grid; flex: 1; min-width: 0; }
 .stackops-offline-target-text strong { font-weight: 650; }
 .stackops-offline-target-text span { font-size: 12.5px; color: var(--ink-soft); }
@@ -76,7 +76,6 @@ span.stackops-offline-fact { display: inline-flex; align-items: center; gap: 7px
 .stackops-offline-shelf > .section-head { margin-bottom: 0; }
 .stackops-offline-shelf-where { font: 12.5px var(--mono); color: var(--ink-soft); overflow-wrap: anywhere; }
 .stackops-offline-shelf-list { display: grid; gap: 8px; }
-.stackops-offline-shelf-empty { padding: 18px; font-size: 13.5px; color: var(--ink-soft); text-align: center; border: 1px dashed var(--line-strong); border-radius: 16px; }
 .stackops-offline-shelf-item { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
 .stackops-offline-shelf-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border-radius: 16px; }
 .stackops-offline-shelf-row > svg { flex: none; color: var(--ink-faint); transition: transform 0.35s var(--spring); }
@@ -96,9 +95,3 @@ span.stackops-offline-fact { display: inline-flex; align-items: center; gap: 7px
   .stackops-offline-part-weight { margin-left: 0; padding-left: 0; }
   .stackops-offline-job .field-label { flex-wrap: wrap; }
 }
-
-/* The line on this view's card on the page's overview (page.js draws it from the view's `glance`). */
-.tool-card[href$="/devops/self/offline"] .stackops-glance { font-size: 12px; font-style: normal; font-weight: 600; color: var(--ink-faint); }
-.tool-card[href$="/devops/self/offline"] .stackops-glance.good { color: var(--good); }
-.tool-card[href$="/devops/self/offline"] .stackops-glance.warn { color: var(--warn); }
-.tool-card[href$="/devops/self/offline"] .stackops-glance.bad { color: var(--bad); }

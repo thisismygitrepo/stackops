@@ -4,11 +4,14 @@ import type * as Wire from "../../../../../api/contracts";
 import { useState, useMemo, useDeferredValue } from "react";
 import type { PageProps } from "../../../Panel";
 import { Segments } from "../../../controls";
+import { tildify } from "../../../../../scripts/dom";
+import { state as app } from "../../../../../scripts/state";
+import { refreshButton } from "../../../space_kit";
 import { button, notice, callout, skeleton } from "../../../widgets";
 import { plural } from "../../../words";
-import { partHead } from "../kit";
+import { partHead, readFailure, useAsk } from "../kit";
 import { go } from "../words";
-import { explorerTools, useExplorer, useReveal, Facts, fact } from "../explorer";
+import { explorerTools, listKeys, useExplorer, useReveal } from "../explorer";
 import { Chart } from "../commands/chart";
 import { Detail } from "./detail";
 import { Exports } from "./exports";
@@ -23,14 +26,32 @@ export function Page({ context, rest }: PageProps) {
   const visit = useVisit();
   const { value: view, error: failure, reload } = useExplorer<Wire.ApiView>(API);
   const model = useMemo(() => (view ? buildModel(view) : null), [view]);
-  const again = button({ label: "Try again", glyph: "refresh", small: true, onclick: () => void reload() });
+  const ask = useAsk(context.activity, "python-api");
+  const head = partHead({
+    title: AREA.title,
+    lede: "What StackOps offers to Python code: every module, class and function its docs name.",
+    actions: [ask, refreshButton(() => void reload())],
+  });
   if (!model || !view)
-    return failure
-      ? notice({ glyph: "alert", tone: "bad", title: "The Python API list could not be read", body: failure, action: again })
-      : skeleton(6, "row");
-  return <Explorer key={visit?.id} context={context} rest={rest} visit={visit} model={model} view={view} failure={failure} reload={reload} />;
+    return (
+      <div className="stackops-api">
+        {head}
+        {failure
+          ? readFailure({
+              title: "The Python API list could not be read",
+              body: "The server did not give the list. It reads it from the code and the docs, which takes a moment.",
+              raw: failure,
+              retry: reload,
+            })
+          : skeleton(6, "row")}
+      </div>
+    );
+  return (
+    <Explorer key={visit?.id} head={head} context={context} rest={rest} visit={visit} model={model} view={view} failure={failure} reload={reload} />
+  );
 }
 function Explorer({
+  head,
   context,
   rest,
   visit,
@@ -38,7 +59,7 @@ function Explorer({
   view,
   failure,
   reload,
-}: PageProps & { visit: Visit; model: BrowseModel; view: Wire.ApiView; failure: string; reload(): void }) {
+}: PageProps & { head: React.ReactNode; visit: Visit; model: BrowseModel; view: Wire.ApiView; failure: string; reload(): void }) {
   const [state, setState] = useState<BrowseState>(() => ({
     filters: { terms: [], tops: new Set(), kinds: new Set(), flags: new Set() },
     arrangement: "module",
@@ -113,9 +134,11 @@ function Explorer({
     ];
   }
 
-  function summary() {
+  function remarks() {
     const { counts } = model;
-    const behind = view.live && view.shipped ? counts.fresh + view.shipped.gone.length : 0;
+    const gone = view.shipped?.gone.length ?? 0;
+    const behind = view.live && view.shipped ? counts.fresh + gone : 0;
+    if (view.live && behind === 0) return null;
     const seeMissing = (
       <button
         className="link"
@@ -125,50 +148,39 @@ function Explorer({
         Show them
       </button>
     );
+    const missing = [
+      counts.fresh > 0 && `${countEntries(counts.fresh)} ${counts.fresh === 1 ? "is" : "are"} not in it yet`,
+      gone > 0 && `${plural(gone, "name")} it lists ${gone === 1 ? "is" : "are"} gone`,
+    ];
     return (
-      <>
-        {" "}
-        <Facts>
-          {fact(counts.entries, "entries", "Classes, functions, methods and constants")}
-          {fact(counts.modules, "modules", "The files they are imported from")}
-          {fact(counts.kinds.class, "classes")}
-          {fact(counts.kinds.function, "functions")}
-          {fact(counts.kinds.method, "methods")}
-          {fact(counts.kinds.constant, "constants")}
-          {fact(counts.pages, "docs pages", "The pages under docs/api that name these modules")}
-        </Facts>
-        <div className="stackops-api-remarks">
-          {!view.live &&
-            callout({
+      <div className="stackops-api-remarks">
+        {!view.live
+          ? callout({
               tone: "",
               title: "This copy of StackOps is installed as a package",
-              text: "This is the list that was shipped with it. Reading the list afresh from the code and the docs, following the rules for one name, and rewriting the shipped list only work from a source folder.",
-            })}
-          {view.live &&
-            view.shipped &&
-            behind > 0 &&
-            callout({
+              text: "This is the list that was shipped with it. Reading it afresh from the code and the docs only works from a source folder.",
+            })
+          : callout({
               tone: "warn",
               title: "The list shipped with StackOps is behind the code",
-              text: `This page reads the code and the docs in ${view.source_folder}. The list inside the package is older. ${countEntries(counts.fresh)} are not in it yet, and ${view.shipped.gone.length.toLocaleString()} names it lists are gone.`,
+              text: `This page reads the code and the docs in ${tildify(view.source_folder ?? "", app.boot.home)}. In the list inside the package, ${missing.filter(Boolean).join(" and ")}.`,
               extra: (
                 <span className="aside">
-                  {seeMissing}
+                  {counts.fresh > 0 && seeMissing}
                   <a className="link" href={tabAddress("export")} onClick={() => setTarget("shipped")}>
                     Bring the shipped list up to date
                   </a>
                 </span>
               ),
             })}
-        </div>
-      </>
+      </div>
     );
   }
   const [exported, setExported] = useState(false);
   if (tab === "export" && !exported) setExported(true);
   return (
     <div className={"stackops-api" + (tab === "browse" && picked ? " has-pick" : "")}>
-      {partHead({ title: AREA.title, lede: AREA.blurb })}
+      {head}
       <div ref={tabs} className="table-bar stackops-explore-tabs">
         <Segments options={TABS} chosen={tab} onPick={id => go(id === "browse" && picked ? entryAddress(picked) : tabAddress(id))} />
       </div>
@@ -176,12 +188,12 @@ function Explorer({
         callout({
           tone: "warn",
           title: "The list could not be read again",
-          text: "What is shown is from the reading before. " + failure,
+          text: "What is shown is from the reading before.",
           extra: button({ label: "Try again", glyph: "refresh", small: true, onclick: reload }),
         })}
       {tab === "browse" && (
-        <div className="stackops-api-browse">
-          {summary()}
+        <div className="stackops-api-browse" onKeyDown={listKeys}>
+          {remarks()}
           <Toolbar state={{ ...state, filters }} update={update} reset={reset} shown={shown} model={model} />
           <div className="stackops-api-panes">
             <div ref={list} className="stackops-api-list">
@@ -209,18 +221,6 @@ function Explorer({
       )}
       {data && (
         <div className="stackops-api-chart">
-          {
-            <p className="stackops-explore-lede">
-              <span>
-                {
-                  "Every package, module, class and function, sized by how much it holds. Press a block to look inside it, its centre or the bar above to come back out, and an entry to read about it. "
-                }
-              </span>
-              <a className="link" href={tabAddress("export")}>
-                Save it as a file
-              </a>
-            </p>
-          }
           <Chart data={data} describe={describePoint} initial={visit?.preset.view} onPick={value => go(entryAddress(value))} />
         </div>
       )}
@@ -230,7 +230,6 @@ function Explorer({
             part={tab === "export" ? target : ""}
             preset={visit?.preset ?? {}}
             activity={context.activity}
-            tools={context.tools}
             model={model}
             view={view}
             onWritten={reload}

@@ -2,6 +2,7 @@ import { type BrowseState, type BrowseModel, isNarrowed } from "./model";
 
 import { Segments, Search } from "../../../controls";
 import { chip } from "../explorer";
+import { plural } from "../../../words";
 import { ARRANGEMENTS, KIND_CHIPS, countEntries } from "./words";
 
 export function Toolbar({
@@ -31,6 +32,7 @@ export function Toolbar({
         <span className="count">
           {shown !== total && shown.toLocaleString() + " of "}
           {countEntries(total)}
+          {shown === total && ` in ${plural(model.counts.modules, "module")}`}
         </span>
         {narrowed && (
           <button className="link" type="button" onClick={reset}>
@@ -39,12 +41,11 @@ export function Toolbar({
         )}
       </div>
       <div className="chip-row stackops-api-chips">
-        {model.tops.map(top => chip(top.name, top.name, top.count, filters.tops, tops => change({ tops }), true))}
+        {model.tops.filter(top => top.count > 1).map(top => chip(top.name, top.name, top.count, filters.tops, tops => change({ tops }), true))}
         <i className="stackops-api-chip-gap" />
         {KIND_CHIPS.filter(([kind]) => model.counts.kinds[kind] > 0).map(([kind, label]) =>
           chip(kind, label, model.counts.kinds[kind], filters.kinds, kinds => change({ kinds })),
         )}
-        <i className="stackops-api-chip-gap" />
         {model.counts.described > 0 && chip("described", "With a description", model.counts.described, filters.flags, flags => change({ flags }))}
         {model.counts.fresh > 0 && chip("fresh", "Not shipped yet", model.counts.fresh, filters.flags, flags => change({ flags }))}
       </div>
