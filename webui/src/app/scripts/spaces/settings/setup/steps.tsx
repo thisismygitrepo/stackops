@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { ListState, SetupState } from "../../../../../api/contracts";
 import { Icon, toast } from "../../../../../scripts/dom";
+import { api } from "../../../../../scripts/state";
 import { Combo } from "../../../combo";
 import type { AppContext } from "../../../context";
 import { confirmAction } from "../../../overlays";
@@ -66,7 +67,60 @@ export function AgentPicker({ activity, value, picked, pick }: PickerProps) {
   return (
     <div className="settings-step-pick">
       {combo}
-      <Button data-action="main" small primary onClick={save} disabled={saving || !picked || picked === value.agent}>
+      <Button data-action="main" small primary={Boolean(picked) && picked !== value.agent} onClick={save} disabled={saving || !picked || picked === value.agent}>
+        Save
+      </Button>
+    </div>
+  );
+}
+
+const CLOUD_PATH = "devops config setup cloud";
+
+// The cloud backups go to: one of the accounts rclone knows, saved by the same command the guided setup runs. The folder on that cloud and
+// whether copies are encrypted stay as they are; those two are lines of the StackOps defaults file.
+export function CloudPicker({ activity, value }: Pick<PickerProps, "activity" | "value">) {
+  const [picked, pick] = useState("");
+  const [saving, setSaving] = useState(false);
+  const combo = (
+    <Combo
+      value={picked}
+      {...{
+        label: "Cloud for backups",
+        readOnly: true,
+        emptyText: "rclone has no cloud account yet",
+        placeholder: value.cloud ? `Yours: ${value.cloud}` : "Choose a cloud",
+        suggest: async () => {
+          const { fields } = await api.choices(CLOUD_PATH);
+          return (fields.cloud?.choices ?? []).map(name => ({ value: name, label: name, hint: name === value.cloud ? "Your choice now" : "" }));
+        },
+        onPick: option => pick(option.value),
+      }}
+    />
+  );
+
+  async function save() {
+    setSaving(true);
+    try {
+      const saved = await quietRun(activity, {
+        title: `Back up to ${picked}`,
+        emoji: "⛅",
+        runArguments: [...CLOUD_PATH.split(" "), "--cloud", picked, "--yes"],
+      });
+      if (saved) {
+        pick("");
+        toast(`Backups now go to ${picked}.`, "info");
+      }
+    } catch (error) {
+      toast(reasonOf(error));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="settings-step-pick">
+      {combo}
+      <Button data-action="main" small primary={Boolean(picked) && picked !== value.cloud} onClick={save} disabled={saving || !picked || picked === value.cloud}>
         Save
       </Button>
     </div>
@@ -80,15 +134,16 @@ export function describeStep(
   step: Step,
   value: SetupState,
   done: ReturnType<typeof stepsDone>,
-  { activity, tools }: AppContext,
-  agentPicker: ReactNode,
+  { activity }: AppContext,
+  pickers: { agent: ReactNode; cloud: ReactNode },
+  next: boolean,
 ): StepDetail {
   const unread = done[step.id] === null;
   const guided = (label: string, title: string, hint: string) => (
     <Button
       data-action="main"
       small
-      primary={!done[step.id]}
+      primary={next}
       title={hint}
       onClick={() =>
         activity
@@ -110,9 +165,7 @@ export function describeStep(
         state: unread ? UNREAD : value.cloud ? `Backups go to ${value.cloud}.` : "No cloud chosen. Backing up asks which one every time.",
         actions: !unread && (
           <>
-            <Button data-action="main" small primary={!value.cloud} onClick={() => tools.open(step.path)}>
-              {value.cloud ? "Change" : "Choose a cloud"}
-            </Button>
+            {pickers.cloud}
             {pageLink("#/data", "Data")}
           </>
         ),
@@ -127,7 +180,7 @@ export function describeStep(
             : `Not chosen. Commands use ${value.agent_in_use} until you pick one.`,
         actions: !unread && (
           <>
-            {agentPicker}
+            {pickers.agent}
             {pageLink("#/agents", "Agents")}
           </>
         ),
@@ -150,7 +203,7 @@ export function describeStep(
           ? UNREAD
           : `${role(value.session_multiplexer, value.session_multiplexer_in_use, "sessions")}; ${role(value.agent_multiplexer, value.agent_multiplexer_in_use, "agents")}.`,
         actions: !unread && (
-          <a data-action="main" className={`btn small ${done.multiplexer ? "plain" : "primary"}`} href={href}>
+          <a data-action="main" className={`btn small ${next ? "primary" : "plain"}`} href={href}>
             <span>{label}</span>
           </a>
         ),
@@ -213,7 +266,7 @@ export function describeStep(
                 Replace with the starters
               </Button>
             ) : (
-              <Button data-action="main" small primary onClick={() => install(false)}>
+              <Button data-action="main" small primary={next} onClick={() => install(false)}>
                 Install starter layouts
               </Button>
             )}

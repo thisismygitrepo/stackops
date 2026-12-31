@@ -42,15 +42,8 @@ export const FILES = {
 };
 
 // The commands that share the Settings files view, by the word the feature list hands over, with the button each one puts the keyboard on.
-export const FILE_ACTIONS = { path: "", init: "create", validate: "check", edit: "edit", "export-example": "example" };
-export const FILE_TOOLS = [
-  ["devops config edit", "Edit a file", "Choose the editor the file opens in."],
-  ["devops config validate", "Check a file", "The check as the command prints it."],
-  ["devops config init", "Create a file", "What Create it does on a card, as a run to watch."],
-  ["devops config path", "Where a file lives", "The paths as the command prints them."],
-  ["devops config export-example", "Export an example", "Only the file, only the schema, or over your real file."],
-];
-
+// A file is checked as the view opens, so the command that checks one only lands on its card.
+export const FILE_ACTIONS = { path: "", init: "create", validate: "", edit: "edit", "export-example": "example" };
 export const SCHEMA_WORDS = {
   current: "Beside the file and up to date",
   outdated: "Beside the file, but older than the one StackOps ships",

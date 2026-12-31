@@ -117,20 +117,6 @@ export const files = createReading<FileOverview>(async (progress, { fresh, previ
   return snapshot();
 });
 
-export async function recheck(file: ListedFile): Promise<Check> {
-  const { value } = files.reading;
-  if (!value) throw new Error("The settings files have not been read.");
-  const checks = new Map(value.checks);
-  checks.delete(file.id);
-  files.publish({ value: { ...value, checks } });
-  const check = await askCheck(file);
-  const current = files.reading.value;
-  if (current?.files === value.files) {
-    files.publish({ value: { ...current, checks: new Map(current.checks).set(file.id, check) } });
-  }
-  return check;
-}
-
 export function createFile({ kind, scope }: SettingsFile) {
   return request<SettingsFile>("POST", `${API}/files/create`, { kind, scope, base: state.settings.workingDirectory });
 }

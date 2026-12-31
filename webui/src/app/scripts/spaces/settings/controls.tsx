@@ -4,6 +4,7 @@ import { agentButton } from "../../agent_ask";
 import type { AppContext } from "../../context";
 import { Button } from "../../controls";
 import { replay } from "../../motion";
+import { refreshButton } from "../../space_kit";
 import { pathChip } from "../../widgets";
 import { reasonOf } from "./model";
 import { BACK_LABEL, HASH } from "./words";
@@ -13,12 +14,14 @@ type HeaderProps = {
   title: string;
   lede: string;
   place: { commands: string[]; title?: string; ideas?: string[]; about?: string };
-  children: ReactNode;
-  refresh?: { title: string; reload: () => Promise<void> };
+  children?: ReactNode;
+  refresh?: () => Promise<void>;
 };
 
+// The head the four settings views share: the way back to Home, the title, then Ask an agent, the refresh icon and the view's own action.
 export function Header({ context, title, lede, place, children, refresh }: HeaderProps) {
   const ask = useMemo(() => agentButton(context.activity, place), [context.activity, place]);
+  const again = useMemo(() => refresh && refreshButton(() => void refresh()), [refresh]);
   return (
     <header className="view-head">
       <div className="view-title">
@@ -31,12 +34,8 @@ export function Header({ context, title, lede, place, children, refresh }: Heade
       </div>
       <div className="view-actions">
         {ask}
+        {again}
         {children}
-        {refresh && (
-          <Button glyph="refresh" title={refresh.title} className="settings-again" onClick={refresh.reload}>
-            Check again
-          </Button>
-        )}
       </div>
     </header>
   );

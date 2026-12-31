@@ -69,6 +69,12 @@ export function createGuides(context: AppContext) {
   return guides;
 }
 
+// The address of the page a tool has of its own (`space` and `part` above), for the tools that have one. The Toolbox leaves those out.
+export function pageOf(path: string) {
+  const feature = FEATURES.find(candidate => candidate.path === path);
+  return feature?.space && feature.part ? `#/${feature.space}/${feature.part}` : undefined;
+}
+
 // The pages of their own that belong to one space, by the word in their address.
 export const partLoaders = (space: SpaceId) =>
   Object.fromEntries(FEATURES.filter(feature => feature.space === space).map(feature => [feature.part!, feature.load]));

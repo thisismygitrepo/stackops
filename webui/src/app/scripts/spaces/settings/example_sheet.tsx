@@ -21,7 +21,7 @@ export function openExample(props: Props) {
   void showSheet({ label: "Example of " + FILES[props.file.id].title, wide: true }, close => <Example {...props} close={close} />);
 }
 
-function Example({ activity, tools, file, onCreate, close }: Props & { close: () => void }) {
+function Example({ activity, file, onCreate, close }: Props & { close: () => void }) {
   const words = FILES[file.id];
   const [data, setData] = useState<SettingsExample>();
   const [problem, setProblem] = useState("");
@@ -79,13 +79,13 @@ function Example({ activity, tools, file, onCreate, close }: Props & { close: ()
           <div>
             <span className="overline">Settings files</span>
             <h1>{words.title}: the example</h1>
-            <p>What StackOps ships as a starting point. A new file of this kind starts out like this.</p>
+            <p>What a new file of this kind starts out as.</p>
           </div>
         </header>
         {data &&
           keyValue([
-            ["A copy goes to", pathChip(folder + "/" + data.file_name)],
-            ["With it", data.schema_name + ", the schema an editor checks the file against"],
+            ["Save a copy puts it in", pathChip(folder + "/" + data.file_name)],
+            ["With it", data.schema_name + ", the rules an editor checks the file against"],
           ])}
         <div className="settings-example-text">
           {problem ? (
@@ -116,18 +116,12 @@ function Example({ activity, tools, file, onCreate, close }: Props & { close: ()
               },
             ),
           )}
-          {outputActions(() => data.text, data.file_name)}
-          {button({
-            label: "All options",
-            tone: "ghost",
-            title: "Only the file, only the schema, or over your real file",
-            onclick: () => tools.open("devops config export-example", { plain: true, preset: { which: file.kind } }),
-          })}
+          {outputActions(() => data.text, data.file_name)[0]}
           <span className="spacer" />
           {button({
-            label: "Save a copy in the working folder",
+            label: "Save a copy",
             glyph: "download",
-            tone: creatable ? "plain" : "primary",
+            title: `Writes ${data.file_name} and ${data.schema_name} to ${folder}`,
             disabled: saving,
             onclick: () => saveCopy(data),
           })}
