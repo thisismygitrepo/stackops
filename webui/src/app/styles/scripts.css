@@ -1,5 +1,14 @@
 /* Scripts: the list and the script beside it are laid out by the saved prompts' rules (agents_prompts.css). What follows is the page's own. */
-.scripts .prompt-panes { height: clamp(440px, calc(100vh - 356px), 1400px); }
+.scripts .prompt-panes { height: clamp(440px, calc(100vh - 300px), 1400px); }
+.scripts-view.loading .view-actions [aria-label="Refresh"] svg { animation: spin 0.9s linear infinite; }
+.scripts-view .panel-body { padding-top: 20px; }
+.scripts-view.loading .panel-body { opacity: 0.55; }
+.scripts .prompt-tools { align-items: start; }
+.scripts .prompt-places { flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 38px; }
+.scripts .prompt-places :is(.segmented, .mini-toggle, .script-unreached) { flex: none; white-space: nowrap; }
+/* Where a script is kept and how it is run from a terminal, one under the other with their labels in a column. */
+.scripts .prompt-origin { display: grid; grid-template-columns: auto minmax(0, 1fr); justify-items: start; gap: 8px 12px; }
+.scripts .prompt-origin .copy-chip { max-width: 100%; }
 .scripts .prompt-panes.empty { height: auto; }
 .script-face { font-family: var(--mono); font-size: calc(var(--size) * 0.3); letter-spacing: 0; }
 .script-unreached { font-size: 12.5px; }

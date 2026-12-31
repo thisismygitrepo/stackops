@@ -3,22 +3,8 @@ import type { AssetsState, SetupState } from "../../../../api/contracts";
 import { Icon } from "../../../../scripts/dom";
 import type { AppContext } from "../../context";
 import { hueOf, plural } from "../../words";
-import { assets, files, reasonOf, setup, useReading, type FileOverview, type Reading } from "./model";
-import {
-  ASSETS_HASH,
-  ASSET_SETS,
-  FILES,
-  FILES_HASH,
-  SCRIPTS,
-  SCRIPTS_HASH,
-  SETUP_HASH,
-  STEPS,
-  WIZARD_PATH,
-  WIZARD_TITLE,
-  needsAttention,
-  standingOf,
-  stepsDone,
-} from "./words";
+import { reasonOf, type FileOverview, type Reading } from "./model";
+import { ASSETS_HASH, FILES, FILES_HASH, SCRIPTS_HASH, SETUP_HASH, STEPS, WIZARD_PATH, WIZARD_TITLE, needsAttention, standingOf, stepsDone } from "./words";
 
 const LOADING = "Reading this machine…";
 
@@ -31,21 +17,19 @@ export function Emoji({ emoji, name, size }: { emoji: string; name: string; size
   );
 }
 
+// The settings files that are on this machine, each with how it stands. One that was never created is not listed here: its page offers to.
 function FilesBoard({ value, failure }: Reading<FileOverview>) {
-  const entries = value?.files.map(file => ({
-    id: file.id,
-    standing: standingOf(file, value.checks.get(file.id)),
-  }));
+  const entries = value?.files.map(file => ({ id: file.id, standing: standingOf(file, value.checks.get(file.id)) }));
+  const present = entries?.filter(({ standing }) => !["missing", "unavailable"].includes(standing.id));
   let summary = LOADING;
-  if (failure) summary = `This could not be read. ${reasonOf(failure)}`;
-  else if (entries) {
-    const present = entries.filter(({ standing }) => !["missing", "unavailable"].includes(standing.id)).length;
-    const waiting = entries.some(({ standing }) => standing.id === "checking");
-    const valid = entries.filter(({ standing }) => standing.id === "valid").length;
-    const trouble = entries.filter(({ standing }) => needsAttention(standing)).length;
+  if (failure && !entries) summary = `They could not be read. ${reasonOf(failure)}`;
+  else if (entries && present) {
+    const waiting = present.some(({ standing }) => standing.id === "checking");
+    const valid = present.filter(({ standing }) => standing.id === "valid").length;
+    const trouble = present.filter(({ standing }) => needsAttention(standing)).length;
     summary = [
-      `${present} of ${entries.length} on this machine`,
-      waiting ? "checking them now" : `${valid} pass their check`,
+      `${present.length} of ${entries.length} on this machine`,
+      waiting ? "checking them now" : valid === present.length ? "all pass their check" : `${valid} pass their check`,
       trouble > 0 && `${trouble} ${trouble === 1 ? "needs" : "need"} attention`,
     ]
       .filter(Boolean)
@@ -54,179 +38,101 @@ function FilesBoard({ value, failure }: Reading<FileOverview>) {
   return (
     <section className="settings-ov-files">
       <header>
-        <Emoji emoji="🗂️" name="settings files" size={46} />
+        <Emoji emoji="🗂️" name="settings files" size={42} />
         <div className="settings-ov-title">
-          <h2>Settings files</h2>
+          <h3>Settings files</h3>
           <p>{summary}</p>
         </div>
-        <a className="btn" href={FILES_HASH}>
-          <span>Open</span>
+        <a className="btn plain" href={FILES_HASH}>
+          <span>{entries ? `See all ${entries.length}` : "See all"}</span>
           <Icon name="arrow" size={15} />
         </a>
       </header>
-      <div className="settings-ov-map">
-        {!failure &&
-          (entries?.map(({ id, standing }) => (
-            <a key={id} className={`settings-ov-file ${standing.id}`} href={`${FILES_HASH}/${id}`}>
-              <Emoji emoji={FILES[id].emoji} name={id} size={34} />
-              <span className="settings-ov-file-text">
-                <strong>{FILES[id].title}</strong>
-                <span>{standing.label}</span>
-              </span>
+      {present?.length === 0 ? (
+        <p className="settings-ov-none">None of them is on this machine yet. Guided setup creates the first ones.</p>
+      ) : (
+        <div className="settings-ov-map">
+          {present?.map(({ id, standing }) => (
+            <a key={id} className={`settings-ov-file ${standing.id}`} href={`${FILES_HASH}/${id}`} title={`${FILES[id].title}: ${standing.label.toLowerCase()}`}>
+              <span className="settings-ov-emoji">{FILES[id].emoji}</span>
+              <strong>{FILES[id].title}</strong>
+              {needsAttention(standing) && <span>{standing.label}</span>}
               <i className={`settings-dot ${standing.id}`} />
             </a>
-          )) ??
-            Object.keys(FILES).map((name, i) => <div className="skeleton row" style={{ "--i": i } as CSSProperties} key={name} />))}
-      </div>
+          )) ?? (!failure && [0, 1, 2, 3, 4, 5].map(i => <div className="skeleton" style={{ "--i": i } as CSSProperties} key={i} />))}
+        </div>
+      )}
     </section>
   );
 }
 
-type CardProps = {
-  emoji: string;
-  name: string;
-  title: string;
-  index: number;
-  children: ReactNode;
-} & ({ href: string } | { onClick: () => void });
+type CardProps = { emoji: string; name: string; title: string; children: ReactNode } & ({ href: string } | { onClick: () => void });
 
 function Card(props: CardProps) {
-  const { emoji, name, title, index, children } = props;
+  const { emoji, name, title, children } = props;
   const content = (
     <>
-      <header>
-        <Emoji emoji={emoji} name={name} size={42} />
+      <Emoji emoji={emoji} name={name} size={40} />
+      <span className="tool-card-text">
         <strong>{title}</strong>
-        <Icon name="arrow" size={15} />
-      </header>
-      {children}
+        <span>{children}</span>
+      </span>
+      <Icon name="arrow" size={14} />
     </>
   );
-  const shared = { className: "settings-ov-card lit rise", style: { "--i": index } as CSSProperties };
   return "href" in props ? (
-    <a {...shared} href={props.href}>
+    <a className="tool-card lit" href={props.href}>
       {content}
     </a>
   ) : (
-    <button {...shared} type="button" onClick={props.onClick}>
+    <button className="tool-card lit" type="button" onClick={props.onClick}>
       {content}
     </button>
   );
 }
 
-function SetupProgress({ value, failure }: Reading<SetupState>) {
-  const done = value && stepsDone(value);
-  const finished = STEPS.filter(step => done?.[step.id]).length;
-  const next = STEPS.find(step => done?.[step.id] === false);
-  let summary = LOADING;
-  if (failure) summary = `This could not be read. ${reasonOf(failure)}`;
-  else if (value?.settings_problem) summary = "The StackOps defaults file does not pass its check, so some steps cannot be read.";
-  else if (value) summary = next ? `${finished} of ${STEPS.length} set up. Next: ${next.title.toLowerCase()}.` : `All ${STEPS.length} are set up.`;
-  return (
-    <>
-      <div className="settings-ov-visual">
-        {done && (
-          <div className="settings-ov-steps">
-            {STEPS.map(({ id, title }) => (
-              <i key={id} className={done[id] ? "done" : done[id] === null ? "unknown" : ""} title={title} />
-            ))}
-          </div>
-        )}
-      </div>
-      <p>{summary}</p>
-    </>
-  );
+function setupLine({ value, failure }: Reading<SetupState>) {
+  if (failure && !value) return `It could not be read. ${reasonOf(failure)}`;
+  if (!value) return LOADING;
+  if (value.settings_problem) return "The StackOps defaults file does not pass its check, so some steps cannot be read.";
+  const done = stepsDone(value);
+  const next = STEPS.find(step => done[step.id] === false);
+  const finished = STEPS.filter(step => done[step.id]).length;
+  return next ? `${finished} of ${STEPS.length} set up. Next: ${next.title.toLowerCase()}.` : `All ${STEPS.length} are set up.`;
 }
 
-function PackagedFiles({ value, failure }: Reading<AssetsState>) {
-  const groups = value?.sets.flatMap(set => set.groups) ?? [];
-  const counts = { same: 0, changed: 0, missing: 0, extra: 0, offered: 0 };
-  for (const group of groups) {
-    counts.same += group.same;
-    counts.changed += group.changed;
-    counts.missing += group.missing;
-    counts.extra += group.extra;
-    counts.offered += group.offered;
-  }
-  let summary = LOADING;
-  if (failure) summary = `This could not be read. ${reasonOf(failure)}`;
-  else if (value && !value.supported) summary = "StackOps has no packaged files for this system.";
-  else if (value) {
-    const { changed, missing, extra, offered } = counts;
-    const differs = [changed && `${changed} changed here`, missing && `${missing} not copied yet`, extra && `${extra} only on this machine`].filter(
-      Boolean,
-    );
-    const names = Object.values(ASSET_SETS)
-      .map(set => set.title.toLowerCase())
-      .join(" and ");
-    summary = `${plural(offered, "file")} for ${names}. ${differs.length ? differs.join(", ") + "." : "The copies here match what StackOps ships."}`;
-  }
-  return (
-    <>
-      <div className="settings-ov-visual">
-        {value?.supported && (
-          <div className="settings-bar">
-            {(["same", "changed", "missing", "extra"] as const).map(
-              key => counts[key] > 0 && <i key={key} className={key} style={{ flexGrow: counts[key] }} />,
-            )}
-          </div>
-        )}
-      </div>
-      <p>{summary}</p>
-    </>
-  );
+function packagedLine({ value, failure }: Reading<AssetsState>) {
+  if (failure && !value) return `They could not be compared. ${reasonOf(failure)}`;
+  if (!value) return LOADING;
+  if (!value.supported) return "StackOps has no packaged files for this system.";
+  const counts = { changed: 0, missing: 0, extra: 0, offered: 0 };
+  for (const group of value.sets.flatMap(set => set.groups)) for (const key of ["changed", "missing", "extra", "offered"] as const) counts[key] += group[key];
+  const { changed, missing, extra, offered } = counts;
+  const differs = [changed && `${changed} changed here`, missing && `${missing} not copied yet`, extra && `${extra} only on this machine`].filter(Boolean);
+  return differs.length ? `${plural(offered, "file")}: ${differs.join(", ")}.` : `All ${plural(offered, "file")} here match what StackOps ships.`;
 }
 
-export function SettingsOverview({ tools }: Pick<AppContext, "tools">) {
-  const listing = useReading(files);
-  const steps = useReading(setup);
-  const packaged = useReading(assets);
-  const loading = listing.loading || steps.loading || packaged.loading;
-  const reload = () => {
-    for (const source of [files, setup, assets]) void source.reload();
-  };
+type Props = Pick<AppContext, "tools"> & { listing: Reading<FileOverview>; steps: Reading<SetupState>; packaged: Reading<AssetsState> };
+
+export function SettingsOverview({ tools, listing, steps, packaged }: Props) {
   return (
-    <section className={`block settings-ov${loading ? " loading" : ""}`}>
+    <section className="block settings-ov">
       <div className="section-head">
         <h2>Settings</h2>
-        <span className="spacer" />
-        <button
-          type="button"
-          className="btn plain small settings-again"
-          title="Read the files on this machine and check each one again"
-          onClick={reload}
-        >
-          <Icon name="refresh" size={14} />
-          <span>Check again</span>
-        </button>
       </div>
       <FilesBoard {...listing} />
       <div className="settings-ov-grid">
-        <Card index={0} href={SETUP_HASH} emoji="🧭" name="devops config setup" title="Guided setup">
-          <SetupProgress {...steps} />
+        <Card href={SETUP_HASH} emoji="🧭" name="devops config setup" title="Guided setup">
+          {setupLine(steps)}
         </Card>
-        <Card index={1} href={ASSETS_HASH} emoji="📋" name="devops config copy-assets" title="Packaged files">
-          <PackagedFiles {...packaged} />
+        <Card href={ASSETS_HASH} emoji="📋" name="devops config copy-assets" title="Packaged files">
+          {packagedLine(packaged)}
         </Card>
-        <Card index={2} href={SCRIPTS_HASH} emoji="🚀" name="devops config init-script" title="Setup scripts">
-          <div className="settings-ov-visual">
-            <ul className="settings-ov-chips">
-              {SCRIPTS.map(script => (
-                <li key={script.id}>{script.title}</li>
-              ))}
-            </ul>
-          </div>
-          <p>Read what each one does before anything runs.</p>
+        <Card href={SCRIPTS_HASH} emoji="🚀" name="devops config init-script" title="Setup scripts">
+          Read what a new terminal or a new machine would run.
         </Card>
-        <Card index={3} onClick={() => tools.open(WIZARD_PATH)} emoji="🤖" name={WIZARD_PATH} title={WIZARD_TITLE}>
-          <div className="settings-ov-visual">
-            <ul className="settings-ov-chips">
-              {["Apps", "Shell profile", "Settings", "Projects", "Data"].map(word => (
-                <li key={word}>{word}</li>
-              ))}
-            </ul>
-          </div>
-          <p>One guided run for a new machine. You tick what you want in a checklist.</p>
+        <Card onClick={() => tools.open(WIZARD_PATH)} emoji="🤖" name={WIZARD_PATH} title={WIZARD_TITLE}>
+          One guided run for a new machine. You tick what you want.
         </Card>
       </div>
     </section>

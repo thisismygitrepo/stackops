@@ -1,13 +1,16 @@
+import "../../styles/toolbox.css";
 import { Fragment, lazy, useDeferredValue, useLayoutEffect, useMemo, useState } from "react";
 import { Icon } from "../../../scripts/dom";
 import { lineage, state, type CommandNode } from "../../../scripts/state";
 import { agentButton } from "../agent_ask";
-import { Tile, ToolCard } from "../cards";
+import { Tile } from "../cards";
 import type { AppContext } from "../context";
-import { Search } from "../controls";
+import { Button, Search } from "../controls";
+import { pageOf } from "../features";
 import { Panel, type PageProps } from "../Panel";
-import { homeOf, inToolbox, movedTo, toolboxHash, toolsLeft } from "../tool_homes";
+import { homeOf, inToolbox, movedTo, toolboxHash } from "../tool_homes";
 import { blurbOf, hueOf, plural, titleOf, trailOf } from "../words";
+import { SELF_PATH, TOOLBOX_BLURBS } from "./toolbox_words";
 
 const StackOps = lazy(() => import("./stackops/page"));
 const drive = async () => (await import("./cloud/onedrive")).Page;
@@ -16,8 +19,19 @@ const collections = new Map<string, React.ComponentType<PageProps>>([
   ["cloud onedrive", (props: PageProps) => <Panel {...props} load={drive} />],
 ] as const);
 
+// Whether the Toolbox lists it. A tool with a page of its own is found on that page, and the command that starts this web UI is left out;
+// a collection is listed while it still holds a tool.
+const kept = new Map<string, boolean>();
+function listed(node: CommandNode): boolean {
+  if (node.kind === "command") return inToolbox(node) && node.path !== SELF_PATH && !pageOf(node.path);
+  if (!kept.has(node.path)) kept.set(node.path, node.children.some(listed));
+  return kept.get(node.path)!;
+}
+const toolsIn = (node: CommandNode): number => (node.kind === "command" ? Number(listed(node)) : node.children.reduce((total, child) => total + toolsIn(child), 0));
+const wordsOf = (node: CommandNode) => TOOLBOX_BLURBS[node.path] ?? blurbOf(node);
+
 function landing(node: CommandNode): CommandNode {
-  const inside = node.children.filter(inToolbox);
+  const inside = node.children.filter(listed);
   return node.kind !== "root" && inside.length === 1 && inside[0].kind !== "command" ? landing(inside[0]) : node;
 }
 
@@ -34,7 +48,21 @@ function resolve(route: string[]) {
 }
 
 function everyTool(node: CommandNode): CommandNode[] {
-  return node.kind === "command" ? [node].filter(inToolbox) : node.children.flatMap(everyTool);
+  return node.kind === "command" ? [node].filter(listed) : node.children.flatMap(everyTool);
+}
+
+// One tool, as a card that says what it is for. The Toolbox's own words win over the ones the rest of the app has.
+function ToolRow({ tools, node, label }: { tools: AppContext["tools"]; node: CommandNode; label?: string }) {
+  return (
+    <button type="button" className="tool-card lit" onClick={() => tools.open(node.path)}>
+      <Tile emoji icon={node.icon || "✨"} hue={hueOf(node.path)} size={40} />
+      <span className="tool-card-text">
+        <strong>{label ?? titleOf(node)}</strong>
+        <span>{wordsOf(node)}</span>
+      </span>
+      <Icon name="arrow" size={14} />
+    </button>
+  );
 }
 
 function Collection({ node, context }: { node: CommandNode; context: AppContext }) {
@@ -45,47 +73,67 @@ function Collection({ node, context }: { node: CommandNode; context: AppContext 
       everyTool(node).map(tool => {
         const trail = trailOf(tool);
         const label = titleOf(tool) + (trail ? " · " + trail : "");
-        return { tool, label, search: [label, tool.summary, tool.path].join(" ").toLowerCase() };
+        return { tool, label, search: [label, wordsOf(tool), tool.summary, tool.path].join(" ").toLowerCase() };
       }),
     [node],
   );
   const matches = term ? index.filter(item => item.search.includes(term)) : [];
-  const inside = node.children.filter(inToolbox);
+  const inside = node.children.filter(listed);
   const groups = inside.filter(child => child.kind !== "command").map(landing);
   const commands = inside.filter(child => child.kind === "command");
+  // A heading tells two kinds of thing apart. Over the only kind there is, it says nothing.
+  const both = groups.length > 0 && commands.length > 0;
 
   return (
     <>
-      <Heading node={node} context={context}>
-        <Search label="Filter these tools" text={text} change={setText} />
-      </Heading>
+      <Heading node={node} context={context} />
+      <div className="table-bar toolbox-bar">
+        <Search label={node.kind === "root" ? `Search all ${index.length} tools` : `Search these ${index.length} tools`} text={text} change={setText} />
+      </div>
       <div className="toolbox-content">
         {term ? (
           <section className="block">
-            <div className="section-head">
-              <h2>{matches.length ? plural(matches.length, "tool") + " found" : "No tool matches"}</h2>
-            </div>
-            <div className="tool-grid">
-              {matches.map(({ tool, label }) => (
-                <ToolCard key={tool.path} tools={context.tools} node={tool} label={label} />
-              ))}
-            </div>
+            {matches.length > 0 ? (
+              <>
+                <div className="section-head">
+                  <h2>{plural(matches.length, "tool")} found</h2>
+                </div>
+                <div className="tool-grid">
+                  {matches.map(({ tool, label }) => (
+                    <ToolRow key={tool.path} tools={context.tools} node={tool} label={label} />
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="notice">
+                <span className="notice-glyph">
+                  <Icon name="search" size={22} />
+                </span>
+                <h3>No tool here matches</h3>
+                <p>A tool that has a page is not listed here. The search at the top of the window finds those too.</p>
+                <Button small onClick={() => setText("")}>
+                  Show all {index.length}
+                </Button>
+              </div>
+            )}
           </section>
         ) : (
           <>
             {groups.length > 0 && (
               <section className="block">
-                <div className="section-head">
-                  <h2>{node.kind === "root" ? "Collections" : "Inside"}</h2>
-                </div>
+                {both && (
+                  <div className="section-head">
+                    <h2>Collections</h2>
+                  </div>
+                )}
                 <div className="group-grid">
                   {groups.map(group => (
                     <a key={group.path} className="group-card lit" href={toolboxHash(group)}>
-                      <Tile emoji icon={group.icon || "🗂️"} hue={hueOf(group.path)} size={48} />
+                      <Tile emoji icon={group.icon || "🗂️"} hue={hueOf(group.path)} size={44} />
                       <strong>{titleOf(group)}</strong>
-                      <span>{blurbOf(group)}</span>
+                      <span>{wordsOf(group)}</span>
                       <em>
-                        {plural(toolsLeft(group), "tool")}
+                        {plural(toolsIn(group), "tool")}
                         <Icon name="arrow" size={13} />
                       </em>
                     </a>
@@ -95,12 +143,14 @@ function Collection({ node, context }: { node: CommandNode; context: AppContext 
             )}
             {commands.length > 0 && (
               <section className="block">
-                <div className="section-head">
-                  <h2>Tools</h2>
-                </div>
+                {both && (
+                  <div className="section-head">
+                    <h2>Tools</h2>
+                  </div>
+                )}
                 <div className="tool-grid">
                   {commands.map(tool => (
-                    <ToolCard key={tool.path} tools={context.tools} node={tool} />
+                    <ToolRow key={tool.path} tools={context.tools} node={tool} />
                   ))}
                 </div>
               </section>
@@ -112,7 +162,7 @@ function Collection({ node, context }: { node: CommandNode; context: AppContext 
   );
 }
 
-function Heading({ node, context, children }: { node: CommandNode; context: AppContext; children?: React.ReactNode }) {
+function Heading({ node, context }: { node: CommandNode; context: AppContext }) {
   const root = node.kind === "root";
   const ask = useMemo(
     () =>
@@ -120,8 +170,8 @@ function Heading({ node, context, children }: { node: CommandNode; context: AppC
         root
           ? {
               title: "Toolbox",
-              about: "StackOps tools grouped into collections.",
-              commands: node.children.filter(inToolbox).map(child => child.path),
+              about: "The StackOps tools that have no page of their own, grouped into collections.",
+              commands: node.children.filter(listed).map(child => child.path),
             }
           : { commands: [node.path] },
       ),
@@ -131,12 +181,9 @@ function Heading({ node, context, children }: { node: CommandNode; context: AppC
     <header className="view-head">
       <div className="view-title">
         <h1>{root ? "Toolbox" : titleOf(node)}</h1>
-        <p>{root ? plural(toolsLeft(node), "tool") + " grouped by what they do." : blurbOf(node)}</p>
+        <p>{root ? "The tools that have no page of their own, grouped by what they do." : wordsOf(node)}</p>
       </div>
-      <div className="view-actions">
-        {ask}
-        {children}
-      </div>
+      <div className="view-actions">{ask}</div>
     </header>
   );
 }

@@ -1,0 +1,34 @@
+/* Home: the greeting with how this machine stands in one line, and under it what needs a look, each row leading to the page that puts it right. */
+.home-head {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 18px 20px; margin: 6px 0 18px; padding: 30px 32px 28px; overflow: hidden;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow);
+}
+.home-head::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(620px 260px at 0% 0%, rgba(106, 92, 255, 0.18), transparent 70%), radial-gradient(520px 260px at 100% 100%, rgba(30, 167, 253, 0.14), transparent 70%); }
+.home-head > * { position: relative; }
+.home-greeting { display: grid; gap: 6px; min-width: 0; }
+.home-greeting h1 { font-size: 40px; font-weight: 780; letter-spacing: -0.045em; line-height: 1.08; }
+.home-greeting h1 em { font-style: normal; color: transparent; background: linear-gradient(110deg, #6a5cff, #1ea7fd, #12c99b); -webkit-background-clip: text; background-clip: text; }
+.home-standing { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; min-height: 24px; margin-top: 6px; font-size: 15.5px; color: var(--ink-soft); }
+.home-standing strong { font-weight: 680; color: var(--ink); }
+.home-standing svg { flex: none; }
+.home-standing .ring { width: 14px; height: 14px; color: var(--violet); }
+.home-standing.good svg { color: var(--good); }
+.home-standing.warn svg { color: var(--warn); }
+.home-standing.bad svg { color: var(--bad); }
+.home-head.loading [aria-label="Refresh"] svg { animation: spin 0.9s linear infinite; }
+.home-concerns { display: grid; grid-column: 1 / -1; gap: 6px; }
+.home-concerns a { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 14px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 14px; transition: border-color 0.2s; }
+.home-concerns a:hover { border-color: var(--violet); }
+.home-concerns a > svg:first-child { color: var(--warn); }
+.home-concerns a.bad > svg:first-child { color: var(--bad); }
+.home-concerns strong { font-weight: 650; white-space: nowrap; }
+.home-concerns span { overflow: hidden; font-size: 13.5px; color: var(--ink-soft); text-overflow: ellipsis; white-space: nowrap; }
+.home-concerns a > svg:last-child { color: var(--ink-faint); transition: transform 0.3s var(--spring), color 0.2s; }
+.home-concerns a:hover > svg:last-child { color: var(--violet); transform: translateX(3px); }
+
+@media (max-width: 860px) {
+  .home-head { grid-template-columns: minmax(0, 1fr); padding: 22px 20px; }
+  .home-greeting h1 { font-size: 32px; }
+  .home-concerns a { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .home-concerns span { grid-column: 2; white-space: normal; }
+}

@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import type { AssetGroup, AssetSet, AssetsState } from "../../../../api/contracts";
-import { tildify, toast } from "../../../../scripts/dom";
+import { Icon, tildify, toast } from "../../../../scripts/dom";
 import { state } from "../../../../scripts/state";
 import { confirmAction } from "../../overlays";
 import { plural } from "../../words";
@@ -14,43 +14,63 @@ import { ASSETS_HASH, ASSET_SETS } from "./words";
 
 const TOOL_PATH = "devops config copy-assets";
 const PLACE = { commands: [TOOL_PATH] };
-const FILTERS = [["all", "All folders"], ["changed", "Changed here"], ["missing", "Not copied"], ["extra", "Only here"]] as const;
-const SORTS = [["name", "By name"], ["most", "Most different first"]] as const;
+const FILTERS = [["differs", "Different"], ["changed", "Changed here"], ["missing", "Not copied"], ["extra", "Only here"], ["all", "All"]] as const;
+type Filter = typeof FILTERS[number][0];
+const fits = (group: AssetGroup, filter: Filter) => filter === "all" || (filter === "differs" ? differsBy(group) > 0 : group[filter] > 0);
 
 export function open() {
   location.hash = ASSETS_HASH;
 }
 
+// The settings folders, the ones that differ from what StackOps ships first. While every folder matches there is nothing to tell apart, so one
+// line says so and the list is opened only on request.
 function Folders({ groups }: { groups: AssetGroup[] }) {
-  const [filter, setFilter] = useState<typeof FILTERS[number][0]>("all");
-  const [sort, setSort] = useState<typeof SORTS[number][0]>("name");
+  const differing = groups.filter((group) => differsBy(group) > 0).length;
+  const [filter, setFilter] = useState<Filter>("differs");
+  const [everything, setEverything] = useState(false);
   const [typed, setTyped] = useState("");
   const [opened] = useState(() => new Set<string>());
   const term = typed.trim().toLowerCase();
+  const chosen: Filter = differing ? filter : "all";
   const shown = groups.filter((group) => {
-    if (filter !== "all" && !group[filter]) return false;
+    if (!fits(group, chosen)) return false;
     return !term || [group.name || "top level", ...group.changed_names, ...group.missing_names, ...group.extra_names].join(" ").toLowerCase().includes(term);
-  }).sort((left, right) => (sort === "most" ? differsBy(right) - differsBy(left) : 0) || left.name.localeCompare(right.name));
-  const options = FILTERS.map(([id, label]) => [id, `${label} · ${id === "all" ? groups.length : groups.filter((group) => group[id] > 0).length}`] as const);
-  const emptyFilter = filter !== "all" && !term;
+  }).sort((left, right) => differsBy(right) - differsBy(left) || left.name.localeCompare(right.name));
+  // A filter that would show nothing is left out, apart from the one in use.
+  const options = FILTERS.map(([id, label]) => [id, label, groups.filter((group) => fits(group, id)).length] as const)
+    .filter(([id, , count]) => id === "all" || id === "differs" || id === chosen || count > 0)
+    .map(([id, label, count]) => [id, `${label} · ${count}`] as const);
+  const head = (
+    <div className="section-head">
+      <h2>Settings, folder by folder</h2>
+      <span className="count">{differing ? `${differing} of ${plural(groups.length, "folder")} ${differing === 1 ? "differs" : "differ"}` : plural(groups.length, "folder")}</span>
+    </div>
+  );
+  if (!differing && !everything)
+    return (
+      <section className="block">
+        {head}
+        <div className="settings-assets-same">
+          <Icon name="check" size={17} />
+          <p>Every folder matches what StackOps ships.</p>
+          <span className="spacer" />
+          <Button small onClick={() => setEverything(true)}>Show all {groups.length}</Button>
+        </div>
+      </section>
+    );
   return (
     <section className="block">
-      <div className="section-head">
-        <h2>Settings, folder by folder</h2>
-        <span className="count">{plural(groups.length, "folder")} · {groups.filter((group) => !differsBy(group)).length} match</span>
-      </div>
+      {head}
       <div className="table-bar settings-assets-barrow">
-        <Segments options={options} chosen={filter} onPick={setFilter} />
+        {differing > 0 && <Segments options={options} chosen={chosen} onPick={setFilter} />}
         <Search label="Search folders" text={typed} change={setTyped} />
-        <span className="spacer" />
-        <Segments options={SORTS} chosen={sort} onPick={setSort} />
       </div>
       <div className="settings-assets-list">
         {shown.map((group) => <FolderRow key={group.name} group={group} opened={opened} />)}
         {!shown.length && (
-          <div className={`notice ${emptyFilter ? "good" : ""}`}>
-            <h3>{emptyFilter ? "No folder is in this state" : "No folder matches"}</h3>
-            <p>{emptyFilter ? "Nothing here fits this filter." : "Try a different word, or show every folder."}</p>
+          <div className="notice">
+            <h3>No folder matches</h3>
+            <p>Try a different word, or show every folder.</p>
             <Button small onClick={() => { setFilter("all"); setTyped(""); }}>Show all folders</Button>
           </div>
         )}
@@ -60,7 +80,7 @@ function Folders({ groups }: { groups: AssetGroup[] }) {
 }
 
 export default function PackagedFiles({ context }: PartProps) {
-  const { activity, tools } = context;
+  const { activity } = context;
   const { value, failure, loading } = useReading(assets);
   async function copy(set: AssetSet, value: AssetsState) {
     const words = ASSET_SETS[set.id];
@@ -89,11 +109,8 @@ export default function PackagedFiles({ context }: PartProps) {
   const supported = value?.supported;
   return (
     <div className={`settings-assets space-part swap${loading ? " loading" : ""}`}>
-      <Header context={context} place={PLACE} title="Packaged files"
-        lede="The scripts and ready-made settings StackOps ships, held against the copies on this machine. See what a copy would change before you make one."
-        refresh={{ title: "Compare the packaged files with this machine again", reload: assets.reload }}>
-        <Button glyph="sliders" title="The command's own form, which can also copy both at once" onClick={() => tools.open(TOOL_PATH, { plain: true })}>All options</Button>
-      </Header>
+      <Header context={context} place={PLACE} title="Packaged files" refresh={assets.reload}
+        lede="The scripts and ready-made settings StackOps ships, compared with the copies on this machine." />
       {!value && Boolean(failure) && <Retry title="The packaged files could not be compared" error={failure} retry={assets.reload} />}
       {!value && !failure && <div className="settings-assets-sets"><div className="skeleton card" /><div className="skeleton card" /></div>}
       {value && !supported && <div className="notice"><h3>Nothing is packaged for this system</h3><p>StackOps ships these files for macOS, Linux and Windows.</p></div>}

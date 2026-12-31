@@ -1,0 +1,11 @@
+/* The Toolbox: the filter under the head, and collections laid out three to a row at most, so six of them make two even rows. */
+.toolbox-bar { margin-bottom: 4px; }
+.toolbox-bar .search-input { width: min(420px, 100%); }
+.toolbox .group-grid { grid-template-columns: repeat(auto-fit, minmax(max(300px, calc((100% - 28px) / 3)), 1fr)); }
+.toolbox .group-card { grid-template-columns: auto minmax(0, 1fr); align-items: start; column-gap: 14px; row-gap: 3px; padding: 18px; }
+.toolbox .group-card .tile { grid-row: 1 / span 3; margin-bottom: 0; }
+.toolbox .group-card > span:not(.tile) { min-height: 0; -webkit-line-clamp: 3; }
+.toolbox .group-card em { margin-top: 6px; }
+.toolbox .section-head .count { font-size: 12.5px; color: var(--ink-faint); }
+/* A few tools share the row's width; many fall into the usual columns. */
+.toolbox .tool-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
