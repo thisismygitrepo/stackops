@@ -11,7 +11,7 @@ function Join({ name, ask, close }: { name: string; ask: ReactNode; close: (give
   const disabled = !network.trim() || !password;
   return (
     <form
-      className="network-wifi-join"
+      className="network-wifi-ask"
       onSubmit={e => {
         e.preventDefault();
         if (!disabled) close({ name: network.trim(), password, keep });

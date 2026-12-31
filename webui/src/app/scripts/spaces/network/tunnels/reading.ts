@@ -111,7 +111,7 @@ export async function checkHealth(tunnel: Tunnel) {
     handle,
   ];
   try {
-    health.set(handle, (await query<Health>(check, true)).json ?? { error: "The command gave no answer to read." });
+    health.set(handle, (await query<Health>(check, true)).json ?? { error: "No answer that could be read came back." });
   } catch (error) {
     if (!(error instanceof Error)) throw error;
     health.set(handle, { error: error.message });

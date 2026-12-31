@@ -59,12 +59,13 @@ type FrameProps = {
   disabled: boolean;
   glyph: string;
   quiet?: boolean;
+  settled?: boolean;
   ref: Ref<HTMLElement>;
 };
 
-// A tool that runs on the other side has no button here: its note holds the line to run there. `quiet` is for the small job among the
-// three, whose button never takes the lead.
-export function ToolFrame({ title, needs, about, side, children, notes, outcome, onRun, label, disabled, glyph, quiet, ref }: FrameProps) {
+// A tool that runs on the other side has no button here: its note holds the line to run there. Nor has one whose job is already done
+// (`settled`). `quiet` is for the small job among the three, whose button never takes the lead.
+export function ToolFrame({ title, needs, about, side, children, notes, outcome, onRun, label, disabled, glyph, quiet, settled, ref }: FrameProps) {
   const elsewhere = blockedHere(needs, side) !== "";
   return (
     <section className="network-card network-wsl-tool" ref={ref}>
@@ -73,7 +74,7 @@ export function ToolFrame({ title, needs, about, side, children, notes, outcome,
       <div className="network-wsl-body">{children}</div>
       {outcome}
       <div className="network-notes">{notes}</div>
-      {!elsewhere && (
+      {!elsewhere && !settled && (
         <div className="network-card-actions">
           <button className={disabled || quiet ? "btn plain" : "btn primary"} type="button" onClick={onRun} disabled={disabled}>
             {icon(glyph, 16)}

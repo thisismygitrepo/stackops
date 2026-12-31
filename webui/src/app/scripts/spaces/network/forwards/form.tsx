@@ -18,7 +18,7 @@ const WAYS = [
   [
     "background",
     "Until I stop it",
-    "Keeps forwarding after StackOps is closed, until you stop it in the list below or the machine restarts. It cannot ask for a password, so the other machine has to accept your key.",
+    "Keeps forwarding after StackOps is closed, until you stop it under Running now or the machine restarts. It cannot ask for a password, so the other machine has to accept your key.",
   ],
 ];
 const portOf = (text: string) => (/^\d{1,5}$/.test(text.trim()) && Number(text) >= 1 && Number(text) <= 65535 ? Number(text) : null);

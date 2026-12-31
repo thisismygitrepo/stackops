@@ -14,9 +14,9 @@
 .network-fwd-running .network-fwd-pair .copy-chip { margin-left: -8px; }
 
 /* A switch with a line of help under its name, in a dialog and in a card's head alike. */
-.network-wifi-join .toggle-row, .network-warp-update { width: 100%; text-align: left; }
-.network-wifi-join .toggle-row > span, .network-warp-update > span { display: grid; gap: 1px; min-width: 0; }
-.network-wifi-join { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.network-wifi-ask .toggle-row, .network-warp-update { width: 100%; text-align: left; }
+.network-wifi-ask .toggle-row > span, .network-warp-update > span { display: grid; gap: 1px; min-width: 0; }
+.network-wifi-ask { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 
 /* Wi-Fi: a network is one line, its name and then what is known about it. Where nothing can be done with a network, the list is names. */
 .network-wifi-networks .network-wifi-row { padding: 8px 14px; border-radius: 14px; }
@@ -40,6 +40,7 @@
 /* SSH access: the port */
 .network-sshport { margin-top: 18px; }
 .network-sshport-now { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+.network-sshport-now > .network-reason { flex: 1 1 100%; }
 .network-sshport-number { display: grid; flex: none; gap: 2px; min-width: 132px; padding: 12px 18px; background: var(--well); border-radius: 16px; }
 .network-sshport-number strong { font: 750 30px/1.1 var(--mono); letter-spacing: -0.02em; }
 .network-sshport-facts { display: grid; flex: 1 1 320px; gap: 4px; min-width: 0; font-size: 13.5px; color: var(--ink-soft); }
@@ -81,7 +82,6 @@
 .network-warpswitch .segmented { justify-self: start; }
 .network-warp-retry { display: flex; margin-top: 6px; }
 .network-warp-address .fold { margin-top: 6px; }
-.network-warpswitch-wrong { color: var(--bad); }
 .network-warpswitch-sentence { font-size: 13.5px; color: var(--ink-soft); }
 
 /* Cloudflare WARP: what is kept out */

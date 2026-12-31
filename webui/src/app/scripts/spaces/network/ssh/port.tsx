@@ -48,7 +48,6 @@ export function PortCard({
   }, [preset]);
   const usable = reading.supported && reading.installed;
   const current = reading.ports;
-  const shown = current[0];
   // Nothing is filled in ahead of the person: a port that is already typed would make the button that changes it ready on arrival.
   const value = input ?? "";
   const port = portOf(value);
@@ -149,11 +148,6 @@ export function PortCard({
               {sourceWords(reading).map(text => (
                 <p key={text}>{text}</p>
               ))}
-              {shown && reach.user && reach.address && (
-                <p className="network-hero-hint">
-                  From another machine on this network: {copyChip(`ssh ${shown === 22 ? "" : `-p ${shown} `}${reach.user}@${reach.address}`)}
-                </p>
-              )}
             </div>
           </>
         )}

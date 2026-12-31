@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import type { PageProps } from "../../Panel";
 import { route, useLoad } from "../load";
 import type * as Wire from "../../../../api/contracts";
@@ -26,6 +26,29 @@ export function Page({ context: { activity } }: PageProps) {
   const { ref, data, error, loading, refresh } = useLoad(read, WATCH_MILLISECONDS);
   const timer = useRef<number>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
+  // What runs is the first thing to know, so it leads while something runs. With nothing running, the form does.
+  const list = (overview: Wire.ForwardsOverview) => <ForwardList key="list" forwards={overview.forwards} onStopped={refresh} />;
+  const form = (overview: Wire.ForwardsOverview) =>
+    overview.ssh_installed ? (
+      <ForwardForm
+        key="form"
+        activity={activity}
+        preset={preset}
+        onStarted={({ wait }) => {
+          clearTimeout(timer.current);
+          if (wait) timer.current = window.setTimeout(refresh, SETTLE_MILLISECONDS);
+          else refresh();
+        }}
+      />
+    ) : (
+      <Fragment key="form">
+        {notice({
+          glyph: "plug",
+          title: "This machine has no ssh command",
+          body: "Forwarding goes through SSH. Install the OpenSSH client and this page starts working.",
+        })}
+      </Fragment>
+    );
   return (
     <div className={"network-part network-fwd" + (loading ? " loading" : "")} ref={ref}>
       {/* No refresh in the head: the list reads itself again every few seconds while the page is in view. */}
@@ -35,28 +58,7 @@ export function Page({ context: { activity } }: PageProps) {
         actions: [agentButton(activity, { title: "Forward a port", commands: [PATHS.mapPort] })],
       })}
       {error && failNotice(error, refresh)}
-      {data && (
-        <div className="network-stack">
-          {data.ssh_installed ? (
-            <ForwardForm
-              activity={activity}
-              preset={preset}
-              onStarted={({ wait }) => {
-                clearTimeout(timer.current);
-                if (wait) timer.current = window.setTimeout(refresh, SETTLE_MILLISECONDS);
-                else refresh();
-              }}
-            />
-          ) : (
-            notice({
-              glyph: "plug",
-              title: "This machine has no ssh command",
-              body: "Forwarding goes through SSH. Install the OpenSSH client and this page starts working.",
-            })
-          )}
-          <ForwardList forwards={data.forwards} onStopped={refresh} />
-        </div>
-      )}
+      {data && <div className="network-stack">{data.forwards.length > 0 ? [list(data), form(data)] : [form(data), list(data)]}</div>}
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { useProbe } from "../../load";
 import type { AppContext } from "../../../context";
 import type * as Wire from "../../../../../api/contracts";
 import { request, state } from "../../../../../scripts/state";
-import { plural } from "../../../words";
+import { blurbOf, plural, titleOf } from "../../../words";
 import { PATHS } from "../words";
 import { PICKED_KEY, UPKEEP_API } from "./words";
 
@@ -13,7 +13,7 @@ export function UpkeepCards({ tools, local }: { tools: AppContext["tools"]; loca
     const node = state.nodes.get(path);
     return (
       node && (
-        <ToolCard tools={tools} node={node}>
+        <ToolCard tools={tools} node={node} title={`${titleOf(node)}. ${blurbOf(node)}`}>
           {text && <em className={"network-glance " + tone}>{text}</em>}
         </ToolCard>
       )

@@ -137,7 +137,7 @@ export function ForwardList({ forwards, onStopped }: { forwards: Wire.RunningFor
             {notice({
               glyph: "plug",
               title: "Nothing is being forwarded",
-              body: "A forward started above, or with ssh -L in any terminal on this machine, shows up here.",
+              body: "A forward started here, or with ssh -L in any terminal on this machine, shows up in this list.",
             })}
           </li>
         ) : found.length ? (
