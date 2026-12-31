@@ -27,28 +27,13 @@ const REASON_LIMIT = 320;
 export { SHARES, hashOf } from "../shares";
 export const readShares = (signal: AbortSignal) => request<Wire.ShareOverview>("GET", SHARE_API, undefined, signal);
 
-// What every Share page opens with: the way back, its title, and the same three buttons, after the one for its explainer when it has one.
-export function shareHead({
-  share,
-  lede,
-  activity,
-  tools,
-  onRefresh,
-}: Pick<AppContext, "activity" | "tools"> & { share: Share; lede: string; onRefresh: () => void }) {
+// What every Share page opens with: the way back, its title, and the same head, with the drawing of how it works where the page has one.
+// A Share page reads itself again while it is open, so its head has no button for that.
+export function shareHead({ share, lede, activity }: Pick<AppContext, "activity"> & { share: Share; lede: string }) {
   return partHead({
     title: share.title,
     lede,
-    actions: [
-      share.explainer && explainButton(share.explainer),
-      agentButton(activity, { title: share.title, commands: [share.path] }),
-      button({ label: "Refresh", glyph: "refresh", onclick: onRefresh }),
-      button({
-        label: "All options",
-        glyph: "sliders",
-        title: "The command's own form, with every option it has",
-        onclick: () => tools.open(share.path, { plain: true }),
-      }),
-    ],
+    actions: [share.explainer && explainButton(share.explainer), agentButton(activity, { title: share.title, commands: [share.path] })],
   });
 }
 
@@ -91,19 +76,17 @@ export function qrButton(text: string, title: string = "Show as a QR code") {
   return control;
 }
 
-// Stands in for a page's form while the program it needs is missing. The app page installs it; the command can also install it as it starts.
-export function missingTool(name: string, what: string) {
-  return notice({
-    glyph: "download",
-    title: `${name} is not installed`,
-    body: `${what} Install it and this page starts working.`,
-    action: (
-      <a className="btn primary" href={`#/apps/${name}`}>
-        {icon("download", 16)}
-        <span>{`Install ${name}`}</span>
-      </a>
-    ),
-  });
+// The way to a program this machine lacks: its page in Apps, where one click installs it.
+export const installLink = (name: string, primary: boolean = false, called: string = name) => (
+  <a className={primary ? "btn primary" : "btn small share-install"} href={`#/apps/${encodeURIComponent(name)}`}>
+    {icon("download", primary ? 16 : 14)}
+    <span>{`Install ${called}`}</span>
+  </a>
+);
+
+// Stands in for a page's form while the program it cannot do without is missing. `called` is that program's name in plain words.
+export function missingTool(name: string, what: string, called: string = name) {
+  return notice({ glyph: "download", title: `${called} is not installed`, body: what, action: installLink(name, true, called) });
 }
 
 // Every answer a command printed as JSON, oldest first. The console wraps a long line, so the breaks inside one answer are taken out again.

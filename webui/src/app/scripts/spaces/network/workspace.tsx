@@ -1,16 +1,15 @@
 import { useState, useEffect } from "react";
 import { useProbe } from "../load";
 import { noteRecentPath } from "../../path_picker/api";
-import { useShareTask } from "./share/task";
 import { toast } from "../../../../scripts/dom";
 import type * as Wire from "../../../../api/contracts";
 import { state } from "../../../../scripts/state";
 import { capture } from "../../data";
 import { confirmAction } from "../../overlays";
 import { PathPicker } from "../../path_picker/box";
-import { button, field, pill, textBox } from "../../widgets";
-import { cardHead, reason } from "./kit";
+import { button, pill, textBox } from "../../widgets";
 import { Switch, pickOne } from "./share/access";
+import { goRow, shareForm, step } from "./share/form";
 import { SHARES, linkPanel, missingTool, reasonIn, receiptOf, type Watched, type Ready, type TunnelReady } from "./share/kit";
 import { sharePart, type ShareContext } from "./share/page";
 type WorkspaceStatus = { tunnel: { name: string } | null; service_installed: boolean };
@@ -20,19 +19,24 @@ const COMMAND = SHARE.path.split(" ");
 // The first start fetches VS Code's server, which can take a few minutes on a slow line.
 const READY_SECONDS = "240";
 const NAME_LIMIT = 20;
+const PLACES = [
+  ["web", "In a browser", "VS Code runs here and is opened as a web page. Nothing needs to be installed on the other device."],
+  ["tunnel", "From anywhere", "A tunnel through Microsoft's service. Whoever signs in with the same account opens this machine at vscode.dev, or from VS Code on another computer."],
+];
 const REACHES = [
   ["lan", "This network", "Other devices on the same network can open it."],
   ["local", "This machine only", "Only a browser on this machine can open it."],
 ];
 const TOKENS = [
   ["token", "A secret link", "The link carries a token. Without it the editor does not open."],
-  ["open", "No token", "Anyone who can reach the address gets the editor, and a terminal with it."],
+  ["open", "An open link", "Anyone who can reach the address gets the editor, and a terminal with it."],
 ];
 const tunnelLink = (name: string) => `https://vscode.dev/tunnel/${encodeURIComponent(name)}`;
 
-function Form({ context, preset, overview, running, reload }: ShareContext) {
+function Form({ context, preset, overview, running, task }: ShareContext) {
   const { tools, lan_address: lan } = overview;
-  const { outcome, busy, launch, start, dismiss, finish, close } = useShareTask(context.activity, reload);
+  const { busy, launch, start, dismiss, finish, close } = task;
+  const [place, setPlace] = useState("web");
   const [folder, setFolder] = useState<Wire.PathMeasure | null>(null);
   const [reach, setReach] = useState(lan ? "lan" : "local");
   const [token, setToken] = useState("token");
@@ -47,10 +51,13 @@ function Form({ context, preset, overview, running, reload }: ShareContext) {
   );
   const [revision, refreshStatus] = useState(0);
   useEffect(() => {
-    if (preset.name) setName(preset.name);
+    if (preset.name) {
+      setName(preset.name);
+      setPlace("tunnel");
+    }
   }, [preset]);
-  const status =
-    useProbe(tools.code ? revision : null, 0, (_, signal) => capture<WorkspaceStatus>([...COMMAND, "status"], signal))?.data?.json ?? null;
+  const probe = useProbe(tools.code ? revision : null, 0, (_, signal) => capture<WorkspaceStatus>([...COMMAND, "status"], signal));
+  const status = probe?.data?.json ?? null;
   const tunnel = status?.tunnel;
   const consoleButton = (run: Watched) =>
     button({ label: "Show the console", glyph: "terminal", small: true, tone: "ghost", onclick: () => run.show() });
@@ -150,7 +157,7 @@ function Form({ context, preset, overview, running, reload }: ShareContext) {
           tone: "bad",
           title: "VS Code is not signed in on this machine",
           body: "A tunnel belongs to a GitHub or Microsoft account. Sign in once in the console: VS Code shows a code to type at a web page, and the tunnel starts when that is done.",
-          actions: [button({ label: "Sign in and start", glyph: "terminal", small: true, tone: "primary", onclick: () => signIn() }), close],
+          actions: [button({ label: "Sign in and start", glyph: "terminal", small: true, onclick: () => signIn() }), close],
         });
       else failed("The tunnel did not start", end, run);
     } else {
@@ -190,110 +197,93 @@ function Form({ context, preset, overview, running, reload }: ShareContext) {
         tone: "bad",
         title: "VS Code is not signed in on this machine",
         body: "The service runs under a GitHub or Microsoft account. Start a tunnel once, which signs in, then install the service.",
-        actions: [button({ label: "Sign in and start", glyph: "terminal", small: true, tone: "primary", onclick: () => signIn() }), close],
+        actions: [button({ label: "Sign in and start", glyph: "terminal", small: true, onclick: () => signIn() }), close],
       });
     else if (!end.ok) failed(install ? "The service was not installed" : "The service was not removed", end, run);
     else toast(install ? "The tunnel now starts with the machine." : "The tunnel service was removed.", "info");
     refreshStatus(n => n + 1);
   }
 
-  if (!tools.code) return missingTool("code", "Both ways of sharing a workspace are run by VS Code's own command.");
-  return (
-    <div className="network-stack">
-      {outcome}
-      <div className="network-grid">
-        <section className="network-card">
-          {cardHead("In a browser")}
-          <p className="field-hint">VS Code runs here and is opened as a web page. Nothing needs to be installed on the other device.</p>
-          <PathPicker
-            label="Folder to open"
-            kind="folder"
-            purpose="workspace"
-            value={preset.directory || state.settings.workingDirectory}
-            onChange={setFolder}
-          />
-          {pickOne(REACHES, {
-            value: reach,
-            blocked: lan ? {} : { lan: "This machine has no address on a local network right now." },
-            onPick: setReach,
+  if (!tools.code) return missingTool("code", "VS Code's own command does the sharing, and it was not found on this machine.", "VS Code");
+  const where = step("Where it opens", pickOne(PLACES, { value: place, onPick: setPlace }));
+  if (place === "web")
+    return shareForm(
+      undefined,
+      where,
+      step(
+        "Folder to open",
+        <PathPicker label="Folder to open" kind="folder" purpose="workspace" value={preset.directory || state.settings.workingDirectory} onChange={setFolder} />,
+      ),
+      step(
+        "Who can reach it",
+        pickOne(REACHES, {
+          value: reach,
+          blocked: lan ? {} : { lan: "This machine has no address on a local network right now." },
+          onPick: setReach,
+        }),
+        pickOne(TOKENS, { value: token, onPick: setToken }),
+      ),
+      step(
+        "How long",
+        <Switch label="Keep it open after this app closes" hint="Otherwise it stops with its task." value={keepLocal} onChange={setKeepLocal} />,
+      ),
+      goRow(
+        !busy && (!folder ? "Choose the folder to open." : !lan && reach === "lan" && "Choose who can reach it."),
+        button({
+          label: "Open it in a browser",
+          glyph: "browser",
+          tone: "primary",
+          onclick: () => start(startLocal),
+          disabled: busy || !folder || (!lan && reach === "lan"),
+        }),
+      ),
+    );
+  return shareForm(
+    undefined,
+    where,
+    tunnel &&
+      step(
+        "Running now",
+        linkPanel(tunnelLink(tunnel.name), {
+          title: `A tunnel is running as ${tunnel.name}`,
+          note: "Sign in at that page with the account the tunnel was started with.",
+        }),
+      ),
+    step(
+      "Name",
+      textBox(name, { placeholder: "A name for this machine", "aria-label": "Name", onChange: e => setName(e.target.value) }),
+      <p className="field-hint">What this machine is called at vscode.dev.</p>,
+    ),
+    step(
+      "How long",
+      <Switch label="Keep it running after this app closes" hint="Otherwise it stops with its task." value={keepTunnel} onChange={setKeepTunnel} />,
+      <div className="share-code">
+        <span>Start with the machine</span>
+        {status !== null
+          ? pill(status.service_installed ? "Installed as a service" : "Not installed", status.service_installed ? "good" : "")
+          : pill(probe ? "Could not be read" : "Checking", "")}
+        <span className="spacer" />
+        {status !== null &&
+          button({
+            label: status.service_installed ? "Remove the service" : "Install as a service",
+            small: true,
+            disabled: busy,
+            onclick: () => start(() => changeService(!status.service_installed)),
           })}
-          {pickOne(TOKENS, { value: token, onPick: setToken })}
-          <Switch label="Keep it open after this app closes" hint="Otherwise it stops with its task." value={keepLocal} onChange={setKeepLocal} />
-          <div className="share-go">
-            <span className="share-problem">{!busy && !folder && "Choose the folder to open."}</span>
-            {button({
-              label: "Open it in a browser",
-              glyph: "browser",
-              tone: "primary",
-              onclick: () => start(startLocal),
-              disabled: busy || !folder || (!lan && reach === "lan"),
-            })}
-          </div>
-        </section>
-        <section className="network-card">
-          {cardHead("From anywhere")}
-          <p className="field-hint">
-            A tunnel through Microsoft's service. This machine is opened at vscode.dev, or from VS Code on another computer, by whoever signs in with
-            the same account.
-          </p>
-          <div className="network-stack">
-            {tunnel &&
-              linkPanel(tunnelLink(tunnel.name), {
-                title: `A tunnel is running as ${tunnel.name}`,
-                note: "Sign in at that page with the account the tunnel was started with.",
-              })}
-            {tunnel && reason("To stop it, use the list of what is running below, or stop its task in the Activity panel.")}
-          </div>
-          {field(
-            "Name",
-            textBox(name, { placeholder: "A name for this machine", onChange: e => setName(e.target.value) }),
-            "What this machine is called at vscode.dev.",
-          )}
-          <Switch
-            label="Keep it running after this app closes"
-            hint="Otherwise it stops with its task."
-            value={keepTunnel}
-            onChange={setKeepTunnel}
-          />
-          {!tunnel && (
-            <div className="share-go">
-              <span className="share-problem">{!busy && nameProblem()}</span>
-              {button({
-                label: "Start the tunnel",
-                glyph: "globe",
-                tone: "primary",
-                disabled: busy || !!nameProblem(),
-                onclick: () => start(startTunnel),
-              })}
-            </div>
-          )}
-          <div className="share-code">
-            <span>Start with the machine</span>
-            {status === null
-              ? pill("Not read yet", "")
-              : status.service_installed
-                ? pill("Installed as a service", "good")
-                : pill("Not installed", "")}
-            <span className="spacer" />
-            {status !== null &&
-              button({
-                label: status.service_installed ? "Remove the service" : "Install as a service",
-                small: true,
-                disabled: busy,
-                onclick: () => start(() => changeService(!status.service_installed)),
-              })}
-          </div>
-        </section>
-      </div>
-    </div>
+      </div>,
+    ),
+    !tunnel &&
+      goRow(
+        !busy && nameProblem(),
+        button({ label: "Start the tunnel", glyph: "globe", tone: "primary", disabled: busy || !!nameProblem(), onclick: () => start(startTunnel) }),
+      ),
   );
 }
 
 export const { open, Page } = sharePart({
   share: SHARE,
-  lede: "Open a folder of this machine in VS Code somewhere else: as a web page on this network, or from anywhere through a tunnel that only your own account can use.",
+  lede: "Open a folder of this machine in VS Code on another device: in a browser on this network, or from anywhere through a tunnel.",
   kinds: ["workspace", "tunnel"],
-  runningTitle: "Workspaces shared right now",
-  runningEmpty: "No workspace of this machine is shared right now.",
+  runningTitle: "Shared right now",
   Form,
 });

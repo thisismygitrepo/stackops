@@ -59,12 +59,33 @@
 .network-fact > strong { font-size: 14px; font-weight: 650; }
 .network-fact .copy-chip { margin-left: 0; font-size: 13px; }
 
-/* The overview's cards: how each subject stands, under the card's own words. */
+/* The overview: this machine's addresses, the six ways to share in an even grid of three, two or one across, and its connections as lines. */
+.network-addresses { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.network-address { display: grid; justify-items: start; align-content: start; gap: 3px; min-width: 0; padding: 14px 16px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 16px; }
+.network-address .copy-chip { margin-left: -8px; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.network-address > strong { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+.network-address > .dim, .network-address details { font-size: 12.5px; }
+.network-address details { color: var(--ink-faint); }
+.network-address summary { cursor: pointer; }
+.network-address summary:hover { color: var(--ink-soft); }
+.network-address details code { display: block; margin-top: 4px; font-size: 12px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.network-share-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(300px, (100% - 24px) / 3), 1fr)); gap: 12px; }
+.network-share-grid .tool-card-text span { -webkit-line-clamp: 3; }
+.network-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.network-row { display: flex; align-items: center; gap: 13px; padding: 9px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+.network-row > strong { flex: 0 0 170px; font-weight: 650; }
+.network-row-blurb { flex: 1; min-width: 0; overflow: hidden; font-size: 12.5px; color: var(--ink-soft); text-overflow: ellipsis; white-space: nowrap; }
+.network-row > svg { flex: none; color: var(--ink-faint); transition: transform 0.35s var(--spring), color 0.2s; }
+.network-row:hover > svg { color: var(--violet); transform: translateX(4px); }
+/* How a subject stands, in a few words: under a card's own words, or at the end of a line. */
 .network-glance { display: inline-flex; justify-self: start; align-items: center; gap: 6px; margin-top: 3px; font-size: 12px; font-style: normal; font-weight: 650; color: var(--ink-faint); }
 .network-glance:empty { display: none; }
 .network-glance::before { content: ""; width: 7px; height: 7px; background: currentColor; border-radius: 50%; opacity: 0.7; }
 .network-glance.good { color: var(--good); }
+.network-glance.warn { color: var(--warn); }
+.network-glance.bad { color: var(--bad); }
 .network-glance.accent { color: var(--violet); }
+.network-row .network-glance { flex: none; margin-top: 0; }
 
 /* SSH access */
 .network-ssh-track { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
@@ -181,6 +202,8 @@
 
 @media (max-width: 980px) {
   .network-grid { grid-template-columns: minmax(0, 1fr); }
+  .network-row-blurb { display: none; }
+  .network-row > strong { flex: 1; }
   .network-ssh-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {

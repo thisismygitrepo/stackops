@@ -26,7 +26,12 @@ def show_address(
             raise FileNotFoundError("ipinfo is required for public-address JSON; install it with devops software install ipinfo.")
         with redirect_stdout(sys.stderr):
             loaded_json = helper.get_public_ip_address()
-    except (subprocess.CalledProcessError, FileNotFoundError) as error:
+    except subprocess.CalledProcessError as error:
+        # What the program itself said is the reason; the exception only names the command line and its exit status.
+        said = str(error.stderr or "").strip().splitlines()
+        public_error = f"""ipinfo said: {said[0]}""" if said else f"""ipinfo ended with exit status {error.returncode} and said nothing."""
+        typer.echo(f"Could not fetch public IP address: {error}", err=True)
+    except FileNotFoundError as error:
         public_error = str(error)
         typer.echo(f"Could not fetch public IP address: {error}", err=True)
     else:

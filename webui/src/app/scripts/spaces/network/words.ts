@@ -1,4 +1,4 @@
-import type { NetworkGlance } from "../../../../api/contracts";
+import type { NetworkGlance, SSHDebugSummary } from "../../../../api/contracts";
 // The Network page's own views: where each one lives, and the command paths they stand in for.
 export const API = "/api/network";
 export const HASHES = {
@@ -81,8 +81,9 @@ const WARP_WORDS = {
   unreadable: "Not answering",
 };
 
-// How things stand for each card, in a few words, from one reading of this machine (`network_glance.py`). `tone` colours the words.
-export const GLANCE_WORDS: Record<(typeof ACCESS_CARDS)[number]["id"], (data: NetworkGlance) => { text: string; tone: string }> = {
+// How things stand for each line of the overview, in a few words, from one reading of this machine (`network_glance.py`). `tone` colours the words.
+export type Glance = { text: string; tone: string };
+export const GLANCE_WORDS: Record<(typeof ACCESS_CARDS)[number]["id"], (data: NetworkGlance) => Glance> = {
   ssh: ({ keys }) => ({ text: keys === 0 ? "No key allowed yet" : `${keys} ${keys === 1 ? "key" : "keys"} allowed`, tone: "" }),
   forwards: ({ forwards }) => ({ text: forwards === 0 ? "None running" : `${forwards} running`, tone: forwards > 0 ? "accent" : "" }),
   wifi: ({ wifi, wifi_adapter: adapter, wifi_on: on }) => ({
@@ -95,6 +96,15 @@ export const GLANCE_WORDS: Record<(typeof ACCESS_CARDS)[number]["id"], (data: Ne
     tone: running > 0 ? "good" : "",
   }),
 };
+
+// SSH access says two things: how many keys may sign in, and, once the checks have been run, whether a connection would get in.
+export function sshGlance(data: NetworkGlance, checks: SSHDebugSummary | undefined): Glance {
+  const keys = GLANCE_WORDS.ssh(data).text;
+  if (!checks) return { text: keys, tone: "" };
+  if (checks.ready) return { text: `Ready · ${keys.toLowerCase()}`, tone: "good" };
+  const open = checks.error_count + checks.unknown_count;
+  return { text: `${open} ${open === 1 ? "check" : "checks"} to look at · ${keys.toLowerCase()}`, tone: checks.error_count > 0 ? "bad" : "warn" };
+}
 
 export const SIGNAL_WORDS = [
   [75, "Excellent"],

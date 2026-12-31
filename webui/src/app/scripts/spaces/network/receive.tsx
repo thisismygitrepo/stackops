@@ -1,32 +1,34 @@
 import { useEffect, useState } from "react";
-import { useShareTask } from "./share/task";
 import type * as Wire from "../../../../api/contracts";
 import { splitArguments } from "../../../../scripts/dom";
 import { state } from "../../../../scripts/state";
 import { listFolder, noteRecentPath } from "../../path_picker/api";
 import { PathPicker } from "../../path_picker/box";
-import { explainButton } from "../../explainer/open";
 import { button, copyChip, pathChip, textBox } from "../../widgets";
 import { formatBytes, plural } from "../../words";
-import { cardHead, reason } from "./kit";
+import { cardHead } from "./kit";
 import { pickOne } from "./share/access";
+import { goRow, shareForm, step } from "./share/form";
 import { SHARES, linkPanel, reasonIn, receiptOf, type Received } from "./share/kit";
 import { sharePart, type ShareContext } from "./share/page";
 type Arrival = { path: string; size: number | null };
+type Program = "croc" | "wormhole";
 
 const SHARE = SHARES.receive;
+const PROGRAM_NAMES = { croc: "croc", wormhole: "Magic Wormhole" };
 const WAYS = [
-  ["code", "I have a code", "The sender started first and shows a code. Type it here, or paste the whole command it shows."],
-  [
-    "propose",
-    "Make the code here",
-    "This machine makes up a code and a password and waits. The sender runs one command, and what arrives is decrypted here.",
-  ],
+  ["code", "I have a code", "The sender started first and shows a code."],
+  ["propose", "Make the code here", "This machine makes up a code and a password and waits. The sender runs one command, and what arrives is decrypted here."],
 ];
 // Words of a pasted command that are not the code: the command itself in any of the forms a sender shows it.
-const COMMAND_WORDS = new Set(["stackops", "devops", "d", "network", "nw", "n", "receive", "rx", "r", "croc", "export", "--", "--yes"]);
+const COMMAND_WORDS = new Set([
+  ..."stackops devops d network nw n receive rx r croc export -- --yes uvx --from magic-wormhole wormhole w --backend -b --accept-file".split(" "),
+]);
+// The code Magic Wormhole makes up: a number and two words, such as 7-guitarist-revenge.
+const WORMHOLE_CODE = /^\d{1,3}-[a-z]+-[a-z]+$/i;
 
-// The code and the relay in what was typed or pasted: a bare code, or a sender's whole line such as `CROC_SECRET=… croc --relay host:443 --yes`.
+// The code, the relay and the program in what was typed or pasted: a bare code, or a sender's whole line such as
+// `CROC_SECRET=… croc --relay host:443 --yes` or `devops network receive --backend wormhole 7-guitarist-revenge`.
 function readCode(typed: string) {
   let code = "";
   let relay = "";
@@ -37,41 +39,47 @@ function readCode(typed: string) {
     else if (word.startsWith("CROC_SECRET=")) code = word.slice("CROC_SECRET=".length);
     else if (!COMMAND_WORDS.has(word) && !word.startsWith("-") && code === "") code = word;
   }
-  return { code, relay };
+  const program: Program = !relay && (words.some(word => /wormhole/.test(word)) || WORMHOLE_CODE.test(code)) ? "wormhole" : "croc";
+  return { code, relay, program };
 }
 
-function Form({ context, overview: { tools }, preset, reload }: ShareContext) {
-  const { outcome, busy, start, launch, setProgress, finish, close } = useShareTask(context.activity, reload);
+function Form({ overview: { tools }, preset, task }: ShareContext) {
+  const { busy, start, launch, setProgress, finish, close } = task;
   const [typed, setTyped] = useState("");
   const [way, setWay] = useState("code");
+  const [chosen, setChosen] = useState<Program>();
   const [into, setInto] = useState<Wire.PathMeasure | null>(null);
   useEffect(() => {
     if (preset.code_args) setTyped(Array.isArray(preset.code_args) ? preset.code_args.join(" ") : preset.code_args);
     if (preset.propose) setWay("propose");
   }, [preset]);
-  const { code, relay } = readCode(typed);
+  const { code, relay, program: read } = readCode(typed);
+  // The program is read off the code. `chosen` is the person saying it was the other one.
+  const program = way === "propose" ? "croc" : (chosen ?? read);
+  const other = program === "croc" ? "wormhole" : "croc";
+  const installs = program === "croc" && !tools.croc;
   const problem = [
     way === "code" && !code && "Type the code the sender shows.",
+    way === "code" && program === "wormhole" && !tools.uvx && "Magic Wormhole runs through uv, which was not found on this machine.",
     way === "propose" && !tools.gpg && "Making the code here needs GnuPG, which is not installed on this machine.",
     !into && "Choose the folder it goes into.",
   ].find(Boolean);
-  const label = `${tools.croc ? "" : "Install croc and "}${way === "code" ? "receive" : "wait for the sender"}`.replace(/^./, first =>
-    first.toUpperCase(),
-  );
+  const action = way === "code" ? "receive" : "wait for the sender";
+  const label = installs && (way === "propose" || code) ? `Install croc and ${action}` : action.replace(/^./, first => first.toUpperCase());
 
   async function receive(signal: AbortSignal) {
     if (!into || problem) return;
     const before = new Map((await listFolder(into.path)).entries.map(entry => [entry.name, entry.modified]));
-    const install = tools.croc ? [] : ["--install-dep"];
+    const install = installs ? ["--install-dep"] : [];
     const title = way === "code" ? "Receiving" : "Getting ready to receive";
-    const run = await launch(title, tools.croc ? "Reaching the sender" : "Installing croc first", {
+    const run = await launch(title, installs ? "Installing croc first" : "Reaching the sender", {
       title: way === "code" ? "Receive files" : "Wait for files",
       emoji: SHARE.emoji,
       workingDirectory: into.path,
       arguments: [
         ...SHARE.path.split(" "),
-        ...(way === "propose" ? ["--propose", "--json"] : relay ? ["--", "--relay", relay, code] : [code]),
         ...install,
+        ...(way === "propose" ? ["--propose", "--json"] : program === "wormhole" ? ["--backend", "wormhole", code] : relay ? ["--", "--relay", relay, code] : [code]),
       ],
     });
     let arrived: Arrival[] | null = null;
@@ -151,49 +159,49 @@ function Form({ context, overview: { tools }, preset, reload }: ShareContext) {
       });
   }
 
-  return (
-    <div className="network-stack">
-      {outcome}
-      <div className="network-grid">
-        <section className="network-card">
-          {cardHead("How it starts")}
-          {pickOne(WAYS, { value: way, onPick: setWay })}
-          {way === "code" ? (
-            <div className="network-stack">
-              {textBox(typed, {
-                placeholder: "7121-donor-olympic-bicycle, or the command the sender shows",
-                "aria-label": "Code",
-                onChange: e => setTyped(e.target.value),
-              })}
-              <p className="field-hint">{code === "" ? "" : `Code ${code}${relay ? `, through the relay ${relay}` : ""}`}</p>
-            </div>
-          ) : (
-            <>
-              {reason("What arrives this way is always encrypted, so this machine needs GnuPG to open it.")}
-              {explainButton("receive-propose", { label: "How this works", small: true })}
-            </>
-          )}
-        </section>
-        <div className="network-stack">
-          <section className="network-card">
-            {cardHead("Where it goes")}
-            <PathPicker label="Folder to receive into" kind="folder" purpose="receive" value={state.settings.workingDirectory} onChange={setInto} />
-          </section>
-          <div className="share-go">
-            <span className="share-problem">{!busy && problem}</span>
-            {button({ label, glyph: "download", tone: "primary", disabled: busy || !!problem, onclick: () => start(receive) })}
-          </div>
+  return shareForm(
+    undefined,
+    step(
+      "The code",
+      pickOne(WAYS, { value: way, onPick: setWay }),
+      way === "code" && (
+        <div>
+          {textBox(typed, {
+            placeholder: "7121-donor-olympic-bicycle, or the whole command the sender shows",
+            "aria-label": "Code",
+            onChange: e => {
+              setTyped(e.target.value);
+              setChosen(undefined);
+            },
+          })}
         </div>
-      </div>
-    </div>
+      ),
+      way === "code" && code !== "" && (
+        <p className="share-read">
+          <span>
+            {`Code ${code}, sent with ${PROGRAM_NAMES[program]}${relay ? ` through the relay ${relay}` : ""}.`}
+            {installs && " croc is not installed on this machine, so it is installed first."}
+          </span>
+          {!relay && (
+            <button type="button" className="link" onClick={() => setChosen(other)}>
+              {`It was ${PROGRAM_NAMES[other]}`}
+            </button>
+          )}
+        </p>
+      ),
+    ),
+    step(
+      "Where it goes",
+      <PathPicker label="Folder to receive into" kind="folder" purpose="receive" value={state.settings.workingDirectory} onChange={setInto} />,
+    ),
+    goRow(!busy && problem, button({ label, glyph: "download", tone: "primary", disabled: busy || !!problem, onclick: () => start(receive) })),
   );
 }
 
 export const { open, Page } = sharePart({
   share: SHARE,
-  lede: "Take a file or a folder another machine sends. Use the code the sender shows, or make the code here and let the sender run one command.",
+  lede: "Take what another machine sends, into a folder of this one.",
   kinds: ["receive"],
-  runningTitle: "Transfers waiting or under way",
-  runningEmpty: "Nothing is being received on this machine right now.",
+  runningTitle: "Being received now",
   Form,
 });

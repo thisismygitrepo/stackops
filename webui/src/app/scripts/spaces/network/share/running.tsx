@@ -4,7 +4,7 @@ import { icon, tildify, toast } from "../../../../../scripts/dom";
 import { request, state } from "../../../../../scripts/state";
 import { confirmAction } from "../../../overlays";
 import { button, copyChip, pill } from "../../../widgets";
-import { plural, relativeTime } from "../../../words";
+import { relativeTime } from "../../../words";
 import { cardHead } from "../kit";
 import { SHARE_API, qrButton, type Watched } from "./kit";
 
@@ -80,14 +80,13 @@ export function useRunning(latest: Wire.RunningShare[], onStopped: () => void) {
   };
 }
 
+// What is running already, drawn only while something is: each with where it is reached and a way to stop it.
 export function RunningList({
   title,
-  empty,
   shown,
   running: { fresh, stop, stopping },
 }: {
   title: string;
-  empty: string;
   shown: Wire.RunningShare[];
   running: ReturnType<typeof useRunning>;
 }) {
@@ -142,17 +141,8 @@ export function RunningList({
 
   return (
     <section className="network-card share-running-card">
-      {cardHead(title, <span className="count">{shown.length ? plural(shown.length, "share") : ""}</span>)}
-      <ul className="share-running">
-        {shown.length ? (
-          shown.map(row)
-        ) : (
-          <li className="share-none">
-            {icon("info", 15)}
-            <span>{empty}</span>
-          </li>
-        )}
-      </ul>
+      {cardHead(title)}
+      <ul className="share-running">{shown.map(row)}</ul>
     </section>
   );
 }

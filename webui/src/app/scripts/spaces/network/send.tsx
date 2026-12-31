@@ -1,7 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { Segments } from "../../controls";
 import { noteRecentPath } from "../../path_picker/api";
-import { useShareTask } from "./share/task";
 import type * as Wire from "../../../../api/contracts";
 import { shellQuote } from "../../../../scripts/dom";
 import { PathPicker } from "../../path_picker/box";
@@ -10,6 +9,7 @@ import { typeWhenAsked } from "../dotfiles/kit";
 import { cardHead } from "./kit";
 import { useProposal, requestCard } from "./send_proposal";
 import { Switch, pickOne } from "./share/access";
+import { goRow, moreStep, shareForm, step } from "./share/form";
 import { SHARES, qrButton, reasonIn, receiptOf, type Sent } from "./share/kit";
 import { sharePart, type ShareContext } from "./share/page";
 type Waiting = Extract<Sent, { status: "waiting" }>;
@@ -19,18 +19,14 @@ const CODE_LENGTH_FLOOR = 6;
 // What the command asks when it encrypts with a password, as the console shows it.
 const PASSWORD_PROMPT = "Enter symmetric GPG encryption password:";
 const ENDINGS = ["completed", "failed", "timed_out"];
+const PROGRAM_NAMES: Record<string, string> = { croc: "croc", wormhole: "Magic Wormhole" };
 const PROGRAMS = [
-  ["croc", "croc", "Fast, picks up again after a break, and can zip a folder. The other side needs croc or StackOps."],
-  ["wormhole", "Magic Wormhole", "Runs through uv, with nothing to install here. The other side needs Magic Wormhole."],
+  ["croc", "croc", "Fast, picks up again after a break, and can zip a folder."],
+  ["wormhole", "Magic Wormhole", "Runs through uv, with nothing to install on this machine."],
 ];
-
 const WAYS = [
-  ["code", "Show a code", "This page shows a code. Whoever is at the other machine types it there."],
-  [
-    "propose",
-    "Send to my agent",
-    "This page shows a QR code that tells your agent what is coming and how to get it. Photograph it and send the picture.",
-  ],
+  ["code", "Another machine", "You get a code to use on the other machine."],
+  ["propose", "My agent", "You get a QR code that tells your agent what is coming and how to get it. Photograph it and send the picture."],
 ];
 
 // What the other machine runs to take it, most convenient first.
@@ -47,10 +43,11 @@ function receiveCommands({ backend, code, relay }: Waiting) {
   ];
 }
 
-function Form({ context, overview: { tools }, preset, reload }: ShareContext) {
-  const { outcome, busy, start, launch, setProgress, finish, close } = useShareTask(context.activity, reload);
+function Form({ overview: { tools }, preset, task }: ShareContext) {
+  const { busy, start, launch, setProgress, finish, close } = task;
   const [what, setWhat] = useState<"path" | "text">("path");
-  const [program, setProgram] = useState("croc");
+  // croc is what the command uses unless told otherwise. Where it is missing and Magic Wormhole can run, that sends without installing anything.
+  const [program, setProgram] = useState(tools.croc || !tools.uvx ? "croc" : "wormhole");
   const [way, setWay] = useState("code");
   const [path, setPath] = useState<Wire.PathMeasure | null>(null);
   const [text, setText] = useState("");
@@ -74,12 +71,15 @@ function Form({ context, overview: { tools }, preset, reload }: ShareContext) {
   const typed = code.trim();
   const locked = !asked && !!found && lock;
   const installs = !tools.croc && (asked || program === "croc");
+  const blocked: Record<string, string | undefined> = tools.uvx ? {} : { wormhole: "Magic Wormhole runs through uv, which was not found on this machine." };
   const problem = [
     !found && what === "path" && "Choose what to send.",
     what === "text" && !text && "Type the text to send.",
     asked && proposal.problem(),
+    !asked && blocked[program],
     !asked && typed && program === "croc" && typed.length < CODE_LENGTH_FLOOR && `A code for croc has at least ${CODE_LENGTH_FLOOR} characters.`,
-    locked && !password && "Type the password to encrypt with.",
+    locked && !tools.gpg && "Protecting it with a password needs GnuPG, which is not installed on this machine.",
+    locked && !password && "Type the password to protect it with.",
   ].find(Boolean);
   const label = asked ? `${installs ? "Install croc and make" : "Make"} the QR code` : installs ? "Install croc and send" : "Send";
 
@@ -174,102 +174,83 @@ function Form({ context, overview: { tools }, preset, reload }: ShareContext) {
     }
   }
 
-  return (
-    <div className="network-stack" ref={surface}>
-      {outcome}
-      <div className="network-grid">
-        <section className="network-card">
-          {cardHead("What to send")}
-          <Segments<"path" | "text">
-            options={[
-              ["path", "A file or a folder"],
-              ["text", "Some text"],
-            ]}
-            chosen={what}
-            onPick={setWhat}
+  return shareForm(
+    surface,
+    step(
+      "What to send",
+      <Segments<"path" | "text">
+        options={[
+          ["path", "A file or a folder"],
+          ["text", "Some text"],
+        ]}
+        chosen={what}
+        onPick={setWhat}
+      />,
+      <div hidden={what !== "path"}>
+        <PathPicker label="What to send" kind="any" purpose="send" value={preset.path} dropSurface={surface} onChange={setPath} />
+      </div>,
+      what === "text" && (
+        <textarea
+          className="text-input share-text"
+          placeholder="Type or paste the text to send"
+          aria-label="Text to send"
+          spellCheck={false}
+          value={text}
+          onChange={e => setText(e.target.value)}
+        />
+      ),
+      what === "text" && <p className="field-hint">The text shows in the Activity panel until its task is cleared.</p>,
+    ),
+    what === "path" && step("Who takes it", pickOne(WAYS, { value: way, onPick: setWay })),
+    asked && step("Locked with", proposal.controls),
+    !asked &&
+      step(
+        "How it travels",
+        <p className="share-via">
+          {`Encrypted on the way, through ${PROGRAM_NAMES[program]}. The other machine takes it with ${PROGRAM_NAMES[program]} or StackOps.`}
+        </p>,
+        what === "path" && (
+          <Switch
+            label="Protect it with a password"
+            hint="It stays encrypted after it arrives, until it is opened with the same password."
+            value={lock}
+            onChange={setLock}
           />
-          <div className="network-stack" hidden={what !== "path"}>
-            <PathPicker label="What to send" kind="any" purpose="send" value={preset.path} dropSurface={surface} onChange={setPath} />
-          </div>
-          {what === "text" && (
-            <>
-              <textarea
-                className="text-input share-text"
-                placeholder="Type or paste the text to send"
-                aria-label="Text to send"
-                spellCheck={false}
-                value={text}
-                onChange={e => setText(e.target.value)}
-              />
-              <p className="field-hint">
-                The text is part of the task's command, so it shows in this app's Activity panel until that task is cleared.
-              </p>
-            </>
-          )}
-        </section>
-        <div className="network-stack">
-          {what === "path" && (
-            <section className="network-card">
-              {cardHead("Who takes it")}
-              {pickOne(WAYS, { value: way, onPick: setWay })}
-              {asked && proposal.controls}
-            </section>
-          )}
-          {!asked && (
-            <section className="network-card">
-              {cardHead("How it travels")}
-              {pickOne(PROGRAMS, {
-                value: program,
-                blocked: tools.uvx ? {} : { wormhole: "Magic Wormhole runs through uv, which was not found." },
-                onPick: setProgram,
-              })}
-              {field(
-                "Code",
-                textBox(code, { placeholder: "Made up for you", onChange: e => setCode(e.target.value) }),
-                "Both sides use the same code. Leave it empty to have one made up.",
-              )}
-              {canZip && (
-                <Switch
-                  label="Zip the folder first"
-                  hint="It travels as one file and is unpacked by whoever receives it."
-                  value={zip}
-                  onChange={setZip}
-                />
-              )}
-              {what === "path" && (
-                <Switch
-                  label="Encrypt it with a password"
-                  hint="It stays encrypted after it arrives, until the receiver opens it with the same password."
-                  value={lock}
-                  onChange={setLock}
-                />
-              )}
-              {lock &&
-                what === "path" &&
-                textBox(password, {
-                  type: "password",
-                  placeholder: "The password to encrypt with",
-                  "aria-label": "Encryption password",
-                  autoComplete: "new-password",
-                  onChange: e => setPassword(e.target.value),
-                })}
-            </section>
-          )}
-          <div className="share-go">
-            <span className="share-problem">{!busy && problem}</span>
-            {button({ label, glyph: "up", tone: "primary", disabled: busy || !!problem, onclick: () => start(send) })}
-          </div>
-        </div>
-      </div>
-    </div>
+        ),
+        lock &&
+          what === "path" &&
+          textBox(password, {
+            type: "password",
+            placeholder: "The password to protect it with",
+            "aria-label": "Password",
+            autoComplete: "new-password",
+            onChange: e => setPassword(e.target.value),
+          }),
+      ),
+    !asked &&
+      moreStep(
+        canZip ? "The program, your own code, zip the folder" : "The program, your own code",
+        pickOne(
+          PROGRAMS.map(([id, name, text]) => [id, name, id === "croc" && !tools.croc ? "croc is not installed on this machine. Sending installs it first." : text]),
+          { value: program, blocked, onPick: setProgram },
+        ),
+        field(
+          "Code",
+          textBox(code, { placeholder: "Made up for you", onChange: e => setCode(e.target.value) }),
+          "Both sides use the same code.",
+        ),
+        canZip && (
+          <Switch label="Zip the folder first" hint="It travels as one file and is unpacked by whoever receives it." value={zip} onChange={setZip} />
+        ),
+      ),
+    goRow(!busy && problem, button({ label, glyph: "up", tone: "primary", disabled: busy || !!problem, onclick: () => start(send) })),
   );
 }
 
 export const { open, Page } = sharePart({
   share: SHARE,
-  lede: "Hand a file, a folder or some text straight to another machine. The other machine uses a code this page shows, or your agent takes it from a QR code. The transfer is encrypted between the two.",
+  lede: "Hand a file, a folder or some text straight to another machine, or to your agent.",
   kinds: ["send"],
-  runningTitle: "Transfers waiting or under way",
-  runningEmpty: "Nothing is being sent from this machine right now.",
+  runningTitle: "Being sent now",
   Form,
 });

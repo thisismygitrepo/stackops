@@ -1,13 +1,13 @@
 import { useEffect, useState, useRef } from "react";
 import type { PathMeasure } from "../../../../api/contracts";
 import { noteRecentPath } from "../../path_picker/api";
-import { useShareTask } from "./share/task";
 import { icon } from "../../../../scripts/dom";
 import { PathPicker } from "../../path_picker/box";
 import { confirmAction } from "../../overlays";
 import { button, copyChip } from "../../widgets";
 import { formatBytes, plural, relativeTime } from "../../words";
 import { cardHead, reason } from "./kit";
+import { goRow, shareForm, step } from "./share/form";
 import { SHARES, linkPanel, qrButton, reasonIn } from "./share/kit";
 import { sharePart, type ShareContext } from "./share/page";
 type HistoryItem = { at: number; name: string; size: number; url: string };
@@ -29,8 +29,8 @@ const readHistory = () =>
 const writeHistory = (items: HistoryItem[]) => localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, HISTORY_LIMIT)));
 const expiryOf = (item: HistoryItem) => item.at + KEPT_DAYS * DAY_MILLISECONDS;
 
-function Form({ context, preset, overview, reload }: ShareContext) {
-  const { outcome, busy, launch, start, dismiss, finish, close } = useShareTask(context.activity, reload);
+function Form({ preset, overview, task }: ShareContext) {
+  const { busy, launch, start, dismiss, finish, close } = task;
   const [items, setItems] = useState(readHistory);
   const [found, setFound] = useState<PathMeasure | null>(null);
   const [generation, setGeneration] = useState(0);
@@ -89,12 +89,19 @@ function Form({ context, preset, overview, reload }: ShareContext) {
       });
   }
 
+  const tooLarge = !!found && found.size > SIZE_LIMIT_BYTES;
+  const fact = (label: string, value: string) => (
+    <div className="network-fact">
+      <span>{label}</span>
+      <strong>{value}</strong>
+    </div>
+  );
   return (
-    <div className="network-stack" ref={surface}>
-      {outcome}
-      <div className="network-grid">
-        <section className="network-card">
-          {cardHead("File to upload")}
+    <>
+      {shareForm(
+        surface,
+        step(
+          "File to upload",
           <PathPicker
             key={generation}
             label="File to upload"
@@ -103,109 +110,82 @@ function Form({ context, preset, overview, reload }: ShareContext) {
             value={generation ? "" : preset.file_path}
             dropSurface={surface}
             onChange={setFound}
-          />
-          <div className="network-notes">
-            {found &&
-              found.size > SIZE_LIMIT_BYTES &&
-              reason(`temp.sh takes files of up to ${formatBytes(SIZE_LIMIT_BYTES)}, and this one is ${formatBytes(found.size)}.`)}
-            {found &&
-              found.size > LARGE_BYTES &&
-              found.size <= SIZE_LIMIT_BYTES &&
-              reason(
-                `The upload is given ${UPLOAD_SECONDS} seconds. ${formatBytes(found.size)} may not make it on a slow line; Send files has no such limit.`,
-              )}
-          </div>
-        </section>
-        <div className="network-stack">
-          <section className="network-card">
-            {cardHead("What a temporary link is")}
-            <div className="share-facts">
-              <div className="network-fact">
-                <span>Who can open it</span>
-                <strong>Anyone who has the link</strong>
-              </div>
-              <div className="network-fact">
-                <span>How long it works</span>
-                <strong>{`About ${KEPT_DAYS} days`}</strong>
-              </div>
-              <div className="network-fact">
-                <span>Largest file</span>
-                <strong>{formatBytes(SIZE_LIMIT_BYTES)}</strong>
-              </div>
-            </div>
-            <p className="field-hint">
-              The file is uploaded to temp.sh, a public service that StackOps does not run. For something private, use Send files, or encrypt it first
-              on the Security page.
-            </p>
-          </section>
-          <div className="share-go">
-            <span className="share-problem">{!busy && !found && "Choose the file to upload."}</span>
-            {button({
-              label: "Upload and get a link",
-              glyph: "up",
-              tone: "primary",
-              disabled: busy || !found || found.size > SIZE_LIMIT_BYTES,
-              onclick: () => start(upload),
-            })}
-          </div>
-        </div>
-      </div>
-      <section className="network-card">
-        {cardHead("Links made here", <span className="count">{items.length > 0 && plural(items.length, "link")}</span>)}
-        <ul className="share-history">
-          {items.length === 0 && (
-            <li className="share-none">
-              {icon("info", 15)}
-              <span>Links made from this browser are listed here, with how long each still works.</span>
-            </li>
-          )}
-          {items.map(item => {
-            const over = Date.now() > expiryOf(item);
-            return (
-              <li key={item.url} className={`share-row${over ? " over" : ""}`}>
-                <span className="share-row-glyph">{icon("report", 18)}</span>
-                <div className="share-row-text">
-                  <strong>
-                    <span>{item.name}</span>
-                    <code>{formatBytes(item.size)}</code>
-                  </strong>
-                  {!over && (
-                    <div className="share-addresses">
-                      <span className="share-address">
-                        {copyChip(item.url)}
-                        <a className="link" href={item.url} target="_blank" rel="noopener noreferrer" title="Open it">
-                          {icon("external", 13)}
-                        </a>
-                        {qrButton(item.url)}
-                      </span>
+          />,
+          found &&
+            found.size > LARGE_BYTES &&
+            !tooLarge &&
+            reason(`The upload is given ${UPLOAD_SECONDS} seconds. ${formatBytes(found.size)} may not make it on a slow line; Send files has no such limit.`),
+        ),
+        step(
+          "The link",
+          <div className="share-facts">
+            {fact("Who can open it", "Anyone who has the link")}
+            {fact("How long it works", `About ${KEPT_DAYS} days`)}
+            {fact("Largest file", formatBytes(SIZE_LIMIT_BYTES))}
+          </div>,
+          <p className="field-hint">
+            temp.sh is a public service that StackOps does not run. For something private, use Send files, or encrypt it first on the Security page.
+          </p>,
+        ),
+        goRow(
+          !busy &&
+            (!found
+              ? "Choose the file to upload."
+              : tooLarge && `temp.sh takes files of up to ${formatBytes(SIZE_LIMIT_BYTES)}, and this one is ${formatBytes(found.size)}.`),
+          button({ label: "Upload and get a link", glyph: "up", tone: "primary", disabled: busy || !found || tooLarge, onclick: () => start(upload) }),
+        ),
+      )}
+      {items.length > 0 && (
+        <section className="network-card">
+          {cardHead("Links made here", <span className="count">{plural(items.length, "link")}</span>)}
+          <ul className="share-history">
+            {items.map(item => {
+              const over = Date.now() > expiryOf(item);
+              return (
+                <li key={item.url} className={`share-row${over ? " over" : ""}`}>
+                  <span className="share-row-glyph">{icon("report", 18)}</span>
+                  <div className="share-row-text">
+                    <strong>
+                      <span>{item.name}</span>
+                      <code>{formatBytes(item.size)}</code>
+                    </strong>
+                    {!over && (
+                      <div className="share-addresses">
+                        <span className="share-address">
+                          {copyChip(item.url)}
+                          <a className="link" href={item.url} target="_blank" rel="noopener noreferrer" title="Open it">
+                            {icon("external", 13)}
+                          </a>
+                          {qrButton(item.url)}
+                        </span>
+                      </div>
+                    )}
+                    <div className="share-row-meta">
+                      <span>{`made ${relativeTime(item.at / 1000)}`}</span>
+                      <span>{over ? "deleted by temp.sh by now" : `expires ${relativeTime(expiryOf(item) / 1000)}`}</span>
                     </div>
-                  )}
-                  <div className="share-row-meta">
-                    <span>{`made ${relativeTime(item.at / 1000)}`}</span>
-                    <span>{over ? "deleted by temp.sh by now" : `expires ${relativeTime(expiryOf(item) / 1000)}`}</span>
                   </div>
-                </div>
-                {button({
-                  label: "Forget",
-                  small: true,
-                  tone: "ghost",
-                  title: "Takes it off this list. The file stays on temp.sh until it expires.",
-                  onclick: () => save(readHistory().filter(other => other.url !== item.url)),
-                })}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-    </div>
+                  {button({
+                    label: "Forget",
+                    small: true,
+                    tone: "ghost",
+                    title: "Takes it off this list. The file stays on temp.sh until it expires.",
+                    onclick: () => save(readHistory().filter(other => other.url !== item.url)),
+                  })}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+    </>
   );
 }
 
 export const { open, Page } = sharePart({
   share: SHARE,
-  lede: "Upload one file to temp.sh and get a link to it that works for a few days. Good for a quick hand-over to someone who has nothing installed.",
+  lede: "Upload one file to temp.sh and get a link that works for a few days, for someone who has nothing installed.",
   kinds: [],
   runningTitle: "",
-  runningEmpty: "",
   Form,
 });
