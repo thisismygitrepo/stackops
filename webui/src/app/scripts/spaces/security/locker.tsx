@@ -63,7 +63,7 @@ export async function openLocker(context: AppContext, startMode: LockerMode, { p
 }
 
 function Locker({
-  context: { activity, tools },
+  context: { activity },
   preset,
   close,
   initial,
@@ -316,7 +316,6 @@ function Locker({
             <div className="sec-tool" inert={operation.busy}>
               <div className="sec-lock-mode">
                 <Segments options={MODES} chosen={mode} onPick={setMode} />
-                <span className="sec-lock-gpg">GPG {locker.version} is on this machine</span>
               </div>
               {file}
               {lock}
@@ -328,16 +327,6 @@ function Locker({
       </div>
       <div className="sheet-foot">
         {agentButton(activity, { commands: [PATHS[mode]] })}
-        {button({
-          label: "Every option",
-          glyph: "sliders",
-          tone: "ghost",
-          title: "The command's own form, with everything it can do",
-          onclick: () => {
-            close();
-            tools.open(PATHS[mode], { preset: typed.trim() ? { path: typed } : {}, plain: true });
-          },
-        })}
         <span className="sec-tool-wait">{!operation.busy && waiting}</span>
         {button({ label: mode === "encrypt" ? "Encrypt" : "Decrypt", glyph: "lock", tone: "primary", onclick: run, disabled })}
       </div>

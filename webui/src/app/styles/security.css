@@ -1,17 +1,21 @@
-.security-section > .panel:first-child { margin-top: 0; }
-/* posture.js marks its panel "quiet" for the refresh it runs every few seconds during a scan, so the list does not dim each time. */
+.security-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.security-section > .panel { margin-top: 0; }
+.security-section .panel-head .search-input { width: 240px; height: 34px; }
+/* The overview marks its panel "quiet" for the refresh it runs every few seconds during a scan, so the list does not dim each time. */
 .security-section .panel.quiet.loading .panel-body { opacity: 1; }
+.skeleton.posture-wait { height: 166px; margin: 0; border-radius: 22px; }
 
-/* This machine: the ring and the sentence that say how the installed apps stand. */
+/* How this machine, or one scan, stands: the ring, a headline in the colour of what was found, and a sentence on what to do about it. */
 .posture { display: flex; flex-wrap: wrap; align-items: center; gap: 22px 26px; padding: 22px 24px; background: var(--well); border: 1px solid var(--line); border-radius: 22px; }
 .posture.good { background: color-mix(in srgb, var(--good) 8%, transparent); border-color: color-mix(in srgb, var(--good) 26%, transparent); }
-.posture.warn { background: color-mix(in srgb, var(--warn) 9%, transparent); border-color: color-mix(in srgb, var(--warn) 30%, transparent); }
-.posture.bad { background: color-mix(in srgb, var(--bad) 8%, transparent); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
-.posture-ring { position: relative; flex: none; width: 120px; height: 120px; color: var(--ink-faint); }
-.posture-ring.good { color: var(--good); }
-.posture-ring.warn { color: var(--warn); }
-.posture-ring.bad { color: var(--bad); }
-.posture-ring > svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.posture.warn { background: color-mix(in srgb, var(--warn) 9%, transparent); border-color: color-mix(in srgb, var(--warn) 34%, transparent); }
+.posture.bad { background: color-mix(in srgb, var(--bad) 12%, transparent); border-color: color-mix(in srgb, var(--bad) 55%, transparent); }
+.posture-ring { position: relative; flex: none; width: 120px; height: 120px; }
+.posture-ring.empty { display: grid; place-items: center; width: 64px; height: 64px; color: var(--violet); background: var(--violet-wash); border-radius: 20px; }
+.posture-ring.empty.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 16%, transparent); }
+.posture-ring.empty.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); }
+.posture-ring.empty.good { color: var(--good); background: color-mix(in srgb, var(--good) 16%, transparent); }
+.posture-ring:not(.empty) > svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
 .posture-ring circle { fill: none; stroke-width: 11; }
 .ring-track { stroke: var(--line-strong); opacity: 0.6; }
 .ring-arc { animation: ring-draw 1s var(--smooth) backwards; }
@@ -21,25 +25,51 @@
 .ring-arc.bad { stroke: var(--bad); }
 @keyframes ring-draw { from { stroke-dasharray: 0 290; } }
 .posture-centre { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; }
-.posture-centre strong { font-size: 26px; font-weight: 750; letter-spacing: -0.03em; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.posture-centre strong { font-size: 30px; font-weight: 750; letter-spacing: -0.03em; line-height: 1.05; color: var(--ink); font-variant-numeric: tabular-nums; }
 .posture-centre span { font-size: 11.5px; font-weight: 600; color: var(--ink-faint); }
 .posture-text { display: grid; flex: 1 1 320px; gap: 8px; min-width: 0; }
-.posture-text h3 { font-size: 22px; font-weight: 750; letter-spacing: -0.025em; line-height: 1.2; }
-.posture-text p { max-width: 66ch; color: var(--ink-soft); }
+.posture-text h3 { display: flex; align-items: center; gap: 9px; font-size: 22px; font-weight: 750; letter-spacing: -0.025em; line-height: 1.2; }
+.posture-text h3 svg { flex: none; }
+.posture.bad .posture-text h3 { color: var(--bad); }
+.posture-text p { max-width: 72ch; color: var(--ink-soft); overflow-wrap: anywhere; }
 .posture-text p.dim { font-size: 12.5px; color: var(--ink-faint); }
+.posture-text .fact > .ring { width: 12px; height: 12px; color: var(--violet); }
 .posture-last { transition: color 0.2s; }
 .posture-last:hover { color: var(--violet); }
 .posture-last .pill { height: 18px; margin: 0 -5px 0 3px; padding: 0 7px; font-family: var(--sans); font-size: 10.5px; }
 .posture-actions { display: flex; flex: none; flex-direction: column; gap: 8px; }
-.posture-actions:empty { display: none; }
+
+/* A machine with no key yet: the three steps to the first scan, side by side, each with the one thing to press. */
+.posture.setup { flex-direction: column; align-items: stretch; gap: 18px; }
+.posture.setup .posture-text { flex: none; }
+.setup-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.setup-steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-content: start; gap: 10px 12px; padding: 14px 16px; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 16px; }
+.setup-steps b { display: grid; place-items: center; width: 26px; height: 26px; font-size: 12.5px; font-weight: 700; color: var(--violet); background: var(--violet-wash); border-radius: 50%; }
+.setup-steps li > div { display: grid; gap: 3px; min-width: 0; }
+.setup-steps strong { font-weight: 650; }
+.setup-steps span { font-size: 13px; color: var(--ink-soft); }
+.setup-steps .btn { grid-column: 2; justify-self: start; }
+.setup-steps .btn span { font-size: inherit; color: inherit; }
+
+/* What did not load, with what the program said kept behind "Details". */
+.scan-said { max-width: 640px; font-size: 12px; color: var(--ink-faint); text-align: left; }
+.scan-said summary { width: fit-content; margin: 0 auto; cursor: pointer; }
+.scan-said code { display: block; margin-top: 6px; padding: 8px 10px; font-size: 11.5px; white-space: pre-wrap; background: var(--well); border-radius: 10px; overflow-wrap: anywhere; }
 
 /* The list of checked files, in groups, here and inside one scan. */
-.scan-filter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.scan-dot { flex: none; width: 8px; height: 8px; background: var(--line-strong); border-radius: 50%; }
+.scan-dot.bad { background: var(--bad); }
+.scan-dot.warn { background: var(--warn); }
+.scan-dot.good { background: var(--good); }
 .scan-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .scan-group h3 { min-height: 30px; }
 .scan-group h3 .btn { letter-spacing: 0; text-transform: none; }
 .scan-group > .btn { justify-self: start; }
+.scan-group.flagged > h3 { color: var(--bad); }
 .scan-row { flex-wrap: wrap; row-gap: 6px; }
+/* A file that was flagged is not one more row: it carries its colour on the whole row. */
+.scan-row.flagged, .scan-run.bad { background: color-mix(in srgb, var(--bad) 8%, transparent); border-color: color-mix(in srgb, var(--bad) 50%, transparent); }
+.scan-row.review, .scan-run.warn { border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
 .scan-row .session-text { flex: 1 1 200px; grid-template-columns: minmax(0, 1fr); justify-items: start; }
 .scan-row .session-text strong { display: flex; align-items: center; gap: 8px; max-width: 100%; overflow: hidden; white-space: nowrap; }
 .scan-row .version { flex: 0 1 auto; min-width: 0; }
@@ -47,7 +77,7 @@
 .scan-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .scan-name:focus-visible { outline: none; }
 .scan-row:has(.scan-name:focus-visible) { outline: 2px solid var(--violet); outline-offset: 2px; }
-.scan-verdict { display: flex; flex: 1.5 1 300px; align-items: center; gap: 8px; min-width: 0; }
+.scan-verdict { display: flex; flex: 1.5 1 260px; align-items: center; gap: 8px; min-width: 0; }
 .scan-verdict .pill { flex: none; }
 .scan-detail { overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
 .engine-meter { flex: 0 0 96px; }
@@ -55,14 +85,18 @@
 .engine-meter .m-warn { min-width: 4px; background: var(--warn); }
 .engine-meter .m-good { background: var(--good); }
 .engine-meter .m-none { background: var(--line-strong); }
-.scan-when { flex: 0 0 150px; font-size: 12.5px; }
-.scan-actions { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 8px; min-width: 132px; margin-left: auto; }
+.scan-when { flex: 0 0 130px; font-size: 12.5px; }
+.scan-actions { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; }
+.scan-actions:has(.btn) { min-width: 132px; }
+.scan-more { justify-self: start; }
 .scan-go { display: grid; place-items: center; color: var(--ink-faint); transition: transform 0.3s var(--spring), color 0.2s; }
 .session-row:hover .scan-go { color: var(--violet); transform: translateX(3px); }
 
 /* Scans: the history rows, and one scan opened in their place. */
 .scan-run .session-text { flex: 1 1 220px; }
 .scan-counts { flex: 0 1 auto; overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.scan-opened { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.scan-opened > .btn { justify-self: start; }
 .scan-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .scan-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .scan-title h2 { overflow: hidden; font-size: 22px; font-weight: 750; letter-spacing: -0.025em; text-overflow: ellipsis; white-space: nowrap; }
@@ -70,7 +104,19 @@
 /* One checked file, in its sheet. */
 .scan-sheet-head > div { flex: 1; min-width: 0; }
 .verdict-card { display: grid; gap: 10px; padding: 16px 18px; background: var(--well); border-radius: 16px; }
+.verdict-card.good { background: color-mix(in srgb, var(--good) 8%, transparent); }
+.verdict-card.warn { background: color-mix(in srgb, var(--warn) 10%, transparent); }
+.verdict-card.bad { background: color-mix(in srgb, var(--bad) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bad) 45%, transparent); }
 .verdict-card p { color: var(--ink-soft); }
+.engine-legend { display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: 12.5px; }
+.engine-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.engine-legend i { width: 8px; height: 8px; border-radius: 50%; }
+.engine-legend .m-bad { background: var(--bad); }
+.engine-legend .m-warn { background: var(--warn); }
+.engine-legend .m-good { background: var(--good); }
+.engine-legend .m-none { background: var(--line-strong); }
+.engine-title { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-faint); }
+.engine-title b { padding: 1px 7px; font-size: 11px; letter-spacing: 0; background: var(--well); border-radius: 999px; }
 .verdict-card .verdict-caution { color: var(--warn); }
 .verdict-card .engine-meter { flex: 1 1 96px; max-width: 220px; }
 .engine-flags { display: grid; border: 1px solid var(--line); border-radius: 14px; }
@@ -79,6 +125,23 @@
 .engine-flags strong { flex: 0 0 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .engine-flags code { flex: 1; min-width: 0; font-size: 12px; color: var(--ink-soft); overflow-wrap: anywhere; }
 
+/* The yes before a scan: what leaves this machine and where it goes, line by line. */
+.dialog.small.scan-confirm { width: min(500px, 100%); }
+.scan-sends { display: grid; gap: 12px; margin: 14px 0 4px; }
+.scan-sends li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; align-items: start; }
+.scan-sends li > svg { box-sizing: content-box; padding: 7px; color: var(--violet); background: var(--violet-wash); border-radius: 9px; }
+.scan-sends li > div { display: grid; gap: 1px; }
+.scan-sends strong { font-weight: 650; }
+.scan-sends span, .scan-sends-note { font-size: 13px; color: var(--ink-soft); }
+.scan-sends-note { margin-top: 12px; color: var(--warn); }
+.scan-confirm .toggle-row { width: 100%; margin-top: 14px; text-align: left; }
+.scan-confirm .toggle-row > span { display: grid; gap: 2px; min-width: 0; }
+.scan-confirm .toggle-row strong { font-weight: 650; }
+.scan-confirm .toggle-row span span { font-size: 12.5px; color: var(--ink-soft); }
+
+@media (max-width: 900px) {
+  .setup-steps { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 860px) {
   .scan-when, .scan-counts { display: none; }
   .scan-row .session-text { flex-basis: 150px; }

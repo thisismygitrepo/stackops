@@ -9,7 +9,7 @@ import { button, copyChip } from "../../widgets";
 import { formatBytes } from "../../words";
 import { CloudCard } from "./cloud_card";
 import { readCloud, readUploadPlan } from "./tools_api";
-import { everyOption, failureIn, fileCard, part, PathBox, printedLines, statusLine, toolHead } from "./tools_kit";
+import { failureIn, fileCard, part, PathBox, printedLines, statusLine, toolHead } from "./tools_kit";
 import { type End, outcomeCard, RunCard, RunHolder, useWatched } from "./tools_run";
 import { UPLOAD_PROBLEMS } from "./tools_words";
 
@@ -170,7 +170,6 @@ function Upload({ context: { activity, tools }, preset, close }: Options) {
       </div>
       <div className="sheet-foot">
         {agentButton(activity, { commands: [PATH] })}
-        {everyOption({ tools, sheet, path: PATH, preset })}
         <span className="tool-problem" />
         {button({ label: "Upload", glyph: "up", tone: "primary", onclick: upload, disabled: !ready || watched.busy })}
       </div>

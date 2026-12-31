@@ -1,55 +1,68 @@
-import { useLayoutEffect, useMemo, useRef } from "react";
-import type { RunView, ScanOverviewRunSummary } from "../../../../api/contracts";
+import { useEffect, useEffectEvent, useMemo, useRef } from "react";
+import type { RunView, ScanOverviewRunSummary, ScanOverviewTargetView } from "../../../../api/contracts";
 import { Icon } from "../../../../scripts/dom";
-import { Tile } from "../../cards";
 import type { AppContext } from "../../context";
 import { Button } from "../../controls";
-import { countUp, rise } from "../../motion";
+import { watchWhileVisible } from "../../data";
 import { dataTable } from "../../result_view";
 import { toolButton } from "../../space_kit";
 import { copyChip } from "../../widgets";
+import { plural } from "../../words";
 import { usePanelQuery } from "../query_panel";
 import { TargetGroups } from "./app_rows";
 import type { ScanStarter } from "./scan_start";
-import { RUN_STATES, runTiming, SCANS_HASH, scopeTitle } from "./words";
+import { Failed, StandingCard } from "./standing";
+import { useScanning } from "./use_scanning";
+import { runTiming, SCANS_HASH, scopeTitle } from "./words";
 
+const REFRESH_MILLISECONDS = 10_000;
 const ACCOUNT_NUMBERS = ["requests", "success", "expected", "failed", "in_flight", "retries", "failovers"];
 type Props = { context: AppContext; starter: ScanStarter };
 
-function Stats({ run }: { run: ScanOverviewRunSummary }) {
-  const stats = useRef<HTMLDivElement>(null);
-  const flagged = (run.counts.flagged ?? 0) + (run.counts.review ?? 0);
-  const unanswered = run.targets - (run.counts.clean ?? 0) - flagged;
-  const tiles = [
-    [
-      "report",
-      252,
-      "Files in this scan",
-      run.targets,
-      run.scope === "all" ? "every installed app" : run.scope === "path" ? "one file" : "the apps that were picked",
-    ],
-    ["check", 155, "Clean", run.counts.clean ?? 0, "no engine flagged them"],
-    ["alert", 345, "Flagged", flagged, flagged ? "by at least one engine" : "nothing was flagged"],
-    ["info", 35, "Without an answer", unanswered, unanswered ? "failed, or never reached" : "every file got one"],
-  ] as const;
-  useLayoutEffect(() => {
-    const list = rise(stats.current!);
-    list.querySelectorAll("strong").forEach((value, index) => countUp(value, tiles[index][3]));
-  }, [run]);
-  return (
-    <div ref={stats} className="stats">
-      {tiles.map(([icon, hue, label, , hint]) => (
-        <div className="stat lit ready" key={label}>
-          <Tile icon={icon} hue={hue} size={38} />
-          <div className="stat-text">
-            <span className="stat-label">{label}</span>
-            <strong>—</strong>
-            <span className="stat-hint">{hint}</span>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+const engines = (target: ScanOverviewTargetView) => `${target.flagged_engines} of ${plural(target.verdict_engines, "antivirus engine")}`;
+
+// What one scan found, in the words the page opens with for this machine: a detection first, then a scan that did not get to the end, then
+// files left without an answer, and only then "clean".
+function finding(run: ScanOverviewRunSummary, targets: ScanOverviewTargetView[], going: boolean) {
+  const count = (verdict: ScanOverviewTargetView["verdict"]) => run.counts[verdict] ?? 0;
+  const flagged = targets.filter(target => target.verdict === "flagged");
+  const review = targets.filter(target => target.verdict === "review");
+  const answered = count("clean") + count("flagged") + count("review");
+  const so_far = `${answered} of ${plural(run.targets, "file")} had an answer`;
+  if (flagged.length > 0)
+    return [
+      "bad",
+      `${plural(flagged.length, "file")} flagged${review.length ? `, ${review.length} worth a look` : ""}`,
+      flagged.length === 1
+        ? `${flagged[0].name} was flagged by ${engines(flagged[0])}. That many is rarely a false alarm. Open it to see what they found.`
+        : "Several antivirus engines report a problem with each of them, which is rarely a false alarm. Open one to see what they found.",
+    ];
+  if (review.length > 0)
+    return [
+      "warn",
+      `${plural(review.length, "file")} worth a look`,
+      review.length === 1
+        ? `${review[0].name} was flagged by ${engines(review[0])}. So few is often a false alarm. Open it to see what was found.`
+        : "Only a few antivirus engines flagged each of them, which is often a false alarm. Open one to see what was found.",
+    ];
+  if (run.status === "running")
+    return going
+      ? ["", "This scan is running", `Files are listed as VirusTotal answers: ${so_far} so far.`]
+      : ["warn", "This scan did not finish", `It stopped without saving how it ended; ${so_far} before that.`];
+  if (run.status === "failed") return ["warn", "This scan failed", run.message ?? "Nothing was checked."];
+  if (run.status === "interrupted") return ["warn", "This scan was stopped early", `${run.message ?? "It did not get to every file."} ${so_far}.`];
+  if (run.targets === 0) return ["", "Nothing matched", run.message ?? "No installed app has that name, so nothing was checked."];
+  if (answered < run.targets)
+    return [
+      "",
+      `Nothing flagged, ${plural(run.targets - answered, "file")} without an answer`,
+      "Their check failed, or no engine gave a verdict. Scan them again to find out.",
+    ];
+  return [
+    "good",
+    run.targets === 1 ? `${targets[0]?.name ?? "The file"} is clean` : "Everything in this scan is clean",
+    run.targets === 1 ? "No antivirus engine flagged it." : `No antivirus engine flagged any of the ${run.targets} files.`,
+  ];
 }
 
 function Back() {
@@ -61,10 +74,9 @@ function Back() {
   );
 }
 
-function Report({ context: { tools, activity }, starter, data }: Props & { data: RunView }) {
-  const { run, accounts, targets, engines } = data;
-  const [label, tone] = RUN_STATES[run.status];
-  const again = { all: starter.everything, apps: () => starter.apps(run.requested), path: () => starter.path(run.requested[0]) }[run.scope];
+function Report({ context: { tools, activity }, starter, data, going }: Props & { data: RunView; going: boolean }) {
+  const { run, accounts, targets, engines: answers } = data;
+  const again = { all: () => starter.everything(), apps: () => starter.apps(run.requested), path: () => starter.path(run.requested[0]) }[run.scope];
   const id = useMemo(() => copyChip(run.run_id, `Scan ${run.run_id.slice(0, 16)}`), [run.run_id]);
   const table = useMemo(
     () =>
@@ -88,15 +100,9 @@ function Report({ context: { tools, activity }, starter, data }: Props & { data:
       }),
     [tools, run.run_id, targets],
   );
-  const save = useMemo(
-    () =>
-      toolButton(tools, "devops security export", {
-        label: "Export",
-        glyph: "up",
-        preset: { run: run.run_id },
-      }),
-    [tools, run.run_id],
-  );
+  const save = useMemo(() => toolButton(tools, "devops security export", { label: "Export", glyph: "up", preset: { run: run.run_id } }), [tools, run.run_id]);
+  const [found, title, body] = finding(run, targets, going);
+  const count = (verdict: ScanOverviewTargetView["verdict"]) => run.counts[verdict] ?? 0;
 
   return (
     <div className="stack">
@@ -104,73 +110,85 @@ function Report({ context: { tools, activity }, starter, data }: Props & { data:
         <Back />
         <div className="scan-title">
           <h2>{scopeTitle(run)}</h2>
-          <span className={`pill ${tone}`}>{label}</span>
         </div>
         <span className="spacer" />
         {install && install}
         {save && save}
-        <Button primary glyph="shield" onClick={again}>
-          Scan these again
-        </Button>
+        {/* Scanning every app again is the page's own button, so only a narrower scan gets one here. */}
+        {!going && run.scope !== "all" && (
+          <Button glyph="shield" onClick={again}>
+            {run.targets === 1 ? "Scan it again" : "Scan these again"}
+          </Button>
+        )}
       </header>
-      <div className="project-facts">
-        <span className="fact" title={new Date(run.started_at).toLocaleString()}>
-          <Icon name="clock" size={13} />
-          {runTiming(run)}
-        </span>
-        <span className="fact">
-          <Icon name="cpu" size={13} />
-          {run.hostname}
-        </span>
-        {id}
-      </div>
-      {(run.message || run.status === "running") && (
-        <div className="session-row">
-          <Tile icon="info" hue={tone === "warn" ? 35 : tone === "bad" ? 345 : tone === "good" ? 155 : 252} size={36} />
-          <div className="session-text">
-            <strong>{run.message ?? "No final status was recorded"}</strong>
-            {run.status === "running" && <span className="dim">The scan may still be going, or it was stopped abruptly.</span>}
-          </div>
-        </div>
-      )}
-      <Stats run={run} />
-      <TargetGroups activity={activity} targets={targets} engines={engines} starter={run.scope === "path" ? undefined : starter} />
+      <StandingCard
+        tone={found}
+        title={title}
+        body={body}
+        standing={{ flagged: count("flagged"), review: count("review"), clean: count("clean"), total: run.targets }}
+        settled={going}
+        facts={
+          <>
+            <span className="fact" title={new Date(run.started_at).toLocaleString()}>
+              <Icon name="clock" size={13} />
+              {runTiming(run)}
+            </span>
+            <span className="fact" title="The machine this scan ran on">
+              <Icon name="cpu" size={13} />
+              {run.hostname}
+            </span>
+            {id}
+          </>
+        }
+      />
+      <TargetGroups activity={activity} targets={targets} engines={answers} starter={run.scope === "path" || going ? undefined : starter} />
       {table && (
-        <section className="block">
-          <div className="section-head">
-            <h2>VirusTotal requests</h2>
-          </div>
+        <details className="fold">
+          <summary>
+            <Icon name="chevron" size={13} />
+            <span>Requests made to VirusTotal, by account</span>
+            <b>{accounts.length}</b>
+          </summary>
           {table}
-        </section>
+        </details>
       )}
     </div>
   );
 }
 
 export default function ScanDetail({ context, starter, id }: Props & { id: string }) {
+  const section = useRef<HTMLDivElement>(null);
   const args = useMemo(() => ["devops", "security", "report", "--run", id, "--json"], [id]);
-  const { data, error, refresh } = usePanelQuery<RunView>(args);
+  const { data, error, loading, refresh } = usePanelQuery<RunView>(args);
+  const going = useScanning(context.activity) && data?.run.status === "running";
+  const update = useEffectEvent(() => {
+    if (!loading) refresh();
+  });
+  useEffect(() => {
+    if (going && section.current) return watchWhileVisible(section.current, update, REFRESH_MILLISECONDS);
+  }, [going]);
   return (
-    <div className="security-section">
+    <div ref={section} className="security-section">
       <div className="scan-opened scan-swap">
         {data ? (
-          <Report data={data} context={context} starter={starter} />
+          <Report data={data} context={context} starter={starter} going={going} />
         ) : (
           <>
             <Back />
             {error ? (
-              <div className="notice bad">
-                <span className="notice-glyph">
-                  <Icon name="alert" size={22} />
-                </span>
-                <h3>This scan didn't load</h3>
-                <p>{error}</p>
-                <Button glyph="refresh" small onClick={refresh}>
-                  Try again
-                </Button>
-              </div>
+              <Failed
+                title="This scan didn't load"
+                plain="StackOps could not read this scan. It may have been removed since the list was read."
+                error={error}
+                retry={refresh}
+              />
             ) : (
-              [0, 1, 2, 3].map(index => <div key={index} className="skeleton row" />)
+              <>
+                <div className="skeleton posture-wait" />
+                {[0, 1, 2].map(index => (
+                  <div key={index} className="skeleton row" />
+                ))}
+              </>
             )}
           </>
         )}
