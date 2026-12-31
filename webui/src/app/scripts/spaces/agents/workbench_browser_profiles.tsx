@@ -1,10 +1,10 @@
+import { useState } from "react";
 import type * as Wire from "../../../../api/contracts";
 import type { AppContext } from "../../context";
 import { useLivePanel } from "../../live_panel";
-import { toolButton } from "../../space_kit";
 import { avatar, button, copyChip, keyValue, notice, pill } from "../../widgets";
 import { humanize, plural, relativeTime } from "../../words";
-import { cardHead, pathText, savedProfileName, statusPill } from "./workbench_kit";
+import { cardHead, panelTool, pathText, savedProfileName, statusPill } from "./workbench_kit";
 
 const HOST_PREVIEW = 3;
 // The sites the command checks in every profile without being asked, by the names it reports them under.
@@ -87,31 +87,39 @@ export function useProfilesPanel({ tools }: { tools: AppContext["tools"] }) {
     );
   }
 
+  // Started with nothing filled in, the copy command only prints how to use it. With "native" set it lists the everyday browser's profiles to pick from.
+  const copy = panelTool(tools, "agents browser replicate", { label: "Copy a profile", glyph: "copy", preset: { native: "on" } });
+  const [saved, setSaved] = useState(0);
   return useLivePanel<Wire.BrowserProfileInventoryRow[]>({
     title: "Profiles and sign-ins",
     path: "agents browser profiles",
     extra: ["--json"],
     skeletonShape: "card",
+    tunable: false,
+    surface: { sites: "Check a site", native: "My everyday browser's profiles" },
+    actions: (
+      <>
+        {saved > 1 && panelTool(tools, "agents browser batch-launch", { label: "Open all", glyph: "plus" })}
+        {saved > 0 && panelTool(tools, "agents browser declutter", { label: "Free up space", glyph: "trash" })}
+        {copy}
+      </>
+    ),
     render: (data, { setCount }) => {
       const rows = Array.isArray(data) ? data : [];
       const running = rows.filter(row => row.running).length;
+      setSaved(rows.filter(row => savedProfileName(row.user_data_path)).length);
       setCount(rows.length === 0 ? "" : `${plural(rows.length, "profile")}${running ? ` · ${running} running` : ""}`);
       if (rows.length === 0) {
         return notice({
           glyph: "browser",
           title: "No saved profiles yet",
           body: "A saved profile keeps its sign-ins between runs. Copy one from your everyday browser and agents can use the accounts you are signed in to.",
-          // Started with nothing filled in, the copy command only prints how to use it. With "native" set it lists the everyday browser's profiles to pick from.
-          action: toolButton(tools, "agents browser replicate", { label: "Copy a profile", glyph: "copy", preset: { native: "on" } }),
         });
       }
       return (
         <div className="stack">
           <div className="card-grid wide">{rows.map(card)}</div>
-          <p className="wb-note">
-            Each sign-in is read from the cookies a profile holds, and a site can end a session before its cookie expires. To check another site, open
-            Options and type its name under Sites.
-          </p>
+          <p className="wb-note">Each sign-in is read from the cookies a profile holds, and a site can end a session before its cookie expires.</p>
         </div>
       );
     },

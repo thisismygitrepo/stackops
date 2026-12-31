@@ -1,10 +1,7 @@
 import type * as Wire from "../../../../api/contracts";
 import type { Activity } from "../../activity";
 import { toast } from "../../../../scripts/dom";
-import { agentButton } from "../../agent_ask";
-import { filePlace } from "../../agent_places";
 import { openPopover } from "../../overlays";
-import { editButton } from "../../space_kit";
 import { button, pathChip, pill } from "../../widgets";
 import { humanize, plural } from "../../words";
 type PromptLocation = Pick<Wire.PromptCatalogSource, "source" | "path">;
@@ -45,14 +42,12 @@ export async function createPromptFile(activity: Activity, record: Wire.PromptCa
   return true;
 }
 
+// Where each place keeps its prompts, and the button that makes a file that is not there yet. A file is edited from a prompt in it
+// ("Edit" beside the prompt) or with "New prompt", so neither is repeated here.
 export function openPromptFiles(
   anchor: HTMLElement,
-  { activity, sources, onCreate }: { activity: Activity; sources: Wire.PromptCatalogSource[]; onCreate: (source: Wire.PromptCatalogSource) => void },
+  { sources, onCreate }: { sources: Wire.PromptCatalogSource[]; onCreate: (source: Wire.PromptCatalogSource) => void },
 ) {
-  const edit = (record: Wire.PromptCatalogSource) => {
-    const control = editButton(activity, editTarget(record), { small: true });
-    return <span onClick={() => popover.close()}>{control}</span>;
-  };
   const create = (record: Wire.PromptCatalogSource) => () => {
     popover.close();
     onCreate(record);
@@ -61,7 +56,6 @@ export function openPromptFiles(
     anchor,
     <div className="prompt-files">
       <h3>Where prompts are kept</h3>
-      <p className="dim">Every prompt is a named piece of text in one of these files. Add one to a file and it shows up here.</p>
       {sources.map(record => (
         <div className="prompt-file">
           <div className="prompt-file-head">
@@ -70,16 +64,9 @@ export function openPromptFiles(
           </div>
           <p className="dim">{BLURBS[kindOf(record)] ?? ""}</p>
           {pathChip(record.path)}
-          {canChange(record) && (
+          {canChange(record) && !record.exists && (
             <div className="prompt-file-actions">
-              {agentButton(
-                activity,
-                filePlace(editTarget(record), { ideas: [record.exists ? "Save a prompt that …" : "Create this file with a prompt that …"] }),
-                { small: true },
-              )}
-              {record.exists
-                ? edit(record)
-                : button({ label: "Create this file", glyph: "plus", small: true, tone: "primary", onclick: create(record) })}
+              {button({ label: "Create this file", glyph: "plus", small: true, tone: "primary", onclick: create(record) })}
             </div>
           )}
         </div>

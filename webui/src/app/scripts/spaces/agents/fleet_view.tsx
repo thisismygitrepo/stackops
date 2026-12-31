@@ -10,7 +10,7 @@ import { openPopover } from "../../overlays";
 import { button, callout } from "../../widgets";
 import { plural } from "../../words";
 type Line = (name: string) => string;
-type StateLabel = { tone: string; glyph: string; chip: string; text?: Line; lead?: Line; hint?: Line };
+type StateLabel = { tone: string; glyph: string; chip: string; text?: Line; hint?: Line };
 type Strip = {
   names: string[];
   answers: ReadonlyMap<string, MachineAnswer>;
@@ -28,59 +28,50 @@ type Picker = {
 
 const FIND_FROM = 8;
 const TIP_GAP = 8;
-const PROXY = "it is reached through a proxy command, and connecting to it can open a sign-in window";
+const PROXY = "it is reached through a proxy command, which can open a sign-in window";
 
-// How a machine stands (`FleetState` in agents_fleet_constants.py): the few words on its chip, its colour, the sentence of its line under
-// the chips, and whose words follow that sentence. `hint` is for a state the machine switcher has a way on from: what opening the machine
-// there leads to. It offers to install or update StackOps only on a machine whose sign-in asks nothing, which holds for the two states
-// that say so: this list got as far as running a command there without a question.
+// How a machine stands (`FleetState` in agents_fleet_constants.py): the few words on its chip, its colour, and the sentence of its line
+// under the chips: what is in the way and what to do about it. What SSH or the machine itself said is kept behind "Details". `opens`
+// marks a state the machine switcher has a way on from, which is why its line has the button that opens the machine there. It offers to
+// install or update StackOps only on a machine whose sign-in asks nothing, which holds for the two states that say so: this list got as
+// far as running a command there without a question.
 const STATES: Record<Wire.FleetState, StateLabel> = {
   read: { tone: "good", glyph: "pointer", chip: "" },
   press: {
     tone: "wait",
     glyph: "pointer",
     chip: "waiting for your click",
-    text: (name: string) => `${name} is read only when you press this button, never by itself: ${PROXY}.`,
+    text: (name: string) => `${name} is read only when you press Read: ${PROXY}.`,
   },
   unreachable: {
     tone: "bad",
     glyph: "alert",
     chip: "cannot be reached",
-    text: (name: string) => `${name} cannot be reached.`,
-    lead: () => "SSH said: ",
+    text: (name: string) => `${name} cannot be reached. Check that it is switched on and on a network this machine can see.`,
   },
   sign_in: {
     tone: "warn",
     glyph: "key",
     chip: "asks for a sign-in",
-    text: (name: string) => `${name} asks for a password, a key passphrase or a host key to be accepted, and this list cannot answer that.`,
-    hint: (name: string) => `Opening ${name} can: the question is asked in the Activity panel.`,
-    lead: () => "SSH said: ",
+    text: (name: string) => `${name} asks for a password, a key passphrase or a host key, which this list cannot answer.`,
+    hint: (name: string) => `Open ${name} to answer it.`,
   },
   missing: {
     tone: "warn",
     glyph: "info",
     chip: "no StackOps",
-    text: (name: string) => `No StackOps answered on ${name}: it is not installed there, or not where a command over SSH finds it.`,
-    hint: (name: string) => `Opening ${name} offers to install StackOps there.`,
-    lead: (name: string) => `${name} said: `,
+    text: (name: string) => `StackOps did not answer on ${name}.`,
+    hint: (name: string) => `Open ${name} to install it there.`,
   },
   old: {
     tone: "warn",
     glyph: "info",
     chip: "StackOps too old",
     text: (name: string) => `StackOps on ${name} is too old to list its agents for another machine.`,
-    hint: (name: string) => `Opening ${name} offers to update it.`,
-    lead: () => "It said: ",
+    hint: (name: string) => `Open ${name} to update it.`,
   },
-  slow: { tone: "bad", glyph: "clock", chip: "no answer in time", text: (name: string) => `${name} did not answer in time.`, lead: () => "" },
-  failed: {
-    tone: "bad",
-    glyph: "alert",
-    chip: "could not be listed",
-    text: (name: string) => `The agents on ${name} could not be listed.`,
-    lead: () => "",
-  },
+  slow: { tone: "bad", glyph: "clock", chip: "no answer in time", text: (name: string) => `${name} did not answer in time.` },
+  failed: { tone: "bad", glyph: "alert", chip: "could not be listed", text: (name: string) => `The agents on ${name} could not be listed.` },
 };
 
 // Which machine an agent is on, for its card: shown on every card once another machine is in the list.
@@ -176,16 +167,16 @@ export function openButton(name: string) {
 // A machine behind a proxy command keeps its line after it answered, since that button is the only thing that ever reads it.
 function machineNote(name: string, answer: MachineAnswer | undefined, busy: boolean, onRead: Strip["onRead"]) {
   if (!answer) return null;
-  const { tone, glyph, text, lead, hint } = STATES[answer.state];
+  const { tone, glyph, text, hint } = STATES[answer.state];
   const read = answer.state === "read";
   if (read && !answer.press_only) return null;
   // What opening the machine leads to is said only where the button beside it can be used.
   const way = hint && !state.boot.opened_from ? ` ${hint(name)}` : "";
   const sentence =
     read && answer.read_at !== null
-      ? `${name} was read at ${formatClock(answer.read_at)} and is read again only when you press this button: ${PROXY}.`
+      ? `${name} was read at ${formatClock(answer.read_at)}. It is read again only when you press the button: ${PROXY}.`
       : `${text?.(name)}${way}`;
-  const pressOnly = !read && answer.state !== "press" && answer.press_only ? ` It is tried again only when you press this button: ${PROXY}.` : "";
+  const pressOnly = !read && answer.state !== "press" && answer.press_only ? ` It is tried again only when you press the button: ${PROXY}.` : "";
   const label = busy ? `Reading ${name}…` : read ? `Read ${name} again` : answer.state === "press" ? `Read ${name}` : "Try again";
   // While it reads, the button says so and takes no press. It is not switched off, which would take the keyboard's place in the page away.
   const act = (
@@ -199,7 +190,12 @@ function machineNote(name: string, answer: MachineAnswer | undefined, busy: bool
       {icon(glyph, 16)}
       <div>
         <span>{`${sentence}${pressOnly}`}</span>
-        {answer.said && <code>{`${lead?.(name) ?? ""}${answer.said}`}</code>}
+        {answer.said && (
+          <details>
+            <summary>Details</summary>
+            <code>{answer.said}</code>
+          </details>
+        )}
       </div>
       <div className="fleet-acts">
         {hint && openButton(name)}
@@ -305,12 +301,7 @@ function Machines({ model, onSwitch }: Picker) {
         <h3>Show agents from other machines</h3>
       </div>
       <p>
-        Nothing is contacted until you switch a machine on here. A machine that is switched on is read over SSH, with the keys you already have, each
-        time this list loads or refreshes. A machine that is switched off is left alone.
-      </p>
-      <p>
-        A machine that is reached through a proxy command is read only when you press its button in the list, every time, because connecting to it can
-        open a sign-in window.
+        A machine you switch on is read over SSH, with the keys you already have, each time this list loads. Nothing else is contacted.
       </p>
       {!ssh &&
         callout({ tone: "warn", title: "This machine has no ssh program", text: "Other machines are read over SSH, so none can be read from here." })}

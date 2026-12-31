@@ -8,6 +8,7 @@ import { toolButton } from "../../space_kit";
 import { avatar, callout, keyValue, pathChip, pill, sectionHead } from "../../widgets";
 import { type HealthAgent, type HealthView, type Kind, type Resource, KINDS, KIND_BY_ID, ORIGINS, matchesTerm } from "./health_model";
 import { agentHash } from "./health_overview";
+import { issueLine } from "./health_issue";
 import { renderResources } from "./health_resources";
 
 const AGENT_TOOLS = [
@@ -38,6 +39,7 @@ function AgentActions({ agent, tools }: { agent: HealthAgent; tools: AppContext[
   return (
     <div className="chip-row">
       {toolButton(tools, "agents init", { label: "Set up this project", glyph: "wrench", preset: { agent: agent.id } })}
+      {toolButton(tools, "agents add-skill", { label: "Add a skill", glyph: "sparkle" })}
       {toolButton(tools, "agents add-mcp", { label: "Add a tool server", glyph: "plug", preset: { agents: agent.id } })}
       {actions}
     </div>
@@ -128,14 +130,14 @@ export function renderDetail({
       </button>
     );
   });
-  const originChips = origins.map(origin => (
+  const present = origins.filter(origin => selected.has(origin) || agent.items.some(item => item.origin === origin && (view.showEmpty || item.present)));
+  const originChips = present.map(origin => (
     <button
       key={origin}
       className="chip-button"
       type="button"
       title={ORIGINS[origin].hint}
       aria-pressed={selected.has(origin)}
-      hidden={!selected.has(origin) && !agent.items.some(item => item.origin === origin && (view.showEmpty || item.present))}
       onClick={() => {
         const origins = new Set(selected);
         if (!origins.delete(origin)) origins.add(origin);
@@ -233,7 +235,7 @@ export function renderDetail({
       {agent.installed && <AgentActions key={agent.id} agent={agent} tools={tools} />}
       {(agent.issues.length > 0 || agent.asides.length > 0) && (
         <div className="health-issues">
-          {agent.issues.map(callout)}
+          {agent.issues.map(issue => issueLine({ activity, agent, issue }))}
           {asides.length > 0 && callout({ tone: "", title: "Worth knowing", text: "", extra: asides })}
         </div>
       )}

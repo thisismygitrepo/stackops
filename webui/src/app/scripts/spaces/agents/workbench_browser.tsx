@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type * as Wire from "../../../../api/contracts";
 import { tildify } from "../../../../scripts/dom";
 import { state } from "../../../../scripts/state";
@@ -6,7 +7,7 @@ import { toolButton } from "../../space_kit";
 import { avatar, button, copyChip, notice } from "../../widgets";
 import { humanize, plural, relativeTime } from "../../words";
 import { useProfilesPanel } from "./workbench_browser_profiles";
-import { type WorkbenchArea, actionBlock, areaHead, cardHead, previewList, savedProfileName, statusPill } from "./workbench_kit";
+import { type WorkbenchArea, areaHead, cardHead, panelTool, previewList, savedProfileName, statusPill } from "./workbench_kit";
 
 type BrowserRow = Wire.OpenBrowserStatus | Wire.BrowserLaunchWindowsStatus;
 
@@ -23,22 +24,10 @@ const HOMES = {
   tuios: "Runs in a tuios pane",
   zellij: "Runs in a Zellij session",
 };
-const OPEN_CLOSE = [
-  { path: "agents browser launch", blurb: "Start a browser with its own profile, ready for an agent to drive." },
-  { path: "agents browser batch-launch", blurb: "Start one browser for each saved profile, each at its own address." },
-  { path: "agents browser close", blurb: "Stop one agent browser, or just one of its windows." },
-  { path: "agents browser batch-close", blurb: "Stop every browser that was opened from a saved profile." },
-];
-const PROFILES = [
-  { path: "agents browser replicate", blurb: "Clone a signed-in profile so several agents can browse at once." },
-  { path: "agents browser declutter", blurb: "Delete caches and downloaded extras that a browser rebuilds by itself.", caution: "Deletes files" },
-  { path: "agents browser install", blurb: "Install the browser tool or connector your agent needs." },
-];
-
 // A profile in the same words in both shapes below: a saved one by its name, the browser's own, or one made for a single launch.
 function profileText(folder: string | null) {
   const saved = folder && savedProfileName(folder);
-  return !folder ? "Your everyday profile" : saved ? `Profile ${saved}` : "A throwaway profile";
+  return !folder ? "Your everyday profile" : (saved ?? "A throwaway profile");
 }
 
 // The command answers in two shapes: launches StackOps tracks, or (with "All") every browser process it can find.
@@ -99,8 +88,8 @@ function tabList(windows: BrowserRow["browser_windows"]) {
   );
 }
 
-export function BrowserArea({ context: { tools }, setStatus, failStatus, ask }: WorkbenchArea) {
-  const open = () => toolButton(tools, "agents browser launch", { label: "Open a browser", glyph: "plus", tone: "primary" });
+export function BrowserArea({ context: { tools }, setStatus, failStatus }: WorkbenchArea) {
+  const [tracked, setTracked] = useState(0);
 
   function card(item: ReturnType<typeof describe>) {
     const close =
@@ -115,9 +104,9 @@ export function BrowserArea({ context: { tools }, setStatus, failStatus, ask }: 
     return (
       <article className="wb-card lit">
         {cardHead(
-          avatar(item.browser, 44),
-          humanize(item.browser),
+          avatar(item.profile, 44),
           item.profile,
+          humanize(item.browser),
           item.healthy ? statusPill("Running", "good", "check") : statusPill("Needs attention", "warn", "alert"),
         )}
         <div className="wb-address">
@@ -145,10 +134,17 @@ export function BrowserArea({ context: { tools }, setStatus, failStatus, ask }: 
     path: "agents browser status",
     extra: ["--json"],
     skeletonShape: "card",
+    tunable: false,
+    surface: { all_browsers: "Also browsers I opened myself" },
     onFail: failStatus,
+    // Closing them all is offered once there is more than one to close; a single browser has its own Close.
+    actions:
+      tracked > 1 &&
+      panelTool(tools, "agents browser batch-close", { label: "Close all", glyph: "stop" }),
     render: (data, { setCount }) => {
       const items = (Array.isArray(data) ? data : []).map(describe);
       const tracked = items.filter(item => item.tracked).length;
+      setTracked(tracked);
       setCount(
         items.length === 0
           ? ""
@@ -162,7 +158,6 @@ export function BrowserArea({ context: { tools }, setStatus, failStatus, ask }: 
           glyph: "browser",
           title: "No browser is open for agents",
           body: "Open one and an agent can visit pages, click, fill in forms and read what is on screen.",
-          action: open(),
         });
       return <div className="card-grid wide">{items.map(card)}</div>;
     },
@@ -173,15 +168,14 @@ export function BrowserArea({ context: { tools }, setStatus, failStatus, ask }: 
   const element = (
     <div className="wb-area">
       {areaHead({
-        ask,
-        title: "Browser automation",
-        lede: "Give an agent a real browser to work in. It gets its own profile, so your everyday browsing stays separate.",
-        actions: [toolButton(tools, "agents browser install", { label: "Set up browser tools", glyph: "download" }), open()],
+        lede: "A real browser for an agent to work in, with its own profile, so your everyday browsing stays separate.",
+        actions: [
+          toolButton(tools, "agents browser install", { label: "Set up browser tools", glyph: "download" }),
+          toolButton(tools, "agents browser launch", { label: "Open a browser", glyph: "plus", tone: "primary" }),
+        ],
       })}
       {panel.view}
       {profiles.view}
-      {actionBlock(tools, "Open and close", OPEN_CLOSE)}
-      {actionBlock(tools, "Profiles and setup", PROFILES)}
     </div>
   );
   return element;
