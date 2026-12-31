@@ -12,7 +12,10 @@
 .home-standing strong { font-weight: 680; color: var(--ink); }
 .home-standing svg { flex: none; }
 .home-standing .ring { width: 14px; height: 14px; color: var(--violet); }
-.home-standing.good svg { color: var(--good); }
+.home-standing.good > svg { color: var(--good); }
+.home-standing-link { display: inline-flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 650; color: var(--violet); }
+.home-standing-link svg { transition: transform 0.3s var(--spring); }
+.home-standing-link:hover svg { transform: translateX(3px); }
 .home-standing.warn svg { color: var(--warn); }
 .home-standing.bad svg { color: var(--bad); }
 .home-head.loading [aria-label="Refresh"] svg { animation: spin 0.9s linear infinite; }

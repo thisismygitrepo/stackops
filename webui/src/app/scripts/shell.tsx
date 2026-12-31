@@ -128,6 +128,7 @@ function WorkingDirectory() {
           <PathField
             ref={input}
             autoFocus
+            opensOnArrival
             value={path}
             label="Working folder"
             kind="folder"

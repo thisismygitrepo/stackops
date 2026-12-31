@@ -40,6 +40,11 @@ export function createActivity() {
   let closing: number | undefined;
   let focus = 0;
   let completed = 0;
+  // Starts the server has not answered yet, by what they start: a second press on the same button gets the first press's task.
+  const starting = new Map<string, Promise<ActivityTask>>();
+  // What each task was started as: the folder as it was asked for (the server writes it out in full) and the command's words.
+  const startedAs = new Map<string, string>();
+  const keyOf = ({ id, summary }: ActivityTask) => startedAs.get(id) ?? `${summary.working_directory}\n${JSON.stringify(summary.arguments)}`;
 
   function snapshot() {
     const all = [...tasks.values()];
@@ -106,6 +111,7 @@ export function createActivity() {
       if (task.summary.exit_code === null) task.settle({ ...task.summary, exit_code: -1, stopped: true, finished_at: Date.now() / 1000 });
       adminAsks.forget(task);
       tasks.delete(task.id);
+      startedAs.delete(task.id);
     }
     if (active && !tasks.has(active.id)) {
       active = [...tasks.values()].findLast(task => !task.quiet);
@@ -114,7 +120,37 @@ export function createActivity() {
     emit("runs");
   }
 
-  async function start({ arguments: args, interactive, reveal: show, wide, title, emoji, workingDirectory }: StartOptions) {
+  // The task still running that these words start, if there is one. A page asks this to show a button as busy and keep it from being pressed
+  // again (`useRunning` in hooks.ts keeps the answer up to date).
+  function running(words: readonly string[]) {
+    return current.all.find(({ summary }) => summary.exit_code === null && words.every((word, index) => summary.arguments[index] === word));
+  }
+
+  // One command is one task while it runs. Pressing its button again, before the server has answered or while the task is still going,
+  // shows that task and does not start a second one beside it. A chat is the exception: two of them side by side is what was asked for.
+  function start(options: StartOptions) {
+    const folder = options.workingDirectory ?? state.settings.workingDirectory;
+    const words = JSON.stringify(options.arguments);
+    const key = `${folder}\n${words}`;
+    const pending = starting.get(key);
+    if (pending) return pending;
+    const going = !isOneOf(CHAT_RUNS, options.arguments) && current.all.find(task => task.summary.exit_code === null && keyOf(task) === key);
+    if (going) {
+      if (options.reveal) reveal(going.id);
+      toast(`${going.title} is already running.`, "info");
+      return Promise.resolve(going);
+    }
+    const started = launch(options)
+      .then(task => {
+        startedAs.set(task.id, key);
+        return task;
+      })
+      .finally(() => starting.delete(key));
+    starting.set(key, started);
+    return started;
+  }
+
+  async function launch({ arguments: args, interactive, reveal: show, wide, title, emoji, workingDirectory }: StartOptions) {
     if (show) window.clearTimeout(closing);
     const width = Math.min(panel.current?.offsetWidth || 760, window.innerWidth);
     const size =
@@ -166,6 +202,7 @@ export function createActivity() {
 
   return {
     start,
+    running,
     restore,
     reveal,
     remove,
@@ -205,9 +242,10 @@ export function ActivityIndicator({ activity }: { activity: Activity }) {
   return (
     <button
       ref={pill}
-      className={running ? "activity-pill busy" : "activity-pill"}
+      className={["activity-pill", running && "busy", mode !== "closed" && "open"].filter(Boolean).join(" ")}
       type="button"
-      title="Show what is running"
+      title={mode === "closed" ? "Show what is running" : "Hide activity"}
+      aria-expanded={mode !== "closed"}
       data-count={visible.length || ""}
       onClick={() => activity.setMode(mode === "closed" ? "open" : "closed")}
     >
