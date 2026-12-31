@@ -1,142 +1,80 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { SoftwareApp, SoftwareCatalog, SoftwareCategory } from "../../../../api/contracts";
 import { Icon, toast } from "../../../../scripts/dom";
 import { on } from "../../../../scripts/state";
 import type { Activity } from "../../activity";
-import { agentButton } from "../../agent_ask";
-import { filePlace } from "../../agent_places";
-import { Combo } from "../../combo";
 import { Button } from "../../controls";
 import { software } from "../../data";
 import { confirmAction } from "../../overlays";
-import { editFile } from "../../space_kit";
-import { avatar, glyphTile, pill } from "../../widgets";
-import { plainText, plural } from "../../words";
-import { appFilters, FilterRow } from "../app_filters";
+import { editButton } from "../../space_kit";
+import { plural } from "../../words";
+import { bundleTitle, inStatus, inTopic, NO_FILTERS, searchIndex, StatusPicker, TopicPickers } from "../app_filters";
 import { MY_CATALOG } from "./activity_words";
-import { Avatar } from "./avatar";
+import { Card } from "./card";
+import { CatalogProblem, type Problem } from "./catalog_problem";
+import type { Picked } from "./selection";
 
-const SUGGESTION_LIMIT = 8;
 const LINK_PATTERN = /^https?:\/\/[^\s,]+$/;
 type Props = {
   activity: Activity;
   rest: string[];
-  picked: Set<string>;
-  toggle: (name: string) => void;
+  refresh: number;
+  picked: Picked;
+  toggle: (app: SoftwareApp) => void;
   selectAll: (apps: SoftwareApp[]) => void;
   start: (title: string, args: string[]) => Promise<unknown>;
-  openDetail: (app: SoftwareApp, categories: SoftwareCategory[], picked: boolean) => Promise<void>;
+  openDetail: (app: SoftwareApp, categories: SoftwareCategory[]) => Promise<void>;
 };
 
-function searchIndex(catalog: SoftwareCatalog | undefined) {
-  const rows =
-    catalog?.apps.map(app => ({
-      app,
-      name: app.name.toLowerCase(),
-      haystack: `${app.name} ${app.summary} ${app.categories.join(" ")}`.toLowerCase(),
-    })) ?? [];
-  return (text: string) => {
-    const terms = text.trim().toLowerCase().split(/\s+/);
-    if (!terms[0]) return catalog?.apps ?? [];
-    const rank = (name: string) => (name.startsWith(terms[0]) ? 0 : name.includes(terms[0]) ? 1 : 2);
-    return rows
-      .filter(({ haystack }) => terms.every(term => haystack.includes(term)))
-      .sort((left, right) => rank(left.name) - rank(right.name))
-      .map(({ app }) => app);
-  };
-}
-
-const Card = memo(function Card({
-  app,
-  categories,
-  selected,
-  toggle,
-  openDetail,
-}: Pick<Props, "toggle" | "openDetail"> & {
-  app: SoftwareApp;
-  categories: SoftwareCategory[];
-  selected: boolean;
-}) {
-  const open = () => openDetail(app, categories, selected);
-  return (
-    <article
-      className={`app-card lit${selected ? " picked" : ""}`}
-      data-name={app.name}
-      tabIndex={0}
-      onClick={open}
-      onKeyDown={event => {
-        if (event.key === "Enter" && event.target === event.currentTarget) void open();
-      }}
-    >
-      <Avatar name={app.name} size={46} />
-      <div className="app-text">
-        <h3>
-          {app.name}
-          {app.installed && <i className="installed-dot" title="Installed" />}
-        </h3>
-        <p>{plainText(app.summary)}</p>
-      </div>
-      <button
-        className="app-add"
-        type="button"
-        title="Select to install"
-        aria-label={`Select ${app.name}`}
-        aria-pressed={selected}
-        onClick={event => {
-          event.stopPropagation();
-          toggle(app.name);
-        }}
-      >
-        <Icon name="plus" size={15} />
-        <Icon name="check" size={15} />
-      </button>
-    </article>
-  );
-});
-
-export function Browse({ activity, rest, picked, toggle, selectAll, start, openDetail }: Props) {
+export function Browse({ activity, rest, refresh, picked, toggle, selectAll, start, openDetail }: Props) {
   const [catalog, setCatalog] = useState<SoftwareCatalog>();
-  const [error, setError] = useState("");
+  const [problem, setProblem] = useState<Problem>();
   const [attempt, retry] = useState(0);
   const [term, setTerm] = useState("");
-  const [category, setCategory] = useState("");
-  const [filter, pick] = useState("all");
-  const options = useMemo(() => (catalog ? appFilters(catalog) : []), [catalog]);
-  const active = options.find(option => option.value === filter) ?? options[0];
-  const needle = category.trim().toLowerCase();
-  const shown = options.filter(option => option === active || option.label.toLowerCase().includes(needle));
+  const [chosen, setFilters] = useState(NO_FILTERS);
+  // "Selected" shows only while something is selected: once the selection is installed or cleared, the whole list is back.
+  const filters = useMemo(() => (chosen.status === "picked" && !picked.size ? { ...chosen, status: "all" as const } : chosen), [chosen, picked.size]);
   const matches = useMemo(() => searchIndex(catalog), [catalog]);
-  const found = useMemo(() => (active ? matches(term).filter(active.accepts) : []), [active, matches, term]);
-  const missing = useMemo(
-    () => (active?.bundle ? (catalog?.apps.filter(app => active.accepts(app) && !app.installed).length ?? 0) : 0),
-    [active, catalog],
-  );
-  const narrowed = Boolean(term.trim()) || active?.value !== "all";
+  const link = LINK_PATTERN.test(term.trim()) ? term.trim() : "";
+  const pool = useMemo(() => (catalog ? matches(term).filter(inTopic(catalog, filters)) : []), [catalog, filters, matches, term]);
+  const found = useMemo(() => pool.filter(inStatus(filters.status, picked)), [filters.status, picked, pool]);
+  const bundle = catalog?.bundles.find(candidate => candidate.name === filters.bundle);
+  const missing = bundle ? bundle.apps.filter(name => !catalog?.apps.find(app => app.name === name)?.installed).length : 0;
+  const narrowed = Boolean(term.trim() || filters.category || filters.bundle) || filters.status !== "all";
+  const unpicked = found.filter(app => !picked.has(app.name));
 
+  const seen = useRef(refresh);
   useEffect(() => {
     let revision = 0;
-    function load() {
+    function load(fresh: boolean) {
       const mine = ++revision;
-      software().then(
+      software(fresh).then(
         result => {
           if (mine !== revision) return;
-          setError("");
+          setProblem(undefined);
           setCatalog(result);
         },
         (error: Error) => {
           if (mine !== revision) return;
           setCatalog(undefined);
-          setError(error.message);
+          setProblem({ message: error.message, file: "status" in error && error.status === 422 });
         },
       );
     }
-    load();
-    const unsubscribe = on("data-stale", load);
+    // Asked for by hand, the list goes back to its placeholders, so it shows that it is being read again.
+    const asked = seen.current !== refresh || attempt > 0;
+    seen.current = refresh;
+    if (asked) {
+      setCatalog(undefined);
+      setProblem(undefined);
+    }
+    load(asked);
+    const unsubscribe = on("data-stale", () => load(false));
     return () => {
       unsubscribe();
       revision++;
     };
-  }, [attempt]);
+  }, [attempt, refresh]);
 
   const previous = useRef<string[] | null>(null);
   useEffect(() => {
@@ -145,150 +83,126 @@ export function Browse({ activity, rest, picked, toggle, selectAll, start, openD
     const app = catalog.apps.find(candidate => candidate.name === rest[0]);
     if (!app) return;
     history.replaceState(null, "", "#/apps");
-    void openDetail(app, catalog.categories, picked.has(app.name));
-  }, [catalog, picked, rest, openDetail]);
+    void openDetail(app, catalog.categories);
+  }, [catalog, rest, openDetail]);
 
-  const latest = useRef({ picked, matches });
-  useLayoutEffect(() => {
-    latest.current = { picked, matches };
-  }, [picked, matches]);
-
-  async function installLink(link: string) {
+  async function installLink() {
     const sure = await confirmAction({
       title: "Install from this link?",
       body: `${link} is downloaded and installed on this machine. Only do this for a source you trust.`,
       confirm: "Install",
     });
-    if (sure) void start("Install from a link", [link]).catch(error => toast(error.message));
+    if (sure) void start("Install from a link", [link]).then(() => setTerm(""), error => toast(error.message));
   }
-  const combo = (
-    <Combo
-      value={term}
-      {...{
-        large: true,
-        glyph: "search",
-        label: "Search apps",
-        placeholder: "Search apps — try “git”, “browser”, or “terminal”",
-        emptyText: "No app matches that. Try another word.",
-        suggest: text => {
-          const query = text.trim();
-          if (!query) return [];
-          if (LINK_PATTERN.test(query))
-            return [{ value: query, label: "Install from this link", hint: query, lead: glyphTile("download", 252, 34), fill: false }];
-          return latest.current
-            .matches(query)
-            .slice(0, SUGGESTION_LIMIT)
-            .map(app => ({
-              value: app.name,
-              label: app.name,
-              hint: plainText(app.summary),
-              lead: avatar(app.name, 34),
-              fill: false,
-              trail: latest.current.picked.has(app.name) ? (
-                pill("Selected", "accent")
-              ) : app.installed ? (
-                pill("Installed", "good")
-              ) : (
-                <span className="combo-add">
-                  <Icon name="plus" size={14} />
-                </span>
-              ),
-            }));
-        },
-        onInput: setTerm,
-        onPick: ({ value }) => {
-          if (LINK_PATTERN.test(value)) void installLink(value);
-          else toggle(value);
-          setTerm("");
-        },
-      }}
-    />
-  );
+
+  if (problem) return <CatalogProblem activity={activity} problem={problem} retry={() => retry(attempt + 1)} />;
+  if (catalog && !catalog.apps.length)
+    return (
+      <div className="notice">
+        <h3>No app in the catalog can be installed on this system</h3>
+        <p>Apps you add to your own catalog are listed here.</p>
+        {editButton(activity, MY_CATALOG, { label: "Edit my catalog", small: true })}
+      </div>
+    );
   return (
     <>
       <div className="store-search">
-        {combo}
         <label className="search-input">
-          <Icon name="search" size={15} />
+          <Icon name="search" size={20} />
           <input
             type="search"
-            aria-label="Categories and bundles"
-            placeholder="Categories and bundles"
+            aria-label="Search apps"
+            placeholder={catalog ? `Search ${plural(catalog.apps.length, "app")}, or paste a link` : "Search apps"}
             autoComplete="off"
             spellCheck={false}
-            value={category}
-            onChange={event => setCategory(event.target.value)}
+            autoFocus={matchMedia("(pointer: fine)").matches}
+            value={term}
+            onChange={event => setTerm(event.target.value)}
             onKeyDown={event => {
-              const first = shown.find(item => item !== active);
-              if (event.key === "Enter" && needle && first) pick(first.value);
+              if (event.key !== "Enter" || !term.trim()) return;
+              if (link) return void installLink();
+              if (!found[0]) return;
+              toggle(found[0]);
+              setTerm("");
             }}
           />
         </label>
-      </div>
-      {catalog && active && (
-        <>
-          <FilterRow active={active} shown={shown} pick={pick} term={needle} />
-          <div className="result-row">
-            <p className="result-count">
-              {plural(found.length, "app")} {narrowed ? "found" : "ready to install"}
-            </p>
-            {narrowed && found.length > 0 && (
-              <Button className="ghost" small onClick={() => selectAll(found)}>
-                Select all {found.length}
-              </Button>
-            )}
-            {active.bundle && missing > 0 && (
-              <Button
-                primary
-                small
-                glyph="download"
-                title="Installs the apps of this bundle that are not here yet, several at a time."
-                onClick={() => start(`Install ${active.label}`, [active.bundle!, "--group"]).catch(error => toast(error.message))}
-              >
-                Install bundle · {missing} missing
-              </Button>
-            )}
-          </div>
-        </>
-      )}
-      <div className="app-grid">
-        {error ? (
-          <div className="notice bad">
-            <span className="notice-glyph">
-              <Icon name="alert" size={22} />
-            </span>
-            <h3>The app catalog didn't load</h3>
-            <p>{error}</p>
-            <div className="dialog-actions">
-              <Button glyph="refresh" small onClick={() => retry(attempt + 1)}>
-                Try again
-              </Button>
-              {agentButton(
-                activity,
-                filePlace(MY_CATALOG, {
-                  notes: [`The web UI could not load the app catalog: ${error}`],
-                  ideas: ["Fix what is wrong with this file"],
-                }),
-                { small: true },
-              )}
-              <Button glyph="terminal" small onClick={() => editFile(activity, MY_CATALOG)}>
-                Edit my catalog
-              </Button>
-            </div>
-          </div>
-        ) : !catalog ? (
-          Array.from({ length: 12 }, (_, index) => <div key={index} className="skeleton card" />)
-        ) : found.length ? (
-          found.map(app => (
-            <Card key={app.name} app={app} categories={catalog.categories} selected={picked.has(app.name)} toggle={toggle} openDetail={openDetail} />
-          ))
+        {catalog ? (
+          <TopicPickers catalog={catalog} filters={filters} change={setFilters} />
         ) : (
-          <div className="notice">
-            <h3>No apps match</h3>
-            <p>Try a different word, or clear the filter.</p>
-          </div>
+          <>
+            <span className="skeleton combo" />
+            <span className="skeleton combo" />
+          </>
         )}
       </div>
+      <div className="result-row">
+            {!catalog ? (
+              <span className="skeleton app-filters-wait" />
+            ) : (
+              !link && <StatusPicker catalog={catalog} filters={filters} change={setFilters} pool={pool} picked={picked} />
+            )}
+            <span className="spacer" />
+            {catalog && !link && <p className="result-count">{plural(found.length, "app")}</p>}
+            {narrowed && !link && unpicked.length > 0 && (
+              <Button small onClick={() => selectAll(unpicked)}>
+                {unpicked.length === found.length ? `Select all ${found.length}` : `Select the other ${unpicked.length}`}
+              </Button>
+            )}
+            {bundle && missing > 0 && (
+              <Button
+                small
+                primary={!picked.size}
+                glyph="download"
+                title="Installs the apps of this bundle that are not here yet, several at a time."
+                onClick={() => start(`Install ${bundleTitle(bundle.name)}`, [bundle.name, "--group"]).catch(error => toast(error.message))}
+              >
+                Install the {missing} not installed
+              </Button>
+            )}
+          </div>
+          <div className="app-grid">
+            {!catalog ? (
+              Array.from({ length: 16 }, (_, index) => <div key={index} className="skeleton" />)
+            ) : link ? (
+              <div className="notice">
+                <span className="notice-glyph">
+                  <Icon name="download" size={22} />
+                </span>
+                <h3>Install from this link</h3>
+                <p>{link}</p>
+                <Button glyph="download" primary={!picked.size} onClick={installLink}>
+                  Install…
+                </Button>
+              </div>
+            ) : found.length ? (
+              found.map((app, index) => (
+                <Card
+                  key={app.name}
+                  app={app}
+                  categories={catalog.categories}
+                  selected={picked.has(app.name)}
+                  first={index === 0 && Boolean(term.trim())}
+                  toggle={toggle}
+                  openDetail={openDetail}
+                />
+              ))
+            ) : (
+              <div className="notice">
+                <h3>No app matches</h3>
+                <p>{term.trim() ? `Nothing fits “${term.trim()}” with the filters that are on.` : "Nothing fits the filters that are on."}</p>
+                <Button
+                  small
+                  onClick={() => {
+                    setTerm("");
+                    setFilters(NO_FILTERS);
+                  }}
+                >
+                  Show every app
+                </Button>
+              </div>
+            )}
+          </div>
     </>
   );
 }

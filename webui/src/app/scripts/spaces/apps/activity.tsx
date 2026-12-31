@@ -12,7 +12,7 @@ import { ACTIVITY_HASH, ADDRESS, CATALOG_CHOICES, REFRESH_PATH, REPORT_PATH, SOR
 import "../../../styles/app_activity.css";
 
 type Arrival = { preset: Preset; tool: "report" | "refresh" };
-type Props = { context: AppContext; rest: string[]; openApp: (name: string) => void };
+type Props = { context: AppContext; rest: string[]; refresh: number; openApp: (name: string) => void };
 let arrival: Arrival | null = null;
 
 export function open(context: AppContext, { preset, tool }: Arrival) {
@@ -29,9 +29,10 @@ function saved() {
   return { catalog, sort };
 }
 
-export default function ProjectActivity({ context, rest, openApp }: Props) {
+export default function ProjectActivity({ context, rest, refresh, openApp }: Props) {
   const [model, setModel] = useState<Model>();
-  const [failure, setFailure] = useState("");
+  // `file` says the cause is what the built-in catalog file holds; anything else is the server or the connection, in words for people already.
+  const [failure, setFailure] = useState<{ message: string; file: boolean }>();
   const [initial, setInitial] = useState(saved);
   const [point, setPoint] = useState<{ catalog: Scope } | null>(null);
   const revision = useRef(0);
@@ -42,12 +43,12 @@ export default function ProjectActivity({ context, rest, openApp }: Props) {
       if (mine !== revision.current) return null;
       const next = prepare(view);
       setModel(next);
-      setFailure("");
+      setFailure(undefined);
       return next;
     } catch (error) {
       if (mine === revision.current) {
-        const old = error instanceof Error && "status" in error && error.status === 404;
-        setFailure(old ? olderServer() : error instanceof Error ? error.message : String(error));
+        const status = error instanceof Error && "status" in error ? error.status : 0;
+        setFailure({ message: status === 404 ? olderServer() : error instanceof Error ? error.message : String(error), file: status === 500 });
       }
       return null;
     }
@@ -67,13 +68,17 @@ export default function ProjectActivity({ context, rest, openApp }: Props) {
     void reload();
     const unsubscribe = on("data-stale", () => { void reload(); });
     return () => { unsubscribe(); revision.current++; };
-  }, [reload, rest]);
+  }, [refresh, reload, rest]);
 
   return (
     <div className="apps-activity">
       {failure && <div className="apps-activity-problem">
         <div className="notice bad">
-          <h3>The catalogs could not be read</h3><p>{failure}</p>
+          <h3>The app catalog didn't load</h3>
+          {failure.file ? <>
+            <p>Something in the built-in catalog file is not written the way StackOps reads it.</p>
+            <details className="problem-details"><summary>Details</summary><p>{failure.message}</p></details>
+          </> : <p>{failure.message}</p>}
           <Button small glyph="refresh" onClick={reload}>Try again</Button>
         </div>
       </div>}

@@ -44,12 +44,16 @@ const ProjectRow = memo(function ProjectRow({ project, longest, onOpen }: Omit<P
       <span className="apps-activity-meter" data-band={project.band}>
         {project.days !== null && <i style={{ width: `${Math.max(1.5, (project.days / longest) * 100).toFixed(2)}%` }} />}
       </span>
-      <span className="apps-activity-when" title={project.last_commit && new Date(project.last_commit).toLocaleString()}>
+      <span
+        className="apps-activity-when"
+        title={
+          project.last_commit
+            ? `Last commit ${new Date(project.last_commit).toLocaleString()}. GitHub was asked ${relativeTime(project.checked_at) || "at a time that was not saved"}.`
+            : undefined
+        }
+      >
         <strong>{lastCommit ?? "No date saved"}</strong>
-        <span className="dim">{lastCommit ? dayText(project.last_commit) : "Refresh the dates to get one"}</span>
-      </span>
-      <span className="dim apps-activity-read" title={project.checked_at && new Date(project.checked_at).toLocaleString()}>
-        {project.checked_at ? `read ${relativeTime(project.checked_at)}` : "never read"}
+        {lastCommit && <span className="dim">{dayText(project.last_commit)}</span>}
       </span>
       <span className="apps-activity-go">{project.offered && <Icon name="chevron" size={15} />}</span>
     </li>
@@ -66,7 +70,6 @@ export function ProjectList({ projects, longest, onOpen }: Props) {
           Quiet for<span className="dim"> · a full bar is {spanText(longest)}</span>
         </span>
         <span>Last commit</span>
-        <span>Date read</span>
         <span />
       </div>
       <ul className="session-list apps-activity-rows">
