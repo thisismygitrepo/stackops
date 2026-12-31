@@ -86,13 +86,20 @@ function searchIndex(context: AppContext, apps: Entry[]) {
   return (filter: string) => {
     const terms = fold(filter).split(/\s+/).filter(Boolean);
     if (!terms.length) return [...recent, ...suggested, ...pages.slice(0, 7)];
-    const rank = (title: string) => terms.reduce((score, term) => score + (title.includes(term) ? 0 : 2), title.startsWith(terms[0]) ? 0 : 1);
+    // A title that begins with what was typed comes before one where a later word begins with it, and that before one that only holds it.
+    const rank = (title: string) =>
+      terms.reduce(
+        (score, term) => score + (title.includes(term) ? 0 : 2),
+        title.startsWith(terms[0]) ? 0 : title.split(/[^a-z0-9]+/).some(word => word.startsWith(terms[0])) ? 0.5 : 1,
+      );
     const found = index
       .filter(({ text }) => terms.every(term => text.includes(term)))
       .map(({ entry, title }) => ({ entry, score: rank(title) }))
       .sort((a, b) => a.score - b.score || a.entry.title.length - b.entry.title.length);
     // The group holding the closest match comes first, so a word that names a tool is not pushed down by apps that merely mention it.
-    const best = (group: Group) => found.find(({ entry }) => entry.group === group)?.score ?? Infinity;
+    // For that, a word of the title that begins with what was typed is as close as a title that begins with it: "warp" means Connect
+    // WARP as much as an app named warp-cli, and on a tie what the app itself does is listed before the catalog of apps.
+    const best = (group: Group) => Math.floor(found.find(({ entry }) => entry.group === group)?.score ?? Infinity);
     return GROUPS.toSorted((a, b) => best(a) - best(b)).flatMap(group =>
       found
         .filter(({ entry }) => entry.group === group)
